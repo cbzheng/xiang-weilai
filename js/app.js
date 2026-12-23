@@ -2,7 +2,7 @@
 {
   const { $, $$, ic, calm, init, ev } = window.Parts, S = window.Store, FT = window.FT, D = window.Day;
   const root = document.documentElement, body = document.body, only = body.dataset.only;
-  const home = $('#home'), chap = $('#chapter'), page = $('#page'), next = $('#next'), segs = $('#segs'), barT = $('#bar-t'), toc = $('#toc');
+  const home = $('#home'), chap = $('#chapter'), page = $('#page'), next = $('#next'), segs = $('#segs'), barT = $('#bar-t');
   const LIVE = FT.live, pad = 64, glide = () => calm.matches ? 'auto' : 'smooth';
   const node = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
   let cur = null, list = [], acts = [], at = 0;
@@ -47,12 +47,20 @@
   /* 页内链接由脚本来翻页：浏览器自己跳的话，会先滚一下，mark() 就把地址改回正在读的那一屏。有的阅读 App 还会把点链接当成打开别的网页 */
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); try { if (location.hash !== to) history.pushState(null, '', to); } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-term]')) { e.preventDefault(); e.target.click(); } });
-  toc.addEventListener('click', () => { const n = here(); open('这一章', node(`<div class="list flat">${acts.map(a => { const i = list.indexOf(a.list[0]), z = i + a.list.length - 1; return `<button class="li${n >= i && n <= z ? ' live' : ''}" data-goto="${a.list[0].id}"><span class="no">${n > z ? ic('ck') : ''}</span><span>${a.title}</span><span class="st">${n >= i && n <= z ? '在这里' : a.list.length + ' 屏'}</span></button>`; }).join('')}</div><a class="more" href="#find">在全书里找一个词</a>`).childNodes); });
+  /* 目录：全书十八章，正在读的那一章展开到小节。首页、各章、查东西的几页都能打开 */
+  const contents = () => {
+    paintHome(); const inCh = cur && !chap.hidden, n = inCh ? here() : -1, box = document.createElement('div'); box.className = 'toc stack'; let now = null;
+    $$('.part', home).forEach(x => box.append(x.cloneNode(true)));
+    if (inCh) { now = $(`.li[data-ch="${cur}"]`, box); now.classList.add('now'); $('.st', now).textContent = '在读'; now.after(node(acts.map(a => { const i = list.indexOf(a.list[0]), z = i + a.list.length - 1, on = n >= i && n <= z; return `<button class="li sub${on ? ' on' : ''}" data-goto="${a.list[0].id}"><span class="no">${n > z ? ic('ck') : ''}</span><span>${a.title}</span><span class="st">${on ? '在这里' : a.list.length + ' 屏'}</span></button>`; }).join(''))); }
+    box.append(node('<div class="part"><h3>随时能查的</h3></div>')); $$('.trio', home).forEach(x => box.lastElementChild.append(x.cloneNode(true)));
+    open('目录', [box]); sb.scrollTop = now ? Math.max(0, now.getBoundingClientRect().top - sb.getBoundingClientRect().top - 70) : 0;
+  };
+  document.addEventListener('click', e => { if (e.target.closest?.('#toc,[data-toc]')) contents(); });
 
   /* 打开一章 */
   const mount = id => {
     cur = id; const a = $('article', chap); list = $$('.screen', a); acts = $$('.act', a).map(el => ({ el, title: el.dataset.title, list: $$('.screen', el) }));
-    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); toc.hidden = false; at = -1; init(a);
+    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); at = -1; init(a);
   };
   const load = async id => {
     if (cur === id) return true; if (only === id) { mount(id); return true; } cur = null; chap.replaceChildren(node('<div class="load" role="status"><p class="p2">正在打开…</p></div>'));
@@ -191,7 +199,7 @@
     const h = ((typeof to === 'string' && to) || location.hash || '#' + (only || 'home')).slice(1), m = h.match(/^(ch\d\d)/), view = m && LIVE.includes(m[1]) ? 'ch' : PAGE[h] ? 'page' : 'home'; shut();
     home.hidden = view !== 'home'; chap.hidden = view !== 'ch'; page.hidden = view !== 'page'; body.classList.toggle('at-home', view === 'home'); if (view !== 'ch') next.setAttribute('data-off', '');
     if (view === 'home') { paintHome(); keepY(); return; }
-    if (view === 'page') { segs.replaceChildren(); segs.dataset.of = ''; barT.textContent = NAME[h]; toc.hidden = true; cur && (chap._y = 0); PAGE[h](); cur = null; scrollTo(0, 0); return; }
+    if (view === 'page') { segs.replaceChildren(); segs.dataset.of = ''; barT.textContent = NAME[h]; cur && (chap._y = 0); PAGE[h](); cur = null; scrollTo(0, 0); return; }
     if (!await load(m[1])) return; const el = document.getElementById(h), z = el?.classList.contains('zoom') ? el : null, by = z && $(`[data-sheet="${z.id}"]`, chap); const t = z ? by?.closest('.screen') : el;
     at = -1; if (t && t !== list[0]) goTo(t, 'auto'); else scrollTo(0, 0); mark(); if (z) zoomOpen(z.id);
   }
