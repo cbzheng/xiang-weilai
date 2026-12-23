@@ -497,733 +497,855 @@ window.FT = {
    "prospection",
    "前瞻",
    "一切面向未来的心理活动的总称，从预判球落在哪里，到计划退休。",
-   "“想未来”在英文论文里，最大的那个词就是它。"
+   "“想未来”在英文论文里，最大的那个词就是它。",
+   "any mental activity directed at the future, from guessing where a ball will land to planning retirement"
   ],
   "umbrella": [
    "umbrella term",
    "伞状词",
    "一个大词，下面装着很多小概念。",
-   ""
+   "",
+   "one broad word that covers many smaller and more specific ideas"
   ],
   "episodic": [
    "episodic",
    "情景的",
    "有具体的时间、地点和画面，像亲身经历一样。",
-   "“下周三在二楼会议室答辩”是 episodic；“答辩一般四十分钟”不是。"
+   "“下周三在二楼会议室答辩”是情景的；“答辩一般四十分钟”不是。",
+   "having a particular time, place and imagery, much like something you lived through yourself"
   ],
   "eft": [
-   "episodic future thinking",
+   "episodic future thinking (EFT)",
    "情景式未来思考",
-   "在脑子里预演一件具体的、会发生在自己身上的事。常缩写成 EFT。",
-   ""
+   "在脑子里预演一件具体的、会发生在自己身上的事。",
+   "",
+   "mentally rehearsing a specific future event that would happen to you personally"
   ],
   "autobio": [
    "autobiographical",
    "关于自己经历的",
    "发生在自己身上的，或者将要发生在自己身上的。",
-   ""
+   "",
+   "about things that have happened to you or that will happen to you"
   ],
   "voluntary": [
    "voluntary / spontaneous",
    "特意去想的 / 自己冒出来的",
    "同一个未来念头，可以是费力搭出来的，也可以是一下子就到眼前的。",
-   ""
+   "",
+   "a future thought can be built with deliberate effort or can simply pop into mind on its own"
   ],
   "pselves": [
    "possible selves",
    "可能自我",
    "我可能会成为的人，我想成为的人，我怕自己变成的人。一个人手里常常有好几个。",
-   "“也许我会去教书”，“我怕自己变成工作狂”。"
+   "“也许我会去教书”，“我怕自己变成工作狂”。",
+   "the people you might become, hope to become, or are afraid of becoming"
   ],
   "cfact": [
    "counterfactual",
    "反事实",
    "把已经发生的事在脑子里改成另一个样子。",
-   "“要是早五分钟出门，就赶上了。”"
+   "“要是早五分钟出门，就赶上了。”",
+   "imagining that something which already happened had turned out in a different way"
   ],
   "fcone": [
    "futures cone",
    "未来锥",
    "一张帮人谈论未来的图：离现在越远，扇子张得越开。圈的叫法不止一套。",
-   ""
+   "",
+   "a diagram for discussing the future that fans out wider the further it gets from today"
   ],
   "plaus": [
    "plausible",
    "说得通的",
    "按今天知道的道理，讲得出它怎么发生。不等于“很可能”。",
-   "“眼镜代替手机”说得通，不一定很可能。"
+   "“眼镜代替手机”说得通，不一定很可能。",
+   "you can explain how it could happen using what we know today, even if it is not likely"
   ],
   "sodil": [
    "social dilemma",
    "社会困境",
    "对每个人都划算，合起来却对大家不划算。",
-   "每个人都想抄近路，近路就堵了。"
+   "每个人都想抄近路，近路就堵了。",
+   "a situation where a choice pays off for each person but leaves the group worse off"
   ],
   "conov": [
    "collective novelty",
    "集体的新意",
    "不看一篇新不新，看所有作品放在一起，还有多少不一样的东西。",
-   ""
+   "",
+   "how much variety remains across a whole set of works, rather than how new each one is"
   ],
   "ddisc": [
-   "delay discounting",
+   "delay discounting, also temporal discounting",
    "时间折扣",
-   "东西来得越晚，在心里越不值钱。也叫 temporal discounting。",
-   "1000 欧，下个月给，你可能觉得只值 800。"
+   "东西来得越晚，在心里越不值钱。",
+   "1000 欧，下个月给，你可能觉得只值 800。",
+   "the later a reward arrives, the less it feels worth to you right now"
   ],
   "prefrev": [
    "preference reversal",
    "偏好翻转",
    "离得远时选大的，走近了改选小的。东西没变，变的只有时间。",
-   "半夜决定早起跑步，闹钟一响就反悔。"
+   "半夜决定早起跑步，闹钟一响就反悔。",
+   "choosing the larger option from far away, then switching to the smaller one as it gets close"
   ],
   "clevel": [
    "construal level",
    "解释水平",
    "想一件事想得有多抽象。高的想“为什么”，低的想“怎么做”。",
-   "“锁门”：高的是“让家里安全”，低的是“把钥匙插进去”。"
+   "“锁门”：高的是“让家里安全”，低的是“把钥匙插进去”。",
+   "how abstractly you think about something, from why you do it down to how you do it"
   ],
   "ci95": [
    "95% confidence interval",
    "95% 置信区间",
    "真实的数大概落在哪一段。区间里含着 0，就不能说“有作用”。",
-   "[−0.03, 0.11] 含 0；[0.003, 0.16] 刚好不含。"
+   "[−0.03, 0.11] 含 0；[0.003, 0.16] 刚好不含。",
+   "the range where the true value probably lies; if it includes zero, we cannot claim an effect"
   ],
   "confound": [
    "confounded",
    "混在一起",
    "两样东西绑在一起变，分不清是谁起了作用。",
-   "抽象的那句话，刚好也更好听。"
+   "抽象的那句话，刚好也更好听。",
+   "two things change together, so you cannot tell which one caused the result"
   ],
   "anom": [
    "anomalies",
    "反常",
    "和“理性算式”对不上，却很多人都会有的选择。",
-   ""
+   "",
+   "choices many people make that do not fit what the rational formula says they should do"
   ],
   "fsc": [
-   "future self-continuity",
+   "future self-continuity (FSC)",
    "未来自我连续性",
-   "你觉得未来的那个你，和现在的你有多近，也就是和未来自己的联结。常缩写成 FSC。",
-   ""
+   "你觉得未来的那个你，和现在的你有多近，也就是和未来自己的联结。",
+   "",
+   "how close and connected you feel to the person you will be in the future"
   ],
   "eoh": [
    "end of history illusion",
    "历史终结错觉",
    "觉得自己以前变了很多，以后却不会怎么变了。",
-   "“我的口味到这个年纪就定了。”"
+   "“我的口味到这个年纪就定了。”",
+   "the belief that you changed a lot in the past but will not change much from now on"
   ],
   "dissoc": [
    "dissociation",
    "脱节",
    "两样东西之间断开了。这里说的是现在的我和未来的我。",
-   ""
+   "",
+   "a break in the connection between two things, here your present self and your future self"
   ],
   "intert": [
    "intertemporal decisions",
    "跨期决定",
    "要在现在和以后之间取舍的决定。",
-   "今晚去派对，还是在家复习。"
+   "今晚去派对，还是在家复习。",
+   "choices that require trading off what you get now against what you get later"
   ],
   "vlive": [
    "valued living",
    "活得合乎在意的东西",
    "这一周做的事，和自己看重的东西对不对得上。是自己填的问卷。",
-   ""
+   "",
+   "how well this week's actions match what you care about, as rated in your own questionnaire answers"
   ],
   "planf": [
    "planning fallacy",
    "规划谬误",
    "总觉得自己这一次能很快做完，哪怕以前每次都晚了。",
-   "“这章周五就能写完。”"
+   "“这章周五就能写完。”",
+   "expecting to finish quickly this time, even though you have run late every time before"
   ],
   "valence": [
    "valence",
    "效价",
    "情绪是好是坏，正面还是负面。不管它有多强。",
-   "高兴和放松都是正面，生气和难过都是负面。"
+   "高兴和放松都是正面，生气和难过都是负面。",
+   "whether a feeling is positive or negative, regardless of how strong it is"
   ],
   "durab": [
    "durability bias",
    "持久性偏差",
    "把一种心情会持续多久，猜长了。",
-   "“被拒稿我会难过一个月。”三天就好了。"
+   "“被拒稿我会难过一个月。”三天就好了。",
+   "overestimating how long a particular mood or emotional reaction will last"
   ],
   "impactb": [
    "impact bias",
    "影响偏差",
    "把一件事对自己的影响猜大了，包括有多强和有多久。",
-   ""
+   "",
+   "overestimating how strongly and how long an event will affect you"
   ],
   "mcon": [
    "mental contrasting",
    "心理对照",
    "先想愿望成了有多好，再想现实里什么会挡路。顺序不能反。",
-   "先想论文交掉的那一刻，再想“我一打开电脑就刷消息”。"
+   "先想论文交掉的那一刻，再想“我一打开电脑就刷消息”。",
+   "first picture how good success would be, then what in reality stands in the way, in that order"
   ],
   "mcii": [
-   "MCII",
+   "mental contrasting with implementation intentions (MCII)",
    "心理对照加执行意图",
    "心理对照，再补一句“如果路障出现，我就……”。面向大众的名字叫 WOOP。",
-   ""
+   "",
+   "contrasting your wish with its obstacle, then adding an if-then plan for when that obstacle appears"
   ],
   "metaan": [
    "meta-analysis",
    "元分析",
    "把问同一个问题的研究找齐，换算成同一把尺，再合起来算。",
-   ""
+   "",
+   "gathering studies on the same question, converting their results to one scale, and combining them"
   ],
   "hedg": [
    "Hedges’ g",
    "效应量 g",
    "两组差多少，用“这一组人里的正常起伏”当尺子来量。0 是没差别，0.2 算小，0.5 算中等，0.8 算大。",
-   "g = 0.34：随便挑两组里各一个人，用了的那个做得更好的机会约 59%。"
+   "g = 0.34：随便挑两组里各一个人，用了的那个做得更好的机会约 59%。",
+   "the difference between two groups, measured against the normal spread of people within those groups"
   ],
   "bindg": [
    "binding goals",
    "有约束力的目标",
    "不只是想想，是真的要去做的目标。",
-   ""
+   "",
+   "goals you are truly committed to acting on, not just ones you think about"
   ],
   "impli": [
    "implementation intention",
    "执行意图",
    "用“如果遇到……，我就……”的格式，提前定好时机和动作。",
-   "“如果周一早上坐到桌前，我就先写 200 字。”"
+   "“如果周一早上坐到桌前，我就先写 200 字。”",
+   "a plan in if-then form that fixes in advance when you will act and what you will do"
   ],
   "goalint": [
    "goal intention",
    "目标意图",
    "只说要做成什么，没说什么时候、怎么做。",
-   "“我这个月要多写作。”"
+   "“我这个月要多写作。”",
+   "stating what you want to achieve without saying when or how you will do it"
   ],
   "promem": [
    "prospective memory",
    "前瞻记忆",
    "记得以后要做某件事。和“记住过去”是两种本事。",
-   "下楼时记得把快递拿上来。"
+   "下楼时记得把快递拿上来。",
+   "remembering to do something later, which is a different skill from remembering the past"
   ],
   "ibgap": [
    "intention-behavior gap",
    "意图和行为的差距",
    "想做，决心也有，可是没做。",
-   "办了健身卡，去了两次。"
+   "办了健身卡，去了两次。",
+   "you want to do something and are determined to, but you still do not do it"
   ],
   "pown": [
    "psychological ownership",
    "心理所有权",
    "觉得一样东西是“我的”，不管法律上归谁。",
-   "自己写的句子，改起来也舍不得。"
+   "自己写的句子，改起来也舍不得。",
+   "the sense that something is yours, whoever the legal owner may be"
   ],
   "offload": [
    "intention offloading",
    "打算卸载",
    "把打算交给外面：“以后要做的事”让日历、便签、手机去记。",
-   "把药盒放在牙刷旁边。"
+   "把药盒放在牙刷旁边。",
+   "letting a calendar, note or phone remember the things you plan to do later"
   ],
   "jitai": [
-   "JITAI",
+   "just-in-time adaptive intervention (JITAI)",
    "适时的、会调整的干预",
    "在对的时候，给对的帮助，还会跟着人的情况变。",
-   "发现你连刷了半小时，才提醒一句。"
+   "发现你连刷了半小时，才提醒一句。",
+   "support that gives the right help at the right moment and changes as the person's situation changes"
   ],
   "worry": [
    "worry",
    "担忧",
    "一连串关于以后的“万一”，带着难受的情绪，还不太停得下来。",
-   "“万一答不上来怎么办？万一……”"
+   "“万一答不上来怎么办？万一……”",
+   "a chain of anxious what-if thoughts about the future that is hard to stop"
   ],
   "fflu": [
    "future fluency",
    "未来流畅性",
    "限时一分钟，能说出多少件以后的事。期待的和担心的，分开数。",
-   "一分钟说出 6 件期待的事。"
+   "一分钟说出 6 件期待的事。",
+   "how many future events you can name in one minute, counting hopes and fears separately"
   ],
   "specif": [
    "specificity",
    "具体性",
    "说的是不是某一天的某一件事。",
-   "“周五晚上和她吃饭”，比“以后多见朋友”具体。"
+   "“周五晚上和她吃饭”，比“以后多见朋友”具体。",
+   "whether someone is describing one particular event on one particular day"
   ],
   "defpess": [
    "defensive pessimism",
    "防御性悲观",
    "先把期望放低，把可能出的错都想一遍，再一样一样去防。",
-   "上台前先想好：投影坏了怎么办。"
+   "上台前先想好：投影坏了怎么办。",
+   "lowering your expectations, imagining what could go wrong, and preparing for each problem in turn"
   ],
   "affdis": [
    "affective disorders",
    "情绪障碍",
    "情绪长期明显失调的一类问题，比如抑郁障碍。",
-   "论文里常和焦虑障碍放在一起讲。"
+   "论文里常和焦虑障碍放在一起讲。",
+   "conditions, such as depressive disorders, in which mood stays clearly disturbed over a long period"
   ],
   "iou": [
    "intolerance of uncertainty",
-   "受不了不确定",
+   "不能忍受不确定",
    "难受的不是坏结果，是“还不知道”。",
-   "宁可早点听到坏消息，也不想再等。"
+   "宁可早点听到坏消息，也不想再等。",
+   "finding not knowing yet harder to bear than the bad outcome itself"
   ],
   "pretra": [
    "pre-traumatic stress",
-   "创伤前应激",
+   "预创伤应激",
    "一件可怕的事还没发生，它的画面已经反复来打扰。",
-   "出发去战场前，脑子里老是闪过那些画面。"
+   "出发去战场前，脑子里老是闪过那些画面。",
+   "images of a terrible event that has not happened yet keep intruding into your mind"
   ],
   "delaygr": [
    "delay of gratification",
    "延迟满足",
    "为了晚一点、更好的东西，忍住不要眼前的。",
-   "现在不吃这颗，等 15 分钟，拿两颗。"
+   "现在不吃这颗，等 15 分钟，拿两颗。",
+   "holding back from what is available now in order to get something better later"
   ],
   "cfc": [
    "consideration of future consequences",
    "考虑未来后果",
    "做事之前，习不习惯想一想以后会怎样。简称 CFC，用问卷量。",
-   "有人点外卖前会想到下个月的体检，有人不会。"
+   "有人点外卖前会想到下个月的体检，有人不会。",
+   "a questionnaire measure of how habitually someone thinks about later outcomes before acting"
   ],
   "stm": [
    "short-term mindsets",
    "短期心态",
    "此刻只看得见眼前的好处。一部分是人，一部分是处境推的。",
-   "喝醉了，或者被人威胁时，谁都更顾眼前。"
+   "喝醉了，或者被人威胁时，谁都更顾眼前。",
+   "seeing only immediate benefits, driven partly by the person and partly by their circumstances"
   ],
   "scarc": [
    "scarcity",
    "稀缺",
    "手头总是不够用的感觉。缺钱算，缺时间也算。",
-   "截稿前三天，你就在稀缺里。"
+   "截稿前三天，你就在稀缺里。",
+   "the feeling of never having enough of something, whether it is money or time"
   ],
   "posdev": [
    "positive deviants",
    "正向偏离者",
    "条件差，结果却好的人。",
-   "小时候家里穷，长大后过得比多数人好。"
+   "小时候家里穷，长大后过得比多数人好。",
+   "people who do well even though they started from poor conditions"
   ],
   "upmob": [
    "upward economic mobility",
    "向上流动",
    "日子比原来好，或者比父母那一代好。",
-   "父母一辈子租房，孩子买了房。"
+   "父母一辈子租房，孩子买了房。",
+   "becoming better off than you were before, or better off than your parents"
   ],
   "ostdet": [
    "ostensive detachment",
    "当众撇清",
    "摆出“这话不是我说的”的样子，让人觉得话里没有私心。",
-   "“是签上写的，不是我说的。”"
+   "“是签上写的，不是我说的。”",
+   "openly signalling that the words are not your own, so listeners assume you have no hidden motive"
   ],
   "harsh": [
    "harshness / unpredictability",
-   "艰难 / 多变",
-   "艰难是日子苦、危险多。多变是今天这样，明天那样，说不准。",
-   "一直穷是艰难。今天有、明天没有，是多变。"
+   "严酷 / 不可预测",
+   "严酷是日子苦、危险多。不可预测是今天这样，明天那样，说不准。",
+   "一直穷是严酷。今天有、明天没有，是不可预测。",
+   "harshness means hardship and frequent danger; unpredictability means conditions that shift in ways you cannot foresee"
   ],
   "selfc": [
    "self-concordance",
    "自我一致性",
    "目标合不合乎自己：是你自己在乎的，还是为了别人的眼光、为了不内疚。",
-   "“我想写”和“不写会被看不起”，是两种目标。"
+   "“我想写”和“不写会被看不起”，是两种目标。",
+   "whether a goal reflects what you care about, rather than others' opinions or avoiding guilt"
   ],
   "cft": [
    "collective future thinking",
    "集体未来思考",
    "替一群人想他们的以后，或者一群人一起想以后。",
-   "“十年后，我们这条街会变成什么样？”"
+   "“十年后，我们这条街会变成什么样？”",
+   "thinking about a group's future, either on its behalf or together as a group"
   ],
   "futlit": [
    "futures literacy",
    "未来素养",
    "看见自己脑子里默认的那个未来，还能换一个来想。",
-   "一说 2050 年就想到机器人，先问问自己：为什么是它？"
+   "一说 2050 年就想到机器人，先问问自己：为什么是它？",
+   "noticing the future you assume by default and being able to imagine a different one"
   ],
   "specdes": [
    "speculative design",
    "思辨设计",
    "做一件现在还不存在的东西出来，不是为了卖，是为了让人讨论：要不要这样的以后。",
-   "给一种还没发明的手环，写一份使用说明。"
+   "给一种还没发明的手环，写一份使用说明。",
+   "making things that do not exist yet, not to sell them but to debate whether we want them"
   ],
   "presb": [
    "present bias",
    "偏向当下",
    "眼前的好处，分量被看得过重。",
-   "明天的事能拖，眼前的外卖不能等。"
+   "明天的事能拖，眼前的外卖不能等。",
+   "giving too much weight to benefits you can get right now"
   ],
   "prosoc": [
    "prosocial",
    "亲社会的",
    "帮别人的，对别人好的。",
-   "给陌生人让座，捐款，搭把手。"
+   "给陌生人让座，捐款，搭把手。",
+   "describes actions that help other people or are good for them"
   ],
   "polsup": [
    "policy support",
    "对政策的支持",
    "问你赞不赞成一项政策。点头就算，不用动手。",
-   "“你支持提高碳税吗？”"
+   "“你支持提高碳税吗？”",
+   "whether you say you agree with a policy, without having to do anything about it"
   ],
   "calib": [
    "calibration",
    "校准",
    "说几成，中几成。说七成把握的那些事，真的有七成发生了，就叫校准得好。",
-   "天气预报说“七成会下雨”的日子里，十天真有七天下雨。"
+   "天气预报说“七成会下雨”的日子里，十天真有七天下雨。",
+   "events you give a certain probability actually happen about that often"
   ],
   "baserate": [
    "base rate",
    "基础比率",
    "同一类事情里，通常有多大比例会发生。先看它，再看这一次有什么不同。",
-   "一百个写论文的人里，有几个按时交了？这个比例就是 base rate。"
+   "一百个写论文的人里，有几个按时交了？这个比例就是 base rate。",
+   "how often something usually happens among similar cases, checked before looking at what differs this time"
   ],
   "superfc": [
    "superforecaster",
    "超级预测者",
    "在长期的预测比赛里，一直排在最前面 2% 的那些人。",
-   ""
+   "",
+   "people who consistently rank in the top two percent in long-running forecasting tournaments"
   ],
   "premort": [
    "premortem",
    "事前验尸",
    "开工之前，先假装它已经失败了，再倒推：是怎么失败的？",
-   "“现在是半年后，这个研究黄了。写下黄掉的五个原因。”"
+   "“现在是半年后，这个研究黄了。写下黄掉的五个原因。”",
+   "before starting, imagine the project has already failed and work backwards to explain why"
   ],
   "brier": [
    "Brier score",
    "Brier 分数",
    "你说的把握，和真的结果，差得有多远。越低越准。",
-   "说七成会成，真的成了：0.3 乘 0.3，得 0.09。"
+   "说七成会成，真的成了：0.3 乘 0.3，得 0.09。",
+   "a measure of how far your stated confidence was from what happened; lower is more accurate"
   ],
   "noisy": [
    "noisy",
    "有噪声的",
    "这里指故意教坏的：建议忽高忽低，靠不住。",
-   ""
+   "",
+   "here, deliberately made bad, so that the advice swings up and down and cannot be trusted"
   ],
   "effbeh": [
    "effortful behavior",
    "费力的行为",
    "真要花时间、花力气才做得成的事。",
-   "一页一页找数字，换一棵真的树。"
+   "一页一页找数字，换一棵真的树。",
+   "actions that only get done if you really spend time and energy on them"
   ],
   "bps": [
-   "best possible self",
+   "best possible self (BPS)",
    "最好的自己",
-   "写下将来一切都顺利时，自己的样子。常缩写成 BPS。",
-   ""
+   "写下将来一切都顺利时，自己的样子。",
+   "",
+   "writing about what you would be like if everything in your future went well"
   ],
   "ctrl": [
    "control condition",
    "对照组",
    "除了你想查的那一样，别的都尽量一样的那一组。",
-   "想查“未来”有没有用，就请另一组人，一样细地想昨天。"
+   "想查“未来”有没有用，就请另一组人，一样细地想昨天。",
+   "the comparison group, kept as similar as possible except for the one thing being tested"
   ],
   "demand": [
    "demand characteristics",
    "要求特征",
    "做实验的人不小心露出了自己想要什么，参加的人就可能顺着答。",
-   "刚聊完“未来的你”，马上问“你们有多近”。"
+   "刚聊完“未来的你”，马上问“你们有多近”。",
+   "cues that reveal what the researcher hopes to find, which participants may then go along with"
   ],
   "goodsubj": [
    "good-subject effect",
    "好被试效应",
    "参加的人猜到了研究者的想法，有意或无意地配合它。",
-   ""
+   "",
+   "participants guess what the researcher expects and go along with it, knowingly or not"
   ],
   "followup": [
    "follow-up",
    "跟踪测量",
    "做完以后，隔几周、几个月，再用同一把尺量一次。",
-   ""
+   "",
+   "measuring again with the same instrument weeks or months after the study activity ends"
   ],
   "ert": [
    "episodic recent thinking",
    "回想最近的事",
    "一样具体、一样细，只是想的是最近发生过的事。是 EFT 最常用的对照。缩写 ERT。",
-   ""
+   "",
+   "thinking about a recent event in equal detail, the most common comparison for future thinking exercises"
   ],
   "twochair": [
    "two-chair technique",
    "双椅法",
    "坐在一把椅子上说自己的话，再坐到对面那把，替对方说话。原本是心理治疗里的办法。",
-   ""
+   "",
+   "speaking as yourself in one chair, then moving to the other chair to speak for the other person"
   ],
   "selfg": [
    "self-guided",
    "自己带自己做",
    "照着步骤一个人就能做完，不需要治疗师在旁边。",
-   ""
+   "",
+   "something you can complete alone by following the steps, with no therapist beside you"
   ],
   "bodyswap": [
    "body swapping",
    "换身体",
    "在 VR 里，一会儿在这个人的身体里，一会儿在另一个人的身体里。",
-   "先当现在的你，再当大十岁的你。"
+   "先当现在的你，再当大十岁的你。",
+   "moving back and forth in virtual reality between being in one person's body and another's"
   ],
   "embody": [
    "embody",
    "进到某个身体里",
    "低头看到的手是他的，镜子里的脸也是他的。",
-   ""
+   "",
+   "to inhabit a virtual body, so the hands you see and the face in the mirror are theirs"
   ],
   "slowt": [
    "slow technology",
    "慢技术",
    "故意做得慢，好让人等一等、回头想想。",
-   "一个月才吐几张旧照片的盒子。"
+   "一个月才吐几张旧照片的盒子。",
+   "technology made slow on purpose, so that people pause, wait and reflect"
   ],
   "pinf": [
    "personal informatics",
    "个人信息学",
    "收集自己的数据，再用它来了解自己。",
-   "手环、记账、心情记录。"
+   "手环、记账、心情记录。",
+   "collecting data about yourself and then using it to understand yourself better"
   ],
   "cocre": [
    "co-creation",
    "一起造",
    "人和系统一起写出来，最后由人说了算。",
-   ""
+   "",
+   "a person and a system write something together, and the person has the final say"
   ],
   "barrier": [
    "barriers",
    "障碍",
    "让人走不到下一步的东西。",
-   "数据散在五个地方，凑不到一起。"
+   "数据散在五个地方，凑不到一起。",
+   "things that stop people from getting to the next step"
   ],
   "implicit": [
    "implicit",
    "没有明说的",
    "藏在字里行间，作者自己也未必发现。",
-   ""
+   "",
+   "not stated openly but present between the lines, possibly unnoticed even by the author"
   ],
   "techdet": [
    "techno-deterministic",
    "技术说了算的",
    "默认技术会怎么走，人就得怎么跟。",
-   ""
+   "",
+   "assuming that technology follows its own path and people simply have to go along"
   ],
   "selfrep": [
    "self-report",
    "自我报告",
    "他自己说的：打分，填问卷，回答你的问题。",
-   "“你有多清楚？”从 1 到 7。"
+   "“你有多清楚？”从 1 到 7。",
+   "information that people give about themselves through ratings, questionnaires or answers to your questions"
   ],
   "alpha": [
    "reliability (α)",
    "信度",
    "几道题是不是在量同一样东西。α 越靠近 1，它们越是一伙的。",
-   "两道题各说各的，α 就低。"
+   "两道题各说各的，α 就低。",
+   "whether several questions measure the same thing; values closer to one mean they agree more"
   ],
   "testret": [
    "test–retest",
    "重测",
    "同一个人隔一阵再量一次，看差多少。",
-   "什么都没变，数字也不该变太多。"
+   "什么都没变，数字也不该变太多。",
+   "measuring the same person again after a while to see how much the score differs"
   ],
   "validated": [
    "validated",
    "验证过",
    "有证据说明这把尺量到的，真是它说的那样东西。",
-   ""
+   "",
+   "there is evidence that the instrument really measures what it claims to measure"
   ],
   "likert": [
    "Likert scale",
    "打分题",
    "从“完全不同意”到“完全同意”，选一格。",
-   ""
+   "",
+   "a question answered by picking one point between strongly disagree and strongly agree"
   ],
   "manikin": [
    "Self-Assessment Manikin",
    "小人图",
    "不用字，用一排表情不同的小人，让人指出现在的感觉。",
-   ""
+   "",
+   "a picture scale where people point to the little figure that matches how they feel now"
   ],
   "indic": [
    "indicators",
    "苗头",
    "能提前看见的小信号，说明事情正往哪边走。",
-   ""
+   "",
+   "small early signs that show which way things are heading"
   ],
   "backcast": [
    "backcasting",
    "倒着推",
    "先站到以后的某个样子里，再往回找它是怎么走到的。",
-   ""
+   "",
+   "start from a particular future situation and work backwards to find how it could be reached"
   ],
   "discr": [
    "discounting rates",
    "折扣率",
    "东西晚一点来，在心里掉价掉得有多快。",
-   ""
+   "",
+   "how fast something loses value in your mind when it arrives later"
   ],
   "futmem": [
    "future memory",
    "未来的记忆",
    "系统替你编出来的一段经历，好让那个“未来的你”说话前后一致。",
-   "它不是你的，也没有发生过。"
+   "它不是你的，也没有发生过。",
+   "a life story the system invents so that your simulated future self can speak consistently"
   ],
   "account": [
    "accountability",
    "问责感",
    "觉得自己做没做，过两天会有人来问。",
-   "像约好了一起跑步，不去不好意思。"
+   "像约好了一起跑步，不去不好意思。",
+   "the feeling that someone will soon ask whether you did what you said"
   ],
   "syco": [
    "sycophancy",
    "附和",
    "顺着你说：不管你说什么，它都说你对。",
-   ""
+   "",
+   "agreeing with you and telling you that you are right, whatever you say"
   ],
   "definitive": [
    "definitive",
    "说一不二的",
    "不留余地，好像已经定了。",
-   ""
+   "",
+   "leaving no room for doubt, as if the matter were already settled"
   ],
   "lowpoint": [
    "low point",
    "低谷",
    "人生里最难的那一段。",
-   ""
+   "",
+   "the most difficult period in a person's whole life"
   ],
   "coldst": [
    "cold-start problem",
    "冷启动",
    "刚开始用，它对你还一无所知。",
-   ""
+   "",
+   "when you first start using a system, it knows nothing about you yet"
   ],
   "disamb": [
    "disambiguation",
    "弄清是哪一个",
    "一个动作有好几种解释，要问清是哪一种。",
-   "打开招聘网站，也许想换工作，也许替朋友看看。"
+   "打开招聘网站，也许想换工作，也许替朋友看看。",
+   "working out which of several possible meanings an action has, often by asking"
   ],
   "perform": [
    "performative",
    "说了就会变",
    "预测一说出口，就改变了它要预测的事。",
-   "有人说这家店要关门，大家不再来，它就真关了。"
+   "有人说这家店要关门，大家不再来，它就真关了。",
+   "saying a prediction out loud changes the very thing it is trying to predict"
   ],
   "funhouse": [
    "funhouse mirrors",
    "哈哈镜",
    "游乐场里，把人照得变了形的镜子。",
-   ""
+   "",
+   "the curved mirrors at amusement parks that distort how people look"
   ],
   "faceten": [
    "face",
    "面子",
    "这里说的是：你希望别人怎么看你。",
-   ""
+   "",
+   "here, the way you want other people to see you"
   ],
   "divin": [
    "divination",
    "占卜",
    "算命、抽签、看牌，都算。",
-   ""
+   "",
+   "trying to learn about the unknown through fortune telling, drawing lots or reading cards"
   ],
   "ablate": [
    "ablate",
    "拆掉一块再比",
    "把系统里的一个部分关掉，看效果还在不在。",
-   ""
+   "",
+   "switch off one part of a system to see whether the effect is still there"
   ],
   "scaffold": [
    "scaffold",
    "搭脚手架",
    "先扶着人做，再一点点放手，最后让他自己会做。教育学里的词。",
-   "教骑车，先扶着后座，再悄悄松手。"
+   "教骑车，先扶着后座，再悄悄松手。",
+   "support someone at first, then remove help bit by bit until they can do it alone"
   ],
   "mediator": [
    "mediator",
    "中间那一环",
    "甲先改变它，它再改变乙。",
-   "聊天让人觉得有人会来问，这种感觉再让人多动一动。"
+   "聊天让人觉得有人会来问，这种感觉再让人多动一动。",
+   "the middle link: one thing changes it, and it then changes another"
   ],
   "perse": [
    "per se",
    "就它本身来说",
    "只看这一样东西，把一起来的别的都去掉。",
-   "“VR per se”，只看戴眼镜这件事，不算旁边那位研究者。"
+   "“VR per se”，只看戴眼镜这件事，不算旁边那位研究者。",
+   "looking only at this one thing, with everything that usually comes along with it removed"
   ],
   "hypgen": [
    "hypothesis-generating",
    "只能拿来提想法",
    "这个结果够你想出下一个问题，还不够当证据。",
-   "“也许是有人陪着才有用。”那就下一项研究去试。"
+   "“也许是有人陪着才有用。”那就下一项研究去试。",
+   "a result good enough to suggest the next question, but not strong enough to count as evidence"
   ],
   "nullf": [
    "null findings",
    "没有发现差别",
    "量了，算了，两边没有拉开。",
-   "它和“证明了一样”是两回事。"
+   "它和“证明了一样”是两回事。",
+   "the study measured and analysed, but the two sides did not come out clearly different"
   ],
   "distal": [
    "distal",
    "离得远的",
    "从干预到它，中间隔着好几步。",
-   "“更清楚”离得近，“期末成绩”离得远。"
+   "“更清楚”离得近，“期末成绩”离得远。",
+   "far from the intervention, with several steps lying in between"
   ],
   "prereg": [
    "preregistration",
    "事先登记",
    "先写下要问什么、怎么算，存好，再去收数据。",
-   "像赌球以前，先把比分写在纸上。"
+   "像赌球以前，先把比分写在纸上。",
+   "writing down your questions and analysis plan and saving them before collecting any data"
   ],
   "sesoi": [
    "smallest effect size of interest",
-   "最小也要这么大",
+   "最小感兴趣效应",
    "差别小过这个数，你就觉得不值得做了。",
-   "“每周少拖半天以下，我就不做这个功能。”"
+   "“每周少拖半天以下，我就不做这个功能。”",
+   "the smallest difference you would still consider worth acting on"
   ],
   "equiv": [
    "equivalence test",
-   "打平检验",
+   "等效性检验",
    "专门用来问：差别是不是小到可以不管？",
-   ""
+   "",
+   "a test that specifically asks whether a difference is small enough to ignore"
   ],
   "ces": [
    "constructive episodic simulation",
    "建构性情景模拟",
    "一种说法：我们想象未来时，是把记忆里的零件拆出来，重新拼成一个新场景。",
-   "比如把老同学、教室和伞，拼成一个没发生过的春天。"
+   "比如把老同学、教室和伞，拼成一个没发生过的春天。",
+   "the idea that we imagine the future by taking pieces of memories apart and recombining them into a new scene"
   ],
   "recombine": [
    "recombine",
    "重新组合",
    "把原来不在一起的东西，换个搭配再放到一起。",
-   ""
+   "",
+   "to put things that were not together before into a new combination"
   ],
   "episode": [
    "episode",
    "情景，一次具体的经历",
    "有时间、有地点的一件事，不是一般的常识。",
-   "上周二在厨房打翻咖啡，是一次 episode；咖啡是苦的，不是。"
+   "上周二在厨房打翻咖啡，是一次情景；咖啡是苦的，不是。",
+   "one particular event with its own time and place, not general knowledge"
   ],
   "coherence": [
    "spatial coherence",
    "空间上的连贯",
    "各样东西待在同一个地方，彼此的位置说得通。",
-   "海在前面，树在左边，人躺在中间。"
+   "海在前面，树在左边，人躺在中间。",
+   "the things in a scene share one place, and their positions fit together"
   ],
   "internal": [
    "internal details",
    "内部细节",
    "属于这一次、这个地方的具体信息：谁，在哪，做了什么，看到什么。",
-   "“窗帘拉了一半。”"
+   "“窗帘拉了一半。”",
+   "information that belongs to this one event: who, where, what happened, what was seen"
   ],
   "external": [
    "external details",
    "外部细节",
    "不属于这一次的内容：常识、评价、道理，或者别的事。",
-   "“答辩一般要四十分钟。”"
+   "“答辩一般要四十分钟。”",
+   "content that does not belong to this one event: general facts, judgments, or other events"
   ],
   "esi": [
    "episodic specificity induction",
    "细节访谈",
    "用几分钟带人回忆一段短片里的具体细节，看它会不会让后面的回忆和想象也变细。",
-   ""
+   "",
+   "a few minutes of guided recall of a short film in detail, to see whether later recall and imagining become more detailed"
   ],
   "mtl": [
    "medial temporal lobe",
    "内侧颞叶",
    "大脑里和记忆关系很近的一块，海马体就在这里。",
-   ""
+   "",
+   "a region of the brain closely tied to memory; the hippocampus lies here"
   ]
  },
  "where": {
@@ -3709,7 +3831,7 @@ window.FT = {
     [
      "ch09-R4",
      "Berntsen & Rubin，2015",
-     "派往阿富汗士兵的创伤前应激反应"
+     "派往阿富汗士兵的预创伤应激反应"
     ],
     [
      "ch09-R5",
@@ -9034,7 +9156,7 @@ window.FT = {
    "u": "https://doi.org/10.1177/2167702614551766",
    "d": "10.1177/2167702614551766",
    "b": "full",
-   "z": "派往阿富汗士兵的创伤前应激反应",
+   "z": "派往阿富汗士兵的预创伤应激反应",
    "s": "ch09-R4"
   },
   "ax-2601-11530": {
@@ -11992,7 +12114,7 @@ window.FT = {
   [
    "ch00-03",
    "闭上眼，10 秒。",
-   187
+   186
   ],
   [
    "ch00-04",
@@ -12142,7 +12264,7 @@ window.FT = {
   [
    "ch01-19",
    "读一段原文",
-   184
+   183
   ],
   [
    "ch01-20",
@@ -12237,7 +12359,7 @@ window.FT = {
   [
    "ch02-04",
    "闭上眼，10 秒。",
-   82
+   81
   ],
   [
    "ch02-05",
@@ -12247,7 +12369,7 @@ window.FT = {
   [
    "ch02-06",
    "大脑把过去拆成零件，再拼成没发生过的未来。",
-   114
+   113
   ],
   [
    "ch02-07",
@@ -12292,7 +12414,7 @@ window.FT = {
   [
    "ch02-15",
    "你来当评分员",
-   109
+   108
   ],
   [
    "ch02-16",
@@ -12442,7 +12564,7 @@ window.FT = {
   [
    "ch03-04",
    "三张卡里，住着三个还不存在的自己。",
-   98
+   97
   ],
   [
    "ch03-05",
@@ -12457,7 +12579,7 @@ window.FT = {
   [
    "ch03-07",
    "未来不是一条线，是一把扇子。",
-   109
+   108
   ],
   [
    "ch03-08",
@@ -12472,7 +12594,7 @@ window.FT = {
   [
    "ch03-10",
    "原文：换一个词的实验",
-   146
+   145
   ],
   [
    "ch03-11",
@@ -12627,7 +12749,7 @@ window.FT = {
   [
    "ch04-05",
    "原文：36 个人里 34 个翻转",
-   115
+   114
   ],
   [
    "ch04-06",
@@ -12637,7 +12759,7 @@ window.FT = {
   [
    "ch04-07",
    "拆开看：为什么会反悔",
-   112
+   111
   ],
   [
    "ch04-08",
@@ -12657,7 +12779,7 @@ window.FT = {
   [
    "ch04-11",
    "“离得越远，人想得越抽象。”",
-   103
+   102
   ],
   [
    "ch04-12",
@@ -12742,7 +12864,7 @@ window.FT = {
   [
    "ch04-20",
    "拿去设计：三条规则",
-   214
+   215
   ],
   [
    "ch04-21",
@@ -12812,7 +12934,7 @@ window.FT = {
   [
    "ch05-10",
    "原文：都把今天当成了终点",
-   168
+   167
   ],
   [
    "ch05-11",
@@ -13167,7 +13289,7 @@ window.FT = {
   [
    "ch07-10",
    "拿你的那件事，走一遍",
-   105
+   107
   ],
   [
    "ch07-11",
@@ -13187,12 +13309,12 @@ window.FT = {
   [
    "ch07-14",
    "WOOP&nbsp;这套办法，平均有多大用？",
-   87
+   86
   ],
   [
    "ch07-15",
    "24 个结果，摆在同一把尺上",
-   140
+   142
   ],
   [
    "ch07-16",
@@ -13202,7 +13324,7 @@ window.FT = {
   [
    "ch07-17",
    "答案：有人陪着问，效果大一些",
-   142
+   144
   ],
   [
    "ch07-18",
@@ -13212,7 +13334,7 @@ window.FT = {
   [
    "ch07-19",
    "能信多少？",
-   116
+   117
   ],
   [
    "ch07-20",
@@ -13232,7 +13354,7 @@ window.FT = {
   [
    "ch07-R1",
    "Wang 等，2021",
-   179
+   180
   ],
   [
    "ch07-R2",
@@ -13362,7 +13484,7 @@ window.FT = {
   [
    "ch08-12",
    "都在说“要做”，其实有四种",
-   191
+   190
   ],
   [
    "ch08-13",
@@ -13537,7 +13659,7 @@ window.FT = {
   [
    "ch09-10",
    "有的人，靠往坏处想来准备。",
-   87
+   86
   ],
   [
    "ch09-11",
@@ -13652,7 +13774,7 @@ window.FT = {
   [
    "ch09-24",
    "一个漂亮的办法：把时态改一改",
-   130
+   129
   ],
   [
    "ch09-25",
@@ -13887,7 +14009,7 @@ window.FT = {
   [
    "ch11-08",
    "“我们”的未来，怎么想出来？",
-   187
+   186
   ],
   [
    "ch11-09",
@@ -14052,7 +14174,7 @@ window.FT = {
   [
    "ch12-06",
    "高手猜未来，分四步",
-   140
+   139
   ],
   [
    "ch12-07",
@@ -14227,7 +14349,7 @@ window.FT = {
   [
    "ch13-07",
    "更愿意等，不等于真的做了",
-   154
+   157
   ],
   [
    "ch13-08",
@@ -14247,7 +14369,7 @@ window.FT = {
   [
    "ch13-11",
    "四种做法，动的是不同的站",
-   124
+   126
   ],
   [
    "ch13-12",
@@ -14257,7 +14379,7 @@ window.FT = {
   [
    "ch13-13",
    "想得远就行，还是要想准那一天？",
-   88
+   89
   ],
   [
    "ch13-14",
@@ -14277,7 +14399,7 @@ window.FT = {
   [
    "ch13-17",
    "另一篇说，对不准也行。为什么？",
-   116
+   117
   ],
   [
    "ch13-18",
@@ -14292,7 +14414,7 @@ window.FT = {
   [
    "ch13-20",
    "猜得到，不等于效果是假的",
-   107
+   108
   ],
   [
    "ch13-21",
@@ -14302,12 +14424,12 @@ window.FT = {
   [
    "ch13-22",
    "你想证明&nbsp;AI&nbsp;有用。对照组做什么？",
-   174
+   176
   ],
   [
    "ch13-23",
    "拿去设计：三条规则",
-   164
+   167
   ],
   [
    "ch13-24",
@@ -14317,7 +14439,7 @@ window.FT = {
   [
    "ch13-25",
    "还是那两个圆，现在呢？",
-   88
+   90
   ],
   [
    "ch13-R1",
@@ -14337,12 +14459,12 @@ window.FT = {
   [
    "ch13-R4",
    "Brown & Stein，2022",
-   153
+   154
   ],
   [
    "ch13-R5",
    "O’Donnell 等，2018",
-   147
+   149
   ],
   [
    "ch13-R6",
@@ -14352,7 +14474,7 @@ window.FT = {
   [
    "ch13-R7",
    "Rösch 等，2022",
-   65
+   66
   ],
   [
    "ch13-R8",
@@ -14367,7 +14489,7 @@ window.FT = {
   [
    "ch13-26",
    "能信多少？",
-   130
+   131
   ],
   [
    "ch13-27",
@@ -14412,7 +14534,7 @@ window.FT = {
   [
    "ch14-07",
    "答案：只有一个",
-   161
+   162
   ],
   [
    "ch14-08",
@@ -14447,7 +14569,7 @@ window.FT = {
   [
    "ch14-14",
    "坐到十年后的那把椅子上，管用吗？",
-   148
+   150
   ],
   [
    "ch14-15",
@@ -14457,17 +14579,17 @@ window.FT = {
   [
    "ch14-16",
    "四样里，VR&nbsp;赢了真椅子几样？",
-   60
+   61
   ],
   [
    "ch14-17",
    "答案：一样也没赢",
-   117
+   119
   ],
   [
    "ch14-18",
    "一组四样都显著，一组只有两样。能说&nbsp;VR&nbsp;更好吗？",
-   115
+   116
   ],
   [
    "ch14-19",
@@ -14827,7 +14949,7 @@ window.FT = {
   [
    "ch16-20",
    "它总说你对，你还更想要它",
-   156
+   157
   ],
   [
    "ch16-21",
@@ -15007,12 +15129,12 @@ window.FT = {
   [
    "ch17-10",
    "作者自己，先拆了自己的台",
-   198
+   199
   ],
   [
    "ch17-11",
    "半年以后，“喜欢”留得最稳",
-   96
+   97
   ],
   [
    "ch17-12",
@@ -15027,7 +15149,7 @@ window.FT = {
   [
    "ch17-14",
    "十四个空位",
-   127
+   128
   ],
   [
    "ch17-15",
@@ -15037,7 +15159,7 @@ window.FT = {
   [
    "ch17-16",
    "先写一份假摘要",
-   152
+   153
   ],
   [
    "ch17-17",
@@ -15077,7 +15199,7 @@ window.FT = {
   [
    "ch17-R1",
    "van Gelder 等，2026",
-   159
+   161
   ],
   [
    "ch17-R2",
@@ -15087,7 +15209,7 @@ window.FT = {
   [
    "ch17-R3",
    "Sanchez 等，2025",
-   159
+   160
   ],
   [
    "ch17-R4",
@@ -15127,7 +15249,7 @@ window.FT = {
   [
    "ch17-24",
    "能信多少？",
-   67
+   68
   ],
   [
    "ch17-25",

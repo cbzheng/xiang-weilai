@@ -43,7 +43,7 @@
     const b = e.target.closest('[data-sheet],[data-term],[data-step],[data-nextact],[data-goto],[data-say3]'); if (!b) return;
     if ('say3' in b.dataset) { const d = document.createElement('div'); d.className = 'stack'; d.style.gap = '18px'; open('说说读的感觉', [...node('<h2>哪里停下了，哪里划过去了，哪里想多看一点？</h2><p>前两个，这一页替你记着。第三个，粘贴以后补一句就行。</p>').childNodes, d]); talk(d); }
     else if (b.dataset.sheet) zoomOpen(b.dataset.sheet);
-    else if (b.dataset.term) { e.stopPropagation(); const [en, zh, d, x] = FT.terms[b.dataset.term]; open('术语', node(`<h2><span lang="en">${en}</span></h2><p><b>${zh}</b></p><p>${d}</p>${x ? `<p class="p2">${x}</p>` : ''}${page.hidden ? '' : `<p>去看：${Object.entries(FT.where[b.dataset.term]).map(([c, s]) => `<a href="#${s}">第&nbsp;${+c.slice(2)}&nbsp;章</a>`).join('、')}</p>`}`).childNodes); }
+    else if (b.dataset.term) { e.stopPropagation(); const [en, zh, d, x, e2] = FT.terms[b.dataset.term]; open('术语', node(`<h2>${zh}</h2><p>${d}</p>${x ? `<p class="p2">${x}</p>` : ''}<div class="enb" lang="en"><ul><li><b>${en}</b><small lang="zh-CN">${zh}</small><span>${e2}</span></li></ul></div>${page.hidden ? '' : `<p>去看：${Object.entries(FT.where[b.dataset.term]).map(([c, s]) => `<a href="#${s}">第&nbsp;${+c.slice(2)}&nbsp;章</a>`).join('、')}</p>`}`).childNodes); }
     else if ('step' in b.dataset) { const n = list.indexOf(b.closest('.screen')); goTo(list[Math.min(list.length - 1, n + 1)]); }
     else if ('nextact' in b.dataset) { const i = acts.findIndex(a => a.el === b.closest('.act')); if (acts[i + 1]) goTo(acts[i + 1].list[0]); }
     else if (b.dataset.goto) { shut(); goTo(document.getElementById(b.dataset.goto)); }
@@ -158,7 +158,7 @@
     },
     terms() {
       const T = FT.terms, by = {}; Object.entries(FT.where).forEach(([k, w]) => { (by[Object.keys(w)[0]] ||= []).push(k); });
-      page.innerHTML = `<div class="page"><h1 class="h">术语表</h1><p class="p">原文里画虚线的 ${Object.keys(FT.where).length} 个词，按第一次出现的章排。点一个，看它是什么意思，在书里哪几处。</p>${Object.keys(by).sort().map(c => `<div class="part"><h3>第&nbsp;${+c.slice(2)}&nbsp;章</h3><div class="list">${by[c].map(k => `<button class="li lk-m" data-term="${k}"><span><b lang="en">${T[k][0]}</b><small>${T[k][1]}</small></span></button>`).join('')}</div></div>`).join('')}<a class="more" href="#find">找别的词</a></div>`;
+      page.innerHTML = `<div class="page"><h1 class="h">术语表</h1><p class="p">画虚线的 ${Object.keys(FT.where).length} 个词，按第一次出现的章排。点一个，看它是什么意思，在书里哪几处。</p>${Object.keys(by).sort().map(c => `<div class="part"><h3>第&nbsp;${+c.slice(2)}&nbsp;章</h3><div class="list">${by[c].map(k => `<button class="li lk-m" data-term="${k}"><span><b lang="en">${T[k][0]}</b><small>${T[k][1]}</small></span></button>`).join('')}</div></div>`).join('')}<a class="more" href="#find">找别的词</a></div>`;
     },
     find() {
       page.innerHTML = `<div class="page"><h1 class="h">找一找</h1><label class="lk-f">${ic('sr')}<input type="search" id="lk-q" placeholder="一个词，一个人名，一个数" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="在全书里找"></label><div class="chips" id="lk-w">${['校准', 'WOOP', '联结感', '坏事尺', '棉花糖', 'Tempo', 'Hershfield'].map(t => `<button class="chip">${t}</button>`).join('')}</div><div id="lk-o" class="stack" aria-live="polite"></div></div>`;
