@@ -1,7 +1,7 @@
-/* 想未来 · 读本样式。颜色只从变量里取；.night 一段永远是深色。 */
+/* 想未来 · 读本样式。颜色只从变量里取。前面是各种零件，最后一段“教材排版”管整本书的样子。 */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f5f5f7, #000000); --surface: light-dark(#ffffff, #1c1c1e); --surface-2: light-dark(#ffffff, #2c2c2e);
+  --bg: light-dark(#ffffff, #0b0b0c); --surface: light-dark(#f5f5f7, #1c1c1e); --surface-2: light-dark(#ffffff, #2c2c2e);
   --ink: light-dark(#1d1d1f, #f5f5f7); --ink-2: light-dark(#66666b, #a1a1a6); --line: light-dark(#d2d2d7, #38383a); --fill: light-dark(#e8e8ed, #2c2c2e);
   --accent: light-dark(#0071e3, #2997ff); --on-accent: light-dark(#ffffff, #000000); --link: light-dark(#0066cc, #2997ff); --data: light-dark(#0071e3, #2997ff);
   --you: light-dark(#d9480f, #e8742c); --you-ink: light-dark(#c2410c, #e8742c); --can: light-dark(#008f7a, #17a896); --can-ink: light-dark(#00705f, #17a896); --risk: light-dark(#9c36a0, #b85cc4); --ref: #8e8e93;
@@ -134,7 +134,7 @@ body.at-home .hdr { background: none; -webkit-backdrop-filter: none; backdrop-fi
 .fw { display: grid; gap: 0; background: var(--surface); border-radius: 20px; padding: 4px 18px } .fw div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5 } .fw div:first-child { border-top: 0 } .fw dt { color: var(--ink-2); font-size: 15px; padding-top: 1px }
 
 /* 从底部滑出 */
-dialog.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 680px; max-height: 88svh; border-radius: 26px 26px 0 0; background: var(--surface); color: var(--ink); overflow: hidden; transform: translateY(100%); transition: transform .35s var(--ease), overlay .35s allow-discrete, display .35s allow-discrete } dialog.sheet[open] { transform: none } @starting-style { dialog.sheet[open] { transform: translateY(100%) } } dialog.sheet::backdrop { background: rgb(0 0 0 / .42) } .sheet .gr { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 10px 4px 22px; background: var(--surface) } .sheet .gr::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--line) } .sheet .gr h3 { font-size: 15px; font-weight: 600; color: var(--ink-2) } .sheet .x { width: 44px; height: 44px; display: grid; place-items: center } .sheet .x i { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center } .sheet .x svg { width: 14px; height: 14px; stroke: var(--ink-2); stroke-width: 2.6; fill: none; stroke-linecap: round } .sheet .bd { overflow-y: auto; overscroll-behavior: contain; max-height: calc(88svh - 58px); padding: 2px 22px 40px; display: grid; gap: 16px } .sheet .bd > h2 { font-size: 24px; line-height: 1.34; font-weight: 700 } .sheet .bd p { font-size: 17px; line-height: 1.72 } .sheet figure img { border-radius: 14px; background: #fff } @media (min-width: 760px) { dialog.sheet { margin: auto; border-radius: 26px } }
+dialog.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 680px; max-height: 88svh; border-radius: 18px 18px 0 0; background: light-dark(#ffffff, #1c1c1e); color: var(--ink); overflow: hidden; transform: translateY(100%); transition: transform .35s var(--ease), overlay .35s allow-discrete, display .35s allow-discrete } dialog.sheet[open] { transform: none } @starting-style { dialog.sheet[open] { transform: translateY(100%) } } dialog.sheet::backdrop { background: rgb(0 0 0 / .42) } .sheet .gr { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 10px 4px 22px; background: light-dark(#ffffff, #1c1c1e) } .sheet .gr::before { content: ""; position: absolute; top: 7px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--line) } .sheet .gr h3 { font-size: 15px; font-weight: 600; color: var(--ink-2) } .sheet .x { width: 44px; height: 44px; display: grid; place-items: center } .sheet .x i { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center } .sheet .x svg { width: 14px; height: 14px; stroke: var(--ink-2); stroke-width: 2.6; fill: none; stroke-linecap: round } .sheet .bd { overflow-y: auto; overscroll-behavior: contain; max-height: calc(88svh - 58px); padding: 2px 22px 40px; display: grid; gap: 16px } .sheet .bd > h2 { font-size: 24px; line-height: 1.34; font-weight: 700 } .sheet .bd p { font-size: 17px; line-height: 1.72 } .sheet figure img { border-radius: 14px; background: #fff } @media (min-width: 760px) { dialog.sheet { margin: auto; border-radius: 26px } }
 
 /* 闭眼 */
 .eyes { position: fixed; inset: 0; z-index: 60; background: #000; color: #f5f5f7; color-scheme: dark; display: grid; place-items: center; align-content: center; gap: 40px; text-align: center; padding: 24px; transition: background .9s linear, color .9s linear } .eyes svg { width: min(68vw, 300px); transform: rotate(-90deg) } .eyes .r0 { stroke: #2c2c2e } .eyes circle { fill: none; stroke-width: 5; stroke: #f5f5f7; stroke-linecap: round } .eyes p { font-size: 22px; line-height: 1.6; max-width: 17em } .eyes button { min-height: 48px; padding: 0 24px; font-size: 17px; color: #a1a1a6 } .eyes.lit { background: #fff; color: #1d1d1f } .eyes.lit svg, .eyes.lit button { opacity: 0 }
@@ -147,7 +147,7 @@ dialog.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-widt
 
 @media (min-width: 700px) { .stage, .beach, .sw { width: 100%; max-width: 430px; margin-inline: auto } .bench, .take { width: 100%; max-width: 480px; margin-inline: auto } .cab { width: 100%; max-width: 500px; margin-inline: auto } .bench .cab { max-width: none } .vivid { width: 100%; max-width: 520px; margin-inline: auto } .jm { max-width: 460px; margin-inline: auto } .pick img { max-height: 124px } .cover .art { max-width: 500px; justify-self: center } .photo:has(> img[src*=cover]) { max-width: 440px; width: 100%; margin-inline: auto } .face { width: 170px } .far { max-width: 520px; margin-inline: auto } .ios { width: 100%; max-width: 480px; margin-inline: auto } }
 @media (min-aspect-ratio: 1/1) and (min-width: 700px) { .hero { align-items: start } .hero .in { max-width: 880px; padding-top: max(84px, 13svh); text-align: center; justify-items: center } .hero .in .btn { justify-self: center } }
-@media (min-width: 960px) { .screen { padding-block: 64px } .screen.night { min-height: min(92svh, 860px) } .btn { width: auto; min-width: 220px; justify-self: start; align-self: flex-start } .hero .btn, .cover .btn { justify-self: start } .gate .btn, .done .btn { justify-self: center; align-self: center } .actend .btn { width: 100% } .pair { grid-template-columns: auto auto; justify-content: start } .car .sc { grid-auto-columns: 330px } .car .h.s { font-size: 22px; line-height: 1.4 } .btn.line:not([data-step], [data-ok]) { min-width: 0; padding-inline: 0; justify-content: flex-start } }
+@media (min-width: 700px) { .btn { width: auto; min-width: 220px; justify-self: start; align-self: flex-start } .hero .btn, .cover .btn { justify-self: start } .gate .btn, .done .btn { justify-self: center; align-self: center } .actend .btn { width: 100% } .pair { grid-template-columns: auto auto; justify-content: start } .car .sc { grid-auto-columns: 330px } .car .h.s { font-size: 22px; line-height: 1.4 } .btn.line:not([data-step], [data-ok]) { min-width: 0; padding-inline: 0; justify-content: flex-start } }
 @media (max-width: 374px) { .cal { padding-inline: 5px } .ios { padding-inline: 2px } .ios .lab { padding-inline: 14px } .pick { font-size: 14px } .fc b { font-size: 13px } .d { height: 44px } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; scroll-behavior: auto !important } }
 @media print { .hdr, .next, .actend { display: none } .screen { min-height: 0; break-inside: avoid } }
@@ -331,3 +331,79 @@ svg.ch .mv17 { transform: translateX(var(--a)); transition: transform .7s var(--
 [data-idea-q] { margin-bottom: 8px }
 /* 目录 */
 .toc { gap: 22px } .toc .li { min-height: 54px } .toc .li.now { background: color-mix(in srgb, var(--accent) 12%, transparent) } .toc .li.now .tt { font-weight: 600 } .toc .li.sub { min-height: 46px; padding-left: 38px; font-size: 16px; color: var(--ink); border-top-color: transparent } .toc .li.sub.on, .toc .li.sub.on .st { color: var(--link); font-weight: 600 } .sheet .toc .list { background: light-dark(#f5f5f7, #2c2c2e) } .toc .trio + .trio { margin-top: 2px }
+
+/* ===== 教材排版：一节接一节往下读 ===== */
+:root { --col: 648px; --gut: 24px }
+@media (max-width: 480px) { :root { --gut: 20px } }
+body { font-size: 17px }
+.act + .act { padding-top: 0 }
+.screen { min-height: 0; justify-content: flex-start; gap: 18px; max-width: calc(var(--col) + 2 * var(--gut)); padding: 38px var(--gut) 44px }
+.screen.night { max-width: calc(var(--col) + 2 * var(--gut)); min-height: 0; padding-inline: var(--gut); color-scheme: inherit; background: none }
+.screen:not(.full) + .screen::before { content: ""; position: absolute; top: 0; left: var(--gut); right: var(--gut); height: 1px; background: var(--line) }
+.sn { display: flex; align-items: baseline; gap: 1em; font-size: 14px; line-height: 1.4; color: var(--ink-2); margin-bottom: -10px } .sn b { font-weight: 600; color: var(--ink) } .sn + .kick { display: none }
+.h { font-size: clamp(23px, 3.4vw, 26px); line-height: 1.38 } .h.s { font-size: clamp(19px, 2.8vw, 21px); line-height: 1.45 } .h.xl { font-size: clamp(31px, 4.8vw, 37px); line-height: 1.25; letter-spacing: 0 }
+.p { font-size: clamp(17px, 2.42vw, 18px); line-height: 1.76 } .big { font-size: clamp(38px, 6vw, 48px); letter-spacing: -.02em }
+.kick { margin-bottom: -10px }
+
+/* 章的开头：章号、章名、导语，右边一张小图，下面接着就是正文 */
+.cover { width: 100%; min-height: 0; grid-template-rows: none; max-width: calc(var(--col) + 2 * var(--gut)); padding: 44px var(--gut) 12px; gap: 24px } .cover .art { max-width: 320px; margin-inline: auto }
+.cn { font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--ink-2); margin-bottom: -6px }
+.cover:has(+ .deep) .btn[data-step] { display: none }
+.screen.full { gap: 0 } .screen.full > .deep { width: 100%; max-width: calc(var(--col) + 2 * var(--gut)); margin: 0 auto; padding: 8px var(--gut) 44px }
+@media (min-width: 700px) { .cover { grid-template-columns: 1fr 232px; align-items: center; gap: 32px } .cover .art { order: 2; max-width: 232px; justify-self: end } }
+#chapter .hero { min-height: 0; padding: 0; display: block; background: none } #chapter .hero > picture img { inset: 0 0 auto; height: min(58svh, 520px) } #chapter .hero > .in { min-height: min(58svh, 520px); align-content: end; max-width: calc(var(--col) + 2 * var(--gut)); padding: 0 var(--gut) 32px; text-align: left; justify-items: start; gap: 12px } #chapter .hero > .in .btn { width: auto; min-width: 132px; min-height: 44px } #chapter .hero > .in .sm { color: #d6d6db }
+#chapter .hero > .deep { color-scheme: light dark; background: var(--bg); color: var(--ink); padding-top: 34px } :root[data-theme=light] #chapter .hero > .deep { color-scheme: light } :root[data-theme=dark] #chapter .hero > .deep { color-scheme: dark }
+
+/* 一部分结束，去下一部分 */
+.actend { max-width: calc(var(--col) + 2 * var(--gut)); padding: 0 var(--gut) } .actend .btn.ghost { justify-content: flex-start; width: 100%; min-height: 56px; padding: 12px 0; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; color: var(--link); font-size: 16px; text-align: left } .actend .btn.ghost::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); margin-left: 4px } .actend .btn.ghost:active { transform: none; opacity: .6 }
+
+/* 图和零件：够看清就行，不抢正文的地方 */
+.fig, svg.ch, .so { max-width: 440px } .fig { margin-inline: auto } svg.ch { margin-inline: auto } .so-q { min-height: 0; padding: 20px 20px; font-size: clamp(19px, 2.7vw, 21px); border-radius: 14px }
+.card, .take, .original, .photo, .vivid, .bench, .stage, .beach, .done, .gate, .fw, .list, .duo figure, .cal, .ios { border-radius: 14px } .opt { border-radius: 12px; min-height: 50px; padding: 12px 16px } .btn { min-height: 46px; font-size: 16px }
+@media (min-width: 700px) { .btn { min-width: 180px } .car .h.s { font-size: 18px } .bench .btn, .qz-n .btn { min-width: 112px } }
+.original { box-shadow: none; font-size: clamp(17px, 2.5vw, 18.5px); padding: 16px 20px 12px }
+
+/* 深读：正文 */
+.deep { font-size: clamp(16.5px, 2.36vw, 17.5px); line-height: 1.84; overflow-wrap: anywhere } .deep > * + * { margin-top: .8em } .deep > p, .deep li { text-wrap: wrap }
+.deep h3 { font-size: 1.14em; line-height: 1.5; font-weight: 600; margin-top: 1.75em } .deep h4 { font-size: 1em; line-height: 1.6; font-weight: 600; margin-top: 1.4em } .deep > :first-child { margin-top: .5em } .deep h3 + *, .deep h4 + * { margin-top: .45em }
+.deep ul, .deep ol { display: grid; gap: .45em; padding-left: 1.35em } .deep ul { list-style: disc } .deep ol { list-style: decimal } .deep li::marker { color: var(--ink-2); font-size: .9em }
+.ct { color: var(--ink-2); font-size: .94em; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere } .ct:hover { text-decoration-color: currentColor } .sm .ct { font-size: 1em; color: var(--link); text-decoration: none }
+/* 英文原文：衬线体；中文小一号跟在下面；出处和授权一行 */
+.xq { margin-block: 1.15em; padding: 16px 20px 13px; border-radius: 10px; background: var(--paper); color: var(--paper-ink) } .deep > .xq { margin-top: 1.15em } .xq > [lang=en] { font: 400 clamp(17px, 2.42vw, 18px)/1.64 var(--serif); hyphens: auto; -webkit-hyphens: auto } .xq .tr { margin-top: .6em; font-size: .9em; line-height: 1.75; color: var(--paper-ink-2) } .xq .fr { display: flex; justify-content: space-between; gap: 16px; margin-top: .75em; font-size: 13px; line-height: 1.5; color: var(--paper-ink-2) } .xq .fr .ct { font-size: 1em; color: inherit; text-decoration-color: var(--paper-line) } .xq .fr span { white-space: nowrap }
+/* 表格：三线表，太宽就横着滑 */
+.deep .tbl { margin-inline: 0; padding-inline: 0; margin-block: 1.2em; line-height: 1.6 } .deep .tbl table { font-size: 15px; line-height: 1.6; border-block: 1.5px solid var(--ink) } .deep .tbl th, .deep .tbl td { padding: 9px 14px 9px 0; border-top: 1px solid var(--line); min-width: 5.5em } .deep .tbl th:last-child, .deep .tbl td:last-child { padding-right: 0 } .deep .tbl thead th { border-top: 0; border-bottom: 1px solid var(--ink); font-size: 14px; font-weight: 600; color: var(--ink); vertical-align: bottom } .deep .tbl tbody tr:first-child > * { border-top: 0 } .deep .many table { font-size: 14px; line-height: 1.55 } .deep .many th, .deep .many td { padding-right: 10px; min-width: 4.4em } .deep .many thead th { font-size: 13px } .deep .wide table { min-width: 760px } .deep .tbl, .deep .tbl .ct { overflow-wrap: break-word }
+/* 我的推断：淡底色，小标签 */
+.mine { padding: 12px 18px 13px; border-radius: 10px; background: var(--surface); font-size: .97em } .mine b { display: block; font-size: 14px; line-height: 1.6; font-weight: 600; color: var(--ink-2) } .deep > .mine { margin-block: 1.15em }
+/* 论文总结 */
+.paper .h.s { font: 600 clamp(20px, 3vw, 23px)/1.36 var(--serif); text-wrap: pretty } .zt { font-size: 18px; line-height: 1.6; font-weight: 600; margin-top: -8px } .paper > .sm { margin-top: -8px } .paper > .deep { margin-top: -4px }
+/* 往下读、回到刚才：小一点，竖着拿的时候不压住正文 */
+.next { right: max(5px, env(safe-area-inset-right)); width: 44px; height: 44px } .next svg { width: 21px; height: 21px }
+.back { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 19; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 17px 0 11px; border-radius: 22px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600; box-shadow: 0 2px 12px rgb(0 0 0 / .18) } .back svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+/* 题录卡 */
+.sheet h2[lang=en] { font-family: var(--serif); word-break: normal; line-height: 1.38 } .rc { display: grid; grid-auto-flow: column; justify-content: start; gap: 10px; margin-top: 6px } .rc .btn { width: auto; min-width: 128px } .gone { color: var(--risk); font-weight: 600 }
+/* 目录面板：每章可以展开 */
+.toc .row { display: grid; grid-template-columns: 1fr 52px; align-items: stretch; border-top: 1px solid var(--line) } .toc .row:first-child { border-top: 0 } .toc .row > .li { border-top: 0 } .toc .tw { display: grid; place-items: center; color: var(--ink-2) } .toc .tw svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s } .toc .tw[aria-expanded=true] svg { transform: rotate(180deg) } .toc .row + div { padding-bottom: 8px } .toc .row:has(.now) { background: color-mix(in srgb, var(--accent) 12%, transparent) } .toc .li.now { background: none }
+.toc .li.sub { grid-template-columns: 24px 1fr auto; min-height: 42px; padding-block: 8px; border-top: 0 } .toc .li.pp { padding-left: 88px; font-size: 15px; line-height: 1.4; grid-template-columns: 0 1fr auto; gap: 0; min-height: 40px } .toc .li.pp small { display: block; font-size: 13.5px; line-height: 1.5; color: var(--ink-2) } .toc .li.pp.at { color: var(--link) } .toc .part h3 { margin-top: 4px }
+/* 横着拿的时候，左边常驻这一章的目录 */
+.side { display: none }
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .in-ch .side { display: block; position: fixed; z-index: 18; left: 0; top: var(--bar); bottom: 0; width: 272px; padding: 22px 12px 40px 20px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; scrollbar-width: none } .side::-webkit-scrollbar { display: none }
+  .in-ch #chapter { margin-left: 272px } .in-ch .hdr .row { max-width: none; padding-inline: 12px } .in-ch .segs { max-width: none }
+  .in-ch .back { left: 290px } .in-ch .next { right: 22px }
+}
+.sd-c { font-size: 13px; color: var(--ink-2) } .sd-t { font-size: 16px; line-height: 1.45; font-weight: 600; margin-top: 2px } .sd-g { margin-top: 18px } .sd-g > p { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 2px; padding-inline: 8px } .side { --in: 8px } .sd-c, .sd-t { padding-inline: 8px }
+.sd-g button { display: grid; grid-template-columns: 45px 1fr; width: 100%; padding: 6px 8px; border-radius: 8px; text-align: left; color: var(--ink) } .sd-g button b { font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums } .sd-g button small { display: block; font-size: 13px; line-height: 1.45; color: var(--ink-2) } .sd-g [aria-current] { background: var(--surface); font-weight: 600 } .sd-g [aria-current] small { font-weight: 400 } .sd-all { margin: 22px 0 0 8px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--link) }
+/* 带走卡那一屏：图小一点；深读放在“下一章”前面 */
+.take { max-width: 520px } .take .pic img { max-height: 200px; width: 100%; object-fit: contain } .screen:has(> .take) > .deep { order: 1 } .screen:has(> .take) > .deep ~ *, .screen:has(> .take) > .take ~ :not(.deep) { order: 2 }
+.btn.line { min-width: 0; padding-inline: 0; justify-content: flex-start } .screen > .btn.line, .screen .stack > .btn.line { min-width: 0 } .sn + :is(img, figure, svg, div, .photo, .take) { margin-top: 10px } .src-n { font-size: 14px; color: var(--ink-2) }
+.deep > .src-n { margin-top: -.6em; text-align: left }
+/* 插图：看得清就行 */
+@media (min-width: 700px) {
+  .photo { width: 100%; max-width: 380px; margin-inline: auto } .photo:has(> img[src*=cover]) { max-width: 380px } .vivid, .stage, .beach, .sw { max-width: 400px } .bench { max-width: 440px } .cab { max-width: 420px } .bench .cab { max-width: none } .picks { max-width: 520px } .ev { height: 104px } .car .sc { grid-auto-columns: 320px } .face { width: 140px } .far, .ios { max-width: 440px } .jm { max-width: 420px } .duo { max-width: 520px } .fan { max-width: 420px }
+  .pair { grid-template-columns: auto auto; justify-content: start } .pair > .btn { min-width: 132px } .gate { padding: 20px } .gate .btn { width: auto; min-width: 180px } .actend .btn { width: 100% }
+}
+/* 一段接一段，不用再空一行 */
+.screen > .p + .p { margin-top: -4px } .deep .nb { white-space: nowrap }
+/* 先猜再看：没猜之前，答案后面的正文也先收着 */
+.screen:has(.gate) > .deep { display: none }
+.li.live .st { color: var(--ink-2); font-weight: 400; font-size: 14px } .toc .li.now .st { color: var(--link); font-weight: 600 }

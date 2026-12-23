@@ -6,21 +6,26 @@
   const LIVE = FT.live, pad = 64, glide = () => calm.matches ? 'auto' : 'smooth';
   const node = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
   let cur = null, list = [], acts = [], at = 0;
+  /* 节号按读的顺序排 */
+  const NO = {}; { const n = {}; FT.screens.forEach(([id]) => { if (/-\d\d$/.test(id)) NO[id] = `${+id.slice(2, 4)}.${n[id.slice(0, 4)] = (n[id.slice(0, 4)] || 0) + 1}`; }); }
 
   /* 一屏一屏走 */
   const top = el => el.getBoundingClientRect().top + scrollY;
-  const goTo = (el, how = glide()) => { const y = Math.max(0, top(el) - (el === list[0] ? 60 : pad - 12)); scrollTo({ top: y, behavior: Math.abs(y - scrollY) > innerHeight * 2.5 ? 'auto' : how }); }; // 太远就直接到，不一路滑过去
+  const goTo = (el, how = glide()) => { const y = Math.max(0, top(el) - (el === list[0] ? 60 : pad - 12)); scrollTo({ top: y, behavior: Math.abs(y - scrollY) > innerHeight * 1.6 ? 'auto' : how }); }; // 太远就直接到，不一路滑过去
   const here = () => { const y = innerHeight * .42; let n = 0; list.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) n = i; }); return n; };
-  const step = d => { const n = here(), r = list[n].getBoundingClientRect(); if (d > 0 && r.bottom > innerHeight + 90) return scrollBy({ top: Math.min(r.bottom - innerHeight + 24, innerHeight * .72), behavior: glide() }); const t = list[Math.max(0, Math.min(list.length - 1, n + d))]; if (t) goTo(t); };
+  const left = s => s.getBoundingClientRect().bottom - parseFloat(getComputedStyle(s).paddingBottom) > innerHeight; // 这一节还有没露出来的字
+  const step = d => { const n = here(), r = list[n].getBoundingClientRect(); if (d > 0 && n === list.length - 1 && !left(list[n])) return; if (d > 0 && left(list[n])) return scrollBy({ top: Math.min(r.bottom - innerHeight + 24, innerHeight * .72), behavior: glide() }); const t = list[Math.max(0, Math.min(list.length - 1, n + d))]; if (t) goTo(t); };
   const mark = () => {
-    if (!cur || chap.hidden) return; const n = here(), s = list[n], fresh = n !== at; at = n;
-    acts.forEach(a => { const i = a.list.indexOf(s), before = list.indexOf(a.list[0]) > n; a.b.style.transform = `scaleX(${before ? 0 : i < 0 ? 1 : (i + 1) / a.list.length})`; });
+    if (!cur || chap.hidden) return; const n = here(), s = list[n], fresh = n !== at, q = s.getBoundingClientRect(), part = Math.max(.04, Math.min(1, (innerHeight - q.top) / (q.height + 40))); at = n;
+    acts.forEach(a => { const i = a.list.indexOf(s), before = list.indexOf(a.list[0]) > n; a.b.style.transform = `scaleX(${before ? 0 : i < 0 ? 1 : (i + part) / a.list.length})`; }); side.mark?.(s.id);
     const r = next.getBoundingClientRect(), hit = [...$$('.btn:not(.line)', s), ...$$('.actend .btn', s.parentElement)].some(b => { const q = b.getBoundingClientRect(); return q.width && q.right > r.left && q.bottom > r.top - 6 && q.top < r.bottom + 6; });
-    next.toggleAttribute('data-off', n === list.length - 1 || hit);
+    next.toggleAttribute('data-off', (n === list.length - 1 && !left(s)) || hit);
     if (!fresh) return; S.quiet('pos', { ...S.get('pos', {}), [cur]: s.id }); S.quiet('last', cur); try { history.replaceState(null, '', '#' + s.id); } catch { /* 有的窗口不让改地址 */ }
     if (n === list.length - 1 && !S.get('done', {})[cur]) S.set('done', { ...S.get('done', {}), [cur]: D.iso(D.day0()) });
   };
-  let tick = 0, idle = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; mark(); }); clearTimeout(idle); idle = setTimeout(mark, 160); }, { passive: true }); addEventListener('resize', () => mark());
+  /* 一节可能有好几屏长：记住停在这一节的哪一行，下次接着读就回到那里 */
+  const spot = () => { if (cur && !chap.hidden && list[at]) S.quiet('spot', { ...S.get('spot', {}), [cur]: [list[at].id, +((scrollY - top(list[at])) / list[at].offsetHeight).toFixed(4)] }); };
+  let tick = 0, idle = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; mark(); }); clearTimeout(idle); idle = setTimeout(() => { mark(); spot(); }, 160); }, { passive: true }); addEventListener('resize', () => mark());
   next.addEventListener('click', () => step(1));
   addEventListener('keydown', e => { if (!cur || chap.hidden || sheet.open || e.altKey || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
 
@@ -43,24 +48,53 @@
     else if ('nextact' in b.dataset) { const i = acts.findIndex(a => a.el === b.closest('.act')); if (acts[i + 1]) goTo(acts[i + 1].list[0]); }
     else if (b.dataset.goto) { shut(); goTo(document.getElementById(b.dataset.goto)); }
   });
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="http"]'); if (!a || navigator.onLine !== false) return; e.preventDefault(); open('没有网络', node('<h2>这个链接要联网才能打开</h2><p>先往下读，有网以后再回来点它。读本里的正文、图和原文段落，现在都能看。</p>').childNodes); }, true);
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="http"]'); if (!a || a.matches('.ct[data-ref]') || navigator.onLine !== false) return; e.preventDefault(); open('没有网络', node('<h2>这个链接要联网才能打开</h2><p>先往下读，有网以后再回来点它。读本里的正文、图和原文段落，现在都能看。</p>').childNodes); }, true);
+  /* 点正文里的引用：先弹出题录，断网也能看；要去原文，再点一下 */
+  const LEVEL = { full: '写这本书时读了全文。', part: '写这本书时读了摘要，和网上能读到的部分正文。', abs: '写这本书时只读到摘要。', rec: '写这本书时只有题录，没读到摘要。' }, FIXED = { retraction: '撤稿说明', correction: '更正', erratum: '更正', corrigendum: '更正', expression_of_concern: '编辑部的关注声明' };
+  const refCard = k => {
+    const r = FT.refs[k], c = r.c || [], gone = r.r || c.some(x => x[0] === 'retraction');
+    open('题录', node(`<h2 lang="en">${esc(r.t)}</h2>${r.z ? `<p><b>${esc(r.z)}</b></p>` : ''}<p>${esc(r.a)}，${r.y}${r.v ? `，<span lang="en">${esc(r.v)}</span>` : ''}。</p>${gone ? '<p class="gone">这篇论文已经撤稿，里面的结果不能当证据用。</p>' : ''}${c.length ? `<p>${gone ? '说明' : '后来发过更正，引用时要连它一起看'}：${c.map(([t, d]) => `<a href="https://doi.org/${esc(d)}" target="_blank" rel="noopener">${FIXED[t] || '更正'}</a>`).join('、')}。</p>` : ''}<p class="sm">${LEVEL[r.b]}${r.d ? ` <span lang="en">${/^arXiv/.test(r.d) ? '' : 'DOI '}${esc(r.d)}</span>` : ''}</p><div class="rc">${r.s && list[at]?.id !== r.s ? `<a class="btn" href="#${r.s}">读完整总结</a>` : ''}<a class="btn ghost" href="${esc(r.u)}" target="_blank" rel="noopener">打开原文</a></div>${navigator.onLine === false ? '<p class="sm">现在没有网络，原文要等有网时再打开。</p>' : ''}`).childNodes);
+  };
+  document.addEventListener('click', e => { const a = e.target.closest?.('a.ct[data-ref]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !FT.refs[a.dataset.ref]) return; e.preventDefault(); refCard(a.dataset.ref); });
+  /* 顺着正文里的链接跳走以后，左下角留一个“回到 4.5 节”，回到跳走时看着的那一行 */
+  const backB = $('#back'), tag = id => NO[id] ? `${NO[id]} 节` : /-R\d+$/.test(id) ? `论文 ${+id.slice(6)}` : '刚才那里'; let from = null;
+  const leave = to => { const id = cur && !chap.hidden && list[at]?.id; if (!id || !/^#ch\d\d-/.test(to) || to === '#' + id) return; from = { id, y: scrollY - top(list[at]) }; };
+  const showBack = on => { backB.hidden = !on; if (on) backB.lastElementChild.textContent = `回到 ${tag(from.id)}`; };
+  backB.addEventListener('click', async () => { const f = from; from = null; showBack(0); try { history.pushState(null, '', '#' + f.id); } catch { /* 不让改地址也行 */ } await route('#' + f.id); const el = document.getElementById(f.id); if (el) scrollTo({ top: top(el) + f.y, behavior: 'auto' }); });
   /* 页内链接由脚本来翻页：浏览器自己跳的话，会先滚一下，mark() 就把地址改回正在读的那一屏。有的阅读 App 还会把点链接当成打开别的网页 */
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); try { if (location.hash !== to) history.pushState(null, '', to); } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); from = null; if (a.matches('.li.live')) again = true; if (a.closest('#chapter, #sheet-b') && !a.closest('.toc')) leave(to); try { if (location.hash !== to) { if (cur && !chap.hidden) history.replaceState({ y: scrollY }, ''); history.pushState(null, '', to); } } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-term]')) { e.preventDefault(); e.target.click(); } });
-  /* 目录：全书十八章，正在读的那一章展开到小节。首页、各章、查东西的几页都能打开 */
+  /* 目录：全书十八章，每一章都能展开到小节和论文总结。正在读的那一章先展开。首页、各章、查东西的几页都能打开 */
+  const kids = (id, n) => {
+    const t = FT.toc[id], mine = n >= 0, go = x => mine ? `<button class="li sub`  + `%C%" data-goto="${x}">` : `<a class="li sub%C%" href="#${x}">`, end = mine ? '</button>' : '</a>';
+    return node(t.a.map(([title, first, len], k) => {
+      const a = mine && acts[k], i = a ? list.indexOf(a.list[0]) : -1, z = i + len - 1, on = a && n >= i && n <= z, pp = /-R\d+$/.test(first);
+      return go(first).replace('%C%', on ? ' on' : '') + `<span class="no">${a && n > z ? ic('ck') : ''}</span><span>${title}</span><span class="st">${on ? '在这里' : pp ? len + ' 篇' : len + ' 节'}</span>${end}` + (pp ? t.p.map(([x, who, zh]) => go(x).replace('%C%', ` pp${mine && list[n]?.id === x ? ' at' : ''}`) + `<span class="no"></span><span>${esc(who)}${zh ? `<small>${esc(zh)}</small>` : ''}</span><span class="st"></span>${end}`).join('') : '');
+    }).join(''));
+  };
   const contents = () => {
     paintHome(); const inCh = cur && !chap.hidden, n = inCh ? here() : -1, box = document.createElement('div'); box.className = 'toc stack'; let now = null;
     $$('.part', home).forEach(x => box.append(x.cloneNode(true)));
-    if (inCh) { now = $(`.li[data-ch="${cur}"]`, box); now.classList.add('now'); $('.st', now).textContent = '在读'; now.after(node(acts.map(a => { const i = list.indexOf(a.list[0]), z = i + a.list.length - 1, on = n >= i && n <= z; return `<button class="li sub${on ? ' on' : ''}" data-goto="${a.list[0].id}"><span class="no">${n > z ? ic('ck') : ''}</span><span>${a.title}</span><span class="st">${on ? '在这里' : a.list.length + ' 屏'}</span></button>`; }).join(''))); }
+    $$('.li.live', box).forEach(x => {
+      const id = x.dataset.ch, w = document.createElement('div'), b = node(`<button class="tw" aria-expanded="false" aria-label="展开第 ${+id.slice(2)} 章">${ic('cd2')}</button>`).firstChild, k = document.createElement('div'); w.className = 'row'; k.hidden = true; x.replaceWith(w); w.append(x, b); w.after(k);
+      const turn = on => { if (on && !k.firstChild) k.append(kids(id, id === cur ? n : -1)); k.hidden = !on; b.setAttribute('aria-expanded', on); }; b.onclick = () => turn(k.hidden);
+      if (inCh && id === cur) { now = x; x.classList.add('now'); $('.st', x).textContent = '在读'; turn(true); }
+    });
     box.append(node('<div class="part"><h3>随时能查的</h3></div>')); $$('.trio', home).forEach(x => box.lastElementChild.append(x.cloneNode(true)));
     open('目录', [box]); sb.scrollTop = now ? Math.max(0, now.getBoundingClientRect().top - sb.getBoundingClientRect().top - 70) : 0;
   };
   document.addEventListener('click', e => { if (e.target.closest?.('#toc,[data-toc]')) contents(); });
 
+  /* 横着拿 iPad 时，左边常驻这一章的目录。放不下的时候由样式藏起来 */
+  const side = $('#side'); side.mark = id => { const was = $('[aria-current]', side), b = $(`[data-goto="${id}"]`, side); if (!b || was === b) return; was?.removeAttribute('aria-current'); b.setAttribute('aria-current', 'true'); if (side.offsetParent === null && getComputedStyle(side).display === 'none') return; const r = b.getBoundingClientRect(), q = side.getBoundingClientRect(); if (r.top < q.top + 60 || r.bottom > q.bottom - 40) side.scrollTop += r.top - q.top - q.height / 3; };
+  const paintSide = () => {
+    const title = id => { const t = (FT.screens.find(x => x[0] === id) || [])[1] || ''; return esc(t.replace(/&nbsp;|\u00a0/g, ' ').replace(/^(原文|答案)：/, '').replace(/。$/, '')).replace(/&amp;(\w+;)/g, '&$1'); }, zh = Object.fromEntries(FT.toc[cur].p.map(x => [x[0], x])), a = $('article', chap);
+    side.replaceChildren(node(`<p class="sd-c">第&nbsp;${+cur.slice(2)}&nbsp;章</p><p class="sd-t">${esc(a.dataset.name)}</p>${[{ title: '开头', list: list.filter(e => !acts.some(x => x.list.includes(e))) }, ...acts].filter(x => x.list.length).map(x => `<div class="sd-g"><p>${x.title}</p>${x.list.map(e => zh[e.id] ? `<button data-goto="${e.id}"><b>${+e.id.slice(6)}</b><span>${esc(zh[e.id][1])}${zh[e.id][2] ? `<small>${esc(zh[e.id][2])}</small>` : ''}</span></button>` : `<button data-goto="${e.id}"><b>${NO[e.id]}</b><span>${$('[data-gated]', e) ? '答案' : title(e.id)}</span></button>`).join('')}</div>`).join('')}<button class="sd-all" data-toc>全书目录</button>`)); side.scrollTop = 0;
+  };
   /* 打开一章 */
   const mount = id => {
     cur = id; const a = $('article', chap); list = $$('.screen', a); acts = $$('.act', a).map(el => ({ el, title: el.dataset.title, list: $$('.screen', el) }));
-    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); at = -1; init(a);
+    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); at = -1; init(a); paintSide();
   };
   const load = async id => {
     if (cur === id) return true; if (only === id) { mount(id); return true; } cur = null; chap.replaceChildren(node('<div class="load" role="status"><p class="p2">正在打开…</p></div>'));
@@ -74,6 +108,7 @@
     const pos = S.get('pos', {}), done = S.get('done', {}), last = S.get('last'), go = $('#go'), set = (t, h) => { go.textContent = t; go.setAttribute('href', h); };
     if (!last) set('从第 0 章开始', '#ch00'); else if (!done[last]) set(`接着读第 ${+last.slice(2)} 章`, '#' + (pos[last] || last));
     else { const i = LIVE.indexOf(last), n = [...LIVE.slice(i + 1), ...LIVE.slice(0, i)].find(c => !done[c]); n ? set(`${pos[n] ? '接着读' : '去'}第 ${+n.slice(2)} 章`, '#' + (pos[n] || n)) : set('看看你的档案', '#profile'); }
+    go.onclick = () => { again = true; };
     $$('.li.live', home).forEach(a => { const id = a.dataset.ch, s = $('.st', a); s.dataset.t ??= s.textContent; s.textContent = done[id] ? '读完了' : pos[id] ? '接着读' : s.dataset.t; a.setAttribute('href', '#' + (!done[id] && pos[id] || id)); });
     const box = $('#later'), g = S.get('dateGuess'), due = g && D.gap(D.un(g), D.day0()) >= 0 && !S.get('outcome'); box.hidden = !due; if (!due) return;
     box.replaceChildren(node(`<div class="later"><h2 class="h s">你说 ${D.zhD(D.un(g))}${ev().due}。后来呢？</h2><div class="chips">${['比那天早', '就是那天', '比那天晚', '还没完成'].map(t => `<button class="chip" aria-pressed="false">${t}</button>`).join('')}</div><p class="sm">第 6 章和第 12 章会用到这一条。</p></div>`));
@@ -85,7 +120,7 @@
   setInterval(() => { if (!cur || chap.hidden || document.visibilityState !== 'visible' || Date.now() - seen > 45e3 || at < 0) return; const k = list[at].id; dwell[k] = (dwell[k] || 0) + 1; if (dwell[k] % 3 === 0) S.quiet('dwell', dwell); }, 1000);
   document.addEventListener('visibilitychange', () => S.quiet('dwell', dwell));
   const mmss = n => n < 60 ? `${n} 秒` : `${Math.floor(n / 60)} 分${n % 60 ? ` ${n % 60} 秒` : ''}`;
-  const read = () => { const pos = S.get('pos', {}), upto = LIVE.flatMap(c => { const l = FT.screens.filter(x => x[0].startsWith(c)); const far = Math.max(-1, ...l.map((x, i) => dwell[x[0]] ? i : -1)); return l.slice(0, far + 1); }).map(([id, t, w]) => ({ id, t, n: dwell[id] || 0, r: (dwell[id] || 0) / w })), name = x => `第 ${+x.id.slice(2, 4)} 章第 ${+x.id.slice(5)} 屏“${x.t.replace(/[。？]$/, '')}”`; const by = upto.filter(x => !/-01$/.test(x.id)).sort((a, b) => b.r - a.r); return { total: upto.reduce((a, x) => a + x.n, 0), far: upto.at(-1), slow: by.slice(0, 3).filter(x => x.n > 5), fast: by.length > 8 ? by.slice(-3).reverse() : [], name }; };
+  const read = () => { const pos = S.get('pos', {}), upto = LIVE.flatMap(c => { const l = FT.screens.filter(x => x[0].startsWith(c)); const far = Math.max(-1, ...l.map((x, i) => dwell[x[0]] ? i : -1)); return l.slice(0, far + 1); }).map(([id, t, w]) => ({ id, t, n: dwell[id] || 0, r: (dwell[id] || 0) / w })), name = x => /-R\d+$/.test(x.id) ? `第 ${+x.id.slice(2, 4)} 章的论文总结“${x.t}”` : `${NO[x.id]} 节“${x.t.replace(/[。？]$/, '')}”`; const by = upto.filter(x => !/-01$/.test(x.id)).sort((a, b) => b.r - a.r); return { total: upto.reduce((a, x) => a + x.n, 0), far: upto.at(-1), slow: by.slice(0, 3).filter(x => x.n > 5), fast: by.length > 8 ? by.slice(-3).reverse() : [], name }; };
   const talk = el => {
     const r = read(), rows = a => a.map(x => `<p><span>${x.t}</span><b>${mmss(x.n)}</b></p>`).join(''); if (el.dataset.lock) return;
     el.innerHTML = `${r.slow.length ? `<div class="fbk"><h3>停得最久的</h3>${rows(r.slow)}${r.fast.length ? `<hr><h3>划得最快的</h3>${rows(r.fast)}` : ''}</div>` : '<p class="p2">还没读几屏。先往下读一会儿，这里就有内容了。</p>'}${r.slow.length ? '<button class="btn" data-talk>复制，去聊天里说</button><p class="sm">这份记录只存在你这台设备上。你粘贴出来，我才看得到。</p>' : ''}`; if (!r.slow.length) return;
@@ -97,7 +132,7 @@
   const readBook = async () => BOOK ||= (document.getElementById('t-find') ? JSON.parse(document.getElementById('t-find').textContent) : await (await fetch('ch/find.json')).json()).map(([id, t, x]) => ({ id, t, x }));
   const rx = (s, f = 'i', end = '') => { const c = [...s].filter(x => !/[\s,-]/.test(x)).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s,-]*'); return new RegExp((/^[a-z]/i.test(s) ? '(^|[^a-z])' : '()') + '(' + c + ')' + end, f); }; // 空格、逗号、连字符写不写都算一样
   const cut = (x, r) => { const m = x.match(r); if (!m) return esc(x.slice(0, 46)) + (x.length > 46 ? '…' : ''); const a = m.index + m[1].length, z = a + m[2].length, l = Math.max(0, a - 18), e = Math.min(x.length, z + 34); return (l ? '…' : '') + esc(x.slice(l, a)) + `<mark>${esc(x.slice(a, z))}</mark>` + esc(x.slice(z, e)) + (e < x.length ? '…' : ''); };
-  const seek = (B, q) => { const one = rx(q), all = rx(q, 'gi'), full = /[a-z]$/i.test(q) ? rx(q, 'i', '(?![a-z])') : null, w = q.split(/\s+/).filter(Boolean).map(s => rx(s)); return B.map(b => { let s = 0, k = one; if (one.test(b.t)) s = 60; else if (one.test(b.x)) s = 30 + Math.min(5, b.x.match(all).length); else if (w.length > 1 && w.every(r => r.test(b.t) || r.test(b.x))) { s = 10; k = w.find(r => r.test(b.x)) || w[0]; } if (!s) return 0; if (s > 10 && full && (full.test(b.t) || full.test(b.x))) { s += 40; k = full.test(b.x) ? full : k; } return { ...b, s: s + (/-\d\d$/.test(b.id) ? 12 : /-refs$/.test(b.id) ? 0 : 6), k }; }).filter(Boolean).sort((a, b) => b.s - a.s); };
+  const seek = (B, q) => { const one = rx(q), all = rx(q, 'gi'), full = /[a-z]$/i.test(q) ? rx(q, 'i', '(?![a-z])') : null, w = q.split(/\s+/).filter(Boolean).map(s => rx(s)); return B.map(b => { let s = 0, k = one; if (one.test(b.t)) s = 60; else if (one.test(b.x)) s = 30 + Math.min(5, b.x.match(all).length); else if (w.length > 1 && w.every(r => r.test(b.t) || r.test(b.x))) { s = 10; k = w.find(r => r.test(b.x)) || w[0]; } if (!s) return 0; if (s > 10 && full && (full.test(b.t) || full.test(b.x))) { s += 40; k = full.test(b.x) ? full : k; } return { ...b, s: s + (/-\d\d$/.test(b.id) ? 12 : /-refs$/.test(b.id) ? 0 : /-R\d+$/.test(b.id) ? 9 : 6), k }; }).filter(Boolean).sort((a, b) => b.s - a.s); };
 
   let QZ = null, HAND = null; const readQuiz = async () => QZ ||= document.getElementById('t-quiz') ? JSON.parse(document.getElementById('t-quiz').textContent) : await (await fetch('ch/quiz.json')).json();
   addEventListener('keydown', e => { if (page.hidden || sheet.open || e.altKey || e.metaKey || e.ctrlKey) return; const n = '1234'.indexOf(e.key); if (e.key && n >= 0) $$('.qz .opt', page)[n]?.click(); });
@@ -120,7 +155,7 @@
         lastQ = q.value; const s = q.value.trim(); $('#lk-w').hidden = !!s; if (!s) { out.replaceChildren(); return; }
         let B; try { B = await readBook(); } catch { out.innerHTML = '<p class="p2">没打开。连上网再试一次。</p>'; return; } if (q.value.trim() !== s) return;
         const R = seek(B, s), k = rx(s, 'i', /[a-z]$/i.test(s) && R[0]?.s > 60 ? '(?![a-z])' : ''), T = Object.entries(FT.terms).filter(([x, t]) => FT.where[x] && (k.test(t[0]) || k.test(t[1]))).slice(0, 4);
-        out.innerHTML = `${T.length ? `<div class="list">${T.map(([x, t]) => `<button class="li lk-m" data-term="${x}"><span><b lang="en">${t[0]}</b><small>${t[1]}</small></span></button>`).join('')}</div>` : ''}${R.length ? `<p class="sm">${R.length} 处</p><div class="list">${R.slice(0, more).map(r => `<a class="li lk-r" href="#${r.id}"><b>${/-refs$/.test(r.id) ? '这一章的文献' : esc(r.t)}</b><small>第&nbsp;${+r.id.slice(2, 4)}&nbsp;章${/-\d\d$/.test(r.id) ? '' : /-refs$/.test(r.id) ? '' : '，放大页'}</small><span>${cut(r.x, r.k)}</span></a>`).join('')}</div>${R.length > more ? '<button class="btn ghost" id="lk-more">再看一些</button>' : ''}` : T.length ? '' : `<p class="p">没有找到“${esc(s)}”。换个短一点的词试试，中文英文都行。</p>`}`;
+        out.innerHTML = `${T.length ? `<div class="list">${T.map(([x, t]) => `<button class="li lk-m" data-term="${x}"><span><b lang="en">${t[0]}</b><small>${t[1]}</small></span></button>`).join('')}</div>` : ''}${R.length ? `<p class="sm">${R.length} 处</p><div class="list">${R.slice(0, more).map(r => `<a class="li lk-r" href="#${r.id}"><b>${/-refs$/.test(r.id) ? '这一章的文献' : esc(r.t)}</b><small>第&nbsp;${+r.id.slice(2, 4)}&nbsp;章${/-\d\d$/.test(r.id) ? `，${NO[r.id]}&nbsp;节` : /-refs$/.test(r.id) ? '' : /-R\d+$/.test(r.id) ? '，论文总结' : '，放大页'}</small><span>${cut(r.x, r.k)}</span></a>`).join('')}</div>${R.length > more ? '<button class="btn ghost" id="lk-more">再看一些</button>' : ''}` : T.length ? '' : `<p class="p">没有找到“${esc(s)}”。换个短一点的词试试，中文英文都行。</p>`}`;
         if ($('#lk-more')) $('#lk-more').onclick = () => { more += 40; go(); };
       };
       q.oninput = () => { clearTimeout(wait); more = 24; wait = setTimeout(go, 140); }; q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); go(); } };
@@ -195,15 +230,18 @@
   const NAME = { profile: '档案', shelf: '原文书架', framework: '设计框架', cards: '带走卡', terms: '术语表', find: '找一找', quiz: '考考我' };
 
   /* 换页 */
+  let again = true; // 刚打开，或者点了“接着读”
   async function route(to) {
     const h = ((typeof to === 'string' && to) || location.hash || '#' + (only || 'home')).slice(1), m = h.match(/^(ch\d\d)/), view = m && LIVE.includes(m[1]) ? 'ch' : PAGE[h] ? 'page' : 'home'; shut();
-    home.hidden = view !== 'home'; chap.hidden = view !== 'ch'; page.hidden = view !== 'page'; body.classList.toggle('at-home', view === 'home'); if (view !== 'ch') next.setAttribute('data-off', '');
-    if (view === 'home') { paintHome(); keepY(); return; }
+    home.hidden = view !== 'home'; chap.hidden = view !== 'ch'; page.hidden = view !== 'page'; body.classList.toggle('at-home', view === 'home'); body.classList.toggle('in-ch', view === 'ch'); if (view !== 'ch') { next.setAttribute('data-off', ''); showBack(0); }
+    if (view === 'home') { again = false; paintHome(); keepY(); return; }
     if (view === 'page') { segs.replaceChildren(); segs.dataset.of = ''; barT.textContent = NAME[h]; cur && (chap._y = 0); PAGE[h](); cur = null; scrollTo(0, 0); return; }
     if (!await load(m[1])) return; const el = document.getElementById(h), z = el?.classList.contains('zoom') ? el : null, by = z && $(`[data-sheet="${z.id}"]`, chap); const t = z ? by?.closest('.screen') : el;
-    at = -1; if (t && t !== list[0]) goTo(t, 'auto'); else scrollTo(0, 0); mark(); if (z) zoomOpen(z.id);
+    at = -1; if (t && t !== list[0]) goTo(t, 'auto'); else scrollTo(0, 0);
+    const y = history.state?.y, sp = S.get('spot', {})[cur]; if (typeof to !== 'string' && y > 0) scrollTo(0, y); else if (again && t && sp && sp[0] === t.id && sp[1] * t.offsetHeight > innerHeight * .3) scrollTo(0, top(t) + sp[1] * t.offsetHeight);
+    again = false; mark(); showBack(from && from.id !== list[at]?.id); if (z) zoomOpen(z.id);
   }
   let homeY = 0; const keepY = () => scrollTo(0, homeY); addEventListener('scroll', () => { if (!home.hidden) homeY = scrollY; }, { passive: true });
   window.App = { step, go: id => { const el = document.getElementById(id); if (el) goTo(el); }, sheet: (t, n) => open(t, n), talk };
-  addEventListener('hashchange', e => route('#' + (e.newURL.split('#')[1] || 'home'))); try { history.scrollRestoration = 'manual'; } catch { /* 没有也行 */ } S.on(() => { if (!home.hidden) paintHome(); }); init(home); route();
+  addEventListener('hashchange', e => { from = null; const h = '#' + (e.newURL.split('#')[1] || 'home'); route(h === location.hash ? undefined : h); }); try { history.scrollRestoration = 'manual'; } catch { /* 没有也行 */ } S.on(() => { if (!home.hidden) paintHome(); }); init(home); route();
 }
