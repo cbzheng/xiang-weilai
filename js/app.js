@@ -62,7 +62,7 @@
   const showBack = on => { backB.hidden = !on; if (on) backB.lastElementChild.textContent = `回到 ${tag(from.id)}`; };
   backB.addEventListener('click', async () => { const f = from; from = null; showBack(0); try { history.pushState(null, '', '#' + f.id); } catch { /* 不让改地址也行 */ } await route('#' + f.id); const el = document.getElementById(f.id); if (el) scrollTo({ top: top(el) + f.y, behavior: 'auto' }); });
   /* 页内链接由脚本来翻页：浏览器自己跳的话，会先滚一下，mark() 就把地址改回正在读的那一屏。有的阅读 App 还会把点链接当成打开别的网页 */
-  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); from = null; if (a.matches('.li.live')) again = true; if (a.closest('#chapter, #sheet-b') && !a.closest('.toc')) leave(to); try { if (location.hash !== to) { if (cur && !chap.hidden) history.replaceState({ y: scrollY }, ''); history.pushState(null, '', to); } } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); from = null; if (a.matches('.li.live')) again = true; found = a.matches('.lk-r'); if (a.closest('#chapter, #sheet-b') && !a.closest('.toc')) leave(to); try { if (location.hash !== to) { if (cur && !chap.hidden) history.replaceState({ y: scrollY }, ''); history.pushState(null, '', to); } } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-term]')) { e.preventDefault(); e.target.click(); } });
   /* 目录：全书十八章，每一章都能展开到小节和论文总结。正在读的那一章先展开。首页、各章、查东西的几页都能打开 */
   const kids = (id, n) => {
@@ -91,10 +91,22 @@
     const title = id => { const t = (FT.screens.find(x => x[0] === id) || [])[1] || ''; return esc(t.replace(/&nbsp;|\u00a0/g, ' ').replace(/^(原文|答案)：/, '').replace(/。$/, '')).replace(/&amp;(\w+;)/g, '&$1'); }, zh = Object.fromEntries(FT.toc[cur].p.map(x => [x[0], x])), a = $('article', chap);
     side.replaceChildren(node(`<p class="sd-c">第&nbsp;${+cur.slice(2)}&nbsp;章</p><p class="sd-t">${esc(a.dataset.name)}</p>${[{ title: '开头', list: list.filter(e => !acts.some(x => x.list.includes(e))) }, ...acts].filter(x => x.list.length).map(x => `<div class="sd-g"><p>${x.title}</p>${x.list.map(e => zh[e.id] ? `<button data-goto="${e.id}"><b>${+e.id.slice(6)}</b><span>${esc(zh[e.id][1])}${zh[e.id][2] ? `<small>${esc(zh[e.id][2])}</small>` : ''}</span></button>` : `<button data-goto="${e.id}"><b>${NO[e.id]}</b><span>${$('[data-gated]', e) ? '答案' : title(e.id)}</span></button>`).join('')}</div>`).join('')}<button class="sd-all" data-toc>全书目录</button>`)); side.scrollTop = 0;
   };
+  /* 就地作答的题，下面的正文常常把答案写在里面：先收着，答完、做完，或者点了“直接看”，再接上。答过一次，以后一直开着。
+     十道题连着的那一屏（第 17 章）讲的是怎么用这组题，不收。整章摊开检查的那几页、排 PDF 的时候，也不收 */
+  const DONE = { quiz: e => S.get('quiz', {})[e.dataset.id] != null, sort: e => $('.so-s', e), place22: e => $('[data-re]', e), score: e => $('[data-fb]:not([hidden])', e), promise: e => $('[data-st=end]:not([hidden])', e), ask3: e => $('[data-re]', e), tap2: e => e.dataset.st === 'done' }, ASK = Object.keys(DONE).map(k => `[data-part=${k}]`).join();
+  const free = (s, still) => { if (!s?.classList.contains('hold')) return; s.classList.remove('hold'); $('.hold-b', s).hidden = true; S.quiet('open', { ...S.get('open', {}), [s.id]: 1 }); if (!still) mark(); };
+  const hold = () => {
+    const was = S.get('open', {}); if (only || was.all || location.hostname === 'ft.local') return;
+    list.forEach(s => {
+      const d = [...s.children].find(x => x.classList.contains('deep')), q = d ? $$(ASK, s) : [], done = () => q.every(e => DONE[e.dataset.part](e)); if (!q.length || q.length > 4 || was[s.id] || done()) return;
+      const b = node(`<p class="hold-b"><span>${q.length > 1 ? '都答完' : q[0].dataset.part === 'quiz' ? '选一个' : '做完'}以后，下面接着讲。</span><button>直接看</button></p>`).firstChild; s.classList.add('hold'); d.before(b); $('button', b).onclick = () => free(s);
+      const ob = new MutationObserver(() => { if (s.classList.contains('hold') && !done()) return; ob.disconnect(); free(s); }); q.forEach(e => ob.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden', 'data-st'] }));
+    });
+  };
   /* 打开一章 */
   const mount = id => {
     cur = id; const a = $('article', chap); list = $$('.screen', a); acts = $$('.act', a).map(el => ({ el, title: el.dataset.title, list: $$('.screen', el) }));
-    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); at = -1; init(a); paintSide();
+    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); at = -1; init(a); hold(); paintSide();
   };
   const load = async id => {
     if (cur === id) return true; if (only === id) { mount(id); return true; } cur = null; chap.replaceChildren(node('<div class="load" role="status"><p class="p2">正在打开…</p></div>'));
@@ -230,13 +242,13 @@
   const NAME = { profile: '档案', shelf: '原文书架', framework: '设计框架', cards: '带走卡', terms: '术语表', find: '找一找', quiz: '考考我' };
 
   /* 换页 */
-  let again = true; // 刚打开，或者点了“接着读”
+  let again = true, found = false; // again：刚打开，或者点了“接着读”。found：从“找一找”点过来，那个词可能就在收着的正文里，要露出来
   async function route(to) {
     const h = ((typeof to === 'string' && to) || location.hash || '#' + (only || 'home')).slice(1), m = h.match(/^(ch\d\d)/), view = m && LIVE.includes(m[1]) ? 'ch' : PAGE[h] ? 'page' : 'home'; shut();
     home.hidden = view !== 'home'; chap.hidden = view !== 'ch'; page.hidden = view !== 'page'; body.classList.toggle('at-home', view === 'home'); body.classList.toggle('in-ch', view === 'ch'); if (view !== 'ch') { next.setAttribute('data-off', ''); showBack(0); }
     if (view === 'home') { again = false; paintHome(); keepY(); return; }
     if (view === 'page') { segs.replaceChildren(); segs.dataset.of = ''; barT.textContent = NAME[h]; cur && (chap._y = 0); PAGE[h](); cur = null; scrollTo(0, 0); return; }
-    if (!await load(m[1])) return; const el = document.getElementById(h), z = el?.classList.contains('zoom') ? el : null, by = z && $(`[data-sheet="${z.id}"]`, chap); const t = z ? by?.closest('.screen') : el;
+    if (!await load(m[1])) return; const el = document.getElementById(h), z = el?.classList.contains('zoom') ? el : null, by = z && $(`[data-sheet="${z.id}"]`, chap); const t = z ? by?.closest('.screen') : el; if (found) free(t, 1); found = false;
     at = -1; if (t && t !== list[0]) goTo(t, 'auto'); else scrollTo(0, 0);
     const y = history.state?.y, sp = S.get('spot', {})[cur]; if (typeof to !== 'string' && y > 0) scrollTo(0, y); else if (again && t && sp && sp[0] === t.id && sp[1] * t.offsetHeight > innerHeight * .3) scrollTo(0, top(t) + sp[1] * t.offsetHeight);
     again = false; mark(); showBack(from && from.id !== list[at]?.id); if (z) zoomOpen(z.id);

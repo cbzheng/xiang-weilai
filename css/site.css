@@ -351,14 +351,15 @@ body { font-size: 17px }
 .cover:has(+ .deep) .btn[data-step] { display: none }
 .screen.full { gap: 0 } .screen.full > .deep { width: 100%; max-width: calc(var(--col) + 2 * var(--gut)); margin: 0 auto; padding: 8px var(--gut) 44px }
 @media (min-width: 700px) { .cover { grid-template-columns: 1fr 232px; align-items: center; gap: 32px } .cover .art { order: 2; max-width: 232px; justify-self: end } }
-#chapter .hero { min-height: 0; padding: 0; display: block; background: none } #chapter .hero > picture img { inset: 0 0 auto; height: min(58svh, 520px) } #chapter .hero > .in { min-height: min(58svh, 520px); align-content: end; max-width: calc(var(--col) + 2 * var(--gut)); padding: 0 var(--gut) 32px; text-align: left; justify-items: start; gap: 12px } #chapter .hero > .in .btn { width: auto; min-width: 132px; min-height: 44px } #chapter .hero > .in .sm { color: #d6d6db }
+#chapter .hero { min-height: 0; padding: 0; display: block; background: none } #chapter .hero > picture img { inset: 0 0 auto; height: min(58svh, 520px); object-position: 50% 80% } #chapter .hero > .in { min-height: min(58svh, 520px); align-content: end; max-width: calc(var(--col) + 2 * var(--gut)); padding: 0 var(--gut) 32px; text-align: left; justify-items: start; gap: 12px } #chapter .hero > .in .btn { width: auto; min-width: 132px; min-height: 44px } #chapter .hero > .in .sm { color: #d6d6db }
 #chapter .hero > .deep { color-scheme: light dark; background: var(--bg); color: var(--ink); padding-top: 34px } :root[data-theme=light] #chapter .hero > .deep { color-scheme: light } :root[data-theme=dark] #chapter .hero > .deep { color-scheme: dark }
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) { #chapter .hero > picture img { object-position: 50% 0 } #chapter .hero > .in { align-content: start; padding-top: 40px } #chapter .hero > .in .btn { justify-self: start } } /* 横着拿：地平线在图的下半截，字放在上面的夜空里 */
 
 /* 一部分结束，去下一部分 */
 .actend { max-width: calc(var(--col) + 2 * var(--gut)); padding: 0 var(--gut) } .actend .btn.ghost { justify-content: flex-start; width: 100%; min-height: 56px; padding: 12px 0; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; color: var(--link); font-size: 16px; text-align: left } .actend .btn.ghost::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); margin-left: 4px } .actend .btn.ghost:active { transform: none; opacity: .6 }
 
 /* 图和零件：够看清就行，不抢正文的地方 */
-.fig, svg.ch, .so { max-width: 440px } .fig { margin-inline: auto } svg.ch { margin-inline: auto } .so-q { min-height: 0; padding: 20px 20px; font-size: clamp(19px, 2.7vw, 21px); border-radius: 14px }
+.fig, svg.ch, .so { max-width: 440px } .fig { margin-inline: auto } svg.ch { margin-inline: auto } .so-q { min-height: 0; padding: 20px 20px; font-size: clamp(19px, 2.7vw, 21px); border-radius: 14px } .so-b { padding-inline: 8px; text-wrap: balance }
 .card, .take, .original, .photo, .vivid, .bench, .stage, .beach, .done, .gate, .fw, .list, .duo figure, .cal, .ios { border-radius: 14px } .opt { border-radius: 12px; min-height: 50px; padding: 12px 16px } .btn { min-height: 46px; font-size: 16px }
 @media (min-width: 700px) { .btn { min-width: 180px } .car .h.s { font-size: 18px } .bench .btn, .qz-n .btn { min-width: 112px } }
 .original { box-shadow: none; font-size: clamp(17px, 2.5vw, 18.5px); padding: 16px 20px 12px }
@@ -367,7 +368,7 @@ body { font-size: 17px }
 .deep { font-size: clamp(16.5px, 2.36vw, 17.5px); line-height: 1.84; overflow-wrap: anywhere } .deep > * + * { margin-top: .8em } .deep > p, .deep li { text-wrap: wrap }
 .deep h3 { font-size: 1.14em; line-height: 1.5; font-weight: 600; margin-top: 1.75em } .deep h4 { font-size: 1em; line-height: 1.6; font-weight: 600; margin-top: 1.4em } .deep > :first-child { margin-top: .5em } .deep h3 + *, .deep h4 + * { margin-top: .45em }
 .deep ul, .deep ol { display: grid; gap: .45em; padding-left: 1.35em } .deep ul { list-style: disc } .deep ol { list-style: decimal } .deep li::marker { color: var(--ink-2); font-size: .9em }
-.ct { color: var(--ink-2); font-size: .94em; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere } .ct:hover { text-decoration-color: currentColor } .sm .ct { font-size: 1em; color: var(--link); text-decoration: none }
+a.ct { color: var(--ink-2); font-size: .94em; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere } a.ct:hover { text-decoration-color: currentColor } .sm a.ct { font-size: 1em; color: var(--link); text-decoration: none } .paper > .sm a.ct { white-space: nowrap } .deep sub, .deep sup { font-size: .74em; line-height: 0 }
 /* 英文原文：衬线体；中文小一号跟在下面；出处和授权一行 */
 .xq { margin-block: 1.15em; padding: 16px 20px 13px; border-radius: 10px; background: var(--paper); color: var(--paper-ink) } .deep > .xq { margin-top: 1.15em } .xq > [lang=en] { font: 400 clamp(17px, 2.42vw, 18px)/1.64 var(--serif); hyphens: auto; -webkit-hyphens: auto } .xq .tr { margin-top: .6em; font-size: .9em; line-height: 1.75; color: var(--paper-ink-2) } .xq .fr { display: flex; justify-content: space-between; gap: 16px; margin-top: .75em; font-size: 13px; line-height: 1.5; color: var(--paper-ink-2) } .xq .fr .ct { font-size: 1em; color: inherit; text-decoration-color: var(--paper-line) } .xq .fr span { white-space: nowrap }
 /* 表格：三线表，太宽就横着滑 */
@@ -400,10 +401,13 @@ body { font-size: 17px }
 /* 插图：看得清就行 */
 @media (min-width: 700px) {
   .photo { width: 100%; max-width: 380px; margin-inline: auto } .photo:has(> img[src*=cover]) { max-width: 380px } .vivid, .stage, .beach, .sw { max-width: 400px } .bench { max-width: 440px } .cab { max-width: 420px } .bench .cab { max-width: none } .picks { max-width: 520px } .ev { height: 104px } .car .sc { grid-auto-columns: 320px } .face { width: 140px } .far, .ios { max-width: 440px } .jm { max-width: 420px } .duo { max-width: 520px } .fan { max-width: 420px }
-  .pair { grid-template-columns: auto auto; justify-content: start } .pair > .btn { min-width: 132px } .gate { padding: 20px } .gate .btn { width: auto; min-width: 180px } .actend .btn { width: 100% }
+  .pair, .pair[data-fuse] { grid-template-columns: auto auto !important; justify-content: start } .pair > .btn { min-width: 132px } .btn.nx1 { padding-inline: 26px } .gate { padding: 20px } .gate .btn { width: auto; min-width: 180px } .actend .btn { width: 100% }
 }
 /* 一段接一段，不用再空一行 */
 .screen > .p + .p { margin-top: -4px } .deep .nb { white-space: nowrap }
-/* 先猜再看：没猜之前，答案后面的正文也先收着 */
-.screen:has(.gate) > .deep { display: none }
+/* 先猜再看：没猜之前，答案后面的正文也先收着。就地作答的题也一样，答完再接着讲 */
+.screen:has(.gate) > .deep, .screen.hold > .deep { display: none }
+.hold-b { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--ink-2) } .hold-b button { min-height: 44px; padding: 0 8px; color: var(--link); font-size: 15px }
+/* 最后一屏的“回首页”放在正文后面 */
+.screen[data-type=Feedback] > .deep { order: 1 } .screen[data-type=Feedback] > .btn.line { order: 2 }
 .li.live .st { color: var(--ink-2); font-weight: 400; font-size: 14px } .toc .li.now .st { color: var(--link); font-weight: 600 }
