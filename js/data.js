@@ -9040,7 +9040,7 @@ window.FT = {
   "ax-2601-11530": {
    "n": "Cachia 等",
    "a": "Cachia、Zhao、Hunter、Wu、Lin、De Freitas",
-   "y": 2025,
+   "y": 2026,
    "t": "AI for Proactive Mental Health: A Multi-Institutional, Longitudinal, Randomized Controlled Trial",
    "v": "NEJM AI",
    "u": "https://arxiv.org/abs/2601.11530",
@@ -10222,7 +10222,7 @@ window.FT = {
   "ax-2506-00723": {
    "n": "Paleka 等",
    "a": "Paleka、Goel、Geiping、Tramèr",
-   "y": 2025,
+   "y": 2026,
    "t": "Pitfalls in Evaluating Language Model Forecasters",
    "v": "International Conference on Learning Representations",
    "u": "https://arxiv.org/abs/2506.00723",
