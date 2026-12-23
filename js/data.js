@@ -572,7 +572,7 @@ window.FT = {
   ],
   "conov": [
    "collective novelty",
-   "集体的新意",
+   "集体新颖性",
    "不看一篇新不新，看所有作品放在一起，还有多少不一样的东西。",
    "",
    "how much variety remains across a whole set of works, rather than how new each one is"
@@ -641,9 +641,9 @@ window.FT = {
    "a break in the connection between two things, here your present self and your future self"
   ],
   "intert": [
-   "intertemporal decisions",
-   "跨期决定",
-   "要在现在和以后之间取舍的决定。",
+   "intertemporal choice",
+   "跨期选择",
+   "要在现在和以后之间取舍的选择。",
    "今晚去派对，还是在家复习。",
    "choices that require trading off what you get now against what you get later"
   ],
@@ -761,7 +761,7 @@ window.FT = {
   ],
   "jitai": [
    "just-in-time adaptive intervention (JITAI)",
-   "适时的、会调整的干预",
+   "即时适应性干预",
    "在对的时候，给对的帮助，还会跟着人的情况变。",
    "发现你连刷了半小时，才提醒一句。",
    "support that gives the right help at the right moment and changes as the person's situation changes"
@@ -901,7 +901,7 @@ window.FT = {
   ],
   "presb": [
    "present bias",
-   "偏向当下",
+   "现在偏向",
    "眼前的好处，分量被看得过重。",
    "明天的事能拖，眼前的外卖不能等。",
    "giving too much weight to benefits you can get right now"
@@ -931,7 +931,7 @@ window.FT = {
    "base rate",
    "基础比率",
    "同一类事情里，通常有多大比例会发生。先看它，再看这一次有什么不同。",
-   "一百个写论文的人里，有几个按时交了？这个比例就是 base rate。",
+   "一百个写论文的人里，有几个按时交了？这个比例就是基础比率。",
    "how often something usually happens among similar cases, checked before looking at what differs this time"
   ],
   "superfc": [
@@ -999,7 +999,7 @@ window.FT = {
   ],
   "followup": [
    "follow-up",
-   "跟踪测量",
+   "随访",
    "做完以后，隔几周、几个月，再用同一把尺量一次。",
    "",
    "measuring again with the same instrument weeks or months after the study activity ends"
@@ -1089,7 +1089,7 @@ window.FT = {
    "information that people give about themselves through ratings, questionnaires or answers to your questions"
   ],
   "alpha": [
-   "reliability (α)",
+   "reliability (Cronbach’s α)",
    "信度",
    "几道题是不是在量同一样东西。α 越靠近 1，它们越是一伙的。",
    "两道题各说各的，α 就低。",
@@ -1138,7 +1138,7 @@ window.FT = {
    "start from a particular future situation and work backwards to find how it could be reached"
   ],
   "discr": [
-   "discounting rates",
+   "discount rate",
    "折扣率",
    "东西晚一点来，在心里掉价掉得有多快。",
    "",
@@ -1146,7 +1146,7 @@ window.FT = {
   ],
   "futmem": [
    "future memory",
-   "未来的记忆",
+   "未来记忆",
    "系统替你编出来的一段经历，好让那个“未来的你”说话前后一致。",
    "它不是你的，也没有发生过。",
    "a life story the system invents so that your simulated future self can speak consistently"
@@ -1246,7 +1246,7 @@ window.FT = {
    "per se",
    "就它本身来说",
    "只看这一样东西，把一起来的别的都去掉。",
-   "“VR per se”，只看戴眼镜这件事，不算旁边那位研究者。",
+   "“虚拟现实本身”，只看戴眼镜这件事，不算旁边那位研究者。",
    "looking only at this one thing, with everything that usually comes along with it removed"
   ],
   "hypgen": [
@@ -1906,7 +1906,7 @@ window.FT = {
     ],
     [
      "一把尺",
-     "CFC，再加一问：周围靠不靠<span class=\"nb\">得住。</span>"
+     "“考虑未来后果”问卷，再加一问：周围靠不靠<span class=\"nb\">得住。</span>"
     ],
     [
      "一个提醒",
@@ -3219,7 +3219,7 @@ window.FT = {
     [
      "ch02-R4",
      "Dawes 等，2020",
-     "心盲者的多感官表象、记忆与做梦的认知特征"
+     "心盲者的多感官意象、记忆与做梦的认知特征"
     ],
     [
      "ch02-R5",
@@ -3816,7 +3816,7 @@ window.FT = {
     [
      "ch09-R1",
      "Jing 等，2016",
-     "为将来担忧时：一次情景细节诱导怎样影响问题解决、重新评价和主观感受"
+     "为将来担忧时：一次细节访谈怎样影响问题解决、重新评价和主观感受"
     ],
     [
      "ch09-R2",
@@ -4357,7 +4357,7 @@ window.FT = {
     [
      "ch15-R5",
      "Koffarnus & Bickel，2014",
-     "五次调整延迟折扣任务：不到一分钟得到准确的折扣率"
+     "五次调整时间折扣任务：不到一分钟得到准确的折扣率"
     ],
     [
      "ch15-R6",
@@ -4468,7 +4468,7 @@ window.FT = {
     [
      "ch16-R9",
      "Peng 等，2025",
-     "数字替身是哈哈镜：五种系统性扭曲"
+     "数字分身是哈哈镜：五种系统性扭曲"
     ],
     [
      "ch16-R10",
@@ -4549,12 +4549,12 @@ window.FT = {
     [
      "ch17-R1",
      "van Gelder 等，2026",
-     "通过虚拟现实和手机应用里的未来自我激发未来导向思维和目标达成：一项随机对照试验"
+     "通过虚拟现实和手机应用里的未来自我激发面向未来的思维和目标达成：一项随机对照试验"
     ],
     [
      "ch17-R2",
      "Mertens 等，2022",
-     "通过手机应用和虚拟现实实施的未来导向干预：一项随机对照试验的研究方案"
+     "通过手机应用和虚拟现实实施的面向未来的干预：一项随机对照试验的研究方案"
     ],
     [
      "ch17-R3",
@@ -4685,7 +4685,7 @@ window.FT = {
    "u": "https://doi.org/10.1037/a0035973",
    "d": "10.1037/a0035973",
    "b": "full",
-   "z": "五次调整延迟折扣任务：不到一分钟得到准确的折扣率",
+   "z": "五次调整时间折扣任务：不到一分钟得到准确的折扣率",
    "s": "ch15-R5"
   },
   "kay2022": {
@@ -4723,7 +4723,7 @@ window.FT = {
    "u": "https://doi.org/10.1038/s41598-020-65705-7",
    "d": "10.1038/s41598-020-65705-7",
    "b": "full",
-   "z": "心盲者的多感官表象、记忆与做梦的认知特征",
+   "z": "心盲者的多感官意象、记忆与做梦的认知特征",
    "s": "ch02-R4"
   },
   "wg2005": {
@@ -5809,7 +5809,7 @@ window.FT = {
    "u": "https://doi.org/10.1037/xge0000142",
    "d": "10.1037/xge0000142",
    "b": "full",
-   "z": "为将来担忧时：一次情景细节诱导怎样影响问题解决、重新评价和主观感受",
+   "z": "为将来担忧时：一次细节访谈怎样影响问题解决、重新评价和主观感受",
    "s": "ch09-R1"
   },
   "schacter-madore2016": {
@@ -7186,7 +7186,7 @@ window.FT = {
    "u": "https://doi.org/10.2196/84420",
    "d": "10.2196/84420",
    "b": "full",
-   "z": "通过虚拟现实和手机应用里的未来自我激发未来导向思维和目标达成：一项随机对照试验",
+   "z": "通过虚拟现实和手机应用里的未来自我激发面向未来的思维和目标达成：一项随机对照试验",
    "s": "ch17-R1"
   },
   "molouki2019": {
@@ -11088,7 +11088,7 @@ window.FT = {
    "u": "https://doi.org/10.1186/s40359-022-01025-x",
    "d": "10.1186/s40359-022-01025-x",
    "b": "full",
-   "z": "通过手机应用和虚拟现实实施的未来导向干预：一项随机对照试验的研究方案",
+   "z": "通过手机应用和虚拟现实实施的面向未来的干预：一项随机对照试验的研究方案",
    "s": "ch17-R2"
   },
   "vg2022": {
@@ -11754,7 +11754,7 @@ window.FT = {
    "u": "https://arxiv.org/abs/2509.19088",
    "d": "arXiv:2509.19088",
    "b": "full",
-   "z": "数字替身是哈哈镜：五种系统性扭曲",
+   "z": "数字分身是哈哈镜：五种系统性扭曲",
    "s": "ch16-R9"
   },
   "wang2025flat": {
@@ -12114,12 +12114,12 @@ window.FT = {
   [
    "ch00-03",
    "闭上眼，10 秒。",
-   186
+   187
   ],
   [
    "ch00-04",
    "刚才那个画面，有多清楚？",
-   236
+   237
   ],
   [
    "ch00-05",
@@ -12689,7 +12689,7 @@ window.FT = {
   [
    "ch03-R8",
    "Voros，2003",
-   65
+   70
   ],
   [
    "ch03-R9",
@@ -12709,7 +12709,7 @@ window.FT = {
   [
    "ch03-23",
    "拿去设计：三条规则",
-   110
+   109
   ],
   [
    "ch03-24",
@@ -12759,7 +12759,7 @@ window.FT = {
   [
    "ch04-07",
    "拆开看：为什么会反悔",
-   111
+   112
   ],
   [
    "ch04-08",
@@ -12809,7 +12809,7 @@ window.FT = {
   [
    "ch04-17",
    "读一段原文：刚才那项重做",
-   130
+   131
   ],
   [
    "ch04-18",
@@ -13169,7 +13169,7 @@ window.FT = {
   [
    "ch06-R1",
    "Shepperd 等，2013",
-   150
+   151
   ],
   [
    "ch06-R2",
@@ -13539,7 +13539,7 @@ window.FT = {
   [
    "ch08-R1",
    "Chi 等，2026",
-   189
+   190
   ],
   [
    "ch08-R2",
@@ -13704,7 +13704,7 @@ window.FT = {
   [
    "ch09-19",
    "用户说：“我一直在想，答辩会搞砸的。”",
-   126
+   127
   ],
   [
    "ch09-20",
@@ -13719,12 +13719,12 @@ window.FT = {
   [
    "ch09-22",
    "拿去设计：三条规则",
-   182
+   183
   ],
   [
    "ch09-R1",
    "Jing 等，2016",
-   157
+   156
   ],
   [
    "ch09-R2",
@@ -13739,7 +13739,7 @@ window.FT = {
   [
    "ch09-R4",
    "Berntsen & Rubin，2015",
-   150
+   151
   ],
   [
    "ch09-R5",
@@ -13799,7 +13799,7 @@ window.FT = {
   [
    "ch10-02",
    "还记得这几件事吗？",
-   72
+   73
   ],
   [
    "ch10-03",
@@ -13969,7 +13969,7 @@ window.FT = {
   [
    "ch10-26",
    "带走的卡片",
-   110
+   111
   ],
   [
    "ch11-01",
@@ -14284,7 +14284,7 @@ window.FT = {
   [
    "ch12-R6",
    "Stalter 等，2026",
-   142
+   144
   ],
   [
    "ch12-R7",
@@ -14464,7 +14464,7 @@ window.FT = {
   [
    "ch13-R5",
    "O’Donnell 等，2018",
-   149
+   150
   ],
   [
    "ch13-R6",
@@ -14509,7 +14509,7 @@ window.FT = {
   [
    "ch14-02",
    "还记得这几件事吗？",
-   83
+   84
   ],
   [
    "ch14-03",
@@ -14614,7 +14614,7 @@ window.FT = {
   [
    "ch14-23",
    "怎么量？",
-   115
+   116
   ],
   [
    "ch14-R1",
@@ -14689,7 +14689,7 @@ window.FT = {
   [
    "ch15-03",
    "翻开五张卡的背面",
-   135
+   134
   ],
   [
    "ch15-04",
