@@ -1,0 +1,201 @@
+// 外壳：换页、一屏一屏往下走、底部弹出的卡片，以及档案、书架、框架三个小页面。
+{
+  const { $, $$, ic, calm, init, ev } = window.Parts, S = window.Store, FT = window.FT, D = window.Day;
+  const root = document.documentElement, body = document.body, only = body.dataset.only;
+  const home = $('#home'), chap = $('#chapter'), page = $('#page'), next = $('#next'), segs = $('#segs'), barT = $('#bar-t'), toc = $('#toc');
+  const LIVE = FT.live, pad = 64, glide = () => calm.matches ? 'auto' : 'smooth';
+  const node = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  let cur = null, list = [], acts = [], at = 0;
+
+  /* 一屏一屏走 */
+  const top = el => el.getBoundingClientRect().top + scrollY;
+  const goTo = (el, how = glide()) => { const y = Math.max(0, top(el) - (el === list[0] ? 60 : pad - 12)); scrollTo({ top: y, behavior: Math.abs(y - scrollY) > innerHeight * 2.5 ? 'auto' : how }); }; // 太远就直接到，不一路滑过去
+  const here = () => { const y = innerHeight * .42; let n = 0; list.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) n = i; }); return n; };
+  const step = d => { const n = here(), r = list[n].getBoundingClientRect(); if (d > 0 && r.bottom > innerHeight + 90) return scrollBy({ top: Math.min(r.bottom - innerHeight + 24, innerHeight * .72), behavior: glide() }); const t = list[Math.max(0, Math.min(list.length - 1, n + d))]; if (t) goTo(t); };
+  const mark = () => {
+    if (!cur || chap.hidden) return; const n = here(), s = list[n], fresh = n !== at; at = n;
+    acts.forEach(a => { const i = a.list.indexOf(s), before = list.indexOf(a.list[0]) > n; a.b.style.transform = `scaleX(${before ? 0 : i < 0 ? 1 : (i + 1) / a.list.length})`; });
+    const r = next.getBoundingClientRect(), hit = [...$$('.btn:not(.line)', s), ...$$('.actend .btn', s.parentElement)].some(b => { const q = b.getBoundingClientRect(); return q.width && q.right > r.left && q.bottom > r.top - 6 && q.top < r.bottom + 6; });
+    next.toggleAttribute('data-off', n === list.length - 1 || hit);
+    if (!fresh) return; S.quiet('pos', { ...S.get('pos', {}), [cur]: s.id }); S.quiet('last', cur); try { history.replaceState(null, '', '#' + s.id); } catch { /* 有的窗口不让改地址 */ }
+    if (n === list.length - 1 && !S.get('done', {})[cur]) S.set('done', { ...S.get('done', {}), [cur]: D.iso(D.day0()) });
+  };
+  let tick = 0, idle = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; mark(); }); clearTimeout(idle); idle = setTimeout(mark, 160); }, { passive: true }); addEventListener('resize', () => mark());
+  next.addEventListener('click', () => step(1));
+  addEventListener('keydown', e => { if (!cur || chap.hidden || sheet.open || e.altKey || e.metaKey || e.ctrlKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+  /* 从底部滑出的卡片。内容是从页面里搬过来的，关上时搬回去，这样里面做过的题还在。 */
+  const sheet = $('#sheet'), sb = $('#sheet-b'), st = $('#sheet-t'), pile = [];
+  const show = () => { const p = pile.at(-1); st.textContent = p.title; sb.replaceChildren(...p.nodes); sb.scrollTop = p.y || 0; };
+  const open = (title, nodes, back) => { const p = pile.at(-1); if (p) p.y = sb.scrollTop; pile.push({ title, nodes: [...nodes], back }); show(); if (!sheet.open) { sheet.showModal(); root.style.overflow = 'hidden'; $('.x', sheet).focus({ preventScroll: true }); } };
+  const pop = () => { const p = pile.pop(); if (!p) return; p.back?.append(...p.nodes); if (pile.length) show(); else { sb.replaceChildren(); root.style.overflow = ''; if (sheet.open) sheet.close(); } };
+  const shut = () => { while (pile.length) pop(); };
+  const zoomOpen = id => { const z = document.getElementById(id); if (z && z.childNodes.length) open(z.dataset.title || '放大', z.childNodes, z); };
+  $('.x', sheet).addEventListener('click', pop); sheet.addEventListener('cancel', e => { e.preventDefault(); pop(); }); sheet.addEventListener('click', e => { if (e.target === sheet) shut(); });
+  { const g = $('.gr', sheet); let y0 = null, dy = 0; g.style.touchAction = 'none'; g.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; g.setPointerCapture(e.pointerId); sheet.style.transition = 'none'; }); g.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; }); const up = () => { if (y0 === null) return; y0 = null; sheet.style.transition = sheet.style.transform = ''; if (dy > 90) shut(); }; g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-sheet],[data-term],[data-step],[data-nextact],[data-goto],[data-say3]'); if (!b) return;
+    if ('say3' in b.dataset) { const d = document.createElement('div'); d.className = 'stack'; d.style.gap = '18px'; open('说说读的感觉', [...node('<h2>哪里停下了，哪里划过去了，哪里想多看一点？</h2><p>前两个，这一页替你记着。第三个，粘贴以后补一句就行。</p>').childNodes, d]); talk(d); }
+    else if (b.dataset.sheet) zoomOpen(b.dataset.sheet);
+    else if (b.dataset.term) { e.stopPropagation(); const [en, zh, d, x] = FT.terms[b.dataset.term]; open('术语', node(`<h2><span lang="en">${en}</span></h2><p><b>${zh}</b></p><p>${d}</p>${x ? `<p class="p2">${x}</p>` : ''}${page.hidden ? '' : `<p>去看：${Object.entries(FT.where[b.dataset.term]).map(([c, s]) => `<a href="#${s}">第&nbsp;${+c.slice(2)}&nbsp;章</a>`).join('、')}</p>`}`).childNodes); }
+    else if ('step' in b.dataset) { const n = list.indexOf(b.closest('.screen')); goTo(list[Math.min(list.length - 1, n + 1)]); }
+    else if ('nextact' in b.dataset) { const i = acts.findIndex(a => a.el === b.closest('.act')); if (acts[i + 1]) goTo(acts[i + 1].list[0]); }
+    else if (b.dataset.goto) { shut(); goTo(document.getElementById(b.dataset.goto)); }
+  });
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="http"]'); if (!a || navigator.onLine !== false) return; e.preventDefault(); open('没有网络', node('<h2>这个链接要联网才能打开</h2><p>先往下读，有网以后再回来点它。读本里的正文、图和原文段落，现在都能看。</p>').childNodes); }, true);
+  /* 页内链接由脚本来翻页：浏览器自己跳的话，会先滚一下，mark() 就把地址改回正在读的那一屏。有的阅读 App 还会把点链接当成打开别的网页 */
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const to = a.getAttribute('href'); try { if (location.hash !== to) history.pushState(null, '', to); } catch { /* 有的窗口不让改地址，只翻页也行 */ } route(to); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[data-term]')) { e.preventDefault(); e.target.click(); } });
+  toc.addEventListener('click', () => { const n = here(); open('这一章', node(`<div class="list flat">${acts.map(a => { const i = list.indexOf(a.list[0]), z = i + a.list.length - 1; return `<button class="li${n >= i && n <= z ? ' live' : ''}" data-goto="${a.list[0].id}"><span class="no">${n > z ? ic('ck') : ''}</span><span>${a.title}</span><span class="st">${n >= i && n <= z ? '在这里' : a.list.length + ' 屏'}</span></button>`; }).join('')}</div><a class="more" href="#find">在全书里找一个词</a>`).childNodes); });
+
+  /* 打开一章 */
+  const mount = id => {
+    cur = id; const a = $('article', chap); list = $$('.screen', a); acts = $$('.act', a).map(el => ({ el, title: el.dataset.title, list: $$('.screen', el) }));
+    barT.textContent = a.dataset.bar; segs.replaceChildren(...acts.map(x => { const i = document.createElement('i'), b = document.createElement('b'); i.style.flexGrow = Math.sqrt(x.list.length); i.append(b); x.b = b; return i; })); toc.hidden = false; at = -1; init(a);
+  };
+  const load = async id => {
+    if (cur === id) return true; if (only === id) { mount(id); return true; } cur = null; chap.replaceChildren(node('<div class="load" role="status"><p class="p2">正在打开…</p></div>'));
+    const own = document.getElementById(`t-${id}`); if (own) { chap.replaceChildren(own.content.cloneNode(true)); mount(id); return true; } // 离线版：正文就在这个文件里
+    try { const r = await fetch(`ch/${id}.html`); if (!r.ok) throw Error(r.status); chap.innerHTML = await r.text(); mount(id); return true; }
+    catch { chap.replaceChildren(node(`<div class="load"><h2 class="h s">这一章没打开</h2><p class="p">可能是网络断了。你做过的选择都还在。</p><button class="btn">再试一次</button></div>`)); $('.btn', chap).onclick = route; return false; }
+  };
+
+  /* 首页：接着读，和到期以后的那句“后来呢” */
+  const paintHome = () => {
+    const pos = S.get('pos', {}), done = S.get('done', {}), last = S.get('last'), go = $('#go'), set = (t, h) => { go.textContent = t; go.setAttribute('href', h); };
+    if (!last) set('从第 0 章开始', '#ch00'); else if (!done[last]) set(`接着读第 ${+last.slice(2)} 章`, '#' + (pos[last] || last));
+    else { const i = LIVE.indexOf(last), n = [...LIVE.slice(i + 1), ...LIVE.slice(0, i)].find(c => !done[c]); n ? set(`${pos[n] ? '接着读' : '去'}第 ${+n.slice(2)} 章`, '#' + (pos[n] || n)) : set('看看你的档案', '#profile'); }
+    $$('.li.live', home).forEach(a => { const id = a.dataset.ch, s = $('.st', a); s.dataset.t ??= s.textContent; s.textContent = done[id] ? '读完了' : pos[id] ? '接着读' : s.dataset.t; a.setAttribute('href', '#' + (!done[id] && pos[id] || id)); });
+    const box = $('#later'), g = S.get('dateGuess'), due = g && D.gap(D.un(g), D.day0()) >= 0 && !S.get('outcome'); box.hidden = !due; if (!due) return;
+    box.replaceChildren(node(`<div class="later"><h2 class="h s">你说 ${D.zhD(D.un(g))}${ev().due}。后来呢？</h2><div class="chips">${['比那天早', '就是那天', '比那天晚', '还没完成'].map(t => `<button class="chip" aria-pressed="false">${t}</button>`).join('')}</div><p class="sm">第 6 章和第 12 章会用到这一条。</p></div>`));
+    box.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.quiet('outcome', { v: b.textContent, on: D.iso(D.day0()) }); $('.later', box).replaceChildren(node('<p class="h s">记下了。</p><p class="p">第 6 章会拿它和你当初的猜测比一比。</p>')); };
+  };
+
+  /* 每一屏停了多久，只记在这台设备上；他愿意复制出来，我才看得到。 */
+  let seen = Date.now(), dwell = S.get('dwell', {}); ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, () => { seen = Date.now(); }, { passive: true }));
+  setInterval(() => { if (!cur || chap.hidden || document.visibilityState !== 'visible' || Date.now() - seen > 45e3 || at < 0) return; const k = list[at].id; dwell[k] = (dwell[k] || 0) + 1; if (dwell[k] % 3 === 0) S.quiet('dwell', dwell); }, 1000);
+  document.addEventListener('visibilitychange', () => S.quiet('dwell', dwell));
+  const mmss = n => n < 60 ? `${n} 秒` : `${Math.floor(n / 60)} 分${n % 60 ? ` ${n % 60} 秒` : ''}`;
+  const read = () => { const pos = S.get('pos', {}), upto = LIVE.flatMap(c => { const l = FT.screens.filter(x => x[0].startsWith(c)); const far = Math.max(-1, ...l.map((x, i) => dwell[x[0]] ? i : -1)); return l.slice(0, far + 1); }).map(([id, t, w]) => ({ id, t, n: dwell[id] || 0, r: (dwell[id] || 0) / w })), name = x => `第 ${+x.id.slice(2, 4)} 章第 ${+x.id.slice(5)} 屏“${x.t.replace(/[。？]$/, '')}”`; const by = upto.filter(x => !/-01$/.test(x.id)).sort((a, b) => b.r - a.r); return { total: upto.reduce((a, x) => a + x.n, 0), far: upto.at(-1), slow: by.slice(0, 3).filter(x => x.n > 5), fast: by.length > 8 ? by.slice(-3).reverse() : [], name }; };
+  const talk = el => {
+    const r = read(), rows = a => a.map(x => `<p><span>${x.t}</span><b>${mmss(x.n)}</b></p>`).join(''); if (el.dataset.lock) return;
+    el.innerHTML = `${r.slow.length ? `<div class="fbk"><h3>停得最久的</h3>${rows(r.slow)}${r.fast.length ? `<hr><h3>划得最快的</h3>${rows(r.fast)}` : ''}</div>` : '<p class="p2">还没读几屏。先往下读一会儿，这里就有内容了。</p>'}${r.slow.length ? '<button class="btn" data-talk>复制，去聊天里说</button><p class="sm">这份记录只存在你这台设备上。你粘贴出来，我才看得到。</p>' : ''}`; if (!r.slow.length) return;
+    $('[data-talk]', el).onclick = async e => { const b = e.currentTarget, x = read(), txt = `【想未来 · 试读】\n一共读了 ${mmss(x.total)}${x.far ? `，读到${x.name(x.far)}` : ''}。\n停得最久：\n${x.slow.map(q => `· ${x.name(q)}（${mmss(q.n)}）`).join('\n')}\n划得最快：\n${x.fast.map(q => `· ${x.name(q)}（${mmss(q.n)}）`).join('\n')}\n想多看一点的地方：\n`; let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch { ok = false; } if (ok) { el.dataset.lock = 1; b.textContent = '已复制，去聊天里粘贴'; setTimeout(() => { b.textContent = '复制，去聊天里说'; delete el.dataset.lock; }, 2600); } else { const a = document.createElement('textarea'); a.className = 'ta'; a.value = txt; a.readOnly = true; a.rows = 12; open('长按选中，再复制', [a]); a.select(); } };
+  };
+
+  /* 找一找：全书的字，第一次用到才读进来 */
+  let BOOK = null, lastQ = ''; const peek = new Set(), two = n => String(n).padStart(2, '0'), esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const readBook = async () => BOOK ||= (document.getElementById('t-find') ? JSON.parse(document.getElementById('t-find').textContent) : await (await fetch('ch/find.json')).json()).map(([id, t, x]) => ({ id, t, x }));
+  const rx = (s, f = 'i', end = '') => { const c = [...s].filter(x => !/[\s,-]/.test(x)).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s,-]*'); return new RegExp((/^[a-z]/i.test(s) ? '(^|[^a-z])' : '()') + '(' + c + ')' + end, f); }; // 空格、逗号、连字符写不写都算一样
+  const cut = (x, r) => { const m = x.match(r); if (!m) return esc(x.slice(0, 46)) + (x.length > 46 ? '…' : ''); const a = m.index + m[1].length, z = a + m[2].length, l = Math.max(0, a - 18), e = Math.min(x.length, z + 34); return (l ? '…' : '') + esc(x.slice(l, a)) + `<mark>${esc(x.slice(a, z))}</mark>` + esc(x.slice(z, e)) + (e < x.length ? '…' : ''); };
+  const seek = (B, q) => { const one = rx(q), all = rx(q, 'gi'), full = /[a-z]$/i.test(q) ? rx(q, 'i', '(?![a-z])') : null, w = q.split(/\s+/).filter(Boolean).map(s => rx(s)); return B.map(b => { let s = 0, k = one; if (one.test(b.t)) s = 60; else if (one.test(b.x)) s = 30 + Math.min(5, b.x.match(all).length); else if (w.length > 1 && w.every(r => r.test(b.t) || r.test(b.x))) { s = 10; k = w.find(r => r.test(b.x)) || w[0]; } if (!s) return 0; if (s > 10 && full && (full.test(b.t) || full.test(b.x))) { s += 40; k = full.test(b.x) ? full : k; } return { ...b, s: s + (/-\d\d$/.test(b.id) ? 12 : /-refs$/.test(b.id) ? 0 : 6), k }; }).filter(Boolean).sort((a, b) => b.s - a.s); };
+
+  let QZ = null, HAND = null; const readQuiz = async () => QZ ||= document.getElementById('t-quiz') ? JSON.parse(document.getElementById('t-quiz').textContent) : await (await fetch('ch/quiz.json')).json();
+  addEventListener('keydown', e => { if (page.hidden || sheet.open || e.altKey || e.metaKey || e.ctrlKey) return; const n = '1234'.indexOf(e.key); if (e.key && n >= 0) $$('.qz .opt', page)[n]?.click(); });
+
+  /* 几个小页面 */
+  const PAGE = {
+    cards() {
+      const done = S.get('done', {}), C = FT.cards, seen = c => done['ch' + two(c.ch)] || peek.has(c.ch), pic = c => { const t = document.getElementById('t-ch' + two(c.ch)); return t ? t.content.querySelector('.screen img')?.getAttribute('src') : 'img/' + (c.ch === 2 ? 'cover-ch02' : 'c' + two(c.ch)) + '.webp'; };
+      page.innerHTML = `<div class="page"><h1 class="h">带走卡</h1><p class="p">一章一张：一句话，一个数，一把尺，一个提醒。从头翻到尾，大约五分钟。</p>${C.every(seen) ? '' : '<button class="btn ghost" data-peek="0">没读的也翻开</button>'}${C.map(c => `<div class="card lk-c"><div class="lk-h"><div><p class="sm">第&nbsp;${c.ch}&nbsp;章</p><p class="lk-t">${c.t.replaceAll('|', '<wbr>')}</p></div><img src="${pic(c)}" alt="" width="104" height="82" loading="lazy" decoding="async"></div>${seen(c) ? `<dl class="fw in">${c.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><a class="more" href="#ch${two(c.ch)}">去第&nbsp;${c.ch}&nbsp;章</a>` : `<div class="lk-u"><span class="sm">读完这一章，它会翻开</span><button class="more" data-peek="${c.ch}">先看</button></div>`}</div>`).join('')}</div>`;
+      $$('[data-peek]', page).forEach(b => { b.onclick = () => { const y = scrollY, n = +b.dataset.peek; (n ? [n] : C.map(c => c.ch)).forEach(x => peek.add(x)); PAGE.cards(); scrollTo(0, y); }; });
+    },
+    terms() {
+      const T = FT.terms, by = {}; Object.entries(FT.where).forEach(([k, w]) => { (by[Object.keys(w)[0]] ||= []).push(k); });
+      page.innerHTML = `<div class="page"><h1 class="h">术语表</h1><p class="p">原文里画虚线的 ${Object.keys(FT.where).length} 个词，按第一次出现的章排。点一个，看它是什么意思，在书里哪几处。</p>${Object.keys(by).sort().map(c => `<div class="part"><h3>第&nbsp;${+c.slice(2)}&nbsp;章</h3><div class="list">${by[c].map(k => `<button class="li lk-m" data-term="${k}"><span><b lang="en">${T[k][0]}</b><small>${T[k][1]}</small></span></button>`).join('')}</div></div>`).join('')}<a class="more" href="#find">找别的词</a></div>`;
+    },
+    find() {
+      page.innerHTML = `<div class="page"><h1 class="h">找一找</h1><label class="lk-f">${ic('sr')}<input type="search" id="lk-q" placeholder="一个词，一个人名，一个数" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="在全书里找"></label><div class="chips" id="lk-w">${['校准', 'WOOP', '联结感', '坏事尺', '棉花糖', 'Tempo', 'Hershfield'].map(t => `<button class="chip">${t}</button>`).join('')}</div><div id="lk-o" class="stack" aria-live="polite"></div></div>`;
+      const q = $('#lk-q'), out = $('#lk-o'); let wait = 0, more = 24;
+      const go = async () => {
+        lastQ = q.value; const s = q.value.trim(); $('#lk-w').hidden = !!s; if (!s) { out.replaceChildren(); return; }
+        let B; try { B = await readBook(); } catch { out.innerHTML = '<p class="p2">没打开。连上网再试一次。</p>'; return; } if (q.value.trim() !== s) return;
+        const R = seek(B, s), k = rx(s, 'i', /[a-z]$/i.test(s) && R[0]?.s > 60 ? '(?![a-z])' : ''), T = Object.entries(FT.terms).filter(([x, t]) => FT.where[x] && (k.test(t[0]) || k.test(t[1]))).slice(0, 4);
+        out.innerHTML = `${T.length ? `<div class="list">${T.map(([x, t]) => `<button class="li lk-m" data-term="${x}"><span><b lang="en">${t[0]}</b><small>${t[1]}</small></span></button>`).join('')}</div>` : ''}${R.length ? `<p class="sm">${R.length} 处</p><div class="list">${R.slice(0, more).map(r => `<a class="li lk-r" href="#${r.id}"><b>${/-refs$/.test(r.id) ? '这一章的文献' : esc(r.t)}</b><small>第&nbsp;${+r.id.slice(2, 4)}&nbsp;章${/-\d\d$/.test(r.id) ? '' : /-refs$/.test(r.id) ? '' : '，放大页'}</small><span>${cut(r.x, r.k)}</span></a>`).join('')}</div>${R.length > more ? '<button class="btn ghost" id="lk-more">再看一些</button>' : ''}` : T.length ? '' : `<p class="p">没有找到“${esc(s)}”。换个短一点的词试试，中文英文都行。</p>`}`;
+        if ($('#lk-more')) $('#lk-more').onclick = () => { more += 40; go(); };
+      };
+      q.oninput = () => { clearTimeout(wait); more = 24; wait = setTimeout(go, 140); }; q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); go(); } };
+      $('#lk-w').onclick = e => { const b = e.target.closest('.chip'); if (b) { q.value = b.textContent; go(); } }; q.value = lastQ; if (lastQ) go();
+    },
+    /* 考考我：概念题来自各章（ch/quiz.json），认词的题用术语表现配。没想对的，下一组先回来 */
+    quiz() {
+      page.innerHTML = `<div class="page qz"><h1 class="h">考考我</h1><p class="p">一组十道，随机抽，不记分。没想对的，下一组会先回来。</p><div class="sw" style="--n:2">${['概念', '原文里的词'].map((t, i) => `<button data-m="${i}">${t}</button>`).join('')}</div><div id="qz-s"></div><div id="qz" class="stack"></div></div>`;
+      const box = $('#qz'), scope = $('#qz-s'), Z = () => ({ n: 0, h: {}, m: 0, ...S.get('qz', {}) }), save = o => S.quiet('qz', { ...Z(), ...o }), mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+      const done = Object.keys(S.get('done', {})).map(c => +c.slice(2));
+      const go = async (fresh, down) => {
+        const z = Z(), m = z.m, T = FT.terms; $$('.qz .sw button', page).forEach((b, i) => b.setAttribute('aria-pressed', i === m));
+        let Q; try { Q = await readQuiz(); } catch { box.innerHTML = '<p class="p2">没打开。连上网再试一次。</p>'; return; }
+        const say = k => { const s = T[k][2].match(/[^。]+。?/g), ok = s.filter(x => !/[A-Za-z]{3,}/.test(x)); let o = ''; for (const x of ok.length ? ok : s) { if (o && o.length + x.length > 40) break; o += x; } return o; };
+        const all = m ? Object.entries(FT.where).map(([k, w]) => ({ id: 't-' + k, k, to: Object.values(w)[0] })) : Q.q; all.forEach(q => { q.ch = +q.to.slice(2, 4); });
+        const mine = all.filter(q => done.includes(q.ch)), only = mine.length >= 3 && (z.s ?? mine.length >= 10), P = only ? mine : all;
+        scope.innerHTML = mine.length >= 3 && mine.length < all.length ? `<button class="chip" aria-pressed="${only}">只考读完的章</button>` : '';
+        if (scope.firstChild) scope.firstChild.onclick = () => { save({ s: !only }); go(1); };
+        if (fresh || !HAND || HAND.m !== m || HAND.only !== only) {
+          /* 排队：没想对的在前，没见过的在中间，想对过的在后；一章最多两道 */
+          const w = q => { const h = z.h[q.id]; return !h ? 1 + Math.random() : h[1] ? 2 + Math.min(h[0], 4) * .6 + Math.random() : Math.random() * .9; };
+          const line = P.map(q => [w(q), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]), cap = Math.max(2, Math.ceil(10 / new Set(P.map(q => q.ch)).size)), out = [], per = {}; let back = 0;
+          for (const loose of [0, 1]) for (const q of line) { if (out.length >= 10 || out.includes(q)) continue; const bad = z.h[q.id]?.[1] === 0; if (!loose && ((per[q.ch] || 0) >= cap || (bad && back >= 4))) continue; out.push(q); per[q.ch] = (per[q.ch] || 0) + 1; back += bad; }
+          HAND = { m, only, i: 0, a: {}, qs: mix(out).map(q => {
+            if (!m) return { ...q, o: mix(q.o.map((x, i) => [...x, i === q.r])) };
+            const kin = new Set(Q.kin.filter(s => s.split(' ').includes(q.k)).flatMap(s => s.split(' ')));
+            const near = mix(all.filter(x => x.k !== q.k && !kin.has(x.k))).sort((a, b) => Math.abs(a.ch - q.ch) - Math.abs(b.ch - q.ch)).slice(0, 14), two = mix(near).slice(0, 2);
+            return { ...q, q: T[q.k][0], o: mix([[say(q.k), `对。中文叫“${T[q.k][1]}”。${T[q.k][3] || ''}`, true], ...two.map(x => [say(x.k), `这说的是 <b lang="en">${T[x.k][0]}</b>，${T[x.k][1]}。`, false])]) };
+          }) }; save({ n: z.n + 1 });
+        }
+        const { qs, i, a } = HAND, q = qs[i], n = qs.length, name = x => esc((FT.screens.find(s => s[0] === x.to) || [])[1] || '').replace(/^答案：/, '').replace(/。$/, '').replace(/&amp;nbsp;/g, '&nbsp;').replace(/[\u4e00-\u9fff]{2}[？。！”]*$/, s => `<span class="nb">${s}</span>`), link = x => `<a class="more" href="#${x.to}"><span>${m ? `去第&nbsp;${x.ch}&nbsp;章，看它怎么用` : `第&nbsp;${x.ch}&nbsp;章　${name(x)}`}</span></a>`;
+        if (!q) {
+          const no = qs.filter(x => a[x.id] && !a[x.id][1]), seen = all.filter(x => Z().h[x.id]).length;
+          const again = m ? `<div class="list">${no.map(x => `<button class="li lk-m" data-term="${x.k}"><span><b lang="en">${T[x.k][0]}</b><small>${T[x.k][1]}</small></span></button>`).join('')}</div>` : `<div>${no.map(link).join('<br>')}</div>`;
+          box.innerHTML = `<h2 class="h s">这一组答完了</h2>${no.length ? `<p class="p">这几处，值得再看一眼：</p>${again}` : `<p class="p">${n === 10 ? '十' : n + '&nbsp;'}道都是一次就想对的。</p>`}<button class="btn" data-more>再来一组</button><p class="sm">${all.length}&nbsp;${m ? '个词' : '道题'}里，已经见过&nbsp;${seen}&nbsp;${m ? '个' : '道'}。</p>`;
+          $('[data-more]', box).onclick = () => go(1, 1); return;
+        }
+        const opts = q.o.map(([t, fb, ok]) => `<button class="opt" aria-pressed="false"${ok ? ' data-ok' : ''}><span class="t">${t}</span><span class="mk">${ic(ok ? 'ck' : 'xx')}</span><span class="fb">${fb}</span></button>`).join('');
+        box.innerHTML = `<div class="dots" role="img" aria-label="第 ${i + 1} 题，共 ${n} 题">${qs.map((_, j) => `<i${j <= i ? ' class="on"' : ''}></i>`).join('')}</div>${m ? `<p class="h" lang="en">${q.q}</p><p class="p2">这个词说的是什么？</p>` : `<p class="h s">${q.q}</p>`}<div class="opts">${opts}</div><p role="status" class="vh"></p><div class="qz-n"><button class="btn" data-next disabled>${i === n - 1 ? '看看这一组' : '下一题'}</button><span data-to hidden>${link(q)}</span></div>`;
+        const os = $$('.opt', box), nx = $('[data-next]', box);
+        const mark = j => { os.forEach((b, k) => { const ok = b.hasAttribute('data-ok'); b.setAttribute('aria-pressed', k === j); b.classList.toggle('ok', ok); b.classList.toggle('show', ok); }); nx.disabled = false; $('[data-to]', box).hidden = false; };
+        os.forEach((b, j) => { b.onclick = () => {
+          if (!a[q.id]) { const ok = b.hasAttribute('data-ok') ? 1 : 0, h = Z().h; a[q.id] = [j, ok]; save({ h: { ...h, [q.id]: [(h[q.id]?.[0] || 0) + 1, ok] } }); $('[role=status]', box).textContent = ok ? '对了' : '再看看对的那个'; }
+          mark(j); nx.focus({ preventScroll: true });
+        }; });
+        if (a[q.id]) mark(a[q.id][0]);
+        nx.onclick = () => { HAND.i++; go(0, 1); };
+        if (down) { const y = Math.max(0, top(box) - pad - 4); if (scrollY > y || box.getBoundingClientRect().bottom > innerHeight) scrollTo(0, y); }
+      };
+      $$('.qz .sw button', page).forEach(b => { b.onclick = () => { save({ m: +b.dataset.m }); go(); }; }); go();
+    },
+    profile() {
+      const g = S.get('dateGuess'), w = S.get('dateWorst'), v = S.get('vividness'), sc = S.get('scene', []), fl = S.get('flips', {}), has = { vividness: v, date: g, mood: S.get('feeling') != null, delay: S.get('delay'), circles: S.get('circlesPre') };
+      const row = (k, n) => { const [i, t, s, big, note] = window.CARD[k](), open = has[k] && (k === 'vividness' ? S.get('flip1') : fl[k]); return `<div class="pc-row">${ic(i)}<div><p><b>${t}${open ? '，' + big.replace(/<\/?small>/g, '') : ''}</b></p><p class="sm">${open ? (k === 'vividness' ? `${sc.length ? '画面里有：' + sc.join('、') + '。' : ''}这个分量的是感觉，不是内容。` : k === 'circles' && S.get('circlesPost') ? `${s}。第 13 章又选了一次：${S.get('circlesPost')} / 7。` : `${s}。${note}`) : `${has[k] ? '记下了，' : '还没做，'}<a href="#ch${String(n).padStart(2, '0')}">第 ${n} 章</a>翻开`}</p></div></div>`; };
+      page.innerHTML = `<div class="page"><h1 class="h">你的档案</h1><p class="p">你在第 0 章做的那五个小任务，都收在这里。读到对应的那一章，卡片会翻开。</p>
+<div class="card stack"><p class="sm">你挑的那件事</p><p class="h s">${ev().label}</p>${g ? `<p class="p">你猜 <b>${D.zhD(D.un(g))}</b> ${ev().due}${w ? `，最晚 <b>${D.zhD(D.un(w))}</b>` : ''}。${D.gap(D.day0(), D.un(g)) > 0 ? '到了那天，首页会来问你一句。' : ''}</p>` : '<p class="p">还没选日期。</p>'}</div>
+<div class="card pcs">${row('vividness', 2)}${row('date', 6)}${row('mood', 6)}${row('delay', 4)}${row('circles', 5)}</div>
+<a class="btn" href="#ch00">${S.get('done', {}).ch00 ? '重做第 0 章' : '去做第 0 章'}</a><button class="btn line" id="wipe">清空我的档案</button><p class="sm center">这些只存在你这台设备上，换一台就看不到了。</p></div>`;
+      let sure = 0; const b = $('#wipe'); b.onclick = () => { if (!sure) { sure = 1; b.textContent = '再点一次，就清空了'; setTimeout(() => { if (b.isConnected && sure === 1) { sure = 0; b.textContent = '清空我的档案'; } }, 4000); return; } sure = 2; S.clear(); dwell = {}; cur = null; chap.replaceChildren(); PAGE.profile(); $('#wipe').textContent = '已经清空了'; };
+    },
+    shelf() {
+      const have = S.get('shelf', []), o = FT.originals, yes = o.filter(x => have.includes(x.id)), no = o.filter(x => !have.includes(x.id)), sum = yes.reduce((n, x) => n + x.words, 0);
+      const row = (x, r) => `<a class="li sh${r ? '' : ' un'}" href="#${x.at}"><span class="no">${ic('bk')}</span><span>${x.head}<small>第 ${+x.ch.slice(2)} 章</small></span><span class="st">${x.words} 个词</span></a>`, rows = (a, r) => `<div class="list">${a.map(x => row(x, r)).join('')}</div>`;
+      page.innerHTML = `<div class="page"><h1 class="h">原文书架</h1><p class="p">想整篇读，有一本配套的电子书《想未来　论文原文》：47&nbsp;篇全文，按章节排，用“图书”打开。</p>${yes.length ? `<p class="p">你已经读了 <b>${sum}</b> 个英文词的论文原文，来自 ${new Set(yes.map(x => x.by)).size} 篇论文。</p>${rows(yes, 1)}` : '<p class="p">你读过的每一段原文，都会自动收进来。现在还是空的。</p>'}${no.length ? `<h2 class="h s" style="margin-top:20px">还没读到的</h2>${rows(no, 0)}` : ''}</div>`;
+    },
+    framework() {
+      const N = ['冒出来', '拼画面', '掂分量', '定方向', '动手做', '回头看'], F = FT.framework, done = S.get('done', {}), id = c => 'ch' + String(c).padStart(2, '0'), ln = x => `<a href="#${id(x.ch)}">第&nbsp;${x.ch}&nbsp;章</a>`, up = new Set(), all = F.filter(x => x.st.length > 5), dl = x => `<dl class="fw in"><div><dt>常见问题</dt><dd>${x.p}</dd></div><div><dt>支持办法</dt><dd>${x.s}</dd></div><div><dt>LLM 的机会</dt><dd>${x.l}</dd></div><div><dt>怎么量</dt><dd>${x.m}</dd></div><div><dt>风险</dt><dd>${x.r}</dd></div></dl><p class="sm">来自<a href="#${id(x.ch)}">第 ${x.ch} 章</a></p>`;
+      const part = (t, i, rows) => { const own = new Set(), yes = rows.filter(x => done[id(x.ch)]), no = rows.filter(x => !done[id(x.ch)]); return `<div class="card stack fwk"><p class="lead2">${i ? ic(i) : ''}<b>${t}</b></p>${yes.filter(x => !up.has(x.ch)).map(x => { up.add(x.ch); own.add(x.ch); return dl(x); }).join('')}${yes.some(x => !own.has(x.ch)) ? `<p class="p2${own.size ? ' also' : ''}">${yes.filter(x => !own.has(x.ch)).map(ln).join('、')}也讲这一站，见上面。</p>` : ''}${no.length ? `<p class="p2">读完${no.map(ln).join('、')}，${yes.length ? '再添' : '填上'}${no.length > 1 ? '几行' : '一行'}。</p>` : ''}</div>`; };
+      page.innerHTML = `<div class="page"><h1 class="h">你的设计框架</h1><p class="p">六站，每站五格：人会在哪里卡住，能怎么帮，大语言模型能做什么，怎么量，有什么风险。每读完一章，就填上一格。</p>${LIVE.includes('ch16') ? `<a class="more" href="#ch16-Z1">六站合成的一张大表，在第&nbsp;16&nbsp;章</a>` : ''}${N.map((n, i) => part(n, 'i' + (i + 1), F.filter(x => x.st.includes(i + 1) && x.st.length < 6))).join('')}${part('每一站都用得上', '', all)}</div>`;
+    }
+  };
+  const NAME = { profile: '档案', shelf: '原文书架', framework: '设计框架', cards: '带走卡', terms: '术语表', find: '找一找', quiz: '考考我' };
+
+  /* 换页 */
+  async function route(to) {
+    const h = ((typeof to === 'string' && to) || location.hash || '#' + (only || 'home')).slice(1), m = h.match(/^(ch\d\d)/), view = m && LIVE.includes(m[1]) ? 'ch' : PAGE[h] ? 'page' : 'home'; shut();
+    home.hidden = view !== 'home'; chap.hidden = view !== 'ch'; page.hidden = view !== 'page'; body.classList.toggle('at-home', view === 'home'); if (view !== 'ch') next.setAttribute('data-off', '');
+    if (view === 'home') { paintHome(); keepY(); return; }
+    if (view === 'page') { segs.replaceChildren(); segs.dataset.of = ''; barT.textContent = NAME[h]; toc.hidden = true; cur && (chap._y = 0); PAGE[h](); cur = null; scrollTo(0, 0); return; }
+    if (!await load(m[1])) return; const el = document.getElementById(h), z = el?.classList.contains('zoom') ? el : null, by = z && $(`[data-sheet="${z.id}"]`, chap); const t = z ? by?.closest('.screen') : el;
+    at = -1; if (t && t !== list[0]) goTo(t, 'auto'); else scrollTo(0, 0); mark(); if (z) zoomOpen(z.id);
+  }
+  let homeY = 0; const keepY = () => scrollTo(0, homeY); addEventListener('scroll', () => { if (!home.hidden) homeY = scrollY; }, { passive: true });
+  window.App = { step, go: id => { const el = document.getElementById(id); if (el) goTo(el); }, sheet: (t, n) => open(t, n), talk };
+  addEventListener('hashchange', e => route('#' + (e.newURL.split('#')[1] || 'home'))); try { history.scrollRestoration = 'manual'; } catch { /* 没有也行 */ } S.on(() => { if (!home.hidden) paintHome(); }); init(home); route();
+}
