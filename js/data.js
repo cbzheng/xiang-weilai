@@ -4294,7 +4294,7 @@ window.FT = {
     [
      "论文精读",
      "ch16-R1",
-     14
+     15
     ],
     [
      "带走",
@@ -4372,6 +4372,11 @@ window.FT = {
      "ch16-R14",
      "Khot 等，2025",
      "有挑战的未来：用聊天机器人反思衰老和失智"
+    ],
+    [
+     "ch16-R15",
+     "Enkmann 等，2026",
+     "用聊天机器人引导人想未来，能不能减少冲动、让人选得更健康：一项随机对照试验"
     ]
    ]
   },
@@ -10780,6 +10785,18 @@ window.FT = {
    "d": "10.2196/74099",
    "b": "full"
   },
+  "enkmann2026": {
+   "n": "Enkmann 等",
+   "a": "Enkmann、Beermann、Fang、Prantz、Hussien、Lechtenboerger、Pataranutaporn、Maes、Uebernickel",
+   "y": 2026,
+   "t": "Chatbot-Based Future-Thinking Interventions for Reducing Impulsivity and Promoting Healthier Dietary Choices: A Randomized Controlled Trial",
+   "v": "ECIS 2026 Proceedings",
+   "u": "https://aisel.aisnet.org/ecis2026/hit/hit/12/",
+   "d": "",
+   "b": "part",
+   "z": "用聊天机器人引导人想未来，能不能减少冲动、让人选得更健康：一项随机对照试验",
+   "s": "ch16-R15"
+  },
   "vg2013": {
    "n": "van Gelder 等",
    "a": "van Gelder、Hershfield、Nordgren",
@@ -11466,7 +11483,7 @@ window.FT = {
    "v": "Science",
    "u": "https://doi.org/10.1126/science.aec8352",
    "d": "10.1126/science.aec8352",
-   "b": "full"
+   "b": "abs"
   },
   "ling2026": {
    "n": "Ling 等",
@@ -12175,7 +12192,7 @@ window.FT = {
   [
    "ch01-R6",
    "Szpunar 等，2014",
-   85
+   83
   ],
   [
    "ch01-R7",
@@ -12830,7 +12847,7 @@ window.FT = {
   [
    "ch05-17",
    "觉得更近，不等于会做得不一样。",
-   178
+   143
   ],
   [
    "ch05-18",
@@ -14290,7 +14307,7 @@ window.FT = {
   [
    "ch13-23",
    "拿去设计：三条规则",
-   163
+   164
   ],
   [
    "ch13-24",
@@ -14745,7 +14762,7 @@ window.FT = {
   [
    "ch16-32",
    "同样十分钟，演你，还是只问你？",
-   91
+   102
   ],
   [
    "ch16-33",
@@ -14923,6 +14940,11 @@ window.FT = {
    76
   ],
   [
+   "ch16-R15",
+   "Enkmann 等，2026",
+   222
+  ],
+  [
    "ch16-29",
    "能信多少？",
    76
@@ -14935,7 +14957,7 @@ window.FT = {
   [
    "ch16-31",
    "带走的卡片",
-   120
+   122
   ],
   [
    "ch17-01",
@@ -14995,7 +15017,7 @@ window.FT = {
   [
    "ch17-12",
    "没有变，他们也写了出来",
-   143
+   121
   ],
   [
    "ch17-13",
