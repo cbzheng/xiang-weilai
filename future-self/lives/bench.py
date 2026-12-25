@@ -1,6 +1,7 @@
 """The practice bench. Open people only. One fifth of open families ("the panel") is kept for scoring and never fitted on.
 
     python -m lives.bench build                 make the rows from the loaded surveys (run once after the loaders)
+    LIFE_BENCH=... python -m lives.bench build children      the same with the children of the NLSY79 women, in a folder of its own
     B = bench.load()
     tr, te = B.rows(T)                          rows to fit on as of year T, and panel rows to forecast (origins of round T)
     X = B.X(rows); B.names                      inputs
@@ -21,7 +22,7 @@ from .model import folds
 from .score import compare, coverage, held
 
 HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
-KEEP = f"{HOME}/bench"
+KEEP = os.environ.get("LIFE_BENCH", f"{HOME}/bench")
 OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
             "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]
 ALSO = ["firstwed", "work20", "hours", "athome", "happy"]                              # for the own-forecast test and the page; not in the pooled score
@@ -44,7 +45,9 @@ def build(people, waves, extra=(), keep=None):
         p = pd.concat([p, pd.DataFrame(dict(a=i, b=i, gap=5.0, rounds=5, five=False, ask=True))], ignore_index=True)
     sv = people.set_index("pid").survey
     s = o.pid.map(sv)
-    o["late"] = (s == "nlsy97").astype(float)                     # which survey
+    o["late"] = (s != "nlsy79").astype(float)                     # which survey: the older generation or a younger one
+    if (s == "nlsya").any():
+        o["child"] = (s == "nlsya").astype(float)                 # and of the younger ones, the children of the NLSY79 women
     needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health", "firstwed": "event_everwed", "work20": "hours"}
     y = outcomes(o, p, [k for k in OUTCOMES + ALSO if needs.get(k, k) in o])
     for v in y.values():
@@ -106,6 +109,7 @@ class Bench:
         c = lambda n: self.o[n].to_numpy()
         self.fam, self.pid, self.age = c("fam")[self.a], c("pid")[self.a], c("age")[self.a]
         self.ya, self.yb, self.late = c("year")[self.a], c("year")[self.b], c("late")[self.a]
+        self.survey = self.late + (c("child")[self.a] if "child" in self.o else 0.)            # 0 NLSY79, 1 NLSY97, 2 the children
         # In practice a fifth of open families is kept for scoring. In the exam the sealed people take that place.
         shut = f"{keep}/sealed_people.npy"
         self.exam = os.path.exists(shut)
@@ -144,19 +148,19 @@ class Bench:
         ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T) & ~self.ask
         r = np.random.default_rng(seed)
         take = [np.where(ok & self.five)[0]]
-        for s, most in ((0., extra), (1., extra97)):
-            o = np.where(ok & ~self.five & (self.late == s))[0]
+        for s, most in ((0., extra), (1., extra97), (2., extra97)):
+            o = np.where(ok & ~self.five & (self.survey == s))[0]
             if len(o) > most:
                 w = .5 ** ((T - self.yb[o]) / half)
                 o = r.choice(o, most, replace=False, p=w / w.sum())
             take.append(o)
-        last = {s: max((y for y in np.unique(self.ya[self.late == s]) if T - 1 <= y <= T), default=None) for s in (0., 1.)}
-        te = self.panel & self.five & (((self.late == 0) & (self.ya == last[0.])) | ((self.late == 1) & (self.ya == last[1.])))
+        last = {s: max((y for y in np.unique(self.ya[self.survey == s]) if T - 1 <= y <= T), default=None) for s in np.unique(self.survey)}
+        te = self.panel & self.five & np.any([(self.survey == s) & (self.ya == y) for s, y in last.items()], 0)
         return np.sort(np.concatenate(take)), np.where(te)[0]
 
     def asked(self, T, survey=1.):
         """Panel rows for test A: interviews of round T at which the person forecast their own next five years."""
-        return np.where(self.panel & self.ask & (self.ya == T) & (self.late == survey))[0]
+        return np.where(self.panel & self.ask & (self.ya == T) & (self.survey == survey))[0]
 
 
 def load(keep=None):
@@ -222,9 +226,13 @@ def board(names, years=None, base="xgb", draws=400):
 if __name__ == "__main__":
     if sys.argv[1] == "build":                                   # built beside the old one, then swapped, so running jobs are not disturbed
         from .load import both
-        people, waves, extra = both()
+        from . import own
+        third = "children" in sys.argv[2:]
+        assert not third or KEEP != f"{HOME}/bench", "the first two surveys keep their bench: name another folder in LIFE_BENCH"
+        people, waves, extra = both(children=third)
         new = KEEP + "_new"
         o, p, y = build(people, waves, extra, keep=new)
+        own.truth(children=third).to_parquet(f"{new}/truth.parquet")
         if os.path.isdir(KEEP):
             import shutil
             if os.path.isdir(f"{KEEP}/xgb"):

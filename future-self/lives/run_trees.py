@@ -81,7 +81,7 @@ class Smooth:
     bad years are fitted beside the rest and left out of forecasts: nobody knows which kind the later year will be."""
     def __init__(self, W, cols, rows, Y, fold, k, lams=(1000., 3000., 10000.), hold=100.):
         self.W, self.cols, self.k, self.names = W, np.asarray(cols), k, list(Y)
-        self.years, Q, code = wiggles(W.yb[rows], W.late[rows])
+        self.years, Q, code = wiggles(W.yb[rows], W.survey[rows])
         e = len(Q)
         A = np.hstack([Q[np.searchsorted(self.years, code)], self._terms(W.X(rows, cols))])
         f, five, p = fold[rows], W.five[rows], A.shape[1]
@@ -207,6 +207,7 @@ class Second:
     def __init__(self, F, y, chance, lam=100., speed=1., given=0.):
         self.chance, self.speed = chance, speed
         own, S, age, gap, woman, late = F
+        self.three = (late == 2).any()                            # the children of the NLSY79 women are among the rows
         t = age + gap
         self.kt, self.am, self.top = bends(t, 5., 5, 92), t.mean(), np.percentile(t, 99.5)
         self.m, self.s, self.om, self.os, self.ps = S.mean(0), S.std(0) + 1e-6, own.mean(), own.std() + 1e-6, 1.
@@ -219,7 +220,10 @@ class Second:
         t = past(age + gap, self.top, self.speed)
         z = np.clip((own - self.om) / self.os, -4, 4)[:, None]
         A = np.stack([(t - self.am) / 10, np.log(np.maximum(gap, .25)), gap / 5] + [np.maximum(t - k, 0) / 10 for k in self.kt], 1)
-        s, l = (woman - .5)[:, None], (late - .5)[:, None]
+        s, l = (woman - .5)[:, None], (np.minimum(late, 1) - .5)[:, None]
+        if self.three:
+            c = (late == 2).astype(float)[:, None]
+            A = np.hstack([A, c, z * c])
         return np.hstack([logit(np.clip(own, .004, .996))[:, None] if self.chance else z, z, z ** 2 / 3, np.maximum(z - 1, 0), np.maximum(-1 - z, 0),
                           np.clip((S - self.m) / self.s, -4, 4), A, A * s, z * A, s, l, z * s, z * l, np.ones((len(own), 1))]).astype(np.float32)
 
@@ -307,7 +311,7 @@ def run(B, T, tr, te, threads=1, only=None, seed=5, half=10., other=.4, n=60, mo
     """Forecasts for the rows te from the rows tr, as of year T: {outcome: expected value or chance}, {amount: rows x 11 quantiles}."""
     W, five, bags = Wide(B), B.five[tr], len(STYLES["chance"])
     w0 = np.where(five, 1., other) * .5 ** ((T - B.yb[tr]) / half)
-    w0 = w0 * .5 ** (far(B.age[tr], B.age[te], B.late[te]) / tau)                # rows at ages far from those to be forecast count less
+    w0 = w0 * .5 ** (far(B.age[tr], B.age[te], B.survey[te]) / tau)                # rows at ages far from those to be forecast count less
     fold, woman = M.folds(B.fam[tr], bags, seed), B.o["woman"].to_numpy(float)
     names = [k for k in B.kinds if (~np.isnan(B.Y[k][tr])).sum() >= 1000]
     steady = np.array([c not in ("seen", "since") and not c.endswith(("_old", "_n")) for c in W.names])      # not what only moves on with the calendar
@@ -317,7 +321,7 @@ def run(B, T, tr, te, threads=1, only=None, seed=5, half=10., other=.4, n=60, mo
     where = np.full(len(B.a), -1)
     where[tr] = fold
     smooth = Smooth(W, sorted(cols - {at("late"), at("age_then")}), tr[drawn(w0, most, np.random.default_rng(seed))], {k: B.Y[k] for k in names}, where, bags, hold=hold)
-    S, St, E = smooth(tr, fold), smooth(te), smooth.years_part(B.yb[tr], B.late[tr])
+    S, St, E = smooth(tr, fold), smooth(te), smooth.years_part(B.yb[tr], B.survey[tr])
     mean, quant = {}, {}
     for j, k in enumerate(names):
         if only and k not in only:
@@ -326,7 +330,7 @@ def run(B, T, tr, te, threads=1, only=None, seed=5, half=10., other=.4, n=60, mo
         ok = ~np.isnan(B.Y[k][tr])
         r, y, w, f, s, c = tr[ok], B.Y[k][tr][ok].astype(float), w0[ok], fold[ok], S[ok], picks[k]
         judged = five[ok] if five[ok].sum() > 500 else np.ones(len(r), bool)
-        facts = lambda rows, v: (v[:, j], v, B.age[rows], B.gap[rows], woman[B.a[rows]], B.late[rows])
+        facts = lambda rows, v: (v[:, j], v, B.age[rows], B.gap[rows], woman[B.a[rows]], B.survey[rows])
         d = E[ok, j]                                             # what a good or bad year did: as log odds for chances, as it is for amounts
         if chance:
             odds = lambda v: logit(np.clip(v, .02, .98))
@@ -335,7 +339,7 @@ def run(B, T, tr, te, threads=1, only=None, seed=5, half=10., other=.4, n=60, mo
         second = Second(facts(r[i], s[i]), y[i] - (0. if chance else d[i]), chance, speed=SPEED.get(k, .25), given=d[i] if chance else 0.)
         see = lambda i: np.c_[W.X(r[i], c), s[i]]
         # People whose survey has not told this outcome yet: nothing of theirs may be drawn out in a straight line.
-        blank, Sk = np.isin(B.late[te], [v for v in (0., 1.) if (B.late[r] == v).sum() < 200]), St
+        blank, Sk = np.isin(B.survey[te], [v for v in (0., 1., 2.) if (B.survey[r] == v).sum() < 200]), St
         if blank.any():
             Sk = np.where(blank[:, None], np.clip(St, *np.percentile(s, [1, 99], axis=0)), St).astype(np.float32)
         Xt, new, seen, left = np.c_[W.X(te, c), Sk], [], [], []
@@ -360,7 +364,7 @@ def run(B, T, tr, te, threads=1, only=None, seed=5, half=10., other=.4, n=60, mo
         if not chance:
             m = (1 - share) * l + share * l2
             F, Ft = np.c_[W.X(r[i], c[:20]), s[i], m].astype(np.float32), np.c_[Xt[:, :20], Sk, mean[k]].astype(np.float32)
-            quant[k] = ranges(k, m, y, F, .5 ** ((T - B.yb[r[i]]) / 8), f[i], B.late[r[i]], mean[k], Ft, threads, g)
+            quant[k] = ranges(k, m, y, F, .5 ** ((T - B.yb[r[i]]) / 8), f[i], B.survey[r[i]], mean[k], Ft, threads, g)
             mean[k] = np.clip(mean[k], lo, hi)
     return mean, quant
 

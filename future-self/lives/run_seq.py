@@ -51,9 +51,9 @@ def table(B, use, cols, fit, late):
         if len(f) >= 50 and f.std() > 1e-6:
             lo, hi = np.percentile(f, [.2, 99.8])
             f = np.clip(f, lo, hi)
-            m, s = np.full(2, f.mean(), np.float32), np.full(2, f.std() + 1e-6, np.float32)
+            m, s = np.full(3, f.mean(), np.float32), np.full(3, f.std() + 1e-6, np.float32)
             if k.startswith(OWN_SCALE) and not k.endswith(("_old", "_sd")):
-                for j in (0, 1):
+                for j in (0, 1, 2):
                     h = np.clip(v[fit & g & (i == j)], lo, hi)
                     if len(h) > 300:
                         m[j], s[j] = h.mean(), h.std() + 1e-6
@@ -144,7 +144,7 @@ def run(B, T, tr, te, threads=1, seed=0, say=print, **change):
     # interviews that serve as origins
     fits = np.unique(B.a[tr])
     use = np.union1d(fits, B.a[te])
-    fit, late = np.isin(use, fits), B.o.late.to_numpy()[use] == 1
+    fit, late = np.isin(use, fits), (B.o.late.to_numpy() + (B.o["child"].to_numpy() if "child" in B.o else 0))[use]
     made = {k for k in B.names[:-1] if k.endswith(MADE)}
     now, sums = (table(B, use, [k for k in B.names[:-1] if (k in made) == m], fit, late) for m in (False, True))
 
@@ -153,10 +153,10 @@ def run(B, T, tr, te, threads=1, seed=0, say=print, **change):
     _, begin, count = np.unique(B.pid[tr], return_index=True, return_counts=True)
     w = np.where(B.five[tr], 1., c["short"]) * .5 ** ((T - B.yb[tr]) / c["half"])
     Y = np.stack([B.Y[k][tr] for k in names], 1).astype(np.float32)
-    known, young, young_te = np.isfinite(Y), (B.late[tr] == 1).astype(int), (B.late[te] == 1).astype(int)
-    mu, sd = np.zeros((2, len(names))), np.ones((2, len(names)))
+    known, young, young_te = np.isfinite(Y), B.survey[tr].astype(int), B.survey[te].astype(int)
+    mu, sd = np.zeros((3, len(names))), np.ones((3, len(names)))
     for j in range(yes, len(names)):
-        for s in (0, 1):
+        for s in (0, 1, 2):
             v = Y[known[:, j] & (young == s), j] if names[j] in OWN_SCALE else []
             v = v if len(v) > 300 else Y[known[:, j], j]
             if len(v):

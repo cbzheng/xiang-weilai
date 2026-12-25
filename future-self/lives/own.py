@@ -18,15 +18,25 @@ EVENTS = {                      # event: (our outcome, own answer, years asked)
 YEARS = sorted({y for v in EVENTS.values() for y in v[2]})
 # The second set, NLSY79: how many more children people expected and how soon, which is a plain yes or no to "a child within five years".
 SECOND = {"newchild": ("newchild", "own_newchild", [1983, 1984, 1985, 1986, 1988, 1990, 1992, 1994])}
+# The third set, the children of the NLSY79 women: the same question, asked in every round.
+THIRD = {"newchild": ("newchild", "own_newchild", list(range(1994, 2016, 2)))}
 # Answers given between two fits use the nearest fit that is at most one year later than the answer; its outcome is still years ahead.
 FIT = {2010: 2009, 2011: 2009, 1983: 1984, 1985: 1984, 1986: 1984, 1988: 1989, 1990: 1989, 1992: 1989}
 
 
-def truth(folder=None) -> pd.DataFrame:
-    """What was so exactly 60 months after each interview, both surveys, person numbers as in load.both()."""
+def survey_of(pid):
+    """0 NLSY79, 1 NLSY97, 2 the children, whose own numbers run past a million."""
+    return np.minimum(np.asarray(pid) // 1_000_000, 2)
+
+
+def truth(folder=None, children=False) -> pd.DataFrame:
+    """What was so exactly 60 months after each interview, all surveys, person numbers as in load.both()."""
     from . import nlsy79, nlsy97
-    out = []
-    for k, m in enumerate((nlsy79, nlsy97)):
+    out, surveys = [], [nlsy79, nlsy97]
+    if children:
+        from . import nlsya
+        surveys.append(nlsya)
+    for k, m in enumerate(surveys):
         t = m.truth(folder) if folder else m.truth()
         t = t.drop(columns=[c for c in t if c in ("known", "fam")])
         t["pid"] = t.pid.astype(int) + k * 1_000_000
@@ -63,15 +73,16 @@ def table(B, truth: pd.DataFrame, forecasts: dict, survey=1., events=None) -> pd
     return d
 
 
-def fair(B, truth: pd.DataFrame, d: pd.DataFrame) -> np.ndarray:
+def fair(B, truth: pd.DataFrame, d: pd.DataFrame, survey=0.) -> np.ndarray:
     """For plain answers: a yes counts as the share of yes-sayers of that round who turned out right, a no likewise, learned from
     people who are not scored. That share could not be known at the time, so this is kinder to people than a real forecast."""
     t, out = truth.set_index(["pid", "year"]).newchild, np.full(len(d), np.nan)
-    o, late, year = B.o, B.o["late"].to_numpy(), B.o["year"].to_numpy()
+    o, year = B.o, B.o["year"].to_numpy()
+    mine = survey_of(o["pid"].to_numpy()) == survey
     pid, said = o["pid"].to_numpy(), o["own_newchild_now"].to_numpy(float)
     scored = np.isin(pid, np.unique(B.pid[B.panel]))
     for T in d.year.unique():
-        q = np.where((late == 0) & (year == T) & ~np.isnan(said) & ~scored)[0]
+        q = np.where(mine & (year == T) & ~np.isnan(said) & ~scored)[0]
         r = t.reindex(pd.MultiIndex.from_arrays([pid[q], year[q]])).to_numpy(float)
         for v in (0., 1.):
             m = (d.year == T).to_numpy() & (d.said == v).to_numpy()
@@ -89,13 +100,13 @@ def meant(B, truth: pd.DataFrame, d: pd.DataFrame, earlier=None) -> np.ndarray:
     they are read by those of 2009 to 2011. earlier=2001: for the answers of 2009 to 2011 alone, learned from the answers of 2001,
     whose outcomes were known by then. Small groups lean to the average of all."""
     t, out = truth.set_index(["pid", "year"]), np.full(len(d), np.nan)
-    late, year, pid = (B.o[c].to_numpy() for c in ("late", "year", "pid"))
+    year, pid = (B.o[c].to_numpy() for c in ("year", "pid"))
     scored, rounds = np.isin(pid, np.unique(B.pid[B.panel])), [2009, 2010, 2011]
     for (ev, T), i in d.reset_index(drop=True).groupby(["event", "year"]).groups.items():
         if earlier and (earlier not in EVENTS[ev][2] or T not in rounds):
             continue
         said = B.o[EVENTS[ev][1] + "_now"].to_numpy(float)
-        q = np.where((late == 1) & np.isin(year, [earlier] if earlier else rounds if T in rounds + [2015] else [T]) & ~np.isnan(said) & ~scored)[0]
+        q = np.where((survey_of(pid) == 1) & np.isin(year, [earlier] if earlier else rounds if T in rounds + [2015] else [T]) & ~np.isnan(said) & ~scored)[0]
         r = t[ev].reindex(pd.MultiIndex.from_arrays([pid[q], year[q]])).to_numpy(float)
         b, r = np.digitize(said[q], EDGES)[~np.isnan(r)], r[~np.isnan(r)]
         share = np.array([(r[b == v].sum() + 10 * r.mean()) / ((b == v).sum() + 10) for v in range(len(EDGES) + 1)])

@@ -131,7 +131,7 @@ def unwidened(E, P):
         for n in exam.MEMBERS:
             v = np.load(f"{exam.DIR}/out/{T}_{n}.npz")
             now[n] = tuple({k.split("|")[1]: v[k].astype(float) for k in v.files if k.startswith(s)} for s in ("m|", "q|"))
-        again = lambda: blend.blend(P, T, exam.MEMBERS, now, bench.YEARS, late=E.late[te], age=E.age[te])[1]
+        again = lambda: blend.blend(P, T, exam.MEMBERS, now, bench.YEARS, late=E.survey[te], age=E.age[te])[1]
         q = again()
         assert all(np.allclose(q[k], z[f"range|{k}"], equal_nan=True) for k in q), "these are not the exam's ranges"
         blend.FRESH = blend.UNCHECKED = 1.

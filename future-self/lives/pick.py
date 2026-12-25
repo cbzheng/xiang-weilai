@@ -25,7 +25,7 @@ def inputs(B, T, tr, k, n=80, most=40000, seed=0, threads=1):
                  bagging_fraction=.6, bagging_freq=1, max_bin=63, verbosity=-1, num_threads=threads, seed=seed + s)
         m = lgb.train(p, lgb.Dataset(X, y[r], params={"max_bin": 63, "verbosity": -1}), 90)
         got += m.feature_importance("gain") / max(m.feature_importance("gain").sum(), 1e-9)
-    must = [B.names.index(c) for c in ("age", "woman", "gap", "late") if c in B.names]
+    must = [B.names.index(c) for c in ("age", "woman", "gap", "late", "child") if c in B.names]
     best = [i for i in np.argsort(-got) if got[i] > 0 and i not in must]
     return np.array(must + best[: max(0, n - len(must))])
 
@@ -39,7 +39,7 @@ def quick(B, T, tr, ks, n=80, most=50000, own=20000, seed=0, threads=1, rounds=6
         return r if len(r) <= m else np.sort(g.choice(r, m, replace=False, p=w / w.sum()))
     r = draw(tr, most)
     D = lgb.Dataset(B.X(r), np.zeros(len(r)), params=bins).construct()
-    must, out = [B.names.index(c) for c in ("age", "woman", "gap", "late") if c in B.names], {}
+    must, out = [B.names.index(c) for c in ("age", "woman", "gap", "late", "child") if c in B.names], {}
     for k in ks:
         y = B.Y[k][r]
         ok = np.where(~np.isnan(y))[0]
@@ -151,7 +151,7 @@ def derive(o, ok):
             out[f"{c}_spell"], out[f"{c}_changes"] = L.flat(a), L.flat(i)
     for c in RANK:
         if c in o:
-            out[f"{c}_rank"] = standing(get(c), get("year") + 10000 * get("late"), ok)
+            out[f"{c}_rank"] = standing(get(c), get("year") + 10000 * (get("late") + (get("child") if "child" in o else 0)), ok)
             out[f"{c}_rank_f4"] = L.flat(L.fade(L.lay(out[f"{c}_rank"]), 4)[0])
     e, i = (np.maximum(np.exp(get(c)) - 2000, 0) for c in ("earnings_last", "income_last"))
     h = get("hoursyear_last")

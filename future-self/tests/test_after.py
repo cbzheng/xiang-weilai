@@ -15,7 +15,8 @@ class Bench:
         self.pid, self.panel = np.arange(n), np.arange(n) % 2 == 0
         self.said = g.choice([0., .25, .5, .75, 1.], n)
         self.year = g.choice([2001, 2009], n)
-        self.o = {"pid": pd.Series(self.pid), "late": pd.Series(np.ones(n)), "year": pd.Series(self.year), "own_married_now": pd.Series(self.said)}
+        self.pid = self.pid + 1_000_000                            # numbered like the NLSY97
+        self.o = {"pid": pd.Series(self.pid), "year": pd.Series(self.year), "own_married_now": pd.Series(self.said)}
         self.real = (g.random(n) < .4 * self.said + .1 * (self.year == 2009)).astype(float)         # people say twice what comes true
         self.truth = pd.DataFrame(dict(pid=self.pid, year=self.year, married=self.real))
         q = self.panel

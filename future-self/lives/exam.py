@@ -96,7 +96,7 @@ def join(T):
     assert all((v["te"] == te).all() for v in z.values()), "the parts are about different rows"
     get = lambda n, kind: {k.split("|")[1]: z[n][k].astype(float) for k in z[n].files if k.startswith(kind + "|")}
     now = {n: (get(n, "m"), get(n, "q")) for n in MEMBERS}
-    m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS, late=E.late[te], age=E.age[te])
+    m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS, late=E.survey[te], age=E.age[te])
     save = {f"ours|{k}": v for k, v in m.items()} | {f"range|{k}": v for k, v in q.items()}
     save |= {f"{x}|{k}": v for x in ("xgb", "xgbform") for k, v in get(x, "m").items()} | {f"small|{k}": v for k, v in get("small", "m").items()} | {f"smallrange|{k}": v for k, v in get("small", "q").items()}
     save |= {f"{n}|{k}": v for n in MEMBERS for k, v in now[n][0].items()}
@@ -172,7 +172,7 @@ def rows_of(E, years, pick="ours", base="xgb", only=None, without=()):
             for o, s, a in without:
                 if o == k:
                     q &= ~((E.late[te] == s) & (E.ya[te] == a))
-            got.setdefault(k, []).append((E.fam[te][q], (m[q] - y[q]) ** 2, (b[q] - y[q]) ** 2, E.late[te][q]))
+            got.setdefault(k, []).append((E.fam[te][q], (m[q] - y[q]) ** 2, (b[q] - y[q]) ** 2, E.survey[te][q]))
     return {k: [np.concatenate([g[i] for g in v]) for i in range(4)] for k, v in got.items()}
 
 

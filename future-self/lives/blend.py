@@ -33,7 +33,7 @@ def known(B, name, T, years):
 
 
 def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
-    """now: {member: (mean, quant)} as of T; late, age: survey and age of each row. Returns blended mean and quantiles, and the weights used."""
+    """now: {member: (mean, quant)} as of T; late, age: survey (Bench.survey) and age of each row. Returns blended mean and quantiles, and the weights used."""
     past = {n: {S: (te, ok, m, q) for S, te, ok, m, q in known(B, n, T, years)} for n in members}
     mean, quant, used = {}, {}, {}
     for k, kind in B.kinds.items():
@@ -70,7 +70,7 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
                 else:
                     q = q[:, 5:6] + (q - q[:, 5:6]) * UNCHECKED
                 for s in np.unique(late) if late is not None else ():
-                    if (B.five & ~B.panel & (B.late == s) & (B.yb <= T)).sum() < 500:
+                    if (B.five & ~B.panel & (B.survey == s) & (B.yb <= T)).sum() < 500:
                         r = late == s
                         q[r] = q[r, 5:6] + (q[r] - q[r, 5:6]) * FRESH
                 quant[k] = grounded(k, np.sort(q, 1), last=True)
@@ -90,8 +90,8 @@ def mixed(parts, w, kind):
 def steps(B, k, T, most=30):
     """The values an outcome can take in each survey, from interviews up to T; None for outcomes that are not in steps."""
     out = {}
-    for s in (0., 1.):
-        y = B.Y[k][(B.late == s) & (B.yb <= T) & ~B.panel & ~np.isnan(B.Y[k])]
+    for s in (0., 1., 2.):
+        y = B.Y[k][(B.survey == s) & (B.yb <= T) & ~B.panel & ~np.isnan(B.Y[k])]
         if len(y) >= 200:
             v = np.unique(np.round(y, 3))
             if len(v) > most:
@@ -142,7 +142,7 @@ def missed(B, k, grid, wq, w, past, years, have, hq, T, half=8.):
         g = ok & ~np.isnan(y) & np.isfinite(p[:, 5])
         if g.sum() < 100:
             continue
-        lo, hi = whole(p[g], grid, B.late[te][g], .8)
+        lo, hi = whole(p[g], grid, B.survey[te][g], .8)
         gap.append(.8 - np.mean((y[g] >= lo) & (y[g] <= hi)))
         ws.append(.5 ** ((T - S) / half))
     return float(np.clip((np.array(ws) * np.array(gap)).sum() / (np.sum(ws) + .5), -.12, .12)) if ws else 0.
