@@ -77,8 +77,12 @@ def tune(k, n=40, folder="xgb"):
 
 
 @contextlib.contextmanager
-def alone():
-    """Building the table for a fit takes more than twice the memory of the fit itself, so only one process at a time does it."""
+def alone(cells=1e9):
+    """Building the table for a fit takes more than twice the memory of the fit itself, so only one process at a time does it.
+    Small tables, under 0.2 GB, need not wait."""
+    if cells < 5e7:
+        yield
+        return
     with open(f"{tempfile.gettempdir()}/run_xgb.lock", "w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         yield
@@ -110,7 +114,7 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds
             q = a & five if rows == "five" else a
             if q.sum() < 1000 or v.sum() < 100:
                 continue
-            with alone():
+            with alone(q.sum() * len(B.names)):
                 d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], weight=part(q), max_bin=p["max_bin"], nthread=1)
                 e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], weight=part(v), max_bin=p["max_bin"], nthread=1, ref=d)
             m = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
@@ -119,7 +123,7 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds
             del d, e, m
         _, rows, rounds = best or (0, s["rows"], s["rounds"])
         r = ok & five if rows == "five" else ok
-        with alone():
+        with alone(r.sum() * len(B.names)):
             d, new = xgb.QuantileDMatrix(B.X(tr[r]), y[r], weight=part(r), max_bin=p["max_bin"], nthread=1), B.X(te)
         out[k] = np.mean([xgb.train({**p, "seed": p["seed"] + i}, d, rounds).inplace_predict(new) for i in range(seeds)], 0)
         del d
