@@ -1,5 +1,9 @@
 """NLSY79, official files: people born 1957-64, met in 30 rounds from 1979 to 2022, as the shared tables of panel.py.
 
+    load(folder)       (people, waves) from nlsy79_open.parquet
+    truth(folder)      what was so exactly 60 months after each interview, from dated records
+    fieldwork(folder)  one row per person and round: met or not and why, and the weight
+
 ASK says which question feeds which column, by the question names of the survey's codebook. A name comes back round after
 round, so few years need spelling out: a round uses the first name on the line that it asked and that got an answer.
 want79.csv turns names and rounds into column numbers (rnum); the keeper extracts those columns.
@@ -24,7 +28,7 @@ import re
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
-from .panel import to_2024, check, EXTRA
+from .panel import to_2024, check
 
 OPEN = "/home/user/lifework/data/open"
 ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
@@ -33,9 +37,10 @@ ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
 ASK = {
     # who
     "fam": "HHID", "woman": "SAMPLE_SEX", "born_y": "Q1-3_A~Y", "born_m": "Q1-3_A~M", "mother": "HGC-MOTHER", "father": "HGC-FATHER",
-    "afqt": "AFQT-3", "at14": "FAM-7", "siblings": "FAM-28A", "birthplace": "FAM-2A@1979", "cross": "C_SAMPWEIGHT@1979", "home_income": "HHS-TNFI_TRUNC",
-    # when
-    "month": "CURDATE~M", "year": "CURDATE~Y", "money_year": "PAST_CALENDAR_YEAR",
+    "afqt": "AFQT-3", "at14": "FAM-7", "siblings": "FAM-28A", "birthplace": "FAM-2A@1979", "mom_y": "FAM-MOM_Y", "mom_age": "FAM-MOM_AGE",
+    "cross": "C_SAMPWEIGHT@1979", "home_income": "HHS-TNFI_TRUNC",
+    # when, and who was lost
+    "month": "CURDATE~M", "year": "CURDATE~Y", "money_year": "PAST_CALENDAR_YEAR", "lost": "RNI", "weight": "SAMPWEIGHT",
     # work now
     "works": "DOI_EMPLOYED", "esr": "ESR_COL", "situation": "RETIRE_EXP_P2_1A Q7-38",
     "gap_y": "Q7-11.#~Y@2000-2022", "gap_m": "Q7-11.#~M@2000-2022", "gap_look": "Q7-12.#@2000-2022",
@@ -77,7 +82,7 @@ ASK = {
     "church": "R_REL-3", "charged": "POLICE-2", "trained": "Q8-18",
     # attitudes
     "rotter": "ROTTER_SCORE", "mastery": "PEARLIN_SCORE", "esteem": "ROSENBERG_ESTEEM_SCORE",
-    "risk": "RISK_4@2010-2014", "bet2": "RISK-INCOME-2", "bet3": "RISK-INCOME-3",
+    "risk": "RISK_4@2010-2014", "bet2": "RISK-INCOME-2", "bet3": "RISK-INCOME-3", "trait": "TIPI10~#", "offence": "DELIN-#",
     # what they said about their own future
     "f_married": "EXP-7", "f_wed_age": "EXP-8", "f_student": "EXP-9", "f_work": "EXP-10", "f_married1": "MAR-1B",
     "f_grade": "SCHOOL-31 SCHOOL-30", "f_35": "EXP-1", "f_35_work": "EXP-2", "f_35_odds": "EXP-3",
@@ -111,8 +116,8 @@ class Answers:
 
     def __init__(self, folder: str):
         t = table(pd.read_csv(f"{OPEN}/want79.csv", dtype=str))
-        parts = [f"{folder}/nlsy79_open.parquet", f"{folder}/nlsy79_dated.parquet"]
-        raw = pd.concat([pd.read_parquet(f, columns=[c for c in pq.read_schema(f).names if c in {"R0000100", "fam", *t.rnum}])
+        parts, need = [f"{folder}/nlsy79_open.parquet", f"{folder}/nlsy79_dated.parquet"], {"R0000100", "fam", *t.rnum}
+        raw = pd.concat([pd.read_parquet(f, columns=[c for c in pq.read_schema(f).names if c in need])
                          .set_index("R0000100") for f in parts if os.path.exists(f)], axis=1)
         self.raw = raw.loc[:, ~raw.columns.duplicated()]
         t = t[t.rnum.isin(self.raw.columns)]
@@ -228,7 +233,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     wages = usd("wages").where(lambda v: v > 0, usd("wages_young").where(usd("wages") == 0))
     d["earnings"] = money(wages + usd("military") + usd("business"), before)
     d["income"] = money(g("income"), before)
-    d["x_poor"] = d.income / (15200 + 5250 * (g("family").clip(1, 15) - 1))      # federal poverty line in 2024 dollars, within 5% for a family of four in any year
+    d["x_poor"] = (d.income / (15200 + 5250 * (g("family").clip(1, 15) - 1))).clip(upper=30)      # federal poverty line in 2024 dollars, within 5% for a family of four in any year
     d["_sp"] = money(usd("sp_wages") + usd("sp_military") + usd("sp_business"), before)
     worth = a.at.get(("wealth", y))
     worth = a.raw[worth[0][0]].astype(float).where(lambda v: ~v.between(-5, -1)) if worth else pd.Series(np.nan, a.raw.index)
@@ -273,6 +278,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     d["_moved"] = g("moved").where(lambda v: v <= 1)
 
     # health and habits
+    d = d.copy()                                                       # one block again: pandas slows down after many inserts
     limits = pd.concat([g("cannot"), g("kind"), g("amount")], axis=1)
     d["limits"] = limits.max(axis=1).where(limits.eq(1).any(axis=1) | (g("kind").notna() & g("amount").notna()))
     mood, health = g("cesd"), pd.Series(np.nan, a.raw.index)
@@ -296,12 +302,20 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     d["x_arrest"] = g("charged").mask(jail, 1)
     d["x_train"] = g("trained")
 
-    # attitudes, all 0-1
+    # attitudes and personality; the names and scales of nlsy97.py where both asked
     d["x_locus"] = ((16 - g("rotter")) / 12).fillna((g("mastery") - 7) / 21).clip(0, 1)
     d["x_esteem"] = g("esteem") / 30
     no, yes = (0, 1) if y < 2010 else (1, 2)                          # would take the better paid but uncertain job? first a middling loss, then a larger or smaller one
     bet = pd.Series(np.nan, a.raw.index).mask(g("bet3") == no, .1).mask(g("bet3") == yes, .35).mask(g("bet2") == no, .65).mask(g("bet2") == yes, .9)
-    d["x_risk"] = (g("risk") / 10).fillna(bet)
+    d["x_risk"] = g("risk").where(lambda v: v <= 10).fillna(10 * bet)
+    trait = m("trait").reindex(columns=range(1, 11))
+    trait = trait.where((trait >= 1) & (trait <= 7))
+    for k, up, down in (("outgoing", 1, 6), ("agreeable", 7, 2), ("diligent", 3, 8), ("calm", 9, 4), ("open", 5, 10)):
+        d["x_" + k] = (trait[up] + 8 - trait[down]) / 2
+    act = m("offence").reindex(columns=range(1, 22))                   # kinds of offence in the past year: ran away, damage, small and big theft, attack, stolen goods, drugs
+    act = pd.concat([act[[1, 4, 7, 8, 11, 19]], act[[14, 15]].max(axis=1)], axis=1)
+    d["x_trouble"] = 10 * (act > 0).astype(float).where(act.notna()).mean(axis=1)
+    d["_mom"] = (g("mom_y").where(lambda v: v < 60) + 1900.5).fillna(when - g("mom_age").where(lambda v: v.between(30, 90)))
     d["x_wants_school"] = g("f_grade").where(lambda v: v <= 18)
 
     # what they said about their own future; own_<what> is about five years ahead
@@ -311,8 +325,9 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     wait = (g("f_kid_m") / 12).add(g("f_kid_y"), fill_value=0)
     d["_more"] = more
     d["own_newchild"] = flag(wait <= 5, wait.notna()).mask(more == 0, 0).where(more.notna())
-    d["own_next_child_in"] = wait.where(more > 0).clip(upper=30)       # years
-    d["x_expecting"] = flag((wait <= .75) | (g("pregnant") == 1) | g("due").notna(), more.notna() | g("pregnant").notna())     # nine months is the survey's own rule
+    d["own_nextchild_years"] = wait.where(more > 0).clip(upper=30)
+    on_way = (wait <= .75) | (g("pregnant") == 1) | g("due").notna()   # nine months is the survey's own rule
+    d["x_expecting"] = flag(on_way, on_way | more.notna() | g("pregnant").notna())
     d["own_wed_age"] = g("f_wed_age").map({1: 18.5, 2: 22, 3: 27, 4: 32, 5: 45})                          # 45 stands for never
     dream = g("f_35")
     long = y in (1979, 1982)                                           # 1 this job, 2 some job, 3 family; else 1 work, 2 family
@@ -337,7 +352,8 @@ def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
     """0-100: where the occupation stands in pay. For round y it is worked out from people in earlier rounds, or in that round
     where a new coding of occupations began (1979 and 2002). The open extract's table is kept, so an exam uses open people only."""
     path, here = f"{OPEN}/nlsy79_occ.parquet", os.path.realpath(folder) == os.path.realpath(OPEN)
-    if here or not os.path.exists(path):
+    assert here or os.path.exists(path), "load the open folder first: the table of occupations has to come from open people"
+    if here:
         s = pd.DataFrame({"occ": w._occ, "year": w.year, "p": np.log(w.pay)}).dropna()
         s["p"] -= s.groupby("year").p.transform("median")
         out = []
@@ -350,8 +366,7 @@ def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
             q = q.sort_values("p")
             out.append(pd.DataFrame({"year": y, "_occ": q.index, "x_occ_pay": 100 * (q.n.cumsum() - q.n / 2) / q.n.sum()}))
         rank = pd.concat(out, ignore_index=True)
-        if here:
-            rank.to_parquet(path, index=False)
+        rank.to_parquet(path, index=False)
     else:
         rank = pd.read_parquet(path)
     return w[["year", "_occ"]].merge(rank, "left", ["year", "_occ"]).x_occ_pay.to_numpy()
@@ -372,7 +387,7 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     rounds = [one_round(a, y) for y in ROUNDS]
     w = pd.concat([r.dropna(axis=1, how="all") for r in rounds if len(r)], ignore_index=True)
-    w = w.reindex(columns=list(dict.fromkeys(c for r in rounds for c in r)))        # also what nobody answered
+    w = w.reindex(columns=list(dict.fromkeys(c for r in rounds for c in r))).copy()     # also what nobody answered
     w = w.merge(people[["pid", "born"]], on="pid").sort_values(["pid", "year"], ignore_index=True)
     by = lambda s: s.groupby(w.pid, sort=False)
     carry = lambda s: by(s).ffill()
@@ -400,7 +415,9 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     start = a.one("home_income", 1978)
     w["x_parents_poor"] = w.pid.map(money(start, 1978)).fillna(w.income.where((w.year == 1979) & (w.athome == 1)))
     w["x_occ_pay"] = occupation_rank(w, folder)
-    w = w.drop(columns=["born", *[c for c in w if c.startswith("_") or (c == "x_expecting" and c not in EXTRA)]]).dropna(subset=["when", "age"])
+    w["x_expecting"] = w.x_expecting.mask(w.x_expecting.isna() & (carry(w.x_expecting) == 1), 0)     # not asked every year: the one told last time is over
+    w["x_mother_age"] = (w.born - w._mom).where(lambda v: v.between(12, 50))
+    w = w.drop(columns=["born", *[c for c in w if c.startswith("_")]]).dropna(subset=["when", "age"])
     w = w[w.age.between(13, 70)].dropna(axis=1, how="all").reset_index(drop=True)
     check(people, w)
     return people, w
@@ -414,7 +431,7 @@ def truth(folder: str = OPEN, waves: pd.DataFrame | None = None) -> pd.DataFrame
     known     the round whose interview first reached that month. If none did, all are missing, even when a birth is on record:
               keeping early births and dropping the rest would show too many
     """
-    w = (load(folder)[1] if waves is None else waves)[["pid", "year", "when", "married", "kids"]].sort_values(["pid", "year"], ignore_index=True)
+    w = (load(folder)[1] if waves is None else waves)[["pid", "year", "when", "married", "kids"]].sort_values(["pid", "when"], ignore_index=True)
     a = Answers(folder)
     month = lambda v: np.floor(12 * v + 1e-6)
     key = lambda pid, m: np.asarray(pid, float) * 1e6 + np.asarray(m, float)
@@ -470,3 +487,12 @@ def truth(folder: str = OPEN, waves: pd.DataFrame | None = None) -> pd.DataFrame
     out["married"] = np.where(kept, np.where(state(vt[j]) == vm[j], state(then), near), np.nan)
     out["known"] = np.where(ok, w.year.to_numpy()[reached], np.nan)
     return out
+
+
+def fieldwork(folder: str = OPEN) -> pd.DataFrame:
+    """Who was met in each round, why not, and the weight that makes the round stand for the country.
+    reason is the survey's code (65 died); 68 stands for every part of the sample that the survey stopped following."""
+    a = Answers(folder)
+    return pd.concat([pd.DataFrame({"pid": a.raw.index, "year": y, "met": (a.raw[a.at["month", y][0][0]] != -5).to_numpy(),
+                                    "reason": a.one("lost", y).replace({69: 68, 70: 68, 75: 68}).to_numpy(), "weight": a.one("weight", y).to_numpy() / 100})
+                      for y in ROUNDS if ("month", y) in a.at], ignore_index=True)

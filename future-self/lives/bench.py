@@ -24,7 +24,7 @@ HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
 KEEP = f"{HOME}/bench"
 OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
             "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]
-ALSO = ["firstwed", "hours", "athome", "happy"]                              # for the own-forecast test and the page; not in the pooled score
+ALSO = ["firstwed", "work20", "hours", "athome", "happy"]                              # for the own-forecast test and the page; not in the pooled score
 YEARS = [1984, 1989, 1994, 1998, 2001, 2006, 2010]
 QUICK = [1994, 2001, 2010]
 LEVELS = np.array([.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95])
@@ -35,11 +35,20 @@ def build(people, waves, extra=(), keep=None):
     os.makedirs(keep, exist_ok=True)
     o = origins(people, waves, extra=list(extra))
     p = pairs(o)
+    # Interviews at which someone forecast their own life also get a row that asks about exactly five years later,
+    # with no answer in it: the truth comes from dated records (own.py), so a missed interview does not matter.
+    now = [c for c in o if c.startswith("own_") and c.endswith("_now")]
+    p["ask"] = False
+    if now:
+        i = np.where(o[now].notna().any(axis=1))[0]
+        p = pd.concat([p, pd.DataFrame(dict(a=i, b=i, gap=5.0, rounds=5, five=False, ask=True))], ignore_index=True)
     sv = people.set_index("pid").survey
     s = o.pid.map(sv)
     o["late"] = (s == "nlsy97").astype(float)                     # which survey
-    needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health", "firstwed": "event_everwed"}
+    needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health", "firstwed": "event_everwed", "work20": "hours"}
     y = outcomes(o, p, [k for k in OUTCOMES + ALSO if needs.get(k, k) in o])
+    for v in y.values():
+        v["y"] = np.where(p["ask"].to_numpy(), np.nan, v["y"])
     names = [c for c in columns(o) if c not in ("born",)]
     o.to_parquet(f"{keep}/o.parquet")
     p.to_parquet(f"{keep}/p.parquet")
@@ -56,7 +65,7 @@ class Bench:
         self.names, self.kinds = m["names"] + ["gap"], m["kinds"]
         self.Y, self.today = {k: z[f"{k}|y"].astype(float) for k in self.kinds}, {k: z[f"{k}|t"].astype(float) for k in self.kinds}
         self.a, self.b = self.p.a.to_numpy(), self.p.b.to_numpy()
-        self.gap, self.five = self.p.gap.to_numpy(), self.p.five.to_numpy()
+        self.gap, self.five, self.ask = self.p.gap.to_numpy(), self.p.five.to_numpy(bool), self.p["ask"].to_numpy(bool)
         c = lambda n: self.o[n].to_numpy()
         self.fam, self.pid, self.age = c("fam")[self.a], c("pid")[self.a], c("age")[self.a]
         self.ya, self.yb, self.late = c("year")[self.a], c("year")[self.b], c("late")[self.a]
@@ -69,9 +78,17 @@ class Bench:
     def X(self, rows):
         return np.hstack([self._m[self.a[rows]], self.gap[rows, None].astype(np.float32)])
 
+    def without(self, prefix):
+        """The same bench with the inputs that start with `prefix` taken away."""
+        import copy
+        B = copy.copy(self)
+        keep = [i for i, n in enumerate(self.names[:-1]) if not n.startswith(prefix)]
+        B.names, B._m = [self.names[i] for i in keep] + ["gap"], self._m[:, keep]
+        return B
+
     def rows(self, T, extra=80000, seed=0, panel=True):
         """Fit rows: everything whose later interview is dated T or before. Shorter and longer gaps are thinned to `extra`."""
-        ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T)
+        ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T) & ~self.ask
         r = np.random.default_rng(seed)
         o = np.where(ok & ~self.five)[0]
         if len(o) > extra:
@@ -79,6 +96,10 @@ class Bench:
         last = {s: max((y for y in np.unique(self.ya[self.late == s]) if T - 1 <= y <= T), default=None) for s in (0., 1.)}
         te = self.panel & self.five & (((self.late == 0) & (self.ya == last[0.])) | ((self.late == 1) & (self.ya == last[1.])))
         return np.sort(np.r_[np.where(ok & self.five)[0], o]), np.where(te)[0]
+
+    def asked(self, T, survey=1.):
+        """Panel rows for test A: interviews of round T at which the person forecast their own next five years."""
+        return np.where(self.panel & self.ask & (self.ya == T) & (self.late == survey))[0]
 
 
 def load(keep=None):

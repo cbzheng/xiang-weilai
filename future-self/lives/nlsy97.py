@@ -20,7 +20,7 @@ earnings    wages, armed forces pay and own business last calendar year; losses 
 income      household; from 2004 only members of the family. 1997: as told by the parent
 owner       the person or partner owns the home. Before 2010 only part of the people were asked each year
 wealth      household net worth, 1997-2003 only
-mood        2000, 2002, 2004, 2006, 2008, 2010, 2015, 2017, 2019
+mood        2000, 2002, 2004, 2006, 2008, 2010, 2015, 2017, 2019; from 2021 only another scale, which is not used
 Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are.
 
 A person's own forecasts are in OWN: own_x looks five years ahead and is judged against column x of truth().
@@ -64,7 +64,7 @@ when | CV_INTERVIEW_CMONTH CV_INTERVIEW_DATE~M CV_INTERVIEW_DATE~Y CV_INTERVIEW_
 fieldwork | RNI SAMPLING_WEIGHT_CC SYMBOL!TXGROUP VSTRAT VPSU
 work jobs | YEMP_UID.## YEMP_CURFLAG.## CV_MAINJOB_FLG YEMP_RECOVERED.##
 looking, check of work | CV_ESR CV_DOI_EMPLOYED CV_DOI_HOURS_WORKED CV_DOI_DISABLED YEMP_MILFLAG.##
-hours hoursyear event_work20 | CV_HRS_PER_WEEK.##
+hours hoursyear | CV_HRS_PER_WEEK.##
 hoursyear weeks | YEMP_STARTDATE.##~M YEMP_STARTDATE.##~Y YEMP_STOPDATE.##~M YEMP_STOPDATE.##~Y YEMP_STARTDATE.##_M YEMP_STARTDATE.##_Y YEMP_STOPDATE.##_M YEMP_STOPDATE.##_Y
 tenure hoursyear weeks | CV_WKSWK_JOB_DLI.##
 check of weeks | CV_WKSWK_DLI_SE CV_WKSWK_DLI_ET CV_WKSWK_DLI_ALL CV_WKSWK_JOB_YR.##.@@
@@ -80,7 +80,7 @@ student | CV_ENROLLSTAT CV_ENROLLSTAT_EDT
 married partner event_everwed x_ever_div x_marriages x_years_wed | CV_MARSTAT CV_MARSTAT_COLLAPSED
 x_marriages x_years_wed | PARTNERS_ID.## PARTNERS_UID.## PARTNERS_STATUS.## PARTNERS_STARTDATE.##~M PARTNERS_STARTDATE.##~Y PARTNERS_STARTDATE.##_M PARTNERS_STARTDATE.##_Y
 kids | CV_CHILD_STATUS.## CV_BIO_CHILD_HH CV_BIO_CHILD_NR
-youngest event_kids_yearago | CV_CHILD_BIRTH_MONTH.##
+youngest | CV_CHILD_BIRTH_MONTH.##
 athome | HHI_RELY.##
 household | CV_HH_SIZE CV_HH_UNDER_18
 region | CV_CENSUS_REGION
@@ -139,8 +139,8 @@ ARRAYS = {"MAR_STATUS": "array_marital", "SCH_COLLEGE_STATUS": "array_college", 
 
 # What people said about their own future, by round. Percent chances become 0-1; the YESNO questions are 0 or 1.
 # own_<what> looks five years ahead; _in1, _in2: that many years; _by20, _by30: by that birthday; _ever: in their whole life; _yes: asked as
-# yes or no. work: more than 20 hours a week. firstwed: getting married, for people never married. Those met in 2009 were the first
-# asked again: a few answer twice in 2009-2011, and the first answer is the one to test.
+# yes or no. work: more than 20 hours a week. firstwed: getting married, for people never married. In 2001 the questions went to random
+# groups (SYMBOL!TXGROUP). In 2010 and 2011 they went to people missed before; a few answered twice, and the first answer is the one to test.
 OWN = {
     1997: {"student_in1": "YEXP-500", "work_in1_if_student": "YEXP-600", "work_in1_if_not": "YEXP-700", "pregnant_in1": "YEXP-900|YEXP-1000",
            "drunk_in1": "YEXP-1100", "victim_in1": "YEXP-1200", "arrested_in1": "YEXP-1300", "dead_in1": "YEXP-1400", "diploma_by20": "YEXP-1500",
@@ -155,7 +155,7 @@ OWN = {
            "pregnant_in1": "YEXP-900A|YEXP-1000A|YSAQ-338B", "degree_by30": "YEXP-2000|YSAQ-338E",
            "child_ever": "YEXP-5410", "child3_ever": "YEXP-5420", "child2_ever": "YEXP-5430"},
     2002: {"dead_in1": "YEXP-1400", "dead": "YEXP-1900A"},
-    2009: {"married": "YMAR-620B", "married_in1": "YMAR-620A"},         # everyone; in 2010 and 2011 those not met since
+    2009: {"married": "YMAR-620B", "married_in1": "YMAR-620A"},
 }
 OWN[2010] = OWN[2011] = OWN[2009]
 OWN_ANY = {"newchild": "YFER-4861", "child_ever": "YFER-4862", "jailed": "YSAQ-548|YSAQF-548", "work": "YEMP-EXP2", "work_in1": "YEMP-EXP1"}
@@ -164,7 +164,7 @@ YESNO = {"YEMP-120010", "YMAR-624B", "YMAR-624C", "YLOC-1500"}
 MIDDLE = np.array([2500, 7500, 17500, 37500, 75000, 175000, 300000.])   # of the ranges offered to those who do not know the amount
 PARENTS, SIBLINGS = range(3, 11), range(13, 27)                         # codes of relation to the person
 HELP = ("YPRG-16200 YPRG-18900 YPRG-2400 YPRG-2500 YPRG-16330_R2 YPRG-16375_R2 YPRG-16400_R2 YPRG-35650_R2 YPRG-35705_R2 YPRG-35730_R2 "
-        "YPRG-16330_UPD YPRG-16400_UPD YPRG-35650_UPD YPRG-35730_UPD YPRGA-1200~000004 YPRGA-1200~000006 YINC-6200A").split()
+        "YPRG-16330_UPD YPRG-16400_UPD YPRG-35650_UPD YPRG-35730_UPD YPRGA-1200~000006").split()       # food stamps, cash welfare
 
 
 # ---- the list for the keeper ----
@@ -331,7 +331,6 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     hours = np.minimum(within(job("CV_HRS_PER_WEEK.##"), 0, 168), 100)
     unknown, hours = (on & np.isnan(hours)).any(1), np.where(on, np.nan_to_num(hours), 0).sum(1)
     d["hours"] = np.where(work == 1, np.where(unknown, np.nan, np.minimum(hours, 100)), idle)
-    d["event_work20"] = either(hours > 20, ~unknown & np.isfinite(work))
     rate = [within(job(f"CV_HRLY_{k}.##") / 100 * price[:, None], 2, 500) for k in ("COMPENSATION", "PAY")]
     rate = np.where(on, first(*rate), np.nan)
     d["pay"] = first(pick(rate, main), *rate.T)
@@ -353,7 +352,7 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     d["wealth"] = q("CV_HH_NET_WORTH_P|CV_HH_NET_WORTH_Y", y) * price
     d["x_debt"] = either(d["wealth"] < 0, d["wealth"] >= 0)
     d["x_poor"] = np.minimum(q("CV_HH_POV_RATIO", y) / 100, 30)
-    d["x_welfare"] = yes(*[q(k, y) for k in HELP])
+    d["x_welfare"] = yes(*[q(k, y) for k in HELP + ["YPRGA-1200~000004"] * (y >= 2013)])     # from 2013 on food stamps are asked together with WIC
 
     # school
     v = "" if y <= 2004 else "_EDT"                                                          # see the top of the file
@@ -367,9 +366,8 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     d["married"], d["divorced"], d["event_everwed"] = (either(k, short >= 0) for k in (short == 1, short == 3, short > 0))
     d["partner"] = partner = either(np.isin(status, [1, 3, 4, 5, 7, 9]), status > 0)
     child, birth = q.list("CV_CHILD_STATUS.##", y), 1980 + (q.list("CV_CHILD_BIRTH_MONTH.##", y) - .5) / 12
-    real, alive = np.isin(child, [1, 2, 3, 4, 5, 7]), np.isin(child, [1, 3, 4, 5, 7])        # 6 = listed by mistake, 2 = died
-    d["kids"] = real.sum(1).astype(float)
-    d["event_kids_yearago"] = (real & (birth <= now[:, None] - 1)).sum(1).astype(float)
+    alive = np.isin(child, [1, 3, 4, 5, 7])                                                  # 6 = listed by mistake, 2 = died
+    d["kids"] = (alive | (child == 2)).sum(1).astype(float)
     last = np.where(alive, np.nan_to_num(birth, nan=-np.inf), -np.inf).max(1)
     d["youngest"] = np.where(np.isfinite(last), np.maximum(now - last, 0), np.nan)
     kin = q.list("HHI2_RELY.##|HHI_RELY.##".split("|")[y > 1997], y)
@@ -403,8 +401,7 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     d["jailed"] = q("YSAQ-443D|YSAQF-443D", y)
     d["pregnant"] = yes(*[q(k, y) for k in ("YSAQ-314C|YSAQ2-314C|YFER-SAQ2-314C|YSAQ-314|YSAQ2-314|YFER-SAQ2-314",
                                             "YSAQ-340C|YSAQ2-340C|YFER-SAQ2-340C|YSAQ-340|YSAQ2-340|YFER-SAQ2-340")])
-    now_on = np.stack([q.code("YSAQ-315|YSAQ2-315|YFER-SAQ2-315", y), q.code("YSAQ-342|YSAQ2-342|YFER-SAQ2-342", y)], 1)
-    d["x_expecting"] = either((now_on == 1).any(1), ~np.isin(now_on, [-1, -2, -3]).any(1))   # asked only of those ever pregnant: the others are 0
+    d["x_expecting"] = ((q("YSAQ-315|YSAQ2-315|YFER-SAQ2-315", y) == 1) | (q("YSAQ-342|YSAQ2-342|YFER-SAQ2-342", y) == 1)).astype(float)      # 0 as far as told
 
     # what they expect
     for k, name in {**OWN_ANY, **OWN.get(y, {})}.items():
@@ -429,7 +426,7 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
 
 
 def spare(q, y, d) -> dict:
-    """Inputs this survey could add. load() leaves them out unless panel.EXTRA lists them."""
+    """Inputs that only this survey has."""
     s = {"x_parent_degree": within(q("PC11-014", y), 0, 100) / 100,                          # 1997: a parent's chance that the child has a degree by 30
          "x_grades": within(q("YSCH-7300|YSCH-6800", y), 1, 8),                              # 1 below D ... 8 mostly A: high school, else 8th grade
          "x_maths": q("CV_PIAT_PERCENTILE_UPD|CV_PIAT_PERCENTILE_SCORE", y),
@@ -498,9 +495,9 @@ def work_history(q: Raw, w: pd.DataFrame):
     twice = j.duplicated(["pid", "year", "uid"], keep=False)
     j.loc[twice, "uid"] = -np.arange(1., twice.sum() + 1)                                    # jobs that share a number cannot be followed
     j = j.sort_values(["pid", "uid", "year"], ignore_index=True)
-    g = j.groupby(["pid", "uid"], sort=False)
     told = j.hours.where(~j.late).groupby([j.pid, j.uid], sort=False).ffill()                # what was known of the hours at the time
-    weeks, done = j.weeks.where(~j.late), g.weeks.shift()
+    weeks = j.weeks.where(~j.late)
+    done = weeks.groupby([j.pid, j.uid], sort=False).shift()                                 # up to the last interview
 
     end = np.where(j.now == 1, j.when, np.minimum(j.end.fillna(j.when), j.when))
     begin = np.minimum(j.begin.fillna(j.before), end)
@@ -508,7 +505,8 @@ def work_history(q: Raw, w: pd.DataFrame):
     span, whole = np.maximum(end - a, 0), np.maximum(end - begin, 1 / 52.18)
     new = np.where(done.notna(), weeks - done, weeks * np.minimum(span / whole, 1)) / 52.18  # years worked in it since the last interview
     b = np.where(span < 1 / 12, a + np.clip(np.where(np.isnan(new), 1 / 52.18, new), 0, 1 / 12), end)       # dates have months only
-    full = np.clip(np.where(np.isnan(new), 1, new / np.maximum(b - a, 1e-6)), 0, 1)
+    size = np.maximum(b - a, 1e-6)
+    full = np.clip(np.where(np.isnan(new), 1, new / size), 0, 1 + 1 / 12 / size)             # above 1 when the months make the job look too short
 
     key, pid, year = pd.MultiIndex.from_frame(w[["pid", "year"]]), j.pid.to_numpy(), j.year.to_numpy()
     hours = np.full(len(w), np.nan)
@@ -526,7 +524,7 @@ def work_history(q: Raw, w: pd.DataFrame):
     n = np.maximum(np.ceil(high - 1e-9).astype(int) - m0, 0)
     r = np.repeat(np.arange(len(j)), n)
     m = m0[r] + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
-    part = np.clip(np.minimum(high[r], m + 1) - np.maximum(low[r], m), 0, 1) * full[r]
+    part = np.clip(np.minimum(high[r], m + 1) - np.maximum(low[r], m), 0, 1) * np.minimum(full[r], 1)
     free = pd.Series(1 - part).groupby([pid[r], year[r], m]).prod()
     busy = (1 - free).groupby(level=[0, 1]).sum().reindex(key).fillna(0).to_numpy()
     return np.minimum(hours, 5200), np.clip(busy / np.maximum((w.when - w.since) * 12, 1), 0, 1)
@@ -596,7 +594,7 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     for c, e in (("x_arrest", "event_arrested"), ("jailed", "event_jailed"), ("pregnant", "event_pregnant")):
         w[e] = w[c].fillna(0).groupby(w.pid, sort=False).cumsum().where(w[c].notna().groupby(w.pid, sort=False).cummax())        # times so far
 
-    w = w[[c for c in w if c in panel.WAVES or c in panel.EXTRA or c.startswith(("own_", "event_"))]].dropna(axis=1, how="all")
+    w = w[[c for c in w if c in panel.WAVES or c.startswith(("x_", "own_", "event_"))]].dropna(axis=1, how="all")
     check(people, w)
     return people, w
 
@@ -604,10 +602,12 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
 def truth(folder: str = OPEN) -> pd.DataFrame:
     """What was the case exactly 60 months after each interview: one row per person and round.
 
-    newchild  a child was born within the 60 months         married   married in that month (separated counts as not)
-    firstwed  married within them, for people never married student   in school or college in that month
-    work20    more than 20 hours of work, or in the armed forces, in the week of the 15th of that month
-    anywork   any work in that week
+    newchild   a child was born within the 60 months
+    firstwed   married within the 60 months; only for people who had never married
+    married    married in that month; separated counts as not
+    student    in school or college in that month
+    work20     more than 20 hours of work, or in the armed forces, in the week of the 15th of that month
+    anywork    any work in that week
 
     From dated records, so it also holds for people who missed interviews and came back. Missing where no interview reaches that
     month, even if the event is already known to have happened: otherwise yes would be known more often than no.
@@ -615,26 +615,27 @@ def truth(folder: str = OPEN) -> pd.DataFrame:
     q = Raw(folder, dated=True)
     born = q("KEY!BDATE_Y", 1997) + (q("KEY!BDATE_M", 1997) - .5) / 12
     met = {y: q("CV_INTERVIEW_CMONTH", y) for y in q.rounds()}
-    children = {y: np.where(np.isin(q.list("CV_CHILD_STATUS.##", y), [1, 2, 3, 4, 5, 7]), first(q.list("CV_CHILD_BIRTH_MONTH.##", y), np.full((len(born), PLACES), 0.)), np.nan) for y in met}
+    children = {y: np.where(np.isin(q.list("CV_CHILD_STATUS.##", y), [1, 2, 3, 4, 5, 7]), np.nan_to_num(q.list("CV_CHILD_BIRTH_MONTH.##", y)), np.nan)
+                for y in met}                                                                # months of birth, 0 = not known
     n = month_no(YEARS[-1] + 2, 1)
     wed = np.stack([q.month("MAR_STATUS", np.full(len(born), k)) for k in range(1, n)], 1) >= 2       # ever married, month by month
     wed = np.where(wed.any(1), wed.argmax(1) + 1, np.inf)
     out = []
     for y, m in met.items():
         then = m + AHEAD
-        # children: those on the first list made at or after that month. In the month of the interview: only if not on its list
+        # children: from the first list made after that month, or in it if there is no later one. Born in the month of the interview: only if not on its list
         child = np.full(len(m), np.nan)
         for z in [z for z in met if z > y][::-1]:
             c = children[z]
             new = ((c > m[:, None]) & (c <= then[:, None])).sum(1) + (c == m[:, None]).sum(1) - (children[y] == m[:, None]).sum(1)
             undated = (c == 0).sum(1) > (children[y] == 0).sum(1)
-            child = np.where(met[z] >= then, either(new > 0, ~undated), child)
+            child = np.where((met[z] > then) | ((met[z] == then) & np.isnan(child)), either(new > 0, ~undated), child)
         status, college, school = (q.month(k, then) for k in ("MAR_STATUS", "SCH_COLLEGE_STATUS", "SCH_STATUS"))
-        never = marital(q, y, 1980 + (m - .5) / 12 - born)[1] == 0
+        known, never = status >= 0, marital(q, y, 1980 + (m - .5) / 12 - born)[1] == 0
         hours, job = week(q, "EMP_HOURS", then), week(q, "EMP_STATUS", then)
         out.append(pd.DataFrame({
-            "pid": q.t.index, "year": y, "newchild": child, "married": either(status == 2, status >= 0),
-            "firstwed": np.where(never & (wed >= m), either(wed <= then, status >= 0), np.nan) * np.where(status >= 0, 1, np.nan),
+            "pid": q.t.index, "year": y, "newchild": child, "firstwed": np.where(known & never & (wed >= m), wed <= then, np.nan),
+            "married": either(status == 2, known),
             "student": either(np.isin(college, [2, 3, 4]) | np.isin(school, [2, 4]), (college >= 1) | (school >= 1)),
             "work20": either((hours > 20) | (job == 6), (hours >= 0) & (job > 0)),
             "anywork": either(job >= 6, np.isin(job, [1, 2, 4, 5]))})[np.isfinite(m)])
@@ -648,7 +649,7 @@ def week(q: Raw, name: str, m: np.ndarray) -> np.ndarray:
         v = np.full(len(m), -4.)
         for day in (15, 8, 1):
             y, no = week_no(k, day)
-            v = np.where(np.isin(v, [-4, -5]), q.code(f"{name}_{y}.{no:02d}", y), v)
+            v = np.where(v == -4, q.code(f"{name}_{y}.{no:02d}", y), v)
         out = np.where(m == k, v, out)
     return out
 

@@ -12,8 +12,13 @@ survey's own read program, which has no counts. Two columns look at the data, at
   filled  it holds answers for people who were not interviewed in that round, so it was built from other rounds or
           records and may know more than that round did
 
-want79.csv has rnum and, if needed, keep. Columns without a single year (XRND, transcripts, COVID) are sealed unless
-keep is 1, which is only for facts fixed at the first interview. The keeper reads those first, then adds --checked.
+want79.csv has rnum and, if needed, keep and asof. Columns without a single year (XRND, transcripts, COVID) are sealed,
+except these three kinds:
+  keep = 1         a fact fixed at the first interview. The keeper reads these first, then adds --checked
+  a dated record   one column per week or month (HISTORY). Open as it stood at the person's last interview up to the cut
+  asof = R1234567  asked once, in a round that differs by person; that column holds the year. Open if it is up to the cut
+Whatever a person had not said by then is -4 (not asked) in the open file, for those who came back later and those who
+did not. The survey itself codes it so.
 
 The table inside each zip is 7 to 8 GB. It is read person by person and never held whole.
 """
@@ -38,6 +43,8 @@ FILES = {
            "people": 8984, "first": 1997, "month": "CV_INTERVIEW_CMONTH"},
 }
 SITE = "https://nlsinfo.org/cohort-data/"
+HISTORY = {"EMP_STATUS": "week", "EMP_HOURS": "week", "MAR_STATUS": "month", "SCH_STATUS": "month",
+           "SCH_COLLEGE_STATUS": "month"}
 
 
 # ---- reading the zip ----
@@ -241,7 +248,35 @@ def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
     S.must(checked == wide.shape[1], "a column is not in the codebook")
 
 
-def seal_listed(no: str, key: bytes, checked: bool) -> dict:
+def period_end(qname: str):
+    """The day after the week or month that a history column covers; None for any other column. Weeks end on Saturday."""
+    m = re.fullmatch(r"(\w+)_(\d{4})\.(\d\d)", qname)
+    if not m or m[1] not in HISTORY:
+        return None
+    if HISTORY[m[1]] == "month":
+        return (np.datetime64(f"{m[2]}-{m[3]}", "M") + 1).astype("datetime64[D]")
+    return np.busday_offset(f"{m[2]}-01-01", 0, roll="forward", weekmask="Sat") + 7 * (int(m[3]) - 1) + 1
+
+
+def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.DataFrame, pid: str, cut: int) -> pd.DataFrame:
+    """Cross-round columns as they stood at the cut, for the people in `wide`.
+
+    The day of an interview is not public, so a week or month counts as told if it ended before the interview's month began.
+    A column is left out when nobody had told anything of it.
+    """
+    last = met[met.year <= cut].groupby("pid").when.max().reindex(wide[pid]).to_numpy()
+    month = pd.Series(np.floor((last - 1980) * 12)).astype("Int64")  # 0 = January 1980
+    began = np.array([np.datetime64("1980-01", "M") + int(m) if pd.notna(m) else np.datetime64("NaT") for m in month], "datetime64[D]")
+    out = {pid: wide[pid].to_numpy()}
+    for c in wide:
+        end = period_end(qname[c])
+        known = end <= began if end is not None else wide[asof[c]].between(1, cut).to_numpy() if c in asof else None
+        if known is not None and known.any():
+            out[c] = np.where(known, wide[c], -4)
+    return pd.DataFrame(out)
+
+
+def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
     f = FILES[no]
     book = pd.read_parquet(OPEN / f"cdb{no}.parquet", columns=["rnum", "qname", "year", "title", "qtext"])
     book = book.set_index("rnum", drop=False)
@@ -272,11 +307,16 @@ def seal_listed(no: str, key: bytes, checked: bool) -> dict:
         start = wide[said[0]].where(wide[said[0]] > 0) if said else pd.Series(y, wide.index)
         start = start.where(start > 99, start + 1900)  # the 1993 round wrote 93
         when = 1980 + (m - .5) / 12 if f["month"].endswith("CMONTH") else start + (m - .5) / 12  # January 1980 is month 1
-        met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0)})[m != -5])
-    zipped = RAW / f["zip"]
-    return S.seal(f["survey"], f["survey"], f["cut"], wide, columns,
-                  pd.DataFrame({"pid": wide[f["pid"]], "fam": wide[f["fam"]]}), pd.concat(met, ignore_index=True), f["pid"],
-                  {"from": [SITE + f["zip"]], "sha256": {p.name: S.sha256(p.read_bytes()) for p in (zipped, listed)}}, key)
+        met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0), "day_known": False})[m != -5])
+    met = pd.concat(met, ignore_index=True)
+
+    open_people = ~wide[f["fam"]].map(lambda h: S.family_is_sealed(f["survey"], h, key))
+    dated = want.dropna(subset=["asof"]).set_index("rnum")["asof"] if "asof" in want else pd.Series(dtype=str)
+    crossing = columns.rnum[columns.year.isna()]
+    told = told_by_cut(wide.loc[open_people, [f["pid"], *crossing]], book.qname, dated, met, f["pid"], f["cut"])
+    source = {"from": [SITE + f["zip"]], "sha256": {p.name: S.sha256(p.read_bytes()) for p in (RAW / f["zip"], listed)}}
+    people = pd.DataFrame({"pid": wide[f["pid"]], "fam": wide[f["fam"]]})
+    return S.seal(f["survey"], f["survey"], f["cut"], wide, columns, people, met, f["pid"], source, key, told, again)
 
 
 if __name__ == "__main__":
@@ -287,4 +327,4 @@ if __name__ == "__main__":
         print(f"nlsy{no}: people {(~who.sealed).sum()} open, {who.sealed.sum()} sealed; "
               f"families {(~fams.sealed).sum()} open, {fams.sealed.sum()} sealed")
     if step == "seal":
-        print(json.dumps(seal_listed(no, S.read_key(), "--checked" in more), indent=1))
+        print(json.dumps(seal_listed(no, S.read_key(), "--checked" in more, "--again" in more), indent=1))

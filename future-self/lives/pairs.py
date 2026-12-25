@@ -86,6 +86,8 @@ def origins(people: pd.DataFrame, waves: pd.DataFrame, extra: list[str] = ()) ->
     for c in extra:                                              # carried forward from the last time it was asked
         v = np.log(np.maximum(w[c].to_numpy(float), 0) + 2000) if c in ("x_spouse_earn", "x_parents_poor") else w[c].to_numpy(float)
         out[c] = pd.Series(v).groupby(pid, sort=False).ffill().to_numpy()
+        if c.startswith("own_"):
+            out[c + "_now"] = v                                  # said at this very interview
     for c in [c for c in w if c.startswith("event_")]:
         out[c] = w[c].to_numpy(float)
         out[c + "_known"] = pd.Series(out[c]).groupby(pid, sort=False).ffill().to_numpy()
@@ -139,6 +141,9 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
         elif k == "newchild":
             y0, y1 = col("kids_last", a), col("kids", b)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 > y0).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))
+        elif k == "work20":                                      # more than 20 hours of paid work a week
+            h, h0 = col("hours", b), col("hours_last", a)
+            out[k] = dict(kind="chance", y=np.where(np.isnan(h), np.nan, (h > 20).astype(float)), today=np.where(np.isnan(h0), np.nan, (h0 > 20).astype(float)))
         elif k == "hours":
             out[k] = dict(kind="amount", y=np.where(col("work", b) == 1, col("hours", b), np.nan), today=col("hours_last", a))
         else:

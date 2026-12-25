@@ -25,6 +25,7 @@ def held(B, rows, T, seed=3):
 
 
 def tune(k, n=40):
+    # one outcome at a time, so several can run side by side
     B = bench.load()
     tr, _ = B.rows(TUNE_T, extra=60000)
     tr = tr[~np.isnan(B.Y[k][tr])]

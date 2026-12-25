@@ -2,8 +2,8 @@
 
 Sealed:
   - everything about a random fifth of families;
-  - for everyone, the columns asked after the cut year and those whose year is unknown. Cross-round summaries (XRND)
-    are among these, because they hold later information.
+  - for everyone, the columns asked after the cut year and those whose year is unknown. Cross-round columns (XRND)
+    are among these, because they hold later information. A few are opened as they stood at the cut (see official.py).
 
 The draw is a keyed hash of the household number: brothers and sisters are never split, and a family sealed in one
 file of a survey is sealed in every other file of it. The key comes from the environment variable SEAL_KEY (64 hex
@@ -39,7 +39,8 @@ MAGIC = b"future-self sealed file v1\n"
 ABOUT = {
     "about": "What was set aside before any modelling (see PROTOCOL.md). No person, household or answer is in this file.",
     "families": f"sealed when HMAC-SHA256(key, '<survey>|<household number>') / 2^256 < {SHARE}",
-    "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds",
+    "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds. Dated records "
+               "that span rounds are open as they stood at each open person's last interview up to the cut year",
     "key": "32 random bytes that only the keeper has; key_sha256 is the SHA-256 of those bytes, not of their hex text",
 }
 
@@ -163,14 +164,26 @@ def unlock(path: Path, key: bytes) -> dict:
 
 # ---- doing it ----
 
-def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key, work=WORK, manifest=MANIFEST) -> dict:
-    """Split, check, write the open files, lock the rest away, and add the data set to the manifest."""
-    book = json.loads(manifest.read_text()) if manifest.exists() else {**ABOUT, "key_sha256": sha256(key), "datasets": {}}
+def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key, told=None, again=False,
+         work=WORK, manifest=MANIFEST) -> dict:
+    """Split, check, write the open files, lock the rest away, and add the data set to the manifest.
+
+    told    cross-round columns as they stood at the cut, one row per open person. They join the open table; the full
+            columns stay sealed
+    again   replace an earlier run of the same data set (same key, so the same families)
+    """
+    book = json.loads(manifest.read_text()) if manifest.exists() else {"key_sha256": sha256(key), "datasets": {}}
     must(book["key_sha256"] == sha256(key), "the manifest was made with another key")
-    must(name not in book["datasets"], f"{name} is already sealed")
+    before = book["datasets"].get(name)
+    must(again or not before, f"{name} is already sealed")
 
     opened, sealed = split(survey, cut, wide, columns, people, interviews, pid, key)
     check(opened, sealed, survey, cut, wide, columns, people, interviews, pid, key)
+    if told is not None:
+        must(set(told) - {pid} <= set(sealed["late"]) and set(told[pid]) == set(opened["people"].pid), "told: wrong columns or people")
+        opened["open"] = opened["open"].merge(told, on=pid, validate="1:1")
+        opened["columns"] = pd.concat([opened["columns"], columns[columns.rnum.isin(told)]], ignore_index=True)
+    opened["open"].insert(1, "fam", opened["open"][pid].map(opened["people"].set_index("pid").fam))
 
     for folder in (work / "data" / "open", work / "sealed"):
         folder.mkdir(parents=True, exist_ok=True)
@@ -183,7 +196,8 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
         if len(t):
             path = work / "data" / "open" / f"{name}_{k}.{'csv' if k == 'columns' else 'parquet'}"
             t.to_csv(path, index=False) if k == "columns" else t.to_parquet(path, index=False)
-            same(pd.read_csv(path, keep_default_na=False) if k == "columns" else pd.read_parquet(path), t)
+            blank = {"keep_default_na": False, "na_values": {"year": [""]}}
+            same(pd.read_csv(path, **blank) if k == "columns" else pd.read_parquet(path), t)
             files.append(path)
 
     held = sealed["interviews"]
@@ -193,20 +207,24 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
         "of which sealed families": held.year[held.pid.isin(sealed["people"].pid)].value_counts(),
     }).fillna(0).astype(int).sort_index()
     year = columns.set_index("rnum").year.reindex(wide.columns)
-    book["datasets"][name] = {
+    entry = {
         "sealed_on": datetime.date.today().isoformat(),
         "survey": survey,
         "source": source,
         "cut_year": cut,
         "families": {"open": opened["people"].fam.nunique(), "sealed": sealed["people"].fam.nunique()},
         "people": {"open": len(opened["people"]), "sealed": len(sealed["people"])},
-        "columns": {"open": len(opened["columns"]), "after the cut": int((year > cut).sum()),
-                    "no single year": int(year.isna().sum())},
+        "columns": {"open": int((year <= cut).sum()), "after the cut": int((year > cut).sum()),
+                    "no single year": int(year.isna().sum()),
+                    "of these open as they stood at the cut": 0 if told is None else told.shape[1] - 1},
         "interviews": {str(int(y)): r for y, r in rounds.to_dict("index").items()},
         "sha256": {p.name: sha256(p.read_bytes()) for p in files},
     }
+    if before:
+        entry["replaces"] = before.pop("replaces", []) + [{"sealed_on": before["sealed_on"], "sha256": before["sha256"][locked.name]}]
+    book = {**ABOUT, "key_sha256": book["key_sha256"], "datasets": {**book["datasets"], name: entry}}
     manifest.write_text(json.dumps(book, indent=2) + "\n")
-    return book["datasets"][name]
+    return entry
 
 
 # ---- the surveys ----

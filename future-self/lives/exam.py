@@ -12,34 +12,46 @@ import os
 import sys
 import time
 import numpy as np
-from . import bench, blend, run_icl, run_seq, run_trees, run_xgb
+from . import bench, blend, own, run_icl, run_seq, run_trees, run_xgb
 from .score import AGES, compare, coverage, reliability
 
 DIR = os.environ.get("EXAM_DIR", "/home/user/lifework/exam")
-TESTS = {"B": [2012, 2013, 2014, 2015, 2016, 2017], "A": [2000, 2001], "C": [1984, 1989, 1994, 1998, 2004, 2008]}
+TESTS = {"B": [2012, 2013, 2014, 2015, 2016, 2017], "C": [1984, 1989, 1994, 1998, 2004, 2008]}
+ASKED = own.YEARS
 MEMBERS = ["trees", "icl", "seq"]
 
 
-def members(E, T, tr, te, threads=1):
-    return {"trees": run_trees.run(E, T, tr, te, threads=threads),
-            "icl": run_icl.everything(E, T, tr, te, threads=threads),
-            "seq": run_seq.run(E, T, tr, te, threads=threads, say=lambda *a: None)}
+def members(E, T, tr, te, threads=1, only=None):
+    out = {"trees": run_trees.run(E, T, tr, te, threads=threads, only=only),
+           "icl": run_icl.everything(E, T, tr, te, threads=threads, only=only),
+           "seq": run_seq.run(E, T, tr, te, threads=threads, say=lambda *a: None)}
+    return out
 
 
 def fit(T):
+    """Rows of `te`: first the five-year pairs of round T, then (from `n5` on) the interviews with an own forecast."""
     t0 = time.time()
     E, P = bench.load(DIR), bench.load()
-    tr, te = E.rows(T)
+    tr, five = E.rows(T)
+    asked = E.asked(T)
+    te = np.r_[five, asked]
     assert not np.isin(E.fam[tr], E.fam[te]).any(), "an exam family is in the fit"
     assert (E.yb[tr] <= T).all(), "the fit has seen a later year"
     now = members(E, T, tr, te)
     x = run_xgb.as_of(E, T, tr, te, keep=False)
     m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS)
+    save = {f"ours|{k}": v for k, v in m.items()} | {f"range|{k}": v for k, v in q.items()} | {f"xgb|{k}": v for k, v in x.items()}
+    save |= {f"{n}|{k}": v for n in MEMBERS for k, v in now[n][0].items()}
+    if len(asked):                                              # how much is the model's own doing
+        N = E.without("own_")
+        only = [v[0] for v in own.EVENTS.values()]
+        bare = members(N, T, tr, asked, only=only)
+        mb, _, _ = blend.blend(P, T, MEMBERS, {n: ({k: v for k, v in r[0].items() if k in only}, {}) for n, r in bare.items()}, bench.YEARS)
+        save |= {f"bare|{k}": v for k, v in mb.items()}
     os.makedirs(f"{DIR}/out", exist_ok=True)
-    np.savez_compressed(f"{DIR}/out/{T}.npz", te=te, **{f"ours|{k}": v for k, v in m.items()}, **{f"range|{k}": v for k, v in q.items()},
-                        **{f"xgb|{k}": v for k, v in x.items()}, **{f"{n}|{k}": v for n in MEMBERS for k, v in now[n][0].items()})
+    np.savez_compressed(f"{DIR}/out/{T}.npz", te=te, n5=len(five), **save)
     json.dump(used, open(f"{DIR}/out/{T}.json", "w"), default=float)
-    print("exam fit", T, "rows", len(tr), "people", len(te), f"{time.time() - t0:.0f}s", flush=True)
+    print("exam fit", T, "rows", len(tr), "people", len(five), "asked", len(asked), f"{time.time() - t0:.0f}s", flush=True)
 
 
 def group_average(E, T, te, k, age=2.5):
@@ -65,12 +77,13 @@ def rows_of(E, years, pick="ours", base="xgb", only=None):
         if not os.path.exists(f):
             continue
         z = np.load(f)
-        te = z["te"]
+        n5 = int(z["n5"])
+        te = z["te"][:n5]
         for k in E.kinds:
-            if f"{pick}|{k}" not in z.files or (only and k not in only):
+            if f"{pick}|{k}" not in z.files or (only and k not in only) or (only is None and k in bench.ALSO):
                 continue
-            y, m = E.Y[k][te], z[f"{pick}|{k}"]
-            b = E.today[k][te] if base == "today" else group_average(E, T, te, k) if base == "group" else z[f"{base}|{k}"] if f"{base}|{k}" in z.files else None
+            y, m = E.Y[k][te], z[f"{pick}|{k}"][:n5]
+            b = E.today[k][te] if base == "today" else group_average(E, T, te, k) if base == "group" else z[f"{base}|{k}"][:n5] if f"{base}|{k}" in z.files else None
             if b is None:
                 continue
             q = ~np.isnan(y) & ~np.isnan(m) & ~np.isnan(b)
@@ -94,10 +107,11 @@ def ranges(E, years):
         f = f"{DIR}/out/{T}.npz"
         if os.path.exists(f):
             z = np.load(f)
-            te = z["te"]
+            n5 = int(z["n5"])
+            te = z["te"][:n5]
             for k in E.kinds:
-                if f"range|{k}" in z.files:
-                    y, q = E.Y[k][te], z[f"range|{k}"]
+                if f"range|{k}" in z.files and k not in bench.ALSO:
+                    y, q = E.Y[k][te], z[f"range|{k}"][:n5]
                     ok = ~np.isnan(y) & ~np.isnan(q[:, 1])
                     c.append((y[ok], q[ok, 1], q[ok, 9], E.age[te][ok], E.pid[te][ok]))
                     by.setdefault(k, []).append((y[ok] >= q[ok, 1] - 1e-9) & (y[ok] <= q[ok, 9] + 1e-9))
@@ -112,8 +126,8 @@ def chances(E, years):
         if os.path.exists(f):
             z = np.load(f)
             for k, kind in E.kinds.items():
-                if kind == "chance" and f"ours|{k}" in z.files:
-                    t, v = E.Y[k][z["te"]], z[f"ours|{k}"]
+                if kind == "chance" and f"ours|{k}" in z.files and k not in bench.ALSO:
+                    t, v = E.Y[k][z["te"][:int(z["n5"])]], z[f"ours|{k}"][:int(z["n5"])]
                     ok = ~np.isnan(t) & ~np.isnan(v)
                     y.append(t[ok]); p.append(v[ok])
     return reliability(np.concatenate(y), np.concatenate(p)) if y else None
@@ -133,9 +147,32 @@ def lost(E, years):
     return out
 
 
+def self_forecasts(E):
+    import pandas as pd
+    truth, F = pd.read_parquet(f"{DIR}/truth.parquet"), {}
+    for T in ASKED:
+        f = f"{DIR}/out/{T}.npz"
+        if os.path.exists(f):
+            z = np.load(f)
+            n5, te = int(z["n5"]), z["te"]
+            if len(te) == n5:
+                continue
+            get = lambda p: {k.split("|")[1]: z[k][n5:] for k in z.files if k.startswith(p + "|") and len(z[k]) == len(te)}
+            F[T] = {"ours": get("ours"), "xgb": get("xgb"), "ours_without_own": {k.split("|")[1]: z[k] for k in z.files if k.startswith("bare|")},
+                    "group": {v[0]: group_average(E, T, te[n5:], v[0]) for v in own.EVENTS.values() if v[0] in E.kinds}}
+    if not F:
+        return None
+    d = own.table(E, truth, F)
+    d.drop(columns=["pid", "fam"]).to_parquet(f"{DIR}/own_scored.parquet")
+    return dict(all=own.results(d), without_50=own.results(d, drop50=True, draws=1000), by_year={int(y): own.results(g, draws=300) for y, g in d.groupby("year")},
+                chances={"ours": reliability(d.real.to_numpy(), d.ours.to_numpy()), "said": reliability(d.real.to_numpy(), d.said.to_numpy())})
+
+
 def report():
     E = bench.load(DIR)
     out = {"exam_people": int(len(np.unique(E.pid[E.panel])))}
+    if os.path.exists(f"{DIR}/truth.parquet"):
+        out["A"] = self_forecasts(E)
     for t, years in TESTS.items():
         out[t] = {"years": [T for T in years if os.path.exists(f"{DIR}/out/{T}.npz")]}
         for b in ("xgb", "today", "group"):
@@ -153,7 +190,16 @@ def report():
 
 def show(out):
     line = lambda c: "not enough people" if c is None else f"{c['pooled']['less_error_pct']:+.2f}% less error ({c['pooled']['from']:+.2f} to {c['pooled']['to']:+.2f}) {'PASS' if c['pooled']['passes'] else 'not passed'}"
-    for t in ("A", "B", "C", "all_years"):
+    if out.get("A"):
+        a = out["A"]["all"]
+        print("\n== A: against people's own five-year forecasts", a["people"])
+        for k in ("said", "leanless", "today", "group", "xgb", "ours_without_own"):
+            if k in a:
+                print(f"  against {k:18s}", line(a[k]), {e: round(x["less_error_pct"], 1) for e, x in a[k]["outcomes"].items()})
+        print("  error", a["error"])
+        print("  said %, happened %, ours %:", a["said_against_happened"])
+        print("  without answers of exactly 50, against said:", line(out["A"]["without_50"]["said"]))
+    for t in ("B", "C", "all_years"):
         v = out[t]
         print(f"\n== {t} {v.get('years', '')}")
         for k, c in v.items():

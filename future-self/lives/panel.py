@@ -115,7 +115,7 @@ def check(people: pd.DataFrame, waves: pd.DataFrame) -> None:
     assert people.pid.is_unique, "a person appears twice"
     assert not waves.duplicated(["pid", "year"]).any(), "a person has two rows for one round"
     assert waves.pid.isin(people.pid).all(), "a wave belongs to nobody"
-    unknown = [c for c in waves if c not in WAVES and c not in EXTRA and not c.startswith(("own_", "event_"))]
+    unknown = [c for c in waves if c not in WAVES and not c.startswith(("own_", "event_", "x_"))]
     assert not unknown, f"columns outside the shared shape: {unknown}"
     for c, lo, hi in [("age", 11, 110), ("work", 0, 1), ("hours", 0, 168), ("weeks", 0, 1), ("school", 0, 25),
                       ("student", 0, 1), ("married", 0, 1), ("partner", 0, 1), ("kids", 0, 25), ("owner", 0, 1),
