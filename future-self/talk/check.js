@@ -32,6 +32,8 @@ const NUMWORD = /\b(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|ei
 // First-person things that happened. Allowed only beside a code or when quoting what they told us.
 const EVENT = /\b(I|we|I've|we've|I'd|we'd|I'm|we're)\b[^.?!]{0,60}?\b(bought|moved|met|married|divorced|got|lost|quit|started|founded|found|became|finished|graduated|learn(ed|t)|travel+ed|visited|adopted|won(?!['’]t)|published|opened|built|launched|retired|earned|saved|paid|broke|fell|had|have (a|an|two|three|our|my)(?! (lot|say|sense|question|feeling|hunch|word|guess|range|view|reason|way|chance|hard time|hundred|figure|number))|own (a|an|our)|live[ds]? (in|with|near)|work(ed|s)? (at|for|as|in)|working (at|for|as)|run a|teach|promoted|hired|fired|laid off|remember(ed)?)(?!\w)/i;
 const DEATH = /\b(die[ds]?|dying|death|dead|pass(ed)? away|life expectancy|live (un)?til|live to be|years left)\b/i;
+// Something that rose, fell or moved for us: a claim about what happened, so its figure must stand beside it.
+const CHANGE = /\b(hours?|pay|wages?|rate|income|earnings|money|work|health|household|school|happiness)\b[^.?!]{0,50}?\b(moved|rose|fell|grew|shrank|climbed|dropped|jumped|doubled|improved|got (better|worse|bigger|smaller|longer|shorter)|(went|gone|going|has come|came) (up|down))\b/i;
 const LOSS = /\b(miscarr\w*|stillb\w*|(los(e|es|ing|t)|loss of) (a|the|your|our|their) (baby|child|pregnancy)|pregnancy loss)\b/i;
 const CAUSE = /\bif you (go|get|take|start|stop|quit|marry|have|move|stay|leave|study|work|finish|do|keep|switch|change)\b[^.?!]*\b(you'?ll|you will|will|we'?ll|leads? to|makes? (you|us)|means you)\b/i;
 
@@ -98,6 +100,7 @@ export function check(draft, facts, said = '') {
     if (EVENT.test(told) && !used.length && !from.includes('you') && !from.includes('limit') && !isQ)
       bad(i, 'It tells something as having happened that the model did not produce.');
     if (DEATH.test(bare) && (/\d/.test(text) || used.length)) bad(i, 'No figure may stand beside death.');
+    if (CHANGE.test(told) && !used.length && !from.includes('limit') && !isQ && !HUMBLE.test(bare) && !/\b(you|your)\b/i.test(bare)) bad(i, 'It says something changed for us without its figure. Put the code in the same sentence.');
     if (LOSS.test(bare) && (!LOSS.test(theirs) || /\d/.test(text) || used.length)) bad(i, 'Do not raise the loss of a child, and put no figure near it.');
     if (CAUSE.test(bare)) bad(i, 'It promises an effect. Say what people who started like this had, not what a choice causes.');
 

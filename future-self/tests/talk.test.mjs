@@ -41,6 +41,7 @@ const FINE = [
   ["We won't dress it up, and we won't make up odds for you.", ['thought']],
   ['You told us you worked most of the past year.', ['you']],
   ['Those who were mostly out of work, [[work.not]], would tell it differently.', ['work']],
+  ['Pay moved less than you might think: the middle one of us is at [[pay.mid]].', ['pay']], ['Your pay went up over the last two years.', ['you']], ['We cannot see why pay went up for some of us.', ['limit']],
 ];
 const WRONG = [
   ['88 of us are working.', ['work']], ['Eighty-eight of us are working.', ['work']], ['Most of us are working.', ['work']],
@@ -52,6 +53,7 @@ const WRONG = [
   ['We have two kids and a dog.', ['thought']], ['Half of us are happy.', ['thought']], ['It is likely that you will move.', ['even']],
   ['We started a company together.', ['thought']], ['We won an award.', ['thought']], ['Most of us ended up in work, since [[work]].', ['work']], ['Ours comes from people like you, and by then [[school]].', ['school']] /* a count that stands alone */, ['[[work]] of us [[work', ['work']], ['Hardly any of us, [[school]], went back.', ['school']],
   ['We expect to live to be 84.', ['thought']], ['One of us says: "I opened a bakery and was in paid work."', ['work']], ['We work at a hospital now.', ['thought']], ['A quarter of us retrained as nurses.', ['school']],
+  ['For us the hours moved further than the rate did.', ['pay', 'you']], ['Our pay went up a little.', ['pay']],
 ];
 test('sentences that may be shown', () => { for (const [t, f] of FINE) assert.deepEqual(why(t, f), [], t); });
 test('a chance word may lean on the figure right after it, if it fits', () => {
