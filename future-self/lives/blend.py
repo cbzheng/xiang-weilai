@@ -27,8 +27,8 @@ def known(B, name, T, years):
     return out
 
 
-def blend(B, T, members, now, years, pull=.15, half=8., late=None):
-    """now: {member: (mean, quant)} as of T; late: which survey each row is from. Returns blended mean and quantiles, and the weights used."""
+def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
+    """now: {member: (mean, quant)} as of T; late, age: survey and age of each row. Returns blended mean and quantiles, and the weights used."""
     past = {n: {S: (te, ok, m, q) for S, te, ok, m, q in known(B, n, T, years)} for n in members}
     mean, quant, used = {}, {}, {}
     for k, kind in B.kinds.items():
@@ -61,7 +61,7 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None):
                     quant[k] = q
                     continue
                 if S_q:
-                    q = stretch(B, k, q, wq, w, past, S_q, have, hq, T)
+                    q = stretch(B, k, q, wq, w, past, S_q, have, hq, T, age)
                 quant[k] = np.sort(q, 1)
     return mean, quant, used
 
@@ -129,10 +129,11 @@ def missed(B, k, grid, wq, w, past, years, have, hq, T, half=8.):
     return float(np.clip((np.array(ws) * np.array(gap)).sum() / (np.sum(ws) + .5), -.12, .12)) if ws else 0.
 
 
-def stretch(B, k, q, wq, w, past, years, have, hq, T, half=8.):
+def stretch(B, k, q, wq, w, past, years, have, hq, T, age=None, half=8., trust=400.):
     """How much wider or narrower earlier ranges should have been, one figure per earlier year and side, averaged on the log
-    scale with recent years counting more. One year's evidence is not trusted fully: the average leans towards no change."""
-    up, dn, ws = [], [], []
+    scale with recent years counting more. One year's evidence is not trusted fully: the average leans towards no change.
+    Each age group may differ from that, as far as its number of people allows."""
+    logs, ws, own = [], [], {}
     for S in years:
         te, ok, _, _ = past[have[0]][S]
         m = sum(w[n] * past[n][S][2][k] for n in have)
@@ -143,11 +144,26 @@ def stretch(B, k, q, wq, w, past, years, have, hq, T, half=8.):
         if g.sum() < 100:
             continue
         c = p[g, 5]
-        dn.append(np.log(np.clip(np.quantile((c - y[g]) / np.maximum(c - p[g, 1], 1e-3), .9), .5, 2.)))
-        up.append(np.log(np.clip(np.quantile((y[g] - c) / np.maximum(p[g, 9] - c, 1e-3), .9), .5, 2.)))
-        ws.append(.5 ** ((T - S) / half))
+        far = np.stack([(c - y[g]) / np.maximum(c - p[g, 1], 1e-3), (y[g] - c) / np.maximum(p[g, 9] - c, 1e-3)])
+        need = lambda f: np.log(np.clip(np.quantile(f, .9, axis=1), .5, 2.))
+        weight, group, whole_year = .5 ** ((T - S) / half), np.digitize(B.age[te][g], CUTS), need(far)
+        logs.append(whole_year); ws.append(weight)
+        for a in np.unique(group):
+            n = (group == a).sum()
+            if n >= 60:
+                own.setdefault(a, []).append((weight * n / (n + trust), need(far[:, group == a]) - whole_year))
     if not ws:
         return q
     ws = np.array(ws)
-    a, b = (np.exp((ws * np.array(v)).sum() / (ws.sum() + .5)) for v in (dn, up))
-    return q[:, 5:6] + (q - q[:, 5:6]) * np.where(np.arange(11) < 5, a, b)
+    base = (ws[:, None] * np.array(logs)).sum(0) / (ws.sum() + .5)
+    out = np.empty_like(q)
+    group = np.zeros(len(q), int) if age is None else np.digitize(age, CUTS)
+    for a in np.unique(group):
+        near = min(own, key=lambda b: (abs(b - a), -b)) if own and age is not None else None         # nobody that old yet: the nearest age group
+        more = sum(v * d for v, d in own[near]) / (sum(v for v, _ in own[near]) + .5) if near is not None else 0
+        dn, up = np.exp(base + more)
+        r = group == a
+        out[r] = q[r, 5:6] + (q[r] - q[r, 5:6]) * np.where(np.arange(11) < 5, dn, up)
+    return out
+
+
