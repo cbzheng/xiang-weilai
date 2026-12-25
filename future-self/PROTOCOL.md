@@ -112,3 +112,11 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 13. **As-of-year-T fits use both surveys** up to T, open people only. XGBoost gets the same rows and columns, including which survey a person is in.
 14. **What people said about themselves** is an input for both models from the interview at which it was said.
 15. **Practice** is done on open people: one fifth of open families is kept for scoring only. The sealed exam is run once, after the code is frozen.
+
+**25 December 2026, still before the official files were opened to any modeller.** From a reading of every questionnaire (`docs/own-forecasts.md`), which found more questions than item 12 names:
+
+16. **Test A, main set.** NLSY97, percent chances about five years ahead, everyone who was asked: a child within five years (2001, 2009, 2015, and those asked late in 2010 and 2011); being married in five years (2001, 2009, 2010, 2011); getting married within five years, for people never married (2000); being in school in five years (2000, 2001); working more than 20 hours a week in five years (2000). A person's first answer in 2009-2011 is the one used. The outcomes of the 2015 answers lie wholly in the sealed years.
+17. **Test A, second set.** NLSY79, 1982 to 1994: a child within five years, from how many more children people expected and when. These are plain yes or no. They are scored as given, and also fairly: a yes is given the share of yes-sayers who turned out right among open people in earlier rounds.
+18. **The truth is read at exactly 60 months** after the interview, from the dated records of births, marriages, schooling and work. Every forecaster (the person, "same as today", XGBoost, our model) is scored on that same event.
+19. **Pooling for test A**: each of the five events counts the same; within an event all years are pooled. Results with and without answers of exactly 50 are both shown; the version with them decides.
+20. **What a person said is an input** to our model and to XGBoost, as item 14 says. The result without it is shown too, so it is clear how much the model adds on its own.

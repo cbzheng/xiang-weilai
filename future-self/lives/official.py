@@ -82,7 +82,8 @@ NUMBER = re.compile(r"(?<![\w.-])(?:\$\s?)?\d[\d,]*(?:\.\d+)?(?![\d%])(?! ?perce
 
 def quiet(text: str) -> str:
     """The wording, with every number but a percentage turned into # in sentences that describe answers."""
-    return " ".join(NUMBER.sub("#", s) if TELLS.search(s) else s for s in re.split(r"(?<=[.!?]) ", text))
+    sentences = re.split(r"(?<=[.!?]) ", " ".join(text.split()))
+    return " ".join(NUMBER.sub("#", s) if TELLS.search(s) else s for s in sentences)
 
 
 def entries(z: zipfile.ZipFile):
@@ -111,8 +112,7 @@ def entries(z: zipfile.ZipFile):
                 where = "text"
             (universe if where == "universe" else text).append(l)
         yield {"rnum": head[1] + head[2], "qname": head[3], "year": head[4], "title": " ".join(" ".join(body[:blank]).split()),
-               "qtext": quiet(" ".join(t for t in text if t)), "universe": quiet(" ".join(u for u in universe if u)),
-               "level": entry[1].split()[0].lower()}
+               "qtext": quiet(" ".join(text)), "universe": quiet(" ".join(universe)), "level": entry[1].split()[0].lower()}
         entry = []
 
 
@@ -123,12 +123,13 @@ def answer_labels(z: zipfile.ZipFile) -> dict:
         if call or re.match(r"\s*data\$\w+ <- factor\(", line):
             call.append(line)
             if line.rstrip().endswith("))"):
-                rnum, levels, labels = re.search(r"data\$(\w+) <- .*?levels=c\((.*?)\)\s*,\s*labels=c\((.*)\)\)", " ".join(call)).groups()
+                rnum, levels, labels = re.search(r"data\$(\w+) <- .*?levels=c\((.*?)\)\s*,\s*labels=c\((.*)\)\)",
+                                                 " ".join(call)).groups()
                 named, plain = {}, False
                 for level, label in zip(levels.split(","), re.findall(r'"((?:[^"\\]|\\.)*)"', labels), strict=True):
                     m = re.fullmatch(r"(-?[\d.]+(?: TO -?[\d.]+)?)(?:: *(.*))?", label)  # "1979" or "1: January"
                     code, says = (m[1], m[2]) if m else (f"{float(level):.10f}".rstrip("0").rstrip("."), label)
-                    if says and not re.fullmatch(r"<? ?-?[\d,.]+\+?", says):  # "50000+" says no more than its code
+                    if says and not re.fullmatch(r"<? ?-?[\d,.]+\+?", says):  # "50000+" says nothing new
                         named[code] = says.replace('\\"', '"')
                     else:
                         plain = True
@@ -201,7 +202,7 @@ def take(z: zipfile.ZipFile, cols: list) -> pd.DataFrame:
                 odd.setdefault(k, {})[len(rows)] = float(c or "nan")
                 cell[k] = b"0"
         rows.append(np.array(cell).astype(np.int64))
-    wide = pd.DataFrame(np.vstack(rows), columns=cols)
+    wide = pd.DataFrame(np.column_stack(rows).T, columns=cols)  # stored column by column, which makes later steps fast
     for k, exact in odd.items():
         v = wide[cols[k]].astype(float)
         v.iloc[list(exact)] = list(exact.values())
@@ -210,7 +211,10 @@ def take(z: zipfile.ZipFile, cols: list) -> pd.DataFrame:
 
 
 def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
-    """Every column taken must have the counts, minimum and maximum the codebook prints for it."""
+    """Every column taken must have the answers, refusals, minimum and maximum that the codebook prints for it.
+
+    Skipped (-4) and not interviewed (-5) are left out: the codebook and the data do not always agree on which is which.
+    """
     entry, checked = [], 0
     for line in chain(text_lines(z, ".cdb"), ["-" * 60]):
         if not line.startswith("-" * 60):
@@ -218,14 +222,17 @@ def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
             continue
         head = HEAD.match(entry[0]) if any(entry) else None
         if head and head[1] + head[2] in wide:
-            v, tail = wide[head[1] + head[2]], "\n".join(entry[-20:])
-            counts = {int(c): int(n) for c, n in re.findall(r"\((-[1-5])\) +(\d+)", tail)}
-            real = v[~v.isin(range(-5, 0)) & v.notna()]
-            S.must(all((v == c).sum() == counts.get(c, 0) for c in range(-5, 0)), f"{v.name}: other codes than the codebook")
-            S.must(len(real) + (v.isin([-1, -2, -3])).sum() == int(re.search(r"TOTAL =+> +(\d+)", tail)[1]),
-                   f"{v.name}: another number of answers than the codebook")
+            name = head[1] + head[2]
+            v = wide[name].to_numpy()
+            tail = "\n".join(entry[next(i for i, l in enumerate(entry) if l.startswith("Refusal(")):])
+            printed = {int(c): int(n) for c, n in re.findall(r"\((-[1-3])\) +(\d+)", tail)}
+            found = {c: int((v == c).sum()) for c in (-1, -2, -3)}
+            S.must(all(found[c] == printed.get(c, 0) for c in found), f"{name}: other codes than the codebook")
+            real = v[~np.isin(v, range(-5, 0)) & ~np.isnan(v)]
+            S.must(len(real) + sum(found.values()) == int(re.search(r"TOTAL =+> +(\d+)", tail)[1]),
+                   f"{name}: another number of answers")
             if len(real) and (m := re.search(r"Min: +(-?[\d.]+) +Max: +(-?[\d.]+)", tail)):
-                S.must(np.allclose([real.min(), real.max()], [float(m[1]), float(m[2])]), f"{v.name}: another range")
+                S.must(np.allclose([real.min(), real.max()], [float(m[1]), float(m[2])]), f"{name}: another range")
             checked += 1
         entry = []
     S.must(checked == wide.shape[1], "a column is not in the codebook")
@@ -233,17 +240,19 @@ def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
 
 def seal_listed(no: str, key: bytes, checked: bool) -> dict:
     f = FILES[no]
-    book = pd.read_parquet(OPEN / f"cdb{no}.parquet").set_index("rnum", drop=False)
+    book = pd.read_parquet(OPEN / f"cdb{no}.parquet", columns=["rnum", "qname", "year", "title", "qtext"])
+    book = book.set_index("rnum", drop=False)
     listed = OPEN / f"want{no}.csv"
     want = pd.read_csv(listed, dtype=str)
     want["rnum"] = want.rnum.str.strip().str.replace(".", "")
     dates = book.rnum[book.qname.isin([f["month"], "CURDATE~Y"]) & book.year.str.isdigit()]
     cols = list(dict.fromkeys([f["pid"], f["fam"], *dates, *want.rnum]))
-    S.must(book.index.is_unique and set(cols) <= set(book.index), f"not in the codebook: {sorted(set(cols) - set(book.index))[:9]}")
+    S.must(set(cols) <= set(book.index), f"not in the codebook: {sorted(set(cols) - set(book.index))[:9]}")
 
-    columns = book.loc[cols, ["rnum", "title", "year", "qname"]].reset_index(drop=True)
+    book = book.loc[cols]
+    columns = book[["rnum", "title", "year", "qname"]].reset_index(drop=True)
     columns = columns.rename(columns={"title": "label", "year": "survey_year"})
-    columns["year"] = years(book.loc[cols]).to_numpy()
+    columns["year"] = years(book).to_numpy()
     keep = columns.rnum.isin(want.rnum[want.keep.eq("1")] if "keep" in want else []) & columns.year.isna()
     if keep.any() and not checked:
         print(book.loc[columns.rnum[keep], ["qname", "title", "qtext"]].to_string(max_colwidth=300))

@@ -1,0 +1,399 @@
+"""NLSY79, official files: people born 1957-64, met in 30 rounds from 1979 to 2022, as the shared tables of panel.py.
+
+ASK says which question feeds which column, by the question names of the survey's codebook. A name comes back round after
+round, so few years need spelling out: a round uses the first name on the line that it asked and that got an answer.
+want79.csv turns names and rounds into column numbers (rnum); the keeper extracts those columns.
+
+Known at the interview: every value is taken from its own round's file. Answers that a round skipped because nothing had
+changed are carried forward. Not used: cross-round summaries, HGCREV before 1994 (corrected with hindsight), race.
+Three health interviews, at about 40, 50 and 60, exist only as cross-round columns with the year they were held; the keeper
+puts them in nlsy79_dated.parquet, blank where that year is after the cut, and they count in that year only.
+
+work        a job or active service in the week of the interview, from the weekly record (DOI_EMPLOYED); 1979 from the
+            Current Population Survey questions (ESR)
+hours       all jobs held at the interview together; more than 100 a week is set to 100
+pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error
+earnings    wages, military pay and own business or farm last calendar year; losses count as 0
+income      R and relatives by blood or marriage in the household; not an unmarried partner
+owner       R or spouse owns the home. Not asked in 1991 and 2002
+Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are.
+"""
+from __future__ import annotations
+import os
+import re
+import numpy as np
+import pandas as pd
+import pyarrow.parquet as pq
+from .panel import to_2024, check, EXTRA
+
+OPEN = "/home/user/lifework/data/open"
+ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
+
+# {} = two digits of the year, # = number of the job, person, child, marriage or gap, @ = only these years
+ASK = {
+    # who
+    "fam": "HHID", "woman": "SAMPLE_SEX", "born_y": "Q1-3_A~Y", "born_m": "Q1-3_A~M", "mother": "HGC-MOTHER", "father": "HGC-FATHER",
+    "afqt": "AFQT-3", "at14": "FAM-7", "siblings": "FAM-28A", "birthplace": "FAM-2A@1979", "cross": "C_SAMPWEIGHT@1979", "home_income": "HHS-TNFI_TRUNC",
+    # when
+    "month": "CURDATE~M", "year": "CURDATE~Y", "money_year": "PAST_CALENDAR_YEAR",
+    # work now
+    "works": "DOI_EMPLOYED", "esr": "ESR_COL", "situation": "RETIRE_EXP_P2_1A Q7-38",
+    "gap_y": "Q7-11.#~Y@2000-2022", "gap_m": "Q7-11.#~M@2000-2022", "gap_look": "Q7-12.#@2000-2022",
+    "job_now": "QES-23.#", "job_main": "QES-52.#@1980-1992",
+    "hours_main": "CPS-HOURS_WORKED_WEEK_ALL CPS-QES-52A", "hours_job": "HOURS_WORKED_WEEK_ALL.# QES-52A.#",
+    "pay_main": "CPSHRP", "pay_job": "HRP# HRP_TRUNC#", "tenure_job": "TENURE#",
+    "class_main": "CPS-QES-56C", "class_job": "COWALL-EMP.#@1994-2022", "union_job": "QES-88C.# QES-88B.#", "member_job": "QES-88A.#",
+    "occ_main": "CPSOCC70", "occ_job": "OCCALL-EMP.#@1994-2022", "liking": "CPS-QES-89 QES-89.01",
+    # work since
+    "hoursyear": "HRSWK-PCY", "weeks_worked": "WKSWK-SLI", "weeks_gone": "WKSSINCELI", "weeks_lost": "WKSUNACCT-SLI", "jobs": "QES-B",
+    # money
+    "wages": "Q13-5_TRUNC_REVISED Q13-5_TRUNC Q13-5", "wages_young": "INCOME-24", "military": "Q13-3_TRUNC Q13-3",
+    "business": "Q13-9_TRUNC_REVISED Q13-9_TRUNC Q13-9", "income": "TNFI_TRUNC", "family": "FAMSIZE",
+    "sp_wages": "Q13-18_TRUNC_REVISED Q13-18_TRUNC Q13-18", "sp_military": "Q13-16_TRUNC Q13-16",
+    "sp_business": "Q13-24_TRUNC_REVISED Q13-24_TRUNC Q13-24", "wealth": "TNFW_TRUNC", "sell_all": "Q13-141",
+    "help": "Q13F-43A Q13A-43A Q13-43A Q13F-6B Q13A-6B Q13SSI-43A INCOME-8 INCOME-9 "
+            "Q13RECIP-4~000001 Q13RECIP-4~000002 Q13RECIP-4~000003",
+    # school
+    "enrolled": "Q3-1B", "attended": "Q3-1", "grade": "Q3-4", "diploma": "Q3-8", "which": "Q3-8A", "top_degree": "Q3-10B",
+    "new_degree": "TRN-8A_# DEGREE-1A_#",
+    # family
+    "marital": "MARSTAT-KEY", "cohabits": "HH5-5", "member": "HHI_FINAL_RELCODE.#",
+    "kids": "NUMKID{}@1982-2022", "kids_any": "Q9-72@1979 Q9-69@1980-1981", "kids_new": "FER-2A@1979-1981",
+    "child_y": "C#DOB{}_Y C#DOB{}~Y", "child_m": "C#DOB{}_M C#DOB{}~M",
+    "wed_y": "YRBG#M{}", "wed_m": "MOBG#M{}", "wed_end": "YREN#M{}", "weddings": "MAR-2",
+    "change": "Q2-5A1_#@1980-1981", "change_y": "Q2-5B1_#_Y@1979-1981", "change_m": "Q2-5B1_#_M@1979-1981",
+    # home
+    "owner": "Q13-117 NFA_1 FORECLOSURE-2 RETIRE_HOUSEVALUE_1", "stayed_owner": "CIR-ELIG_1", "rent_own": "CIR-ELIG_2",
+    "place": "HH1-1", "place_other": "HHI1-1X", "region": "REGION", "urban": "URBAN-RURAL", "city": "SMSARES", "moved": "MIGR-1 ADDRESS",
+    # health and habits
+    "cannot": "Q11-3", "kind": "Q11-4", "amount": "Q11-5", "cesd": "CESD_SCORE_7_ITEM",
+    "held40": "H40-SOURCEYR", "health40": "H40-SF12-2", "cesd40": "H40-CESD_SCORE_7_ITEM",
+    "held50": "H50-SOURCEYR", "health50": "H50SF12-2", "cesd50": "H50-CESD_SCORE_7_ITEM",
+    "held60": "H60-SOURCEYR", "health60": "H60SF12-2", "cesd60": "H60-CESD_SCORE_7_ITEM",
+    "pounds": "Q11-9", "tall": "HEALTH-HEIGHT", "feet": "FFER-51A Q11-10_A Q11-H60-10_A", "inches": "FFER-51B Q11-10_B Q11-H60-10_B",
+    "insured": "Q11-79", "insured_home": "HEALTH-28", "smokes": "DS-5", "smoked100": "DS-2", "smoked_daily": "DS-3A", "not_daily": "DS-3",
+    "tried": "DRUG-1", "last_cigarette": "DRUG-2", "packs": "DS-7@1984", "days_drank": "Q12-5", "drank": "Q12-3", "ever_drank": "ALCH-1",
+    "church": "R_REL-3", "charged": "POLICE-2", "trained": "Q8-18",
+    # attitudes
+    "rotter": "ROTTER_SCORE", "mastery": "PEARLIN_SCORE", "esteem": "ROSENBERG_ESTEEM_SCORE",
+    "risk": "RISK_4@2010-2014", "bet2": "RISK-INCOME-2", "bet3": "RISK-INCOME-3",
+    # what they said about their own future
+    "f_married": "EXP-7", "f_wed_age": "EXP-8", "f_student": "EXP-9", "f_work": "EXP-10", "f_married1": "MAR-1B",
+    "f_grade": "SCHOOL-31 SCHOOL-30", "f_35": "EXP-1", "f_35_work": "EXP-2", "f_35_odds": "EXP-3",
+    "f_kids": "FER-3 MFER-3 MFER-7 FFER-3 Q9-61A Q9-61D", "f_kid_m": "FER-4_M MFER-4_M MFER-8_M FFER-4_M Q9-61CA Q9-61FA",
+    "f_kid_y": "FER-4_Y MFER-4_Y MFER-8_Y FFER-4_Y Q9-61CB Q9-61FB", "pregnant": "FFER-26 FFER-138 FFER-13", "f_stay": "CPS-51", "f_seek": "CPS-38 Q5-89A", "f_wed": "Q10-73",
+    "f_promoted": "QES-PROMOPOS53.01", "f_moving": "Q14-6A", "f_work_again": "RETIRE_EXP_P2_1B", "f_retire_age": "RETIRE_EXP_P2_3A",
+    "f_idle62": "RETIRE_EXP_P2_3D RETIRE_EXP_P1_5", "f_idle65": "RETIRE_EXP_P2_3C RETIRE_EXP_P1_4", "f_idle67": "RETIRE_EXP_P2_3B RETIRE_EXP_P1_3",
+    "f_full62": "RETIRE_EXP_P2_E1", "f_full65": "RETIRE_EXP_P2_E2", "f_full67": "RETIRE_EXP_P2_E2B",
+    "f_limits": "RETIRE_EXP_P2_E3", "f_live75": "RETIRE_EXP_P2_E7", "f_live85": "RETIRE_EXP_P2_E8",
+}
+
+
+def table(book: pd.DataFrame) -> pd.DataFrame:
+    """Rows of a codebook (rnum, qname, year) that ASK names, with role, order of preference and number of the job, child ..."""
+    year = pd.to_numeric(book.year.replace({"78SCRN": "1978", "XRND": "0"}), errors="coerce")
+    out = []
+    for role, line in ASK.items():
+        for rank, ask in enumerate(line.split()):
+            name, _, span = ask.partition("@")
+            first, last = (span.split("-") * 2)[:2] if span else (0, 9999)
+            rx = re.escape(name).replace(re.escape("#"), r"0*(\d+)").replace(re.escape("{}"), r"\d\d")
+            hit = book.qname.str.extract(f"^{rx}$" if "#" in name else f"^({rx})$")[0]
+            hit = hit[hit.notna() & year.between(int(first), int(last))]
+            out.append(pd.DataFrame({"rnum": book.rnum[hit.index], "qname": book.qname[hit.index], "year": year[hit.index].astype(int),
+                                     "role": role, "rank": rank, "slot": hit.astype(int) if "#" in name else 0}))
+    return pd.concat(out, ignore_index=True).sort_values(["role", "year", "rank", "slot"], kind="stable")
+
+
+class Answers:
+    """The columns of one extract, asked for by role and round. The survey's codes -1 to -5 mean no answer."""
+
+    def __init__(self, folder: str):
+        t = table(pd.read_csv(f"{OPEN}/want79.csv", dtype=str))
+        parts = [f"{folder}/nlsy79_open.parquet", f"{folder}/nlsy79_dated.parquet"]
+        raw = pd.concat([pd.read_parquet(f, columns=[c for c in pq.read_schema(f).names if c in {"R0000100", "fam", *t.rnum}])
+                         .set_index("R0000100") for f in parts if os.path.exists(f)], axis=1)
+        self.raw = raw.loc[:, ~raw.columns.duplicated()]
+        t = t[t.rnum.isin(self.raw.columns)]
+        self.at = {k: list(zip(g.rnum, g.slot)) for k, g in t.groupby(["role", "year"], sort=False)}
+
+    def one(self, role: str, y: int = 0) -> pd.Series:
+        """The first real answer among the questions of this role."""
+        v = pd.Series(np.nan, self.raw.index)
+        for c, _ in self.at.get((role, y), []):
+            v = v.fillna(self.raw[c].where(self.raw[c] >= 0))
+        return v
+
+    def many(self, role: str, y: int = 0) -> pd.DataFrame:
+        """One column per job, member, child ..."""
+        d = pd.DataFrame(index=self.raw.index)
+        for c, slot in self.at.get((role, y), []):
+            v = self.raw[c].where(self.raw[c] >= 0).astype(float)
+            d[slot] = d[slot].fillna(v) if slot in d else v
+        return d
+
+    def dollars(self, role: str, y: int) -> pd.Series:
+        """0 where the question did not apply (-4), missing where it was refused or not known. Losses become 0."""
+        got = self.at.get((role, y))
+        if not got:
+            return pd.Series(0.0, self.raw.index)
+        v = self.raw[got[0][0]].astype(float)
+        return v.mask(v.isin([-1, -2, -3, -5])).clip(lower=0)
+
+
+def full_year(y):
+    """Some rounds give years in two digits."""
+    return y.mask(y < 100, y + 1900).mask(y <= 22, y + 2000)
+
+
+def date(y, m):
+    """Decimal year. Unknown months count as the middle of the year."""
+    m = m.reindex(columns=y.columns) if isinstance(y, pd.DataFrame) else m
+    return full_year(y) + (m.where((m >= 1) & (m <= 12), 6.5) - .5) / 12
+
+
+def money(v: pd.Series, year) -> pd.Series:
+    return pd.Series(to_2024(v, year), v.index)
+
+
+def flag(yes, known) -> pd.Series:
+    """1 yes, 0 no, missing where the question was not answered."""
+    return yes.astype(float).where(known)
+
+
+def pick(d: pd.DataFrame, slot: pd.Series) -> pd.Series:
+    """From one column per job, each person's column number `slot`."""
+    if not len(d.columns):
+        return pd.Series(np.nan, slot.index)
+    at = d.columns.get_indexer(slot)
+    return pd.Series(np.where(at >= 0, d.to_numpy(float)[np.arange(len(d)), at], np.nan), slot.index)
+
+
+def one_round(a: Answers, y: int) -> pd.DataFrame:
+    """Everything a round says about the people it met. Columns starting with _ are finished in load()."""
+    g, m, usd = (lambda r: a.one(r, y)), (lambda r: a.many(r, y)), (lambda r: a.dollars(r, y))
+    month = a.at.get(("month", y))
+    if not month:
+        return pd.DataFrame()
+    d = pd.DataFrame(index=a.raw.index[a.raw[month[0][0]] != -5])
+    d["year"] = y
+    said = full_year(g("year"))
+    when = date(said.where(said.between(y - 1, y + 2), y), g("month"))    # fieldwork often ran into the next year, twice from the year before
+    d["when"] = when
+    now, before = when.fillna(y).astype(int), g("money_year").where(lambda v: v > 1970).fillna(y - 1)
+
+    # work now
+    work = g("works").fillna(g("esr").map({1: 1, 4: 1, 2: 0, 3: 0}))
+    held, main = m("job_now") == 1, m("job_main") == 1
+    job = main.idxmax(axis=1).where(main.any(axis=1), 1) if len(main.columns) else pd.Series(1, a.raw.index)
+    if len(held.columns):                                              # the main job, or else another one held now
+        job = job.where(pick(held.astype(float), job) == 1, held.idxmax(axis=1).where(held.any(axis=1), job)).astype(int)
+    is_main = pick(main.astype(float), job).eq(1) | ~main.any(axis=1) if len(main.columns) else job == 1
+    on = pick(held.astype(float), job).eq(1) & (work == 1)
+    ofjob = lambda r, first=None: (g(first).where(is_main) if first else pd.Series(np.nan, a.raw.index)).fillna(pick(m(r), job))
+    hours = m("hours_job")
+    for j in hours:
+        hours[j] = hours[j].mask((job == j) & is_main & g("hours_main").notna(), g("hours_main"))
+    d["work"] = work
+    d["hours"] = hours.where(held.reindex(columns=hours.columns, fill_value=False)).sum(axis=1, min_count=1).clip(upper=100).where(work == 1).mask(work == 0, 0)
+    pay = money(ofjob("pay_job", "pay_main") / 100, now)
+    d["pay"] = pay.where(pay.between(2, 500) & on)
+    d["tenure"] = (ofjob("tenure_job") / 52.18).clip(0, 50).where(on)
+    d["jobsat"] = ((4 - g("liking")) / 3).where(work == 1)
+    ends, look = date(m("gap_y"), m("gap_m")), g("esr").map({1: 0, 2: 1, 3: 0, 4: 0})
+    look = look.fillna(flag(g("situation").isin([2, 3]), g("situation").notna()))
+    if len(ends.columns):                                              # no such question: was any of the latest gap spent looking?
+        last = pick(m("gap_look"), ends.fillna(0).idxmax(axis=1))
+        look = look.fillna(flag(last >= 2, last.notna()))
+    d["looking"] = look.where(work == 0).mask(work == 1, 0)
+    kind = ofjob("class_job", "class_main")
+    d["x_selfemp"] = flag(kind == (3 if y < 1994 else 4), kind.notna())
+    union, joined = ofjob("union_job"), ofjob("member_job")
+    d["x_union"] = flag((union == 1) | (joined == 1), union.notna() | joined.notna())
+    d["_occ"] = ofjob("occ_job", "occ_main").where(lambda v: v.between(1, 9989)) * (10 if y == 2002 else 1)
+
+    # work since the last interview and last year
+    d["hoursyear"] = g("hoursyear").clip(upper=5840)                   # 16 hours a day all year
+    known = g("weeks_gone") * (1 - g("weeks_lost").fillna(0) / 100)
+    d["weeks"] = (g("weeks_worked") / known.where(known > g("weeks_gone") / 2)).clip(0, 1)
+    d["jobs"] = g("jobs") if y > 1979 else m("job_now").notna().sum(axis=1)
+
+    # money
+    wages = usd("wages").where(lambda v: v > 0, usd("wages_young").where(usd("wages") == 0))
+    d["earnings"] = money(wages + usd("military") + usd("business"), before)
+    d["income"] = money(g("income"), before)
+    d["x_poor"] = d.income / (15200 + 5250 * (g("family").clip(1, 15) - 1))      # federal poverty line in 2024 dollars, within 5% for a family of four in any year
+    d["_sp"] = money(usd("sp_wages") + usd("sp_military") + usd("sp_business"), before)
+    worth = a.at.get(("wealth", y))
+    worth = a.raw[worth[0][0]].astype(float).where(lambda v: ~v.between(-5, -1)) if worth else pd.Series(np.nan, a.raw.index)
+    d["wealth"] = money(worth, now)
+    d["x_debt"] = flag(worth < 0, worth.notna()).fillna(flag(g("sell_all") == 3, g("sell_all").notna()))
+    got = a.raw[[c for c, _ in a.at.get(("help", y), [])]]
+    d["x_welfare"] = flag(got.eq(1).any(axis=1), got.ge(0).any(axis=1))
+
+    # school
+    d["student"] = g("enrolled").where(g("enrolled").notna(), g("attended").where(g("attended") == 0))
+    d["_asked"] = g("attended").notna() | (y == 1979)
+    d["_grade"] = g("grade").where(lambda v: v <= 20)
+    d["_degree"] = pd.concat([g("top_degree").map({0: 0, 1: 2, 2: 3, 3: 4, 4: 4, 5: 5, 6: 6, 7: 6}), g("which").map({1: 2, 2: 1, 3: 2}),
+                              m("new_degree").replace({1: 3, 2: 4, 3: 5}).where(m("new_degree") <= 3), g("diploma").where(g("diploma") == 0)], axis=1).max(axis=1)
+
+    # family and home
+    marital, member = g("marital"), m("member")
+    d["married"], d["event_everwed"] = flag(marital.isin([1, 5]), marital.notna()), flag(marital > 0, marital.notna())
+    d["partner"] = d.married.mask(member.eq(33).any(axis=1) | (g("cohabits") == 1), 1)
+    d["household"] = member.gt(0).sum(axis=1) + 1
+    place = g("place")
+    away = (place <= (4 if y == 1979 else 6)) | g("place_other").isin([4, 7, 9, 10])      # dormitory, barracks, hospital, jail: the list shows the usual home
+    parent = member.isin([4, 5, 37, 38, 47]).any(axis=1) | place.isin([17, 18, 19] if y < 1994 else [19])
+    d["athome"] = (parent & ~away).astype(float)
+    d["_kids"] = g("kids") if y > 1981 else g("kids_new").where(g("kids_any") == 1).mask(g("kids_any") == 0, 0)
+    past = lambda v: v.where(v.le(when + .1, axis=0))
+    d["_birth"] = past(date(m("child_y"), m("child_m"))).max(axis=1)
+    begun = date(m("wed_y"), m("wed_m")) if y > 1981 else date(m("change_y"), m("change_m"))
+    if y in (1980, 1981):                                              # changes since the last interview: keep weddings
+        begun = begun.where(m("change").isin([1, 4 if y == 1980 else 5]).reindex(columns=begun.columns, fill_value=False))
+    if y == 1979:                                                      # 1 first wedding, 2 its end, 3 latest wedding
+        begun = begun.drop(columns=2, errors="ignore")
+    begun = past(begun)
+    d["_wed"] = begun.max(axis=1)
+    d["_weddings"] = begun.notna().sum(axis=1).astype(float) if y > 1979 else g("weddings").fillna(0)
+    d["_split"] = (marital == 3) | (m("wed_end").notna().any(axis=1) & (marital != 6))
+    owner = g("owner") if y != 2006 else pd.Series(np.nan, a.raw.index).mask(g("rent_own").isin([0, 1]), 0).mask((g("rent_own") == 2) | (g("stayed_owner") == 1), 1)
+    d["owner"] = owner.mask(owner.isna() & bool(a.at.get(("owner", y)) or y == 2006) & (parent | away), 0)
+    d["region"] = g("region").where(lambda v: v.between(1, 4))
+    d["urban"] = g("urban").where(lambda v: v <= 1)
+    d["_city"] = g("city")
+    d["_moved"] = g("moved").where(lambda v: v <= 1)
+
+    # health and habits
+    limits = pd.concat([g("cannot"), g("kind"), g("amount")], axis=1)
+    d["limits"] = limits.max(axis=1).where(limits.eq(1).any(axis=1) | (g("kind").notna() & g("amount").notna()))
+    mood, health = g("cesd"), pd.Series(np.nan, a.raw.index)
+    for k in (40, 50, 60):
+        here = a.one(f"held{k}") == y
+        health = health.mask(here, 6 - a.one(f"health{k}"))
+        mood = mood.where(~here | mood.notna(), a.one(f"cesd{k}"))
+    d["health"], d["mood"] = health.where(health.between(1, 5)), 100 * (1 - mood.clip(0, 21) / 21)
+    tall = g("tall")
+    d["_inches"] = (tall // 100 * 12 + tall % 100 if y == 1981 else tall).fillna(g("feet") * 12 + g("inches").fillna(0)).where(lambda v: v.between(48, 84))
+    d["_pounds"] = g("pounds").where(lambda v: v.between(70, 600))
+    d["x_insured"] = flag(g("insured") == 1, g("insured").notna() | g("insured_home").notna())
+    if y == 1984:
+        d["x_smoke"] = flag(g("packs").between(2, 6), g("tried").notna() | g("last_cigarette").notna())
+    else:
+        d["x_smoke"] = flag(g("smokes") == 1, g("smokes").notna() | (g("smoked100") == 0) | (g("smoked_daily") == 0) | (g("not_daily") == 2))
+    days = g("days_drank") if y != 1992 else g("days_drank").map({0: 0, 1: 30, 2: 24, 3: 15, 4: 6, 5: 2})      # asked as so many days a week
+    d["x_drink"] = days.clip(upper=30).mask(days.isna() & ((g("drank") == 0) | (g("ever_drank") == 0)), 0)
+    d["x_church"] = (g("church") if y < 2000 else 7 - g("church")).map({1: 0, 2: 1.5, 3: 3, 4: 4, 5: 5, 6: 6})
+    jail = place.eq(3 if y == 1979 else 5) | (g("place_other") == 7)
+    d["x_arrest"] = g("charged").mask(jail, 1)
+    d["x_train"] = g("trained")
+
+    # attitudes, all 0-1
+    d["x_locus"] = ((16 - g("rotter")) / 12).fillna((g("mastery") - 7) / 21).clip(0, 1)
+    d["x_esteem"] = g("esteem") / 30
+    no, yes = (0, 1) if y < 2010 else (1, 2)                          # would take the better paid but uncertain job? first a middling loss, then a larger or smaller one
+    bet = pd.Series(np.nan, a.raw.index).mask(g("bet3") == no, .1).mask(g("bet3") == yes, .35).mask(g("bet2") == no, .65).mask(g("bet2") == yes, .9)
+    d["x_risk"] = (g("risk") / 10).fillna(bet)
+    d["x_wants_school"] = g("f_grade").where(lambda v: v <= 18)
+
+    # what they said about their own future; own_<what> is about five years ahead
+    pct = lambda r: g(r).where(lambda v: v <= 100) / 100
+    d["own_married"], d["own_student"], d["own_work"], d["own_married_in1"] = g("f_married"), g("f_student"), g("f_work"), g("f_married1")
+    more = g("f_kids").where(lambda v: v <= 15)
+    wait = (g("f_kid_m") / 12).add(g("f_kid_y"), fill_value=0)
+    d["_more"] = more
+    d["own_newchild"] = flag(wait <= 5, wait.notna()).mask(more == 0, 0).where(more.notna())
+    d["own_next_child_in"] = wait.where(more > 0).clip(upper=30)       # years
+    d["x_expecting"] = flag((wait <= .75) | (g("pregnant") == 1), more.notna() | g("pregnant").notna())   # nine months is the survey's own rule
+    d["own_wed_age"] = g("f_wed_age").map({1: 18.5, 2: 22, 3: 27, 4: 32, 5: 45})                          # 45 stands for never
+    dream = g("f_35")
+    long = y in (1979, 1982)                                           # 1 this job, 2 some job, 3 family; else 1 work, 2 family
+    d["own_work_at35"] = flag(dream.isin([1, 2] if long else [1]), dream.notna()).mask(g("f_35_work") == 1, 1)
+    d["own_family_at35"] = flag(dream == (3 if long else 2), dream.notna())
+    d["own_job_at35"] = (4 - g("f_35_odds")) / 3
+    d["own_seek_in1"] = g("f_seek").map({0: 0, 1: 1, 2: 0 if y == 1979 else .5, 3: .5})
+    d["own_job_years"] = g("f_stay").map({1: .5, 2: 1.5, 3: 4, 4: 7.5, 5: 12})                            # how much longer they mean to stay
+    d["own_wants_wed"] = (3 - g("f_wed")) / 2
+    d["own_promoted_in2"], d["own_move_in2"], d["own_work_again"] = g("f_promoted").where(lambda v: v <= 1), g("f_moving"), g("f_work_again")
+    d["own_retire_age"] = g("f_retire_age").replace(995, 90).where(lambda v: v.between(30, 100))           # 90 stands for never
+    none = pd.Series(False, a.raw.index)
+    for k in (62, 65, 67):                                             # to 2012: any paid work. From 2014: full time; who said 0 was not asked about the next age
+        d[f"own_work_at{k}"] = 1 - pct(f"f_idle{k}")
+        d[f"own_fulltime_at{k}"] = pct(f"f_full{k}").mask(lambda v: v.isna() & none & bool(a.at.get((f"f_full{k}", y))), 0)
+        none = d[f"own_fulltime_at{k}"].reindex(a.raw.index) == 0
+    d["own_limits_in10"], d["own_live_to75"], d["own_live_to85"] = pct("f_limits"), pct("f_live75"), pct("f_live85")
+    return d.reset_index(names="pid").dropna(axis=1, how="all")
+
+
+def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
+    """0-100: where the occupation stands in pay. For round y it is worked out from people in earlier rounds, or in that round
+    where a new coding of occupations began (1979 and 2002). The open extract's table is kept, so an exam uses open people only."""
+    path, here = f"{OPEN}/nlsy79_occ.parquet", os.path.realpath(folder) == os.path.realpath(OPEN)
+    if here or not os.path.exists(path):
+        s = pd.DataFrame({"occ": w._occ, "year": w.year, "p": np.log(w.pay)}).dropna()
+        s["p"] -= s.groupby("year").p.transform("median")
+        out = []
+        for y in ROUNDS:
+            t = s[(s.year >= 2002) == (y >= 2002)]
+            t = t[t.year < max(y, t.year.min() + 1)]
+            block = t.groupby(t.occ // (1000 if y >= 2002 else 100)).p.transform("mean")
+            q = t.assign(b=block).groupby("occ").agg(n=("p", "size"), p=("p", "mean"), b=("b", "first"))
+            q["p"] = (q.p * q.n + q.b * 20) / (q.n + 20)                 # few people: lean on related occupations
+            q = q.sort_values("p")
+            out.append(pd.DataFrame({"year": y, "_occ": q.index, "x_occ_pay": 100 * (q.n.cumsum() - q.n / 2) / q.n.sum()}))
+        rank = pd.concat(out, ignore_index=True)
+        if here:
+            rank.to_parquet(path, index=False)
+    else:
+        rank = pd.read_parquet(path)
+    return w[["year", "_occ"]].merge(rank, "left", ["year", "_occ"]).x_occ_pay.to_numpy()
+
+
+def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
+    a = Answers(folder)
+    first = lambda r: a.one(r, 1979)
+    grade = lambda r: first(r).where(lambda v: v <= 20)
+    people = pd.DataFrame({
+        "pid": a.raw.index, "fam": a.raw["fam"] if "fam" in a.raw else first("fam"), "survey": "nlsy79", "woman": (first("woman") == 2).astype(float),
+        "born": date(a.one("born_y", 1981).fillna(first("born_y")), a.one("born_m", 1981).fillna(first("born_m"))),       # asked again and checked in 1981
+        "mother_school": grade("mother"), "father_school": grade("father"),
+        "ability": a.one("afqt", 1981) / 1000, "ability_year": 1981,       # tested in 1980
+        "both_parents": flag(first("at14") == 11, first("at14").notna()), "siblings": first("siblings").where(lambda v: v <= 25),
+        "abroad": flag(first("birthplace") == 2, first("birthplace").notna()),
+        "sample": (first("cross") > 0).astype(float)}).reset_index(drop=True)
+
+    w = pd.concat([one_round(a, y) for y in ROUNDS], ignore_index=True)
+    w = w.reindex(columns=list(dict.fromkeys([*w, "health", "mood", "_moved", "_city"])))
+    w = w.merge(people[["pid", "born"]], on="pid").sort_values(["pid", "year"], ignore_index=True)
+    by = lambda s: s.groupby(w.pid, sort=False)
+    carry = lambda s: by(s).ffill()
+    w["age"] = w.when - w.born
+
+    # answers skipped because nothing had changed, and counts that grow
+    w["school"] = by(carry(w._grade)).cummax().where(w._asked)
+    degree = by(carry(w._degree)).cummax()
+    w["degree"] = degree.mask((w.school >= 13) & ~(degree >= 1), 2).mask((w.school < 12) & degree.isna(), 0).where(w._asked)
+    early = w.year <= 1981
+    w["kids"] = by(w._kids.where(early)).cumsum().where(early, w._kids).clip(upper=20)
+    birth = carry(by(w._birth.where(early)).cummax()).where(early, w._birth)
+    w["youngest"] = (w.when - birth).clip(lower=0).where(w.kids > 0)
+    wed = carry(by(w._wed.where(early)).cummax()).where(early, w._wed)
+    w["x_years_wed"] = (w.when - wed).clip(lower=0).where(w.married == 1).mask(w.married == 0, 0)
+    w["event_everwed"] = by(w.event_everwed).cummax()
+    w["x_marriages"] = np.maximum(by(by(w._weddings.where(early)).cumsum().where(early, w._weddings)).cummax(), w.event_everwed)
+    w["x_ever_div"] = by(w._split.astype(float)).cummax()
+    w["x_wants_kids"] = w.kids + w._more
+    w["x_spouse_earn"] = w._sp.where(w.partner == 1).mask(w.partner == 0, 0)
+    w["x_bmi"] = (703 * w._pounds / carry(w._inches) ** 2).where(lambda v: v.between(12, 75))
+    # 1984-98 have no question on moving: a change of region, city status or parents' home stands in for it
+    same = pd.concat([w[c].eq(by(w[c]).shift()) | w[c].isna() | by(w[c]).shift().isna() for c in ("region", "urban", "_city", "athome")], axis=1).all(axis=1)
+    w["x_moved"] = w._moved.where(~w.year.between(1984, 1998), 1 - same.astype(float)).where(by(w.year).cumcount() > 0)
+    start = a.one("home_income", 1978)
+    w["x_parents_poor"] = w.pid.map(money(start, 1978)).fillna(w.income.where((w.year == 1979) & (w.athome == 1)))
+    w["x_occ_pay"] = occupation_rank(w, folder)
+    w = w.drop(columns=["born", *[c for c in w if c.startswith("_") or (c == "x_expecting" and c not in EXTRA)]]).dropna(subset=["when", "age"])
+    w = w[w.age.between(13, 70)].dropna(axis=1, how="all").reset_index(drop=True)
+    check(people, w)
+    return people, w

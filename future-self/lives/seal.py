@@ -10,14 +10,11 @@ file of a survey is sealed in every other file of it. The key comes from the env
 digits) and is never printed or written. results/seal_manifest.json holds its SHA-256, so once the key is published,
 after the final exam, anyone can repeat the draw.
 
-    SEAL_KEY=... python lives/seal.py yowie YOWIE/data-raw/NLSY79 NLSYLINKS/outside-data/nlsy-79 --cut 2012
-    SEAL_KEY=... python lives/seal.py csv nlsy97 WIDE.csv COLUMNS.csv --survey nlsy97 --pid R0000100 --fam R1193000 --cut YEAR
+    SEAL_KEY=... python lives/seal.py YOWIE/data-raw/NLSY79 NLSYLINKS/outside-data/nlsy-79
 
-WIDE.csv has one row per person and one column per reference number. COLUMNS.csv has rnum, year and, if there is one,
-label. Leave the year empty when it is unknown or the column spans rounds.
+seals the NLSY79 extract from the `yowie` package. The official NLSY files are read by official.py, which uses seal().
 """
 from __future__ import annotations
-import argparse
 import datetime
 import hashlib
 import hmac
@@ -26,6 +23,7 @@ import json
 import os
 import re
 import secrets
+import sys
 import zipfile
 from pathlib import Path
 import numpy as np
@@ -99,10 +97,12 @@ def split(survey, cut, wide, columns, people, interviews, pid, key) -> tuple[dic
     return tuple({k: t.reset_index(drop=True) for k, t in part.items()} for part in (opened, sealed))
 
 
-def rejoin(opened: dict, sealed: dict, pid: str) -> pd.DataFrame:
-    """The wide table as it was before the split."""
-    both = opened["open"].merge(sealed["late"], on=pid, validate="1:1")
-    return pd.concat([both, sealed["sealed_people"]])[list(sealed["sealed_people"])].sort_values(pid, ignore_index=True)
+def rejoin(opened: dict, sealed: dict, pid: str, cols: list) -> pd.DataFrame:
+    """The person number and these columns for everyone, as they were before the split."""
+    early, late = ([pid] + [c for c in cols if c in part and c != pid] for part in (opened["open"], sealed["late"]))
+    both = opened["open"][early].merge(sealed["late"][late], on=pid, validate="1:1")
+    want = [pid] + [c for c in cols if c != pid]
+    return pd.concat([both[want], sealed["sealed_people"][want]]).sort_values(pid, ignore_index=True)
 
 
 def check(opened, sealed, survey, cut, wide, columns, people, interviews, pid, key) -> None:
@@ -121,7 +121,10 @@ def check(opened, sealed, survey, cut, wide, columns, people, interviews, pid, k
     must(list(opened["columns"].rnum) == list(opened["open"]), "the column list and the open data disagree")
     must(not (opened["interviews"].year > cut).any(), "an open interview is later than the cut")
 
-    same(rejoin(opened, sealed, pid), wide.sort_values(pid, ignore_index=True))
+    must(list(sealed["sealed_people"]) == list(wide), "a column is lost")
+    for i in range(0, wide.shape[1], 500):  # in blocks, to spare memory
+        cols = list(wide)[i:i + 500]
+        same(rejoin(opened, sealed, pid, cols), wide[list(dict.fromkeys([pid, *cols]))].sort_values(pid, ignore_index=True))
     for name, whole, by in (("people", people, ["pid"]), ("interviews", interviews, ["pid", "year"])):
         parts = pd.concat([opened[name], sealed[name]])
         same(parts.sort_values(by, ignore_index=True), whole.sort_values(by, ignore_index=True))
@@ -256,19 +259,6 @@ def yowie(raw: Path, links: Path) -> dict:
             "source": {"from": [YOWIE, LINKS], "sha256": {f.name: sha256(f.read_bytes()) for f in files}}}
 
 
-def wide_csv(wide: Path, columns: Path, pid: str, fam: str, interviews: Path | None) -> dict:
-    """An official NLSY extract."""
-    files = [f for f in (wide, columns, interviews) if f]
-    wide, columns = pd.read_csv(wide), pd.read_csv(columns, keep_default_na=False)
-    columns["year"] = pd.to_numeric(columns.year, errors="coerce")  # anything but a year counts as unknown
-    if "label" not in columns:
-        columns["label"] = ""
-    none = pd.DataFrame({"pid": [], "year": [], "when": []}, dtype=float)
-    return {"wide": wide, "columns": columns, "people": pd.DataFrame({"pid": wide[pid], "fam": wide[fam]}),
-            "interviews": pd.read_csv(interviews) if interviews else none, "pid": pid,
-            "source": {"sha256": {f.name: sha256(f.read_bytes()) for f in files}}}
-
-
 # ---- small things ----
 
 def must(ok, why: str) -> None:
@@ -284,33 +274,5 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    kinds = p.add_subparsers(dest="kind", required=True)
-    y = kinds.add_parser("yowie")
-    y.add_argument("raw", type=Path)
-    y.add_argument("links", type=Path)
-    c = kinds.add_parser("csv")
-    c.add_argument("name")
-    c.add_argument("wide", type=Path)
-    c.add_argument("columns", type=Path)
-    c.add_argument("--survey", required=True, help="nlsy79 or nlsy97; the same for every file of that survey")
-    c.add_argument("--pid", required=True)
-    c.add_argument("--fam", required=True)
-    c.add_argument("--interviews", type=Path, help="csv with pid, year, when")
-    for k in (y, c):
-        k.add_argument("--cut", type=int, required=True, help="last open survey year")
-        k.add_argument("--work", type=Path, default=WORK)
-        k.add_argument("--manifest", type=Path, default=MANIFEST)
-    a = p.parse_args()
-
-    key = read_key()
-    if a.kind == "yowie":
-        name, survey, data = "yowie", "nlsy79", yowie(a.raw, a.links)
-    else:
-        name, survey, data = a.name, a.survey, wide_csv(a.wide, a.columns, a.pid, a.fam, a.interviews)
-    print(json.dumps(seal(name, survey, a.cut, **data, key=key, work=a.work, manifest=a.manifest), indent=1))
-
-
 if __name__ == "__main__":
-    main()
+    print(json.dumps(seal("yowie", "nlsy79", 2012, **yowie(*map(Path, sys.argv[1:])), key=read_key()), indent=1))
