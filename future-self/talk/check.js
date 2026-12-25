@@ -32,6 +32,7 @@ const NUMWORD = /\b(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|ei
 // First-person things that happened. Allowed only beside a code or when quoting what they told us.
 const EVENT = /\b(I|we|I've|we've|I'd|we'd|I'm|we're)\b[^.?!]{0,60}?\b(bought|moved|met|married|divorced|got|lost|quit|started|founded|found|became|finished|graduated|learn(ed|t)|travel+ed|visited|adopted|won(?!['’]t)|published|opened|built|launched|retired|earned|saved|paid|broke|fell|had|have (a|an|two|three|our|my)(?! (lot|say|sense|question|feeling|hunch|word|guess|range|view|reason|way|chance|hard time|hundred|figure|number))|own (a|an|our)|live[ds]? (in|with|near)|work(ed|s)? (at|for|as|in)|working (at|for|as)|run a|teach|promoted|hired|fired|laid off|remember(ed)?)(?!\w)/i;
 const DEATH = /\b(die[ds]?|dying|death|dead|pass(ed)? away|life expectancy|live (un)?til|live to be|years left)\b/i;
+const LOSS = /\b(miscarr\w*|stillb\w*|(los(e|es|ing|t)|loss of) (a|the|your|our|their) (baby|child|pregnancy)|pregnancy loss)\b/i;
 const CAUSE = /\bif you (go|get|take|start|stop|quit|marry|have|move|stay|leave|study|work|finish|do|keep|switch|change)\b[^.?!]*\b(you'?ll|you will|will|we'?ll|leads? to|makes? (you|us)|means you)\b/i;
 
 const KNOWN = new Set(('I I\'m I\'ve I\'d I\'ll We You They He She It The A An And But Or So If In On At For From To Of As By With Not No Yes Some Most Many Few ' +
@@ -97,6 +98,7 @@ export function check(draft, facts, said = '') {
     if (EVENT.test(told) && !used.length && !from.includes('you') && !from.includes('limit') && !isQ)
       bad(i, 'It tells something as having happened that the model did not produce.');
     if (DEATH.test(bare) && (/\d/.test(text) || used.length)) bad(i, 'No figure may stand beside death.');
+    if (LOSS.test(bare) && (!LOSS.test(theirs) || /\d/.test(text) || used.length)) bad(i, 'Do not raise the loss of a child, and put no figure near it.');
     if (CAUSE.test(bare)) bad(i, 'It promises an effect. Say what people who started like this had, not what a choice causes.');
 
     // A capitalised word inside a sentence that they never used is probably an invented name or place.

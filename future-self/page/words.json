@@ -166,7 +166,12 @@
     "father",
     "family"
    ],
-   "ok": "\\b(had|have|has) (a|another|our first) (child|baby|kid)\\b|\\bbecame (a parent|parents)\\b"
+   "ok": "\\b(had|have|has) (a|another|our first) (child|baby|kid)\\b|\\bbecame (a parent|parents)\\b",
+   "hold": {
+    "when": "expecting",
+    "text": "we put no odds on a child who is already on the way",
+    "about": "the child they are expecting; say it warmly, with no figure"
+   }
   },
   "owner": {
    "yes": "live in a home we own",

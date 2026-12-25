@@ -96,4 +96,22 @@ test('counts equal the chances, and a group never shows as all or none', () => {
     if (shown > 10) assert.equal(F.odds.c.n, F.odds.c.of - 1);
   }
 });
+test('no odds are shown for a child already on the way, and nobody raises a loss', () => {
+  const model = {y: [{id: 'work', kind: 'odds', yes: 'work', no: 'do not', topic: 'work'}, {id: 'newchild', kind: 'odds', yes: 'had a child', no: 'did not', topic: 'a child', words: ['child', 'baby'],
+    hold: {when: 'expecting', text: 'we put no odds on a child who is already on the way', about: 'the child they expect'}}], levels: [.1, .5, .9], link: {order: ['work', 'newchild'], chol: [[1, 0], [0, 1]]}, unseen: []};
+  const of = expecting => makeFacts(model, hundred(model, {odds: {work: .8, newchild: .93}, spans: {}}), {age: 30, year: 2026, you: [], raw: {expecting}});
+  assert.equal(of(0).odds.newchild.n, 93);
+  const F = of(1);
+  assert.equal(F.odds.newchild, undefined);
+  assert.equal(render('Of course: [[newchild]].', F), 'Of course: we put no odds on a child who is already on the way.');
+  const answer = plain(F, 'will the baby be fine at work?');
+  assert.match(render(answer.map(s => s.text).join(' '), F), /^You told us a child is on the way, and we put no odds on a child who is already on the way\./);
+  assert.ok(!/\d/.test(render(answer.map(s => s.text).join(' '), F)));
+  assert.deepEqual(check(answer, F, 'will the baby be fine at work?'), []);
+  const say = (text, said = '') => check([{text, from: ['limit']}], F, said).length;
+  assert.equal(say('What a year to look forward to: [[newchild]].'), 0);
+  assert.ok(say('Some of us had a miscarriage.'));
+  assert.ok(say('A few people lose the baby, 7 of us did.', 'I am scared to lose the baby'));
+  assert.equal(say('Being afraid of losing the baby makes sense, and your midwife knows far more about this than we do.', 'I am scared of losing the baby'), 0);
+});
 test('reads JSON with text around it', () => { assert.equal(parse('Sure: {"say":[{"text":"a","from":["ask"]}]} ok').length, 1); assert.equal(parse('no'), null); });

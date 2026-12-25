@@ -131,6 +131,9 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
   for (const y of model.y) {
     const vals = people.map(p => p[y.id]).filter(v => v != null);
     if (!vals.length || y.quiet) continue;                  // quiet: used to build another count, not said by itself
+    if (y.hold && raw[y.hold.when] === 1) {                 // a child already on the way: a count could only add the chance of a loss, so none is given
+      F.notes = {...F.notes, [y.id]: {text: y.hold.text, about: y.hold.about, words: y.words}}; F.held = [...(F.held || []), y.id]; continue;
+    }
     if (y.kind === 'odds') {
       const o = {n: vals.filter(v => v === 1).length, yes: y.yes, no: y.no, topic: y.topic, words: y.words, ok: y.ok};
       if (y.given) { o.of = vals.length; o.group = y.group; }

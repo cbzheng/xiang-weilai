@@ -59,6 +59,7 @@ function build() {
     (g.others ? `<span class="note">In the survey, of ${esc(g.others.who)} and put it at about ${g.others.said} in 100, it came true for ${g.others.happened} in 100.</span>` : '') + '</div>').join('') : '';
   $('list').innerHTML = [...Object.entries(F.odds).map(([id, o]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For people that age overall: ${o.all} in 100.</span>` : ''}</div>`),
+  ...(F.held || []).map(id => `<div class="fact">${esc(F.notes[id].text[0].toUpperCase() + F.notes[id].text.slice(1))}.</div>`),
   ...Object.entries(F.spans).map(([id, s]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b><br>${esc(s.topic)}${s.among ? ', ' + esc(s.among) : ''}<span class="note">Eighty of every hundred are in this range. The middle one: ${esc(spell(F, id, 'mid'))}.</span></div>`)].join('') +
     `<div class="fact"><span class="note">They cannot see: ${esc(F.unseen.join(', '))}.</span></div>`;
