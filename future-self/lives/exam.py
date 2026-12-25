@@ -146,7 +146,13 @@ def group_average(E, T, te, k, age=2.5):
     return out
 
 
-def rows_of(E, years, pick="ours", base="xgb", only=None):
+def flagged():
+    """Outcomes that the opening marked as possibly misread: (outcome, survey, year of the interview forecast from)."""
+    f = f"{DIR}/flagged.json"
+    return {tuple(v) for v in json.load(open(f))} if os.path.exists(f) else set()
+
+
+def rows_of(E, years, pick="ours", base="xgb", only=None, without=()):
     got = {}
     for T in years:
         f = f"{DIR}/out/{T}.npz"
@@ -163,12 +169,15 @@ def rows_of(E, years, pick="ours", base="xgb", only=None):
             if b is None:
                 continue
             q = ~np.isnan(y) & ~np.isnan(m) & ~np.isnan(b)
+            for o, s, a in without:
+                if o == k:
+                    q &= ~((E.late[te] == s) & (E.ya[te] == a))
             got.setdefault(k, []).append((E.fam[te][q], (m[q] - y[q]) ** 2, (b[q] - y[q]) ** 2, E.late[te][q]))
     return {k: [np.concatenate([g[i] for g in v]) for i in range(4)] for k, v in got.items()}
 
 
-def table(E, years, base, least=300, survey=None, pick="ours"):
-    r = rows_of(E, years, pick=pick, base=base)
+def table(E, years, base, least=300, survey=None, pick="ours", without=()):
+    r = rows_of(E, years, pick=pick, base=base, without=without)
     out = []
     for k, (f, m, b, late) in r.items():
         g = np.ones(len(f), bool) if survey is None else late == survey
@@ -261,8 +270,10 @@ def report():
         out["A"], out["A2"] = self_forecasts(E), self_forecasts(E, 0.)
     for t, years in TESTS.items():
         out[t] = {"years": [T for T in years if os.path.exists(f"{DIR}/out/{T}.npz")]}
-        for b in ("xgb", "today", "group"):
+        for b in ("xgb", "xgbform", "today", "group"):
             out[t][f"against_{b}"] = table(E, years, b)
+            if t == "B" and flagged():
+                out[t][f"against_{b}_without_flagged"] = table(E, years, b, without=flagged())
             if t == "B":
                 for s, n in ((0., "nlsy79"), (1., "nlsy97")):
                     out[t][f"against_{b}_{n}"] = table(E, years, b, survey=s)

@@ -16,16 +16,21 @@ puts them in nlsy79_dated.parquet, blank where that year is after the cut, and t
 work        a job or active service in the week of the interview, from the weekly record (DOI_EMPLOYED); 1979 from the
             Current Population Survey questions (ESR)
 hours       all jobs held at the interview together; more than 100 a week is set to 100
-pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error
-earnings    wages, military pay and own business or farm last calendar year; losses count as 0
+pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error. In 2022 the
+            survey replaces the highest answers by their average, before that it gives them as told
+earnings    wages, military pay (asked until 2016) and own business or farm last calendar year; losses count as 0
 income      R and relatives by blood or marriage in the household; not an unmarried partner
 hoursyear, weeks   civilian work only, so missing for anyone in the armed forces at the time
 school      grows only through answers of people who attended since the last interview. In 2008-14 everybody was asked again, and
-            a fifth of the others named a higher grade than before
+            a fifth of the others named a higher grade than before. Taken out of the questionnaire during the 2020 round, so only
+            part of the people have it then (student too), and not asked in 2022
 married     not separated. BLS tables count separated people as married, which gives 3 to 4 points more
-owner       R or spouse owns the home. Not asked in 1991 and 2002
+owner       R or spouse owns the home. Not asked in 1991 and 2002. In 2018 the only question on it is one that in 2016 went to
+            people who had missed the round before: see one_round
 limits      health limits the kind or amount of work, or rules it out. BLS tables leave out the last group (2 to 3 points)
-mood        the same seven CES-D questions every time, asked of all in 1992, 1994, 2020 and 2022, else at about 40, 50 and 60
+mood        the same seven CES-D questions every time, asked of all in 1992, 1994, 2020 and 2022, else at about 40, 50 and 60. From
+            2018 on the answers to choose from read differently: the lowest was "rarely, none of the time, 1 day" and is now "none
+            at all or less than 1 day"
 Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are, but for TOP_INCOME.
 """
 from __future__ import annotations
@@ -40,6 +45,8 @@ OPEN = "/home/user/lifework/data/open"
 ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
 # In these rounds a few extreme answers pull the average that stands for the top 2% up to $2-3 million. The round before is used, in 2024 dollars.
 TOP_INCOME = {1989: 276_000, 1992: 384_000, 1996: 412_000}
+# The rounds after 2016 were sealed before anyone saw them, so for them it is a rule: above $2 million, the value of 2016.
+TOP_LATER = {"over": 2_000_000, "use": 1_221_000}
 
 # {} = two digits of the year, # = number of the job, person, child, marriage or gap, @ = only these years
 ASK = {
@@ -240,15 +247,19 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
 
     # money
     wages = usd("wages").where(lambda v: v > 0, usd("wages_young").where(usd("wages") == 0))
-    d["earnings"] = money(wages + usd("military") + usd("business"), before)
-    d["income"] = money(g("income"), before).clip(upper=TOP_INCOME.get(y))
+    paid = wages + usd("military") + usd("business")
+    if y > 2016 and asks("wages"):                                     # until 2016 all were asked for wages. Skipped later by someone who worked that year: not known, no zero
+        paid = paid.mask((paid == 0) & (a.raw[a.at["wages", y][0][0]] == -4) & (g("hoursyear") > 0))
+    d["earnings"] = money(paid, before)
+    income = money(g("income"), before)
+    d["income"] = income.clip(upper=TOP_LATER["use"] if y > 2016 and income.max() > TOP_LATER["over"] else TOP_INCOME.get(y))
     d["x_poor"] = (d.income / (15200 + 5250 * (g("family").clip(1, 15) - 1))).clip(upper=30)      # federal poverty line in 2024 dollars, within 5% for a family of four in any year
     d["_sp"] = money(usd("sp_wages") + usd("sp_military") + usd("sp_business"), before)
     worth = a.at.get(("wealth", y))
     worth = a.raw[worth[0][0]].astype(float).where(lambda v: ~v.between(-5, -1) & (v > -1e8)) if worth else pd.Series(np.nan, a.raw.index)      # one person at minus a billion
     d["wealth"] = money(worth, now)
     d["x_debt"] = flag(worth < 0, worth.notna()).fillna(flag(g("sell_all") == 3, g("sell_all").notna()))
-    got = a.raw[[c for c, _ in a.at.get(("help", y), [])]]
+    got = a.raw[[c for c, _ in a.at.get(("help", y), [])]]              # from 2018 on without disability aid (SSI), which became a question of its own
     d["x_welfare"] = flag(got.eq(1).any(axis=1), got.ge(0).any(axis=1))
 
     # school
@@ -282,6 +293,8 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     owner = g("owner") if y != 2006 else pd.Series(np.nan, a.raw.index).mask(g("rent_own").isin([0, 1]), 0).mask((g("rent_own") == 2) | (g("stayed_owner") == 1), 1)
     skipped = a.raw[[c for c, _ in a.at.get(("owner", y), [])]].eq(-4).any(axis=1)      # not asked: someone else's home (nine in ten did not own when asked elsewhere in 2012)
     d["owner"] = owner.mask(owner.isna() & (skipped | ((asks("owner") or y == 2006) & (parent | away))), 0)
+    if y > 2016 and skipped[d.index].mean() > .25:                     # not asked no longer means someone else's home: the question went to a special few
+        d["owner"] = np.nan
     d["region"] = g("region").where(lambda v: v.between(1, 4))
     d["urban"] = g("urban").where(lambda v: v <= 1)
     d["_moved"] = g("moved").where(lambda v: v <= 1)

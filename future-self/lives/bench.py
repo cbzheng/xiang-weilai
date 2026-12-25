@@ -49,8 +49,10 @@ def build(people, waves, extra=(), keep=None):
     y = outcomes(o, p, [k for k in OUTCOMES + ALSO if needs.get(k, k) in o])
     for v in y.values():
         v["y"] = np.where(p["ask"].to_numpy(), np.nan, v["y"])
-    # NLSY97 mood questions were typed until 2015 and read out by phone from 2017, so later answers are not the same measure.
-    changed = (s.to_numpy() == "nlsy97")[p.b.to_numpy()] & (o.year.to_numpy()[p.b.to_numpy()] >= 2017)
+    # NLSY97 mood questions were typed until 2015 and read out by phone from 2017; the NLSY79 changed its answers to choose from in
+    # 2018. So later answers are not the same measure (PROTOCOL.md, items 23 and 36).
+    ends, last = o.year.to_numpy()[p.b.to_numpy()], s.to_numpy()[p.b.to_numpy()]
+    changed = ((last == "nlsy97") & (ends >= 2017)) | ((last == "nlsy79") & (ends >= 2018))
     for k in ("mood", "happy"):
         if k in y:
             y[k]["y"] = np.where(changed, np.nan, y[k]["y"])

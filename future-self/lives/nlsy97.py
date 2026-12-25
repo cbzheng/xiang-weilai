@@ -16,11 +16,13 @@ work        a job on the round's list is current on the interview day: employee 
             1980-82 from 2000, 1983 from 2001, everyone from 2002, own business. On unpaid leave counts as working
 hours       all current jobs together, usual hours without overtime; more than 100 a week is set to 100. If a round has no valid
             answer for a job, the hours told for it before; soldiers were not asked
-pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error
+pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error. From
+            2019 on the survey replaces the highest answers by their average, before that it gives them as told
 looking     past four weeks in 1997, 2000, 2006 and from 2010. Other rounds: in at least a fifth of the weeks of the jobless spell
             still running (at any time in it before 2002), which gives about the same share where both are known
 earnings    wages, armed forces pay and own business last calendar year; losses count as 0; a range counts as its middle
-income      household; from 2004 only members of the family. 1997: as told by the parent. Known for few in 1998-2001
+income      household; from 2004 only members of the family. 1997: as told by the parent. Known for few in 1998-2001. In 2019 a mistake
+            in the questionnaire left out government benefits for part of the people
 married     separated counts as not married (the survey's published figures count it as married)
 owner       the person or partner owns the home. Before 2010 only part of the people were asked each year, in 2005 and 2006 too few
 wealth      household net worth, 1997-2003 only
@@ -559,9 +561,9 @@ def work_history(q: Raw, w: pd.DataFrame):
 def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
     """0-100: where the current or last occupation stands in pay, worked out for each round from open people in earlier rounds.
     Kept in a file, so that an exam uses open people only."""
-    path = f"{OPEN}/nlsy97_occ.parquet"
-    home = os.path.realpath(folder) == os.path.realpath(OPEN)
-    if home or not os.path.exists(path):
+    path, home = f"{OPEN}/nlsy97_occ.parquet", os.path.realpath(folder) == os.path.realpath(OPEN)
+    assert home or os.path.exists(path), "load the open folder first: the table of occupations has to come from open people"
+    if home:
         s = pd.DataFrame({"occ": w.occupation, "year": w.year, "p": np.log(w.pay)}).dropna()
         s["p"] -= s.groupby("year").p.transform("median")
         out = []
@@ -573,11 +575,8 @@ def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
             t["p"] = (t.p * t.n + t.block * 20) / (t.n + 20)                                 # few people: lean on related occupations
             t = t.sort_values("p")
             out.append(pd.DataFrame({"year": y, "occ": t.index, "rank": 100 * (t.n.cumsum() - t.n / 2) / t.n.sum()}))
-        if not out:
-            return np.full(len(w), np.nan)
-        rank = pd.concat(out, ignore_index=True)
-        if home:
-            rank.to_parquet(path, index=False)
+        rank = pd.concat(out, ignore_index=True) if out else pd.DataFrame({"year": [], "occ": [], "rank": []})
+        rank.to_parquet(path, index=False)
     else:
         rank = pd.read_parquet(path)
     now = pd.DataFrame({"year": w.year, "occ": w.occupation.groupby(w.pid, sort=False).ffill()})
