@@ -222,6 +222,29 @@ def chances(E, got, who, only=None):
     return dict(**reliability(np.concatenate(y), np.concatenate(p)), said_against_happened=by) if y else None
 
 
+def lost(E):
+    """Of these young adults' interviews in the rounds forecast from, the share with no later interview four to six years on."""
+    pid, year, age, woman = (E.o[c].to_numpy() for c in ("pid", "year", "age", "woman"))
+    here, met = (own.survey_of(pid) == 2) & np.isin(year, rounds(E)) & (age >= AGES[0]) & (age < AGES[1]), np.zeros(len(pid), bool)
+    met[E.a[E.five]] = True
+    share = lambda q: dict(interviews=int(q.sum()), no_outcome_pct=round(100 * float(1 - met[q].mean()), 1))
+    return {"all": share(here), **{str(T): share(here & (year == T)) for T in rounds(E)}, "women": share(here & (woman == 1)), "men": share(here & (woman == 0)),
+            **{f"age {n}": share(here & (age >= a) & (age < b)) for a, b, n in GROUPS}}
+
+
+def absolute(E, got, who, foe):
+    """Mean absolute error beside the squared one: ours, XGBoost's and that of "same as today", on the same people."""
+    out = {}
+    for k in bench.OUTCOMES:
+        (at, m), (at2, x) = each(got, who, k), each(got, foe, k)
+        if len(at) and len(at2):
+            y, t = E.Y[k][at], E.today[k][at]
+            ok = ~np.isnan(y + m + x + t)
+            if ok.sum() >= 300:
+                out[k] = dict(zip(("ours", "xgb", "today"), (round(float(np.abs(v[ok] - y[ok]).mean()), 4) for v in (m, x, t))))
+    return out
+
+
 def their_own(E, got, who):
     """Against what they said themselves: a child within five years, yes or no, and the fair reading of that answer (own.fair)."""
     import pandas as pd
@@ -251,7 +274,7 @@ def report(file, versions=("stands", "learns")):
         E, got = gathered(v)
         if not got:
             continue
-        out["rounds"], out["exam"], out["flagged"] = rounds(E), bool(E.exam), sorted(flagged())
+        out["rounds"], out["exam"], out["flagged"], out["lost"] = rounds(E), bool(E.exam), sorted(flagged()), lost(E)
         every = np.unique(np.concatenate([each(got, who, "work")[0] for who in ("large", "small")]))
         out[v] = {"people": int(len(np.unique(E.pid[every]))), "forecast_rows": int(len(every))}
         for who, foe in (("large", "wide"), ("small", "form")):
@@ -259,7 +282,7 @@ def report(file, versions=("stands", "learns")):
                 continue
             today = lambda T, te, k: E.today[k][te]
             out[v][who] = dict(against_today=table(E, got, who, today), against_today_with_odds=table(E, got, who, after.with_odds(E)), against_group=table(E, got, who, lambda T, te, k: exam.group_average(E, T, te, k)),
-                               against_xgboost=table(E, got, who, foe), against_themselves=their_own(E, got, who), ranges=ranges(E, got, who), chances=chances(E, got, who),
+                               against_xgboost=table(E, got, who, foe), against_themselves=their_own(E, got, who), absolute_error=absolute(E, got, who, foe), ranges=ranges(E, got, who), chances=chances(E, got, who),
                                against_today_by_age={n: table(E, got, who, today, only=(E.age >= a) & (E.age < b)) for a, b, n in GROUPS})
             new = E.o["born"].to_numpy(float)[E.a] >= NEW
             out[v][who]["born_1985_or_later"] = dict(against_today=table(E, got, who, today, only=new), against_xgboost=table(E, got, who, foe, only=new),
@@ -276,7 +299,7 @@ def report(file, versions=("stands", "learns")):
 
 
 def show(out):
-    print("exam" if out.get("exam") else "practice, open people only", "| rounds", out.get("rounds"))
+    print("exam" if out.get("exam") else "practice, open people only", "| rounds", out.get("rounds"), "| no outcome later, %:", {k: v["no_outcome_pct"] for k, v in out.get("lost", {}).items()})
     for v in ("stands", "learns"):
         for who in ("large", "small"):
             r = out.get(v, {}).get(who)
@@ -286,6 +309,8 @@ def show(out):
             for n, c in r.items():
                 if n.startswith("against") and c and "pooled" in c:
                     print(f"  {n:26s}", after.line(c), "|", after.each(c))
+            if r["absolute_error"]:
+                print("  mean absolute error, ours / XGBoost / same as today:", ", ".join(f"{k} {x['ours']:.3g}/{x['xgb']:.3g}/{x['today']:.3g}" for k, x in r["absolute_error"].items()))
             for a, c in r["against_today_by_age"].items():
                 print(f"  against_today, {a}:", after.line(c))
             s = r["against_themselves"]
