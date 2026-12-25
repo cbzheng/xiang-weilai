@@ -1,16 +1,19 @@
 """The model people talk to: about a dozen answers in, chances and ranges out. Tested on the bench like the large one.
 
     python -m lives.run_small <T> [name]       practice: fit as of T, forecast the panel
-    python -m lives.run_small export <file>    fit on every open person and year, write the page's model.json
+    python -m lives.run_small export <file> page/words.json      fit on every open person and year, write the page's model.json
+    python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
 """
 from __future__ import annotations
 import json
+import os
 import sys
 import time
 import numpy as np
-from . import bench, small as S
+import pandas as pd
+from . import bench, own, small as S
 from .link import link, rank_of
 from .model import folds
 
@@ -94,59 +97,64 @@ def back(y, v):
     return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
 
 
+def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True):
+    """Fit on these rows and write everything the page needs: the fitted weights, how outcomes move together, averages by age,
+    the wording, and how people who gave a certain chance themselves fared. words: page/words.json."""
+    m, oof, X, Y, form, out = fit(B, rows, T, threads=threads, epochs=epochs)
+    five = np.where(B.five[rows])[0]
+    pick = np.random.default_rng(1).permutation(five)[:40000]
+    items = []
+    for j, y in enumerate(m["ys"]):
+        v = S.read(m, [oof[pick]], y)
+        items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
+    R = link(items)
+    age, rep = B.age[rows][five], B.o["sample"].to_numpy()[B.a[rows][five]] == 1 if "sample" in B.o else np.ones(len(five), bool)
+    late = B.late[rows][five] == 1
+    overall = {}
+    for j, y in enumerate(m["ys"]):
+        overall[y["id"]] = {}
+        for q in range(16, 56):
+            g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True)
+            v = Y[five[g], j]
+            v = v[~np.isnan(v)]
+            if len(v) >= 100:
+                z = back(y, np.quantile(v, [.1, .5, .9])) if y["kind"] == "span" else None
+                overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else dict(lo=float(z[0]), mid=float(z[1]), hi=float(z[2]))
+    for y, o in zip(m["ys"], out):
+        y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
+    # How people who gave a certain number about themselves fared (open people): "your guess and theirs" on the page.
+    extra = {}
+    if guesses and os.path.exists(f"{bench.KEEP}/truth.parquet"):
+        everyone = bench.load()
+        everyone.panel = np.ones(len(everyone.a), bool)
+        d = own.table(everyone, pd.read_parquet(f"{bench.KEEP}/truth.parquet"), {T2: {} for T2 in own.YEARS})
+        bins = own.fared_by(everyone, d)
+        name = {"married": ("own_married", "wed", "be married"), "newchild": ("own_newchild", "newchild", "have had a child"), "student": ("own_student", "student", "be in school")}
+        extra = {"guesses": {v[0]: dict(fact=v[1], text=v[2], **bins[k2]) for k2, v in name.items() if k2 in bins}, "guess_until": 36}
+        for k2, v in {"own_married": ("were not married at the time", "were already married"), "own_newchild": ("had no partner at the time", "lived with a partner"),
+                      "own_student": ("were not in school at the time", "were in school at the time")}.items():
+            extra["guesses"][k2]["who"] = {str(i): f"people who {w}" for i, w in enumerate(v)}
+        extra["guesses"]["g_work"] = dict(fact="work", text="have paid work")
+    meta = {**words["meta"], **extra, "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
+    S.export(m, file, meta, digits=3)
+    return R
+
+
 if __name__ == "__main__":
     t0, B = time.time(), bench.load()
-    if sys.argv[1] != "export":
+    if sys.argv[1] == "export":
+        rows = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0]
+        R = release(B, rows, int(B.yb.max()), sys.argv[2], json.load(open(sys.argv[3])))
+        np.savez(f"{bench.KEEP}/small_export.npz", link=R)
+        print("exported", len(rows), f"{time.time() - t0:.0f}s")
+    elif sys.argv[1] == "asof":                                  # a page model that knows nothing later than T, without the panel: for testing the conversation
+        T = int(sys.argv[2])
+        release(B, B.rows(T, extra=120000)[0], T, sys.argv[3], json.load(open(sys.argv[4])), threads=1, guesses=False)
+        print("as of", T, f"{time.time() - t0:.0f}s")
+    else:
         T = int(sys.argv[1])
         tr, te = B.rows(T, extra=120000)
         m, _, _, _, form, out = fit(B, tr, T)
         M, Q, _ = forecast(B, m, form, out, te)
         bench.save(sys.argv[2] if len(sys.argv) > 2 else "small", T, B, te, M, Q)
         print("small", T, len(tr), f"{time.time() - t0:.0f}s", flush=True)
-    else:
-        T = int(B.yb.max())
-        rows = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0]
-        m, oof, X, Y, form, out = fit(B, rows, T, threads=2, epochs=9)
-        five = np.where(B.five[rows])[0]
-        pick = np.random.default_rng(1).permutation(five)[:40000]
-        items = []
-        for j, y in enumerate(m["ys"]):
-            v = S.read(m, [oof[pick]], y)
-            items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
-        R = link(items)
-        np.savez(f"{bench.KEEP}/small_export.npz", link=R)
-        words = json.load(open(sys.argv[3]))                    # what each outcome is called: page/words.json
-        age, rep = B.age[rows][five], B.o["sample"].to_numpy()[B.a[rows][five]] == 1 if "sample" in B.o else np.ones(len(five), bool)
-        late = B.late[rows][five] == 1
-        overall = {}
-        for j, y in enumerate(m["ys"]):
-            overall[y["id"]] = {}
-            for q in range(16, 56):
-                g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True)
-                v = Y[five[g], j]
-                v = v[~np.isnan(v)]
-                if len(v) >= 100:
-                    z = back(y, np.quantile(v, [.1, .5, .9])) if y["kind"] == "span" else None
-                    overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else dict(lo=float(z[0]), mid=float(z[1]), hi=float(z[2]))
-        for y, o in zip(m["ys"], out):
-            y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
-        # How people who gave a certain number about themselves fared (open people): "your guess and theirs" on the page.
-        import os
-        import pandas as pd
-        from . import own
-        extra = {}
-        if os.path.exists(f"{bench.KEEP}/truth.parquet"):
-            everyone = bench.load()
-            everyone.panel = np.ones(len(everyone.a), bool)
-            d = own.table(everyone, pd.read_parquet(f"{bench.KEEP}/truth.parquet"), {T2: {} for T2 in own.YEARS})
-            bins = own.fared_by(everyone, d)
-            name = {"married": ("own_married", "wed", "be married"), "newchild": ("own_newchild", "newchild", "have had a child"), "student": ("own_student", "student", "be in school")}
-            extra = {"guesses": {v[0]: dict(fact=v[1], text=v[2], **bins[k2]) for k2, v in name.items() if k2 in bins}, "guess_until": 36}
-            for k2, v in {"own_married": ("were not married at the time", "were already married"), "own_newchild": ("had no partner at the time", "lived with a partner"),
-                          "own_student": ("were not in school at the time", "were in school at the time")}.items():
-                extra["guesses"][k2]["who"] = {str(i): f"people who {w}" for i, w in enumerate(v)}
-            extra["guesses"]["g_work"] = dict(fact="work", text="have paid work")
-        meta = {**words["meta"], **extra, "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
-        S.export(m, sys.argv[2], meta, digits=3)
-        print("exported", len(rows), R.round(2).tolist(), f"{time.time() - t0:.0f}s")
-

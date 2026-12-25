@@ -16,13 +16,35 @@ EVENTS = {                      # event: (our outcome, own answer, years asked)
     "work20": ("work20", "own_work", [2000]),
 }
 YEARS = sorted({y for v in EVENTS.values() for y in v[2]})
+# The second set, NLSY79: how many more children people expected and how soon, which is a plain yes or no to "a child within five years".
+SECOND = {"newchild": ("newchild", "own_newchild", [1983, 1984, 1985, 1986, 1988, 1990, 1992, 1994])}
+# Answers given between two fits use the nearest fit that is at most one year later than the answer; its outcome is still years ahead.
+FIT = {2010: 2009, 2011: 2009, 1983: 1984, 1985: 1984, 1986: 1984, 1988: 1989, 1990: 1989, 1992: 1989}
 
 
-def table(B, truth: pd.DataFrame, forecasts: dict, survey=1.) -> pd.DataFrame:
-    """forecasts: {T: {forecaster: {outcome: chance per row of B.asked(T)}}}. One row per person, event and year asked."""
+def truth(folder=None) -> pd.DataFrame:
+    """What was so exactly 60 months after each interview, both surveys, person numbers as in load.both()."""
+    from . import nlsy79, nlsy97
+    out = []
+    for k, m in enumerate((nlsy79, nlsy97)):
+        t = m.truth(folder) if folder else m.truth()
+        t = t.drop(columns=[c for c in t if c in ("known", "fam")])
+        t["pid"] = t.pid.astype(int) + k * 1_000_000
+        out.append(t)
+    return pd.concat(out, ignore_index=True)
+
+
+def asked(B, T):
+    """Every answer that the fit of year T forecasts: {(survey, year asked): rows}."""
+    got = {(1., a): B.asked(a, 1.) for a in YEARS if FIT.get(a, a) == T} | {(0., a): B.asked(a, 0.) for a in SECOND["newchild"][2] if FIT.get(a, a) == T}
+    return {k: v for k, v in got.items() if len(v)}
+
+
+def table(B, truth: pd.DataFrame, forecasts: dict, survey=1., events=None) -> pd.DataFrame:
+    """forecasts: {T: {forecaster: {outcome: chance per row of B.asked(T, survey)}}}. One row per person, event and year asked."""
     t = truth.set_index(["pid", "year"])
-    out, seen = [], set()
-    for ev, (k, own, years) in EVENTS.items():
+    out = []
+    for ev, (k, own, years) in (events or EVENTS).items():
         for T in years:
             if T not in forecasts:
                 continue
@@ -39,6 +61,22 @@ def table(B, truth: pd.DataFrame, forecasts: dict, survey=1.) -> pd.DataFrame:
     d = pd.concat([d[~late], d[late].drop_duplicates(["event", "pid"])], ignore_index=True)
     d["leanless"] = np.clip(d.said - (d.said - d.real).groupby([d.event, d.year]).transform("mean"), 0, 1)
     return d
+
+
+def fair(B, truth: pd.DataFrame, d: pd.DataFrame) -> np.ndarray:
+    """For plain answers: a yes counts as the share of yes-sayers of that round who turned out right, a no likewise, learned from
+    people who are not scored. That share could not be known at the time, so this is kinder to people than a real forecast."""
+    t, out = truth.set_index(["pid", "year"]).newchild, np.full(len(d), np.nan)
+    o, late, year = B.o, B.o["late"].to_numpy(), B.o["year"].to_numpy()
+    pid, said = o["pid"].to_numpy(), o["own_newchild_now"].to_numpy(float)
+    scored = np.isin(pid, np.unique(B.pid[B.panel]))
+    for T in d.year.unique():
+        q = np.where((late == 0) & (year == T) & ~np.isnan(said) & ~scored)[0]
+        r = t.reindex(pd.MultiIndex.from_arrays([pid[q], year[q]])).to_numpy(float)
+        for v in (0., 1.):
+            m = (d.year == T).to_numpy() & (d.said == v).to_numpy()
+            out[m] = np.nanmean(r[said[q] == v])
+    return out
 
 
 def results(d: pd.DataFrame, ours="ours", others=("said", "leanless", "today", "group", "xgb", "ours_without_own", "small"), drop50=False, draws=2000) -> dict:
