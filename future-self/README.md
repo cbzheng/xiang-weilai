@@ -12,13 +12,13 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-**The final test is done. By its report both models passed all four parts of the rule written beforehand, but one part is open again** (25 December 2026; rule in `PROTOCOL.md`, log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling and opened once, after the code was frozen. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part is being run again by a rule written down first (`PROTOCOL.md`, items 49 and 50), and until then the XGBoost row below does not count.
+**The final test is done, and both models passed all four parts of the rule written beforehand** (25 December 2026; rule in `PROTOCOL.md`, log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling. The people were opened once, after the code was frozen; the later interviews of everyone else are still locked, for the next test. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part was settled again on the same people, by a rule written down first and with our forecasts left as they were (items 49, 50, 53 and 58): both models still make less error, by about half a percent.
 
 | On people never seen | Large model | Page's model |
 |---|---|---|
 | Error against people's own five-year forecasts | 39.9% less (37.4 to 42.0) | 41.1% less (38.7 to 43.4) |
 | Error against "same as today", latest years | 36.1% less (35.0 to 37.3) | 33.6% less (32.3 to 35.0) |
-| Error against XGBoost, latest years (being run again) | 1.2% less (0.9 to 1.6) | 0.3% less (0.1 to 0.6) |
+| Error against XGBoost with the same information, latest years | 0.6% less (0.2 to 0.9) | 0.5% less (0.2 to 0.7) |
 | 80% ranges held, overall (lowest to highest age group) | 80.0% (78.4 to 81.6%) | 79.3% (78.1 to 81.2%) |
 
 Error is squared error; brackets hold the 95% interval. The latest years are forecasts made in 2012 to 2017 about 2018 to 2023, nearly all six years ahead. Own forecasts are of five kinds for the large model (a first marriage, being married, a child, school, working more than 20 hours a week) and three for the page's model (being married, a child, school). The first row rests on 10,596 forecasts by 1,685 people, the latest years on 2,948 people; 4,049 of the 4,393 are in at least one test.
@@ -28,13 +28,13 @@ The exam's own count for the large model's ranges was 79.4% (77.6 to 80.6%). It 
 Where it is weak:
 
 - Most of the lead over people's own forecasts is about how sure they were, not about knowing them better. On people kept for practice the large model made 42% less error than they did. When each answer was first replaced by how often such answers came true, that fell to 9% (7 to 11).
-- The lead over XGBoost is small: 3.2% in earlier years, 1.2% in the latest, none for hourly pay or health. That was against an XGBoost with fewer inputs than ours; in practice a stronger one closed about one point of the gap. The page's model, which sees only the short form, makes 2.8% more error in the latest years than an XGBoost that reads the full history.
+- The lead over XGBoost is small, and of no practical use to one person. Looked at one by one, the large model led clearly on only 5 of 14 outcomes in the latest years. On self-rated health it may be a little worse. Averaging several XGBoost fits may close the rest; that is being tried. Against the XGBoost of the first run, which had less to go on, the leads were 1.2% and 0.3%. The page's model, which sees only the short form, makes 2.8% more error in the latest years than an XGBoost that reads the full history.
 - As a plain yes or no the gain is small: in the latest years the large model was wrong 12.1% of the time, "same as today" 13.7% and XGBoost 12.2%. Most of the gain lies in the odds.
 - From 2019 to 2023 the younger group earned more than forecast, even after inflation. For them the large model's ranges for yearly earnings held 73 to 75%, not 80%.
 - People were asked for their own chances only about marriage, children, school and work, at ages 15 to 36, six in ten of them before 23. The one about work is put together from three stated chances; without it the large model makes 43% less error than they do (41 to 46). For pay, health and later life there is no forecast of their own to compare with.
 - By mean absolute error, which rewards betting everything on the likelier side, "same as today" does better than the model on most yes/no outcomes. It does worse on every amount.
 
-Every figure is in `results/exam_report.json` and `results/after_exam.json` (the recount); what the exam printed is in `results/exam_printed.txt`.
+Every figure is in `results/exam_report.json`, `results/part_c_again.json` (XGBoost with the same information) and `results/after_exam.json` (the recount); what the exam printed is in `results/exam_printed.txt`.
 
 ## What is where
 
@@ -49,7 +49,7 @@ Every figure is in `results/exam_report.json` and `results/after_exam.json` (the
 | `lives/run_icl.py` | A third member that was tried and left out, because it added nothing |
 | `lives/run_xgb.py` | The tuned XGBoost it has to beat |
 | `lives/run_small.py` | The model behind the page |
-| `lives/own.py`, `lives/exam.py` | The test against people's own forecasts; the sealed exam |
+| `lives/own.py`, `lives/exam.py`, `lives/after.py` | The test against people's own forecasts; the sealed exam; what was run after it |
 | `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/official.py`, `lives/open_exam.py` | Loaders for the official files; the keeper's extraction and opening |
 | `lives/model.py`, `lives/xgb.py`, `lives/small.py`, `lives/link.py` | The large model, the XGBoost it has to beat, the small in-page model, and how outcomes move together |
 | `lives/seal.py`, `results/seal_manifest.json` | The sealed fifth of families and the latest years |

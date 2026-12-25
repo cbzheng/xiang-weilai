@@ -16,6 +16,7 @@ R = json.load(open(RES / "exam_report.json"))
 V2 = json.load(open(RES / "voice_test_2.json"))
 V3 = json.load(open(RES / "voice_test_3.json"))
 A, B, C, SMALL = R["A"], R["B"], R["C"], R["small"]
+AGAIN = json.load(open(RES / "part_c_again.json"))          # XGBoost with everything our models had, run after the exam
 AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
@@ -76,7 +77,7 @@ own = bars([("Their own forecast", 100, False),
 rules = table(["", "The model you talk to", "The large model"], [
     ["Error against people’s own five-year forecasts", less(A["small"]["said"]["pooled"]), less(A["all"]["said"]["pooled"])],
     ["Error against “nothing changes”, latest years", less(SMALL["latest_against_today"]["pooled"]), less(B["against_today"]["pooled"])],
-    ["Error against XGBoost, latest years <small>(being run again)</small>", less(SMALL["latest_against_xgb_with_the_same_form"]["pooled"], 1), less(B["against_xgb"]["pooled"], 1)],
+    ["Error against XGBoost with the same information, latest years", less(AGAIN["page_latest"]["promised"]["pooled"], 1), less(AGAIN["large_latest"]["promised"]["pooled"], 1)],
     ["80% ranges that held what happened", f"<b>{SMALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100", f"<b>{RANGES['all_years']['by_age']['all']['inside_pct']:.0f}</b> in 100"],
     ["The same, from the lowest to the highest age group", f"{ages(SMALL['ranges'])} in 100", f"{ages(RANGES['all_years'])} in 100"]])
 said = A["all"]["said_against_happened"]
@@ -104,7 +105,8 @@ fill = dict(
     rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
     sealed=f"{R['exam_people']:,}", forecasts=f"{sum(A['all']['people'].values()):,}",
     head=f"{A['small']['said']['pooled']['less_error_pct']:.0f}",
-    earlier=f"{C['against_xgb']['pooled']['less_error_pct']:.1f}", latest=f"{B['against_xgb']['pooled']['less_error_pct']:.1f}",
+    clear=sum(v["from"] > 0 for v in AGAIN["large_latest"]["promised"]["outcomes"].values()), asked=len(AGAIN["large_latest"]["promised"]["outcomes"]),
+    page_first=f"{AGAIN['page_latest']['exam']['pooled']['less_error_pct']:.1f}", large_first=f"{AGAIN['large_latest']['exam']['pooled']['less_error_pct']:.1f}",
     full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
     earn=ends({k: v["inside"] for k, v in AFTER["earnings_B"]["NLSY97"].items()}), asprinted=f"{R['all_years']['ranges']['by_age']['all']['inside_pct']:.0f}",
     people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
