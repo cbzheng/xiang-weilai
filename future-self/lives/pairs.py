@@ -127,7 +127,7 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
         if k in ("work", "married", "partner", "owner", "student", "athome", "happy"):
             out[k] = dict(kind="chance", y=col(k, b), today=col(k + "_last", a))
         elif k == "moreschool":
-            y0, y1 = col("school_last", a), col("school_last", b)
+            y0, y1 = col("school_last", a), col("school", b)      # asked, not carried forward
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 - y0 >= 1).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))
         elif k == "firstwed":                                    # never married so far -> married at any time by then
             y0, y1 = col("event_everwed_known", a), col("event_everwed", b)

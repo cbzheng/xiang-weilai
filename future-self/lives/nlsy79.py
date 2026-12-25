@@ -19,8 +19,14 @@ hours       all jobs held at the interview together; more than 100 a week is set
 pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error
 earnings    wages, military pay and own business or farm last calendar year; losses count as 0
 income      R and relatives by blood or marriage in the household; not an unmarried partner
+hoursyear, weeks   civilian work only, so missing for anyone in the armed forces at the time
+school      grows only through answers of people who attended since the last interview. In 2008-14 everybody was asked again, and
+            a fifth of the others named a higher grade than before
+married     not separated. BLS tables count separated people as married, which gives 3 to 4 points more
 owner       R or spouse owns the home. Not asked in 1991 and 2002
-Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are.
+limits      health limits the kind or amount of work, or rules it out. BLS tables leave out the last group (2 to 3 points)
+mood        the same seven CES-D questions every time, asked of all in 1992, 1994, 2020 and 2022, else at about 40, 50 and 60
+Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are, but for TOP_INCOME.
 """
 from __future__ import annotations
 import os
@@ -32,6 +38,8 @@ from .panel import to_2024, check
 
 OPEN = "/home/user/lifework/data/open"
 ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
+# In these rounds a few extreme answers pull the average that stands for the top 2% up to $2-3 million. The round before is used, in 2024 dollars.
+TOP_INCOME = {1989: 276_000, 1992: 384_000, 1996: 412_000}
 
 # {} = two digits of the year, # = number of the job, person, child, marriage or gap, @ = only these years
 ASK = {
@@ -45,12 +53,12 @@ ASK = {
     "works": "DOI_EMPLOYED", "esr": "ESR_COL", "situation": "RETIRE_EXP_P2_1A Q7-38",
     "gap_y": "Q7-11.#~Y@2000-2022", "gap_m": "Q7-11.#~M@2000-2022", "gap_look": "Q7-12.#@2000-2022",
     "job_now": "QES-23.#", "job_main": "QES-52.#@1980-1992",
-    "hours_main": "CPS-HOURS_WORKED_WEEK_ALL CPS-QES-52A", "hours_job": "HOURS_WORKED_WEEK_ALL.# QES-52A.#",
+    "hours_main": "CPS-HOURS_WORKED_WEEK_ALL CPS-QES-52A", "hours_job": "HOURS_WORKED_WEEK_ALL.#", "hours_usual": "QES-52A.#",
     "pay_main": "CPSHRP", "pay_job": "HRP# HRP_TRUNC#", "tenure_job": "TENURE#",
     "class_main": "CPS-QES-56C", "class_job": "COWALL-EMP.#@1994-2022", "union_job": "QES-88C.# QES-88B.#", "member_job": "QES-88A.#",
     "occ_main": "CPSOCC70", "occ_job": "OCCALL-EMP.#@1994-2022", "liking": "CPS-QES-89 QES-89.01",
     # work since
-    "hoursyear": "HRSWK-PCY", "weeks_worked": "WKSWK-SLI", "weeks_gone": "WKSSINCELI", "weeks_lost": "WKSUNACCT-SLI", "jobs": "QES-B",
+    "hoursyear": "HRSWK-PCY", "weeks_worked": "WKSWK-SLI", "weeks_gone": "WKSSINCELI", "weeks_lost": "WKSUNACCT-SLI", "forces": "MILWK-PCY", "jobs": "QES-B",
     # money
     "wages": "Q13-5_TRUNC_REVISED Q13-5_TRUNC Q13-5", "wages_young": "INCOME-24", "military": "Q13-3_TRUNC Q13-3",
     "business": "Q13-9_TRUNC_REVISED Q13-9_TRUNC Q13-9", "income": "TNFI_TRUNC", "family": "FAMSIZE",
@@ -70,7 +78,7 @@ ASK = {
     "change_m": "Q2-5B1_#_M@1979-1992 Q2-5A1_#_M@1982-1985 MARST-CHNG#-DATE~M",
     # home
     "owner": "Q13-117 NFA_1 FORECLOSURE-2 RETIRE_HOUSEVALUE_1", "stayed_owner": "CIR-ELIG_1", "rent_own": "CIR-ELIG_2",
-    "place": "HH1-1", "place_other": "HHI1-1X", "region": "REGION", "urban": "URBAN-RURAL", "city": "SMSARES", "moved": "MIGR-1 ADDRESS",
+    "place": "HH1-1", "place_other": "HHI1-1X", "region": "REGION", "urban": "URBAN-RURAL", "moved": "MIGR-1 ADDRESS",
     # health and habits
     "cannot": "Q11-3", "kind": "Q11-4", "amount": "Q11-5", "cesd": "CESD_SCORE_7_ITEM",
     "held40": "H40-SOURCEYR", "health40": "H40-SF12-2", "cesd40": "H40-CESD_SCORE_7_ITEM",
@@ -91,7 +99,7 @@ ASK = {
     "f_promoted": "QES-PROMOPOS53.01", "f_moving": "Q14-6A", "f_work_again": "RETIRE_EXP_P2_1B", "f_retire_age": "RETIRE_EXP_P2_3A",
     "f_idle62": "RETIRE_EXP_P2_3D RETIRE_EXP_P1_5", "f_idle65": "RETIRE_EXP_P2_3C RETIRE_EXP_P1_4", "f_idle67": "RETIRE_EXP_P2_3B RETIRE_EXP_P1_3",
     "f_full62": "RETIRE_EXP_P2_E1", "f_full65": "RETIRE_EXP_P2_E2", "f_full67": "RETIRE_EXP_P2_E2B",
-    "f_limits": "RETIRE_EXP_P2_E3", "f_live75": "RETIRE_EXP_P2_E7", "f_live85": "RETIRE_EXP_P2_E8",
+    "f_limits": "RETIRE_EXP_P2_E3",
 }
 
 
@@ -138,7 +146,7 @@ class Answers:
             d[slot] = d[slot].fillna(v) if slot in d else v
         return d
 
-    def dollars(self, role: str, y: int) -> pd.Series:
+    def amount(self, role: str, y: int) -> pd.Series:
         """0 where the question did not apply (-4), missing where it was refused or not known. Losses become 0."""
         got = self.at.get((role, y))
         if not got:
@@ -182,7 +190,7 @@ def pick(d: pd.DataFrame, slot: pd.Series) -> pd.Series:
 
 def one_round(a: Answers, y: int) -> pd.DataFrame:
     """Everything a round says about the people it met. Columns starting with _ are finished in load()."""
-    g, m, usd = (lambda r: a.one(r, y)), (lambda r: a.many(r, y)), (lambda r: a.dollars(r, y))
+    g, m, usd, asks = (lambda r: a.one(r, y)), (lambda r: a.many(r, y)), (lambda r: a.amount(r, y)), (lambda r: (r, y) in a.at)
     month = a.at.get(("month", y))
     if not month:
         return pd.DataFrame()
@@ -202,7 +210,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     is_main = pick(main.astype(float), job).eq(1) | ~main.any(axis=1) if len(main.columns) else job == 1
     on = pick(held.astype(float), job).eq(1) & (work == 1)
     ofjob = lambda r, first=None: (g(first).where(is_main) if first else pd.Series(np.nan, a.raw.index)).fillna(pick(m(r), job))
-    hours = m("hours_job")
+    hours = pd.concat([m("hours_job"), m("hours_usual")]).groupby(level=0).max().reindex(a.raw.index)      # with and without hours at home; 1993 has zeros in the first
     for j in hours:
         hours[j] = hours[j].mask((job == j) & is_main & g("hours_main").notna(), g("hours_main"))
     d["work"] = work
@@ -224,19 +232,20 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     d["_occ"] = ofjob("occ_job", "occ_main").where(lambda v: v.between(1, 9989)) * (10 if y == 2002 else 1)
 
     # work since the last interview and last year
-    d["hoursyear"] = g("hoursyear").clip(upper=5840)                   # 16 hours a day all year
+    soldier = (g("esr") == 4) | (g("forces") > 0)                      # the survey counts weeks in the forces as out of work: missing instead
+    d["hoursyear"] = g("hoursyear").clip(upper=5840).mask(soldier)     # 16 hours a day all year
     known = g("weeks_gone") * (1 - g("weeks_lost").fillna(0) / 100)
-    d["weeks"] = (g("weeks_worked") / known.where(known > g("weeks_gone") / 2)).clip(0, 1)
-    d["jobs"] = g("jobs") if y > 1979 else m("job_now").notna().sum(axis=1)
+    d["weeks"] = (g("weeks_worked") / known.where(known > g("weeks_gone") / 2)).clip(0, 1).mask(soldier)
+    d["jobs"] = usd("jobs") if y > 1979 else m("job_now").notna().sum(axis=1)
 
     # money
     wages = usd("wages").where(lambda v: v > 0, usd("wages_young").where(usd("wages") == 0))
     d["earnings"] = money(wages + usd("military") + usd("business"), before)
-    d["income"] = money(g("income"), before)
+    d["income"] = money(g("income"), before).clip(upper=TOP_INCOME.get(y))
     d["x_poor"] = (d.income / (15200 + 5250 * (g("family").clip(1, 15) - 1))).clip(upper=30)      # federal poverty line in 2024 dollars, within 5% for a family of four in any year
     d["_sp"] = money(usd("sp_wages") + usd("sp_military") + usd("sp_business"), before)
     worth = a.at.get(("wealth", y))
-    worth = a.raw[worth[0][0]].astype(float).where(lambda v: ~v.between(-5, -1)) if worth else pd.Series(np.nan, a.raw.index)
+    worth = a.raw[worth[0][0]].astype(float).where(lambda v: ~v.between(-5, -1) & (v > -1e8)) if worth else pd.Series(np.nan, a.raw.index)      # one person at minus a billion
     d["wealth"] = money(worth, now)
     d["x_debt"] = flag(worth < 0, worth.notna()).fillna(flag(g("sell_all") == 3, g("sell_all").notna()))
     got = a.raw[[c for c, _ in a.at.get(("help", y), [])]]
@@ -245,7 +254,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     # school
     d["student"] = g("enrolled").where(g("enrolled").notna(), g("attended").where(g("attended") == 0))
     d["_asked"] = g("attended").notna() | (y == 1979)
-    d["_grade"] = g("grade").where(lambda v: v <= 20)
+    d["_grade"] = g("grade").where(lambda v: (v <= 20) & ((g("attended") == 1) | (y == 1979)))      # 2008-14 asked everybody again: other answers, not more school
     d["_degree"] = pd.concat([g("top_degree").map({0: 0, 1: 2, 2: 3, 3: 4, 4: 4, 5: 5, 6: 6, 7: 6}), g("which").map({1: 2, 2: 1, 3: 2}),
                               m("new_degree").replace({1: 3, 2: 4, 3: 5}).where(m("new_degree") <= 3), g("diploma").where(g("diploma") == 0)], axis=1).max(axis=1)
 
@@ -271,10 +280,10 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     d["_weddings"] = begun.notna().sum(axis=1).astype(float) if y > 1979 else g("weddings").fillna(0)
     d["_split"] = (marital == 3) | (m("wed_end").notna().any(axis=1) & (marital != 6))
     owner = g("owner") if y != 2006 else pd.Series(np.nan, a.raw.index).mask(g("rent_own").isin([0, 1]), 0).mask((g("rent_own") == 2) | (g("stayed_owner") == 1), 1)
-    d["owner"] = owner.mask(owner.isna() & bool(a.at.get(("owner", y)) or y == 2006) & (parent | away), 0)
+    skipped = a.raw[[c for c, _ in a.at.get(("owner", y), [])]].eq(-4).any(axis=1)      # not asked: someone else's home (nine in ten did not own when asked elsewhere in 2012)
+    d["owner"] = owner.mask(owner.isna() & (skipped | ((asks("owner") or y == 2006) & (parent | away))), 0)
     d["region"] = g("region").where(lambda v: v.between(1, 4))
     d["urban"] = g("urban").where(lambda v: v <= 1)
-    d["_city"] = g("city")
     d["_moved"] = g("moved").where(lambda v: v <= 1)
 
     # health and habits
@@ -296,11 +305,12 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     else:
         d["x_smoke"] = flag(g("smokes") == 1, g("smokes").notna() | (g("smoked100") == 0) | (g("smoked_daily") == 0) | (g("not_daily") == 2))
     days = g("days_drank") if y != 1992 else g("days_drank").map({0: 0, 1: 30, 2: 24, 3: 15, 4: 6, 5: 2})      # asked as so many days a week
-    d["x_drink"] = days.clip(upper=30).mask(days.isna() & ((g("drank") == 0) | (g("ever_drank") == 0)), 0)
+    if asks("days_drank"):
+        d["x_drink"] = days.clip(upper=30).mask(days.isna() & ((g("drank") == 0) | (g("ever_drank") == 0)), 0)
     d["x_church"] = (g("church") if y < 2000 else 7 - g("church")).map({1: 0, 2: 1.5, 3: 3, 4: 4, 5: 5, 6: 6})
     jail = place.eq(3 if y == 1979 else 5) | (g("place_other") == 7)
     d["x_arrest"] = g("charged").mask(jail, 1)
-    d["x_train"] = g("trained")
+    d["x_train"] = g("trained") if y not in (1980, 1981) else flag(g("trained").notna(), a.raw[a.at["trained", y][0][0]].isin([-4, 0, 1]))     # there, asked only of those with training
 
     # attitudes and personality; the names and scales of nlsy97.py where both asked
     d["x_locus"] = ((16 - g("rotter")) / 12).fillna((g("mastery") - 7) / 21).clip(0, 1)
@@ -342,14 +352,14 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     none = pd.Series(False, a.raw.index)
     for k in (62, 65, 67):                                             # to 2012: any paid work. From 2014: full time; who said 0 was not asked about the next age
         d[f"own_work_at{k}"] = 1 - pct(f"f_idle{k}")
-        d[f"own_fulltime_at{k}"] = pct(f"f_full{k}").mask(lambda v: v.isna() & none & bool(a.at.get((f"f_full{k}", y))), 0)
+        d[f"own_fulltime_at{k}"] = pct(f"f_full{k}").mask(lambda v: v.isna() & none & asks(f"f_full{k}"), 0)
         none = d[f"own_fulltime_at{k}"].reindex(a.raw.index) == 0
-    d["own_limits_in10"], d["own_live_to75"], d["own_live_to85"] = pct("f_limits"), pct("f_live75"), pct("f_live85")
+    d["own_limits_in10"] = pct("f_limits")
     return d.reset_index(names="pid")
 
 
 def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
-    """0-100: where the occupation stands in pay. For round y it is worked out from people in earlier rounds, or in that round
+    """0-100: where the occupation stands in pay. For round y it is worked out from people in the six years up to the round before, or in that round
     where a new coding of occupations began (1979 and 2002). The open extract's table is kept, so an exam uses open people only."""
     path, here = f"{OPEN}/nlsy79_occ.parquet", os.path.realpath(folder) == os.path.realpath(OPEN)
     assert here or os.path.exists(path), "load the open folder first: the table of occupations has to come from open people"
@@ -360,6 +370,7 @@ def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
         for y in ROUNDS:
             t = s[(s.year >= 2002) == (y >= 2002)]
             t = t[t.year < max(y, t.year.min() + 1)]
+            t = t[t.year > t.year.max() - 6]
             block = t.groupby(t.occ // (1000 if y >= 2002 else 100)).p.transform("mean")
             q = t.assign(b=block).groupby("occ").agg(n=("p", "size"), p=("p", "mean"), b=("b", "first"))
             q["p"] = (q.p * q.n + q.b * 20) / (q.n + 20)                 # few people: lean on related occupations
@@ -397,7 +408,8 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     # answers skipped because nothing had changed, and counts that grow
     w["school"] = by(carry(w._grade)).cummax().where(w._asked)
     degree = by(carry(w._degree)).cummax()
-    w["degree"] = degree.mask((w.school >= 13) & ~(degree >= 1), 2).mask((w.school < 12) & degree.isna(), 0).where(w._asked)
+    degree = degree.mask((w.school >= 13) & ~(degree >= 1), 2).mask((w.school < 12) & degree.isna(), 0)
+    w["degree"] = degree.mask((w.year < 1988) & (w.school >= 16) & ~(degree >= 4), 4).where(w._asked)      # degrees were first asked in full in 1988
     early = w.year <= 1981
     w["kids"] = by(w._kids.where(early)).cumsum().where(early, w._kids).clip(upper=20)
     birth = carry(by(w._birth.where(early)).cummax()).where(early, w._birth)
@@ -410,8 +422,8 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     w["x_wants_kids"] = w.kids + w._more
     w["x_spouse_earn"] = w._sp.where(w.partner == 1).mask(w.partner == 0, 0)
     w["x_bmi"] = (703 * w._pounds / carry(w._inches) ** 2).where(lambda v: v.between(12, 75))
-    # 1984-98 have no question on moving: a change of region, city status or parents' home stands in for it
-    same = pd.concat([w[c].eq(by(w[c]).shift()) | w[c].isna() | by(w[c]).shift().isna() for c in ("region", "urban", "_city", "athome")], axis=1).all(axis=1)
+    # 1984-98 have no question on moving: a change of region, town or country, or parents' home stands in for it (urban was redrawn in 1998)
+    same = pd.concat([w[c].eq(by(w[c]).shift()) | w[c].isna() | by(w[c]).shift().isna() | ((c == "urban") & (w.year == 1998)) for c in ("region", "urban", "athome")], axis=1).all(axis=1)
     w["x_moved"] = w._moved.where(~w.year.between(1984, 1998), 1 - same.astype(float)).where(by(w.year).cumcount() > 0)
     start = a.one("home_income", 1978)
     w["x_parents_poor"] = w.pid.map(money(start, 1978)).fillna(w.income.where((w.year == 1979) & (w.athome == 1)))
@@ -492,8 +504,9 @@ def truth(folder: str = OPEN, waves: pd.DataFrame | None = None) -> pd.DataFrame
 
 def fieldwork(folder: str = OPEN) -> pd.DataFrame:
     """Who was met in each round, why not, and the weight that makes the round stand for the country.
-    reason is the survey's code (65 died); 68 stands for every part of the sample that the survey stopped following."""
+    reason is the survey's code; 68 stands for every part of the sample that the survey stopped following. Deaths are left blank, as this
+    project uses nothing about them."""
     a = Answers(folder)
     return pd.concat([pd.DataFrame({"pid": a.raw.index, "year": y, "met": (a.raw[a.at["month", y][0][0]] != -5).to_numpy(),
-                                    "reason": a.one("lost", y).replace({69: 68, 70: 68, 75: 68}).to_numpy(), "weight": a.one("weight", y).to_numpy() / 100})
+                                    "reason": a.one("lost", y).replace({65: np.nan, 69: 68, 70: 68, 75: 68}).to_numpy(), "weight": a.one("weight", y).to_numpy() / 100})
                       for y in ROUNDS if ("month", y) in a.at], ignore_index=True)
