@@ -19,7 +19,8 @@ A future self people can talk to, backed by a model fitted to people who were fo
 | `lives/soep.py`, `lives/yowie.py` | Loaders: German SOEP (tried on made-up data only, for a person to run by hand once DIW allows it); the retired first extract |
 | `lives/pairs.py`, `lives/score.py` | Forecasting rows and scoring |
 | `lives/bench.py` | The practice bench: open people only, a fifth of families kept for scoring, forecasts as of past years |
-| `lives/run_trees.py`, `run_icl.py`, `run_seq.py`, `blend.py` | The members of the large model and how they are weighted |
+| `lives/run_trees.py`, `run_seq.py`, `blend.py` | The two members of the large model and how they are weighted |
+| `lives/run_icl.py` | A third member that was tried and left out, because it added nothing |
 | `lives/run_xgb.py` | The tuned XGBoost it has to beat |
 | `lives/run_small.py` | The model behind the page |
 | `lives/own.py`, `lives/exam.py` | The test against people's own forecasts; the sealed exam |

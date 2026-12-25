@@ -11,7 +11,7 @@ from .stack import weights
 
 LEVELS = bench.LEVELS
 
-PRIOR = {"trees": .3, "icl": .3, "seq": .2, "xgb": .2}
+PRIOR = {"trees": .6, "seq": .4}
 CUTS = [25, 35, 45, 55]
 
 

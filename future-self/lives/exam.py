@@ -1,7 +1,7 @@
 """The exam. Run once on the sealed people by the keeper, on a frozen commit; rehearsed as often as needed on open people.
 
     python -m lives.exam all [jobs]            everything below, several parts side by side; finished parts are not redone
-    python -m lives.exam part <T> <member>     fit one member (trees, icl, seq, xgb, small) as of T on open people, forecast the exam people
+    python -m lives.exam part <T> <member>     fit one member (trees, seq, xgb, small, xgbform) as of T on open people, forecast the exam people
     python -m lives.exam join <T> [T ...]      blend the members of T
     python -m lives.exam report                score everything the protocol asks for and print it
 
@@ -24,8 +24,8 @@ DIR = os.environ.get("EXAM_DIR", "/home/user/lifework/exam")
 TESTS = {"B": [2013, 2015, 2017], "C": [1984, 1989, 1994, 1998, 2004, 2008]}
 SCORED = sorted({T for v in TESTS.values() for T in v})
 FITS = sorted(set(SCORED) | {own.FIT.get(a, a) for a in own.YEARS + own.SECOND["newchild"][2]})
-MEMBERS = ["trees", "icl", "seq"]
-PARTS = ["trees", "icl", "seq", "xgb", "small", "xgbform"]
+MEMBERS = ["trees", "seq"]
+PARTS = ["trees", "seq", "xgb", "small", "xgbform"]
 
 
 def rows(E, T):
@@ -58,9 +58,6 @@ def member(name, E, T, tr, te, only=None):
     if name == "trees":
         from . import run_trees
         return run_trees.run(E, T, tr, te, threads=1, only=only)
-    if name == "icl":
-        from . import run_icl
-        return run_icl.everything(E, T, tr, te, threads=1, only=only)
     if name == "seq":
         from . import run_seq
         return run_seq.run(E, T, tr, te, threads=1, say=lambda *a: None)
@@ -114,7 +111,7 @@ def join(T):
 def everything(jobs=4):
     """All parts, the longest first, a few side by side. A part that fails is reported and can be started again on its own."""
     os.makedirs(f"{DIR}/out", exist_ok=True)
-    todo = [(T, n) for n in ("xgb", "icl", "seq", "trees", "xgbform", "small") for T in sorted(FITS, reverse=True) if not os.path.exists(f"{DIR}/out/{T}_{n}.npz")]
+    todo = [(T, n) for n in ("xgb", "seq", "trees", "small", "xgbform") for T in sorted(FITS, reverse=True) if not os.path.exists(f"{DIR}/out/{T}_{n}.npz")]
     run, bad = {}, []
     while todo or run:
         while todo and len(run) < jobs:
