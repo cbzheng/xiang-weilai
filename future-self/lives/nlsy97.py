@@ -2,12 +2,14 @@
 
     python -m lives.nlsy97 want    writes want97.csv, the columns the keeper extracts, from the table ASKED
     load(folder)                   (people, waves) from nlsy97_open.parquet
+    truth(folder)                  what was the case exactly 60 months after each interview, from the dated records
     fieldwork(folder)              one row per person and round: met or not and why, and the weight
 
 Known at the interview: every value comes from its own round's file, which later rounds do not correct, with two exceptions
 handled here. Schooling, degrees and enrolment of 1998-2004 were later edited with what people said afterwards: the first
-version is used. Some job details of 2004 and 2005 were only asked in 2006: they count from 2006 on. Not used: cross-round
-summaries (hours worked last year and weeks worked are rebuilt from the job lists of this and earlier rounds), race.
+version is used. Some job details of 2004 and 2005 were only asked in 2006: they count from 2006 on. Not used: race, and
+cross-round summaries (hours worked last year and weeks worked are rebuilt from the job lists of this and earlier rounds).
+The month-by-month and week-by-week records are read by truth() only, never as an input.
 
 work        a job on the round's list is current on the interview day: employee jobs, armed forces and, for those born
             1980-82 from 2000, 1983 from 2001, everyone from 2002, own business. On unpaid leave counts as working
@@ -21,7 +23,7 @@ wealth      household net worth, 1997-2003 only
 mood        2000, 2002, 2004, 2006, 2008, 2010, 2015, 2017, 2019
 Amounts at the top are averages of the top 2% (NLS hides the real ones) and are left as they are.
 
-A person's own forecasts are in OWN: own_x is about five years ahead and is judged against x, or against event_x.
+A person's own forecasts are in OWN: own_x looks five years ahead and is judged against column x of truth().
 """
 from __future__ import annotations
 import os
@@ -29,6 +31,7 @@ import re
 import sys
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from . import panel
 from .panel import to_2024, check
 
@@ -37,8 +40,15 @@ YEARS = [*range(1997, 2012), 2013, 2015, 2017, 2019, 2021, 2023]
 PID, FAM = "R0000100", "R1193000"
 PLACES = 24                                                             # room for the longest list (numbers go up to 21)
 
+# When people were met (year and month, first to last), from the survey's guide.
+FIELD = dict(zip(YEARS, """9701-9805 9810-9904 9910-0004 0011-0105 0111-0205 0211-0307 0310-0407 0410-0507 0510-0607 0610-0707 0710-0807
+    0810-0907 0909-1004 1010-1106 1109-1206 1311-1407 1510-1608 1710-1810 1909-2007 2109-2210 2309-2409""".split()))
+ASKED_AHEAD = [2000, 2001, 2009, 2010, 2011, 2015, 2019]                # rounds with questions about five years ahead
+AHEAD = 60                                                              # months
+
 # What it feeds | the survey's names (# = digit, @@ = the year before the round) | rounds, if a name was reused for something else.
-# Only the aptitude test has no round (XRND). It was taken in 1997-98, once, before the second interview.
+# Two things have no round (XRND): the aptitude test, taken once in 1997-98, before the second interview (keep = 1), and the month of
+# first marriage, which may lie after the cut (keep = 0).
 ASKED = """
 woman | KEY!SEX
 born | KEY!BDATE_M KEY!BDATE_Y
@@ -93,12 +103,13 @@ x_moved | YHHI-3500 YHHI-3700
 x_smoke | YSAQ-359 YSAQ-360C YSAQ-361 YHEAB-360C YHEAB-361
 x_drink | YSAQ-363 YSAQ-364D YSAQ-365 YHEAB-364D YHEAB-365
 x_bmi | YHEA-2000 YHEA-2050 YHEA-2100 YHEA-2200 YHEA-2300 YSAQ-000A~###### YSAQ-000A###### YSAQ-000B YHEA-SAQ-000B
-x_church | YSAQ-282A
+x_church | YSAQ-282A YHHI-SAQ-282A
 x_arrest event_arrested | YSAQ-439B YSAQ-441 YSAQ-443 YSAQF-441 YSAQF-443
 x_arrest event_arrested | YSAQ-439 YSAQ-440 | 1997
 event_jailed | YSAQ-443D YSAQF-443D
-event_pregnant x_pregnant | YSAQ-314 YSAQ-314C YSAQ-315 YSAQ2-314 YSAQ2-314C YSAQ2-315 YSAQ-340C YSAQ2-340 YSAQ2-340C YSAQ2-342
-event_pregnant x_pregnant | YSAQ-340 YSAQ-342 | 1998-2001
+event_pregnant x_expecting | YSAQ-314 YSAQ-314C YSAQ-315 YSAQ2-314 YSAQ2-314C YSAQ2-315 YFER-SAQ2-314 YFER-SAQ2-314C YFER-SAQ2-315
+event_pregnant x_expecting | YSAQ-340C YSAQ2-340 YSAQ2-340C YSAQ2-342 YFER-SAQ2-340 YFER-SAQ2-340C YFER-SAQ2-342
+event_pregnant x_expecting | YSAQ-340 YSAQ-342 | 1998-2001
 x_risk | YTEL-80
 x_wants_school | YSCH-3112B
 x_wants_kids | YFER-5300B YFER-4863
@@ -116,23 +127,30 @@ x_optimism | YSAQ-354 YSAQ-355 YSAQ-356 YSAQ-357 | 1997
 x_mother_age | CV_BIO_MOM_AGE_YOUTH CV_BIO_MOM_AGE_CHILD1
 x_home_risk | FP_ADHRISKI FP_ADPENVRI FP_ADENRCHI FP_YMSUPP FP_YFSUPP FP_YHROUTIN FP_YMMONIT FP_YFMONIT
 x_trouble | FP_YYCRIMI FP_YYSUBSI FP_YYFBEHS FP_YYMBEHS FP_YYCRIMI_DLI FP_YYSUBSI_DLI YSAQ-369 YSAQ-370C YSAQ-371
-x_dating | YSAQ2-298D1 YSAQ2-298D5A YSAQ2-298D18 YSAQ2-298D19 YSAQ2-298D20 YSAQ2-298D23A YMAR-2030 YMAR-2040 YMAR-2050 YSAQ2-292A2 YSAQ2-292A3 YSAQ2-292A4
+x_dating | YSAQ2-298D1 YSAQ2-298D5A YSAQ2-705 YSAQ2-707 YSAQ2-298D18 YSAQ2-298D19 YSAQ2-298D20 YSAQ2-298D23A YMAR-2030 YMAR-2040 YMAR-2050 YSAQ2-292A2 YSAQ2-292A3 YSAQ2-292A4
 x_outgoing x_agreeable x_diligent x_calm x_open | YTEL-TIPIA~######
+first marriage, a check of array_marital | CVC_FIRST_MARRY_MONTH
 other traits, not loaded | YTEL-IND~###### YTEL-TRAD~###### YSAQ-GRIT-# YSAQ-282J YSAQ-282K YSAQ-282L YSAQ-282M YSAQ-282N YSAQ-2820 YSAQ-282P YSAQ-282Q
 """
 
+# Dated records, one column per month or week. In want97.csv their year is the calendar year, so that they can be cut like answers.
+ARRAYS = {"MAR_STATUS": "array_marital", "SCH_COLLEGE_STATUS": "array_college", "SCH_STATUS": "array_school",
+          "EMP_HOURS": "array_hours", "EMP_STATUS": "array_employment"}
+
 # What people said about their own future, by round. Percent chances become 0-1; the YESNO questions are 0 or 1.
-# own_<what> looks about five years ahead; _in1, _in2: that many years; _by20, _by30: by that birthday; _ever: in their whole life.
+# own_<what> looks five years ahead; _in1, _in2: that many years; _by20, _by30: by that birthday; _ever: in their whole life; _yes: asked as
+# yes or no. work: more than 20 hours a week. firstwed: getting married, for people never married. Those met in 2009 were the first
+# asked again: a few answer twice in 2009-2011, and the first answer is the one to test.
 OWN = {
-    1997: {"student_in1": "YEXP-500", "work20_in1_if_student": "YEXP-600", "work20_in1_if_not": "YEXP-700", "pregnant_in1": "YEXP-900|YEXP-1000",
+    1997: {"student_in1": "YEXP-500", "work_in1_if_student": "YEXP-600", "work_in1_if_not": "YEXP-700", "pregnant_in1": "YEXP-900|YEXP-1000",
            "drunk_in1": "YEXP-1100", "victim_in1": "YEXP-1200", "arrested_in1": "YEXP-1300", "dead_in1": "YEXP-1400", "diploma_by20": "YEXP-1500",
-           "jailed_by20": "YEXP-1600", "parent_by20": "YEXP-1800", "dead_by20": "YEXP-1900", "degree_by30": "YEXP-2000", "work20_by30": "YEXP-2100",
+           "jailed_by20": "YEXP-1600", "parent_by20": "YEXP-1800", "dead_by20": "YEXP-1900", "degree_by30": "YEXP-2000", "work_by30": "YEXP-2100",
            "move_in2": "YLOC-1500"},
-    2000: {"student": "YEXP-4500", "work20_if_student": "YEXP-4600", "work20_if_not": "YEXP-4700", "firstwed": "YEXP-4750",
+    2000: {"student": "YEXP-4500", "work_if_student": "YEXP-4600", "work_if_not": "YEXP-4700", "firstwed": "YEXP-4750",
            "pregnant": "YEXP-4900|YEXP-5000", "drunk": "YEXP-5100", "victim": "YEXP-5200", "arrested": "YEXP-5300",
-           "student_in1": "YEXP-500", "work20_in1_if_student": "YEXP-600", "work20_in1_if_not": "YEXP-700", "wed_in1": "YEXP-750",
+           "student_in1": "YEXP-500", "work_in1_if_student": "YEXP-600", "work_in1_if_not": "YEXP-700", "firstwed_in1": "YEXP-750",
            "pregnant_in1": "YEXP-900|YEXP-1000", "drunk_in1": "YEXP-1100", "victim_in1": "YEXP-1200", "arrested_in1": "YEXP-1300"},
-    2001: {"student": "YEXP-4500", "married": "YEXP-4750A", "newchild": "YEXP-5400", "pregnant": "YSAQ-338C", "work": "YEMP-120010",
+    2001: {"student": "YEXP-4500", "married": "YEXP-4750A", "newchild": "YEXP-5400", "pregnant": "YSAQ-338C", "anywork_yes": "YEMP-120010",
            "married_yes": "YMAR-624C", "married_yes_in1": "YMAR-624B", "married_in1": "YEXP-750A", "move_chance_in1": "YEXP-210",
            "pregnant_in1": "YEXP-900A|YEXP-1000A|YSAQ-338B", "degree_by30": "YEXP-2000|YSAQ-338E",
            "child_ever": "YEXP-5410", "child3_ever": "YEXP-5420", "child2_ever": "YEXP-5430"},
@@ -140,7 +158,7 @@ OWN = {
     2009: {"married": "YMAR-620B", "married_in1": "YMAR-620A"},         # everyone; in 2010 and 2011 those not met since
 }
 OWN[2010] = OWN[2011] = OWN[2009]
-OWN_ANY = {"newchild": "YFER-4861", "child_ever": "YFER-4862", "jailed": "YSAQ-548|YSAQF-548", "work20": "YEMP-EXP2", "work20_in1": "YEMP-EXP1"}
+OWN_ANY = {"newchild": "YFER-4861", "child_ever": "YFER-4862", "jailed": "YSAQ-548|YSAQF-548", "work": "YEMP-EXP2", "work_in1": "YEMP-EXP1"}
 YESNO = {"YEMP-120010", "YMAR-624B", "YMAR-624C", "YLOC-1500"}
 
 MIDDLE = np.array([2500, 7500, 17500, 37500, 75000, 175000, 300000.])   # of the ranges offered to those who do not know the amount
@@ -150,6 +168,28 @@ HELP = ("YPRG-16200 YPRG-18900 YPRG-2400 YPRG-2500 YPRG-16330_R2 YPRG-16375_R2 Y
 
 
 # ---- the list for the keeper ----
+
+def month_no(year, month):
+    """The survey's month number: 1 = January 1980."""
+    return (year - 1980) * 12 + month
+
+
+def week_no(month: int, day: int = 15) -> tuple[int, int]:
+    """Year and week number that hold a day of a month (given by its number). Weeks end on Saturday; week 1 has the year's first one."""
+    d = pd.Timestamp(1980 + (month - 1) // 12, (month - 1) % 12 + 1, day)
+    d += pd.Timedelta(days=(5 - d.weekday()) % 7)
+    return d.year, (d.dayofyear - 1) // 7 + 1
+
+
+def weeks_needed() -> set:
+    """Weeks in which people were met, and those 60 months after the rounds that asked about five years ahead; a month to spare on each side."""
+    out = set()
+    for y, span in FIELD.items():
+        a, b = (month_no((1900 if t > "50" else 2000) + int(t[:2]), int(t[2:])) for t in span.split("-"))
+        for shift in (0, AHEAD) if y in ASKED_AHEAD else (0,):
+            out |= {week_no(m, d) for m in range(a + shift - 1, b + shift + 2) for d in (1, 8, 15, 22, 28)}
+    return out
+
 
 def want(folder: str = OPEN) -> pd.DataFrame:
     book = pd.read_parquet(f"{folder}/cdb97.parquet", columns=["rnum", "qname", "year"])
@@ -163,7 +203,13 @@ def want(folder: str = OPEN) -> pd.DataFrame:
             if "@@" in n:
                 hit = hit[hit.qname.str[-2:].astype(int) == (hit.year.astype(int) - 1) % 100]
             assert len(hit), f"{n} is not in the codebook"
-            out.append(hit.assign(role=role, keep=(hit.year == "XRND").astype(int)))
+            out.append(hit.assign(role=role, keep=(hit.qname.str.startswith("ASVAB")).astype(int)))
+    weeks = weeks_needed()
+    for name, role in ARRAYS.items():
+        at = book.qname.str.extract(rf"^{name}_(\d{{4}})\.(\d\d)$").dropna()
+        if name.startswith("EMP"):
+            at = at[[(int(y), int(w)) in weeks for y, w in zip(at[0], at[1])]]
+        out.append(book.loc[at.index].assign(year=at[0], role=role, keep=0))
     out = pd.concat(out)
     assert not out.rnum.duplicated().any(), out[out.rnum.duplicated()]
     out.to_csv(f"{folder}/want97.csv", index=False)
@@ -175,10 +221,11 @@ def want(folder: str = OPEN) -> pd.DataFrame:
 class Raw:
     """The extract by the survey's own names. "A|B" is A, or B for those not asked A. A question that is not there reads as not asked."""
 
-    def __init__(self, folder: str):
-        self.t = pd.read_parquet(f"{folder}/nlsy97_open.parquet").set_index(PID).sort_index()
-        w = pd.read_csv(f"{OPEN}/want97.csv", dtype=str)
-        w = w[w.rnum.isin(self.t.columns)]
+    def __init__(self, folder: str, dated: bool = False):
+        path, w = f"{folder}/nlsy97_open.parquet", pd.read_csv(f"{OPEN}/want97.csv", dtype=str)
+        there = pq.read_schema(path).names
+        w = w[w.rnum.isin(there) & (dated | ~w.role.isin(ARRAYS.values()))]
+        self.t = pd.read_parquet(path, columns=[PID, *(["fam"] if "fam" in there else []), *w.rnum[w.rnum != PID]]).set_index(PID).sort_index()
         self.at = dict(zip(zip(w.qname, w.year), w.rnum))
         self.names = {y: list(g) for y, g in w.groupby("year").qname}
 
@@ -206,6 +253,14 @@ class Raw:
             if m:
                 out[:, int(m[1]) - 1] = self.code(q, y)
         return out if codes else np.where(gone(out), np.nan, out)
+
+    def month(self, name: str, m: np.ndarray) -> np.ndarray:
+        """A month-by-month record, as coded, in each person's month number m."""
+        out = np.full(len(m), -5.)
+        for k in np.unique(m[np.isfinite(m)]).astype(int):
+            y = 1980 + (k - 1) // 12
+            out = np.where(m == k, self.code(f"{name}_{y}.{(k - 1) % 12 + 1:02d}", y), out)
+        return out
 
 
 def gone(v):
@@ -246,6 +301,13 @@ def pick(m, place):
 
 def pick_range(ranges, middle):
     return pick(np.tile(middle, (len(ranges), 1)), ranges)
+
+
+def marital(q, y, age):
+    """Marital status in ten and in five groups. It exists from age 16 on; younger ones have never married."""
+    status, short = q.code("CV_MARSTAT", y), q.code("CV_MARSTAT_COLLAPSED", y)
+    young = (short == -4) & (age < 17)
+    return np.where(young, 2, status), np.where(young, 0, short)
 
 
 # ---- one round ----
@@ -301,9 +363,7 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     d["student"] = either(s >= 8, s < 8)
 
     # family and home
-    status, short = q.code("CV_MARSTAT", y), q.code("CV_MARSTAT_COLLAPSED", y)
-    young = (short == -4) & (age < 17)                                                       # asked from 16 on
-    status, short = np.where(young, 2, status), np.where(young, 0, short)
+    status, short = marital(q, y, age)
     d["married"], d["divorced"], d["event_everwed"] = (either(k, short >= 0) for k in (short == 1, short == 3, short > 0))
     d["partner"] = partner = either(np.isin(status, [1, 3, 4, 5, 7, 9]), status > 0)
     child, birth = q.list("CV_CHILD_STATUS.##", y), 1980 + (q.list("CV_CHILD_BIRTH_MONTH.##", y) - .5) / 12
@@ -336,12 +396,15 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     d["x_smoke"] = either(days >= 30, (days < 30) | (ever == 0))
     days, ever = within(q("YSAQ-365|YHEAB-365", y), 0, 31), q("YSAQ-364D|YHEAB-364D|YSAQ-363", y)
     d["x_drink"] = np.where(np.isnan(days) & (ever == 0), 0, days)
-    d["x_church"] = np.minimum(within(q("YSAQ-282A", y), 1, 8) - 1, 6)
+    d["x_church"] = np.minimum(within(q("YSAQ-282A|YHHI-SAQ-282A", y), 1, 8) - 1, 6)
     feet, inches = q("YHEA-2000|YHEA-2050|YSAQ-000A~000001|YSAQ-000A000001", y), q("YHEA-2100|YSAQ-000A~000002|YSAQ-000A000002", y)
     d["tall"], d["pounds"] = within(12 * feet + np.nan_to_num(inches), 48, 84), within(q("YHEA-2200|YHEA-2300|YSAQ-000B|YHEA-SAQ-000B", y), 70, 600)
     d["x_arrest"] = q("YSAQ-439" if y == 1997 else "YSAQ-441|YSAQF-441|YSAQ-439B", y)
     d["jailed"] = q("YSAQ-443D|YSAQF-443D", y)
-    d["pregnant"] = yes(*[q(k, y) for k in ("YSAQ-314C|YSAQ2-314C|YSAQ-314|YSAQ2-314", "YSAQ-340C|YSAQ2-340C|YSAQ2-340", "YSAQ-340")])
+    d["pregnant"] = yes(*[q(k, y) for k in ("YSAQ-314C|YSAQ2-314C|YFER-SAQ2-314C|YSAQ-314|YSAQ2-314|YFER-SAQ2-314",
+                                            "YSAQ-340C|YSAQ2-340C|YFER-SAQ2-340C|YSAQ-340|YSAQ2-340|YFER-SAQ2-340")])
+    now_on = np.stack([q.code("YSAQ-315|YSAQ2-315|YFER-SAQ2-315", y), q.code("YSAQ-342|YSAQ2-342|YFER-SAQ2-342", y)], 1)
+    d["x_expecting"] = either((now_on == 1).any(1), ~np.isin(now_on, [-1, -2, -3]).any(1))   # asked only of those ever pregnant: the others are 0
 
     # what they expect
     for k, name in {**OWN_ANY, **OWN.get(y, {})}.items():
@@ -349,12 +412,15 @@ def one_round(q: Raw, y: int, born: np.ndarray) -> pd.DataFrame:
     if y >= 1998:
         d["own_move_in1"] = q("YLOC-1500|YHHI-LOC-1500", y)
     if y == 2000:
-        s, a, b = d["own_student"], d["own_work20_if_student"], d["own_work20_if_not"]       # "if you are in school ..., if you are not ..."
-        d["own_work20"] = np.where(s == 0, 0, s * a) + np.where(s == 1, 0, (1 - s) * b)
-        d["own_firstwed"] = np.where(d["event_everwed"] == 0, d["own_firstwed"], np.nan)     # "will get married" is clear only for these
+        s, a, b = d["own_student"], d["own_work_if_student"], d["own_work_if_not"]           # "if you are in school ..., if you are not ..."
+        d["own_work"] = np.where(s == 0, 0, s * a) + np.where(s == 1, 0, (1 - s) * b)
+        for k in ("own_firstwed", "own_firstwed_in1"):                                       # "get married" is clear only for these
+            d[k] = np.where(d["event_everwed"] == 0, d[k], np.nan)
     d["own_together_inhalf"] = within(q("YSAQ2-298D21", y), 0, 10) / 10
     wait = within(q("YFER-5300C1", y), 0, 240) / np.where(q("YFER-5300C", y) == 1, 12, 1)
     d["own_nextchild_years"] = within(wait, 0, 30)
+    if y == 2001:                                                                            # none = no; expects one but cannot say when = no answer
+        d["own_newchild_yes"] = np.where(q("YFER-5300B", y) == 0, 0, either(wait <= 5, wait > 5))
     finish = np.nan_to_num(q.list("YSCH-7100.##~Y", y), nan=-np.inf).max(1) + .5 - now
     d["own_finish_years"] = np.maximum(within(finish, -1, 20), 0)
     d["x_wants_school"] = within(q("YSCH-3112B", y), 0, 20)
@@ -370,10 +436,9 @@ def spare(q, y, d) -> dict:
          "x_strain": within(q("YINC-7990", y), 1, 5),                                        # money: 1 comfortable ... 5 in over their head
          "x_optimism": q("YSAQ-354", y) - q("YSAQ-355", y) + q("YSAQ-356", y) - q("YSAQ-357", y),
          "x_mother_age": within(q("CV_BIO_MOM_AGE_YOUTH", y), 12, 50),
-         "x_home_risk": q("FP_ADHRISKI", y) / 100, "x_trouble": q("FP_YYCRIMI|FP_YYCRIMI_DLI", y),
-         "x_pregnant": first(yes(q("YSAQ-315|YSAQ2-315", y), q("YSAQ-342|YSAQ2-342", y)), d["pregnant"] * 0)}       # she, or a woman by him
-    still, any_date = q("YSAQ2-298D5A", y), q("YSAQ2-298D1", y)
-    s["x_dating"] = np.where(d["partner"] == 1, 0.0, first(either(still == 1, still > 1), either(False, any_date == 0)))       # steady, not living together
+         "x_home_risk": q("FP_ADHRISKI", y) / 100, "x_trouble": q("FP_YYCRIMI|FP_YYCRIMI_DLI", y)}
+    still = np.stack([q(k, y) for k in ("YSAQ2-705", "YSAQ2-707", "YSAQ2-298D5A")], 1)       # the one from last time, or a new one
+    s["x_dating"] = np.where(d["partner"] == 1, 0.0, either((still == 1).any(1), np.isfinite(still).any(1) | (q("YSAQ2-298D1", y) == 0)))       # steady, not living together
     trait = lambda k: within(q(f"YTEL-TIPIA~{k:06d}", y), 1, 7)
     for k, up, down in (("outgoing", 1, 6), ("agreeable", 7, 2), ("diligent", 3, 8), ("calm", 9, 4), ("open", 5, 10)):
         s["x_" + k] = (trait(up) + 8 - trait(down)) / 2
@@ -510,7 +575,7 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
         "abroad": either(q("CV_CITIZENSHIP", y) == 2, q("CV_CITIZENSHIP", y) == 1), "sample": q("CV_SAMPLE_TYPE", y)})
     people.loc[q("ASVAB_TEST_DATE~Y", "XRND") == 1997, "ability_year"] = 1997.0
 
-    w = pd.concat([one_round(q, y, people.born.to_numpy()) for y in q.rounds()]).sort_values(["pid", "year"], ignore_index=True)
+    w = pd.concat([one_round(q, y, people.born.to_numpy()) for y in q.rounds()]).sort_values(["pid", "year"], ignore_index=True).copy()
     by = lambda c: w[c].groupby(w.pid, sort=False)
     last = by("when").shift()
     w["before"] = last.fillna(np.minimum(w.pid.map(people.set_index("pid").born) + 14, w.when - 1))      # the first list of jobs starts at age 14
@@ -536,6 +601,58 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     return people, w
 
 
+def truth(folder: str = OPEN) -> pd.DataFrame:
+    """What was the case exactly 60 months after each interview: one row per person and round.
+
+    newchild  a child was born within the 60 months         married   married in that month (separated counts as not)
+    firstwed  married within them, for people never married student   in school or college in that month
+    work20    more than 20 hours of work, or in the armed forces, in the week of the 15th of that month
+    anywork   any work in that week
+
+    From dated records, so it also holds for people who missed interviews and came back. Missing where no interview reaches that
+    month, even if the event is already known to have happened: otherwise yes would be known more often than no.
+    """
+    q = Raw(folder, dated=True)
+    born = q("KEY!BDATE_Y", 1997) + (q("KEY!BDATE_M", 1997) - .5) / 12
+    met = {y: q("CV_INTERVIEW_CMONTH", y) for y in q.rounds()}
+    children = {y: np.where(np.isin(q.list("CV_CHILD_STATUS.##", y), [1, 2, 3, 4, 5, 7]), first(q.list("CV_CHILD_BIRTH_MONTH.##", y), np.full((len(born), PLACES), 0.)), np.nan) for y in met}
+    n = month_no(YEARS[-1] + 2, 1)
+    wed = np.stack([q.month("MAR_STATUS", np.full(len(born), k)) for k in range(1, n)], 1) >= 2       # ever married, month by month
+    wed = np.where(wed.any(1), wed.argmax(1) + 1, np.inf)
+    out = []
+    for y, m in met.items():
+        then = m + AHEAD
+        # children: those on the first list made at or after that month. In the month of the interview: only if not on its list
+        child = np.full(len(m), np.nan)
+        for z in [z for z in met if z > y][::-1]:
+            c = children[z]
+            new = ((c > m[:, None]) & (c <= then[:, None])).sum(1) + (c == m[:, None]).sum(1) - (children[y] == m[:, None]).sum(1)
+            undated = (c == 0).sum(1) > (children[y] == 0).sum(1)
+            child = np.where(met[z] >= then, either(new > 0, ~undated), child)
+        status, college, school = (q.month(k, then) for k in ("MAR_STATUS", "SCH_COLLEGE_STATUS", "SCH_STATUS"))
+        never = marital(q, y, 1980 + (m - .5) / 12 - born)[1] == 0
+        hours, job = week(q, "EMP_HOURS", then), week(q, "EMP_STATUS", then)
+        out.append(pd.DataFrame({
+            "pid": q.t.index, "year": y, "newchild": child, "married": either(status == 2, status >= 0),
+            "firstwed": np.where(never & (wed >= m), either(wed <= then, status >= 0), np.nan) * np.where(status >= 0, 1, np.nan),
+            "student": either(np.isin(college, [2, 3, 4]) | np.isin(school, [2, 4]), (college >= 1) | (school >= 1)),
+            "work20": either((hours > 20) | (job == 6), (hours >= 0) & (job > 0)),
+            "anywork": either(job >= 6, np.isin(job, [1, 2, 4, 5]))})[np.isfinite(m)])
+    return pd.concat(out).sort_values(["pid", "year"], ignore_index=True)
+
+
+def week(q: Raw, name: str, m: np.ndarray) -> np.ndarray:
+    """A week-by-week record in the week of the 15th of month m, or, if the last interview came just before, the last week it covers in that month."""
+    out = np.full(len(m), -5.)
+    for k in np.unique(m[np.isfinite(m)]).astype(int):
+        v = np.full(len(m), -4.)
+        for day in (15, 8, 1):
+            y, no = week_no(k, day)
+            v = np.where(np.isin(v, [-4, -5]), q.code(f"{name}_{y}.{no:02d}", y), v)
+        out = np.where(m == k, v, out)
+    return out
+
+
 def fieldwork(folder: str = OPEN) -> pd.DataFrame:
     """Who was met in each round, why not (the survey's code), and the weight that makes the round stand for the country."""
     q = Raw(folder)
@@ -545,4 +662,4 @@ def fieldwork(folder: str = OPEN) -> pd.DataFrame:
 
 if __name__ == "__main__" and sys.argv[1:] == ["want"]:
     t = want()
-    print(len(t), "columns,", int(t.keep.sum()), "of them without a round")
+    print(len(t), "columns,", int(t.role.isin(ARRAYS.values()).sum()), "of them dated records;", int(t.keep.sum()), "to keep as facts of the first interview")

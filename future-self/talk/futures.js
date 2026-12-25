@@ -129,7 +129,7 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
   const F = {now: {age, year}, then: {age: age + 5, year: year + 5}, you, odds: {}, spans: {}, notes: model.notes, unseen: model.unseen, hundred: people};
   for (const y of model.y) {
     const vals = people.map(p => p[y.id]).filter(v => v != null);
-    if (!vals.length) continue;
+    if (!vals.length || y.quiet) continue;                  // quiet: used to build another count, not said by itself
     if (y.kind === 'odds') {
       const o = {n: vals.filter(v => v === 1).length, yes: y.yes, no: y.no, topic: y.topic, words: y.words, ok: y.ok};
       if (y.given) { o.of = vals.length; o.group = y.group; }
@@ -142,6 +142,12 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
   }
   // Counts against today's own figure, such as "earn more than you do now".
   for (const d of model.derived || []) {
+    if (d.count) {                                          // everyone for whom all of these hold, out of the hundred
+      for (const p of people) p[d.id] = Object.entries(d.count).every(([k, v]) => p[k] === v) ? 1 : 0;
+      F.odds[d.id] = {n: people.filter(p => p[d.id] === 1).length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, ok: d.ok,
+        ...(overall[d.id] != null ? {all: Math.round(100 * overall[d.id])} : {})};
+      continue;
+    }
     const now = raw[d.than];
     if (now == null) continue;
     const pool = people.filter(p => p[d.from] != null).sort((a, b) => b[d.from] - a[d.from]);
@@ -152,4 +158,21 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
       ...(overall[d.id] != null ? {all: Math.round(100 * overall[d.id])} : {})};
   }
   return F;
+}
+
+// The person's own chances beside ours, and how people in the survey who gave the same number fared.
+// said: {own_married: 80, ...} out of a hundred; model.guesses: {own_married: {fact, text, bins: [[said, happened, people], ...]}}
+export function guesses(model, F, said) {
+  const out = [];
+  for (const [k, v] of Object.entries(said || {})) {
+    const g = model.guesses?.[k];
+    if (v == null || !g || !F.odds[g.fact]) continue;
+    const near = g.bins?.reduce((a, b) => Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a);
+    const o = {id: g.fact, text: g.text, said: v, counted: F.odds[g.fact].n, others: near && near[2] >= 60 ? {said: near[0], happened: near[1], people: near[2]} : null};
+    out.push(o);
+    F.you.push({id: 'guess_' + g.fact, text: `guessed that ${v} of the hundred would ${g.text}`});
+    if (o.others) F.notes = {...F.notes, ['guess_' + g.fact]: {text: `of the people in the survey who put it at about ${o.others.said} in 100, ${o.others.happened} in 100 did ${g.text} five years later`.replace('did be ', 'were ').replace('did have had', 'had had').replace('did have ', 'had '),
+      about: `how people who gave a number like theirs fared (${g.text})`}};
+  }
+  return out;
 }

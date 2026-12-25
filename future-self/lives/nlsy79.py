@@ -60,8 +60,9 @@ ASK = {
     "marital": "MARSTAT-KEY", "cohabits": "HH5-5", "member": "HHI_FINAL_RELCODE.#",
     "kids": "NUMKID{}@1982-2022", "kids_any": "Q9-72@1979 Q9-69@1980-1981", "kids_new": "FER-2A@1979-1981",
     "child_y": "C#DOB{}_Y C#DOB{}~Y", "child_m": "C#DOB{}_M C#DOB{}~M",
-    "wed_y": "YRBG#M{}", "wed_m": "MOBG#M{}", "wed_end": "YREN#M{}", "weddings": "MAR-2",
-    "change": "Q2-5A1_#@1980-1981", "change_y": "Q2-5B1_#_Y@1979-1981", "change_m": "Q2-5B1_#_M@1979-1981",
+    "wed_y": "YRBG#M{}", "wed_m": "MOBG#M{}", "wed_end": "YREN#M{}", "wed_end_m": "MOEN#M{}", "weddings": "MAR-2",
+    "change": "Q2-5A1_#@1980-1992 MARST-CHNG#-TYPE", "change_y": "Q2-5B1_#_Y@1979-1992 Q2-5A1_#_Y@1985-1989 Q2-5B2_#_Y@1986 MARST-CHNG#-DATE~Y",
+    "change_m": "Q2-5B1_#_M@1979-1992 Q2-5A1_#_M@1982-1985 MARST-CHNG#-DATE~M",
     # home
     "owner": "Q13-117 NFA_1 FORECLOSURE-2 RETIRE_HOUSEVALUE_1", "stayed_owner": "CIR-ELIG_1", "rent_own": "CIR-ELIG_2",
     "place": "HH1-1", "place_other": "HHI1-1X", "region": "REGION", "urban": "URBAN-RURAL", "city": "SMSARES", "moved": "MIGR-1 ADDRESS",
@@ -81,7 +82,7 @@ ASK = {
     "f_married": "EXP-7", "f_wed_age": "EXP-8", "f_student": "EXP-9", "f_work": "EXP-10", "f_married1": "MAR-1B",
     "f_grade": "SCHOOL-31 SCHOOL-30", "f_35": "EXP-1", "f_35_work": "EXP-2", "f_35_odds": "EXP-3",
     "f_kids": "FER-3 MFER-3 MFER-7 FFER-3 Q9-61A Q9-61D", "f_kid_m": "FER-4_M MFER-4_M MFER-8_M FFER-4_M Q9-61CA Q9-61FA",
-    "f_kid_y": "FER-4_Y MFER-4_Y MFER-8_Y FFER-4_Y Q9-61CB Q9-61FB", "pregnant": "FFER-26 FFER-138 FFER-13", "f_stay": "CPS-51", "f_seek": "CPS-38 Q5-89A", "f_wed": "Q10-73",
+    "f_kid_y": "FER-4_Y MFER-4_Y MFER-8_Y FFER-4_Y Q9-61CB Q9-61FB", "pregnant": "FFER-26 FFER-138 FFER-13", "due": "FFER-12_Y", "f_stay": "CPS-51", "f_seek": "CPS-38 Q5-89A", "f_wed": "Q10-73",
     "f_promoted": "QES-PROMOPOS53.01", "f_moving": "Q14-6A", "f_work_again": "RETIRE_EXP_P2_1B", "f_retire_age": "RETIRE_EXP_P2_3A",
     "f_idle62": "RETIRE_EXP_P2_3D RETIRE_EXP_P1_5", "f_idle65": "RETIRE_EXP_P2_3C RETIRE_EXP_P1_4", "f_idle67": "RETIRE_EXP_P2_3B RETIRE_EXP_P1_3",
     "f_full62": "RETIRE_EXP_P2_E1", "f_full65": "RETIRE_EXP_P2_E2", "f_full67": "RETIRE_EXP_P2_E2B",
@@ -159,6 +160,11 @@ def money(v: pd.Series, year) -> pd.Series:
 def flag(yes, known) -> pd.Series:
     """1 yes, 0 no, missing where the question was not answered."""
     return yes.astype(float).where(known)
+
+
+def pid_count(of, pid) -> np.ndarray:
+    """How many rows of `of` each person has."""
+    return pd.Series(pid).map(pd.Series(of).value_counts()).fillna(0).to_numpy()
 
 
 def pick(d: pd.DataFrame, slot: pd.Series) -> pd.Series:
@@ -306,7 +312,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
     d["_more"] = more
     d["own_newchild"] = flag(wait <= 5, wait.notna()).mask(more == 0, 0).where(more.notna())
     d["own_next_child_in"] = wait.where(more > 0).clip(upper=30)       # years
-    d["x_expecting"] = flag((wait <= .75) | (g("pregnant") == 1), more.notna() | g("pregnant").notna())   # nine months is the survey's own rule
+    d["x_expecting"] = flag((wait <= .75) | (g("pregnant") == 1) | g("due").notna(), more.notna() | g("pregnant").notna())     # nine months is the survey's own rule
     d["own_wed_age"] = g("f_wed_age").map({1: 18.5, 2: 22, 3: 27, 4: 32, 5: 45})                          # 45 stands for never
     dream = g("f_35")
     long = y in (1979, 1982)                                           # 1 this job, 2 some job, 3 family; else 1 work, 2 family
@@ -324,7 +330,7 @@ def one_round(a: Answers, y: int) -> pd.DataFrame:
         d[f"own_fulltime_at{k}"] = pct(f"f_full{k}").mask(lambda v: v.isna() & none & bool(a.at.get((f"f_full{k}", y))), 0)
         none = d[f"own_fulltime_at{k}"].reindex(a.raw.index) == 0
     d["own_limits_in10"], d["own_live_to75"], d["own_live_to85"] = pct("f_limits"), pct("f_live75"), pct("f_live85")
-    return d.reset_index(names="pid").dropna(axis=1, how="all")
+    return d.reset_index(names="pid")
 
 
 def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
@@ -356,7 +362,7 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     first = lambda r: a.one(r, 1979)
     grade = lambda r: first(r).where(lambda v: v <= 20)
     people = pd.DataFrame({
-        "pid": a.raw.index, "fam": a.raw["fam"] if "fam" in a.raw else first("fam"), "survey": "nlsy79", "woman": (first("woman") == 2).astype(float),
+        "pid": a.raw.index, "fam": (a.raw["fam"] if "fam" in a.raw else first("fam")).astype(int), "survey": "nlsy79", "woman": (first("woman") == 2).astype(float),
         "born": date(a.one("born_y", 1981).fillna(first("born_y")), a.one("born_m", 1981).fillna(first("born_m"))),       # asked again and checked in 1981
         "mother_school": grade("mother"), "father_school": grade("father"),
         "ability": a.one("afqt", 1981) / 1000, "ability_year": 1981,       # tested in 1980
@@ -364,8 +370,9 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
         "abroad": flag(first("birthplace") == 2, first("birthplace").notna()),
         "sample": (first("cross") > 0).astype(float)}).reset_index(drop=True)
 
-    w = pd.concat([one_round(a, y) for y in ROUNDS], ignore_index=True)
-    w = w.reindex(columns=list(dict.fromkeys([*w, "health", "mood", "_moved", "_city"])))
+    rounds = [one_round(a, y) for y in ROUNDS]
+    w = pd.concat([r.dropna(axis=1, how="all") for r in rounds if len(r)], ignore_index=True)
+    w = w.reindex(columns=list(dict.fromkeys(c for r in rounds for c in r)))        # also what nobody answered
     w = w.merge(people[["pid", "born"]], on="pid").sort_values(["pid", "year"], ignore_index=True)
     by = lambda s: s.groupby(w.pid, sort=False)
     carry = lambda s: by(s).ffill()
@@ -397,3 +404,69 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     w = w[w.age.between(13, 70)].dropna(axis=1, how="all").reset_index(drop=True)
     check(people, w)
     return people, w
+
+
+def truth(folder: str = OPEN, waves: pd.DataFrame | None = None) -> pd.DataFrame:
+    """What was so exactly 60 months after each interview, from dated records. Months are compared, not days.
+
+    newchild  1 if a child was born in those 60 months
+    married   1 if married in that month. Separated counts as not married, as in `married`. A change without a date: the nearest interview
+    known     the round whose interview first reached that month. If none did, all are missing, even when a birth is on record:
+              keeping early births and dropping the rest would show too many
+    """
+    w = (load(folder)[1] if waves is None else waves)[["pid", "year", "when", "married", "kids"]].sort_values(["pid", "year"], ignore_index=True)
+    a = Answers(folder)
+    month = lambda v: np.floor(12 * v + 1e-6)
+    key = lambda pid, m: np.asarray(pid, float) * 1e6 + np.asarray(m, float)
+    long = lambda d: d.stack().dropna().rename_axis(["pid", "n"]).rename("m").reset_index()
+    pid, t = w.pid.to_numpy(), month(w["when"]).to_numpy()
+    then, last = t + 60, w.groupby("pid").year.max().reindex(a.raw.index)
+
+    def visit(v, side):
+        """The first interview of v in or after that month ("left") or the last in or before it ("right"): row number, -1 if none."""
+        k = key(v.pid, month(v["when"]))
+        i = np.searchsorted(k, key(pid, then), side) - (side == "right")
+        return np.where((i >= 0) & (i < len(k)) & (v.pid.to_numpy()[i.clip(0, len(k) - 1)] == pid), i, -1)
+
+    out, reached = w[["pid", "year"]].copy(), visit(w, "left")
+    ok = reached >= 0
+
+    # births, from the last record each person gave
+    born = pd.concat([long(date(a.many("child_y", y), a.many("child_m", y))[last == y]) for y in ROUNDS if y > 1981])
+    b = np.sort(key(born.pid, month(born.m)))
+    upto = lambda m, side="right": np.searchsorted(b, key(pid, m), side)
+    here = upto(t) - upto(t, "left")                                   # born in the month of the interview: after it, if not counted then
+    here = np.fmin(np.fmax(upto(t) - upto(0) - w.kids.to_numpy(), 0), here)
+    got = upto(then) - upto(t) + np.nan_to_num(here) > 0
+    kids = w.kids.to_numpy()
+    undated = pid_count(born.pid, pid) < w.groupby("pid").kids.transform("last").to_numpy()
+    unsure = ~got & undated & ~(kids[reached] == kids)
+    out["newchild"] = np.where(ok & ~unsure, got, np.nan)
+
+    # marriages: start from the interview before that month and apply the dated changes one by one
+    v = w.dropna(subset=["married"]).reset_index(drop=True)
+    i, j = visit(v, "right"), visit(v, "left")
+    kept = (i >= 0) & (j >= 0)
+    vm, vt = v.married.to_numpy(), month(v["when"]).to_numpy()
+    turns = []
+    for y in ROUNDS:
+        if y > 1981:
+            for role, to in (("wed", 1), ("wed_end", 0)):
+                turns.append(long(date(a.many("wed_y" if to else role, y), a.many(f"{role}_m", y))[last == y]).assign(to=to))
+        kind = a.many("change", y)
+        if len(kind.columns):
+            d = long(date(a.many("change_y", y), a.many("change_m", y)))
+            to = long(kind.replace({1: 1, 2: 0, 3: 0, 4: 1, 5: 0} if y == 1980 else {1: 1, 2: 0, 3: 0, 4: 1, 5: 1, 6: 0}))
+            turns.append(d.merge(to.rename(columns={"m": "to"}), on=["pid", "n"]))
+    e = pd.concat(turns)
+    e = e.assign(k=key(e.pid, month(e.m))).sort_values(["k", "to"])
+    ek, et = e.k.to_numpy(), e.to.to_numpy(float)
+
+    def state(m):
+        at = np.searchsorted(ek, key(pid, m), "right") - 1
+        return np.where((at >= 0) & (ek[at.clip(0)] >= key(pid, vt[i])), et[at.clip(0)], vm[i])
+
+    near = np.where(then - vt[i] <= vt[j] - then, vm[i], vm[j])
+    out["married"] = np.where(kept, np.where(state(vt[j]) == vm[j], state(then), near), np.nan)
+    out["known"] = np.where(ok, w.year.to_numpy()[reached], np.nan)
+    return out

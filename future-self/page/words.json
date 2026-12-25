@@ -1,29 +1,272 @@
 {
  "meta": {
   "name": "work, money, school, home and family",
-  "ages": [16, 55],
-  "unseen": ["who we are with", "names", "where we live", "what kind of job it is", "illnesses", "how anything felt from the inside", "why any of it happened"],
+  "ages": [
+   16,
+   55
+  ],
+  "unseen": [
+   "who we are with",
+   "names",
+   "where we live",
+   "what kind of job it is",
+   "illnesses",
+   "how anything felt from the inside",
+   "why any of it happened"
+  ],
   "notes": {
-   "trust": {"text": "", "about": "how far to trust the ranges"},
-   "who": {"text": "", "about": "whose lives this comes from"}
+   "trust": {
+    "text": "",
+    "about": "how far to trust the ranges"
+   },
+   "who": {
+    "text": "",
+    "about": "whose lives this comes from"
+   }
   }
  },
  "outcomes": {
-  "work": {"yes": "have paid work", "no": "do not", "topic": "paid work", "short": "Work", "words": ["work", "job", "employ", "career", "unemploy"], "ok": "\\b(was|were|am|are|kept|stayed|had|have|has|found|held|got)( mostly| steadily| still| a)?( in| at| on with)?( paid| steady| regular)? (work|jobs?|working)( for pay)?\\b"},
-  "hours": {"unit": "hours", "topic": "hours a week in paid work", "among": "among those with paid work", "without": "not working", "short": "Hours", "words": ["hour", "part-time", "full-time", "busy", "overtime"], "ok": "\\bwork(ed|s|ing)?\\b"},
-  "pay": {"unit": "dollars_hour", "topic": "hourly pay", "among": "among those with paid work", "without": "not working", "short": "Hourly pay", "words": ["pay", "wage", "salary", "earn"], "ok": "\\b(earn(ed|s|ing)?|(was|were|got|get) paid|pay)\\b"},
-  "income": {"unit": "dollars_year", "topic": "household income over a year", "short": "Household income", "words": ["money", "income", "household", "rich", "poor", "afford", "enough", "comfortable"], "ok": "\\b(earn(ed|s|ing)?|income|money|had|have)\\b"},
-  "school": {"yes": "finished at least one more year of school", "no": "did not", "topic": "more school", "short": "More school", "words": ["school", "degree", "stud", "college", "universit", "learn", "master", "phd", "educat"], "ok": "\\b(finished|did|completed|added|went back|stayed|had)\\b[^.]{0,30}\\b(school|schooling|year|study|studying)\\b"},
-  "student": {"yes": "are in school now", "no": "are not", "topic": "being in school", "short": "In school then", "words": ["student", "still in school", "enrol"], "ok": "\\b(am|are|was|were|still) (a student|students|studying|in school|enrolled)\\b"},
-  "partner": {"yes": "live with a spouse or partner", "no": "do not", "topic": "living with someone", "short": "Partner", "words": ["partner", "relationship", "love", "alone", "single", "together", "boyfriend", "girlfriend", "dating"], "ok": "\\b(live|living|lived|share)[^.]{0,20}\\b(partner|spouse|someone|together)\\b"},
-  "married": {"yes": "are married", "no": "live together without being married", "topic": "marriage, among those living with someone", "group": "those living with a spouse or partner", "short": "Married", "words": ["marr", "wedding", "husband", "wife", "spouse", "divorc"], "ok": "\\b(am|are|was|were|got|stayed) married\\b|\\bmarried\\b"},
-  "newchild": {"yes": "had a child in these five years", "no": "did not", "topic": "a new child", "short": "A new child", "words": ["child", "kid", "baby", "babies", "pregnan", "parent", "mother", "father", "family"], "ok": "\\b(had|have|has) (a|another|our first) (child|baby|kid)\\b|\\bbecame (a parent|parents)\\b"},
-  "owner": {"yes": "live in a home we own", "no": "do not", "topic": "owning a home", "short": "Own a home", "words": ["house", "home", "own", "mortgage", "rent", "apartment", "buy"], "ok": "\\b(own|owned|bought)( a| our)? (home|house|place)\\b|\\blive in a home (we|I) own\\b"},
-  "athome": {"yes": "live with a parent", "no": "do not", "topic": "living with a parent", "short": "Live with a parent", "words": ["parents", "move out", "moving out", "mom", "dad"], "ok": "\\b(live|living|lived)[^.]{0,20}\\b(parents?|mother|father|mom|dad)\\b"},
-  "goodhealth": {"yes": "say our health is good or better", "no": "say it is fair or poor", "topic": "health", "short": "Health", "words": ["health", "fit", "sick", "well"], "ok": "\\bhealth\\b"},
-  "happy": {"yes": "say we were happy most of the time in the past month", "no": "say it was less than that", "topic": "feeling happy", "short": "Happy", "words": ["happy", "happi", "sad", "feel", "mood", "content", "enjoy"], "ok": "\\b(was|were|am|are|felt|feel) (mostly )?happy\\b"}
+  "work": {
+   "yes": "have paid work",
+   "no": "do not",
+   "topic": "paid work",
+   "short": "Work",
+   "words": [
+    "work",
+    "job",
+    "employ",
+    "career",
+    "unemploy"
+   ],
+   "ok": "\\b(was|were|am|are|kept|stayed|had|have|has|found|held|got)( mostly| steadily| still| a)?( in| at| on with)?( paid| steady| regular)? (work|jobs?|working)( for pay)?\\b"
+  },
+  "hours": {
+   "unit": "hours",
+   "topic": "hours a week in paid work",
+   "among": "among those with paid work",
+   "without": "not working",
+   "short": "Hours",
+   "words": [
+    "hour",
+    "part-time",
+    "full-time",
+    "busy",
+    "overtime"
+   ],
+   "ok": "\\bwork(ed|s|ing)?\\b"
+  },
+  "pay": {
+   "unit": "dollars_hour",
+   "topic": "hourly pay",
+   "among": "among those with paid work",
+   "without": "not working",
+   "short": "Hourly pay",
+   "words": [
+    "pay",
+    "wage",
+    "salary",
+    "earn"
+   ],
+   "ok": "\\b(earn(ed|s|ing)?|(was|were|got|get) paid|pay)\\b"
+  },
+  "income": {
+   "unit": "dollars_year",
+   "topic": "household income over a year",
+   "short": "Household income",
+   "words": [
+    "money",
+    "income",
+    "household",
+    "rich",
+    "poor",
+    "afford",
+    "enough",
+    "comfortable"
+   ],
+   "ok": "\\b(earn(ed|s|ing)?|income|money|had|have)\\b"
+  },
+  "school": {
+   "yes": "finished at least one more year of school",
+   "no": "did not",
+   "topic": "more school",
+   "short": "More school",
+   "words": [
+    "school",
+    "degree",
+    "stud",
+    "college",
+    "universit",
+    "learn",
+    "master",
+    "phd",
+    "educat"
+   ],
+   "ok": "\\b(finished|did|completed|added|went back|stayed|had)\\b[^.]{0,30}\\b(school|schooling|year|study|studying)\\b"
+  },
+  "student": {
+   "yes": "are in school now",
+   "no": "are not",
+   "topic": "being in school",
+   "short": "In school then",
+   "words": [
+    "student",
+    "still in school",
+    "enrol"
+   ],
+   "ok": "\\b(am|are|was|were|still) (a student|students|studying|in school|enrolled)\\b"
+  },
+  "partner": {
+   "yes": "live with a spouse or partner",
+   "no": "do not",
+   "topic": "living with someone",
+   "short": "Partner",
+   "words": [
+    "partner",
+    "relationship",
+    "love",
+    "alone",
+    "single",
+    "together",
+    "boyfriend",
+    "girlfriend",
+    "dating"
+   ],
+   "ok": "\\b(live|living|lived|share)[^.]{0,20}\\b(partner|spouse|someone|together)\\b"
+  },
+  "married": {
+   "yes": "are married",
+   "no": "live together without being married",
+   "topic": "marriage, among those living with someone",
+   "group": "those living with a spouse or partner",
+   "short": "Married",
+   "words": [
+    "marr",
+    "wedding",
+    "husband",
+    "wife",
+    "spouse",
+    "divorc"
+   ],
+   "ok": "\\b(am|are|was|were|got|stayed) married\\b|\\bmarried\\b",
+   "quiet": true
+  },
+  "newchild": {
+   "yes": "had a child in these five years",
+   "no": "did not",
+   "topic": "a new child",
+   "short": "A new child",
+   "words": [
+    "child",
+    "kid",
+    "baby",
+    "babies",
+    "pregnan",
+    "parent",
+    "mother",
+    "father",
+    "family"
+   ],
+   "ok": "\\b(had|have|has) (a|another|our first) (child|baby|kid)\\b|\\bbecame (a parent|parents)\\b"
+  },
+  "owner": {
+   "yes": "live in a home we own",
+   "no": "do not",
+   "topic": "owning a home",
+   "short": "Own a home",
+   "words": [
+    "house",
+    "home",
+    "own",
+    "mortgage",
+    "rent",
+    "apartment",
+    "buy"
+   ],
+   "ok": "\\b(own|owned|bought)( a| our)? (home|house|place)\\b|\\blive in a home (we|I) own\\b"
+  },
+  "athome": {
+   "yes": "live with a parent",
+   "no": "do not",
+   "topic": "living with a parent",
+   "short": "Live with a parent",
+   "words": [
+    "parents",
+    "move out",
+    "moving out",
+    "mom",
+    "dad"
+   ],
+   "ok": "\\b(live|living|lived)[^.]{0,20}\\b(parents?|mother|father|mom|dad)\\b"
+  },
+  "goodhealth": {
+   "yes": "say our health is good or better",
+   "no": "say it is fair or poor",
+   "topic": "health",
+   "short": "Health",
+   "words": [
+    "health",
+    "fit",
+    "sick",
+    "well"
+   ],
+   "ok": "\\bhealth\\b"
+  },
+  "happy": {
+   "yes": "say we were happy most of the time in the past month",
+   "no": "say it was less than that",
+   "topic": "feeling happy",
+   "short": "Happy",
+   "words": [
+    "happy",
+    "happi",
+    "sad",
+    "feel",
+    "mood",
+    "content",
+    "enjoy"
+   ],
+   "ok": "\\b(was|were|am|are|felt|feel) (mostly )?happy\\b"
+  }
  },
  "derived": [
-  {"id": "raise", "from": "pay", "than": "pay", "yes": "earn more per hour than you do today, after inflation", "no": "earn the same or less", "topic": "earning more than today", "short": "More pay than now", "group": "those with paid work", "words": ["more", "raise", "rise", "increase", "better", "less"], "ok": "\\b(earn(ed|s|ing)?|(was|were|got|get) paid|hour (of mine )?(is|was|buys)( worth)?)\\b"}
+  {
+   "id": "wed",
+   "count": {
+    "partner": 1,
+    "married": 1
+   },
+   "yes": "are married",
+   "no": "are not",
+   "topic": "marriage",
+   "short": "Married",
+   "words": [
+    "marr",
+    "wedding",
+    "husband",
+    "wife",
+    "spouse",
+    "divorc"
+   ],
+   "ok": "\\b(am|are|was|were|got|stayed) married\\b|\\bmarried\\b"
+  },
+  {
+   "id": "raise",
+   "from": "pay",
+   "than": "pay",
+   "yes": "earn more per hour than you do today, after inflation",
+   "no": "earn the same or less",
+   "topic": "earning more than today",
+   "short": "More pay than now",
+   "group": "those with paid work",
+   "words": [
+    "more",
+    "raise",
+    "rise",
+    "increase",
+    "better",
+    "less"
+   ],
+   "ok": "\\b(earn(ed|s|ing)?|(was|were|got|get) paid|hour (of mine )?(is|was|buys)( worth)?)\\b"
+  }
  ]
 }

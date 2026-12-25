@@ -152,15 +152,27 @@ def read(model, outs, y, calibrated=True):
     return q * y["s"] + y["m"]
 
 
+def line_up(z, t, sweeps=25):
+    """Slope and shift that make the chances 1 / (1 + exp(-(a z + b))) agree with what happened (Newton steps)."""
+    a, b = 1., 0.
+    for _ in range(sweeps):
+        p = 1 / (1 + np.exp(-np.clip(a * z + b, -30, 30)))
+        w = np.maximum(p * (1 - p), 1e-6)
+        g = np.array([((p - t) * z).sum(), (p - t).sum()])
+        H = np.array([[(w * z * z).sum(), (w * z).sum()], [(w * z).sum(), w.sum()]]) + 1e-6 * np.eye(2)
+        d = np.linalg.solve(H, g)
+        a, b = a - d[0], b - d[1]
+        if np.abs(d).max() < 1e-8:
+            break
+    return float(a), float(b)
+
+
 def calibrate(model, oof, Y):
     """On left-out families: line up chances with what happened, and stretch each side of the range to hold 10% beyond it."""
-    from sklearn.linear_model import LogisticRegression
     for j, y in enumerate(model["ys"]):
         ok = ~np.isnan(Y[:, j]) & ~np.isnan(oof[:, y["at"]])
         if y["kind"] == "odds":
-            z = oof[ok, y["at"]][:, None]
-            c = LogisticRegression(C=np.inf).fit(z, Y[ok, j].astype(int))
-            y["a"], y["b"] = float(c.coef_[0, 0]), float(c.intercept_[0])
+            y["a"], y["b"] = line_up(oof[ok, y["at"]], Y[ok, j])
         else:
             q = quantiles(torch.from_numpy(oof[ok, y["at"]:y["at"] + 11].astype(np.float32))).numpy()
             t = (Y[ok, j] - y["m"]) / y["s"]

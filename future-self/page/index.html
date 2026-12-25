@@ -23,7 +23,9 @@ nav{display:flex;gap:18px;overflow-x:auto;font-weight:500;margin-bottom:14px}nav
 #hero{background:var(--sky);padding-top:20px}
 #today{font-size:clamp(17px,2.3vw,21px);line-height:2.25;margin:18px 0 0;max-width:none}
 #today input,#today select{background:var(--field);border:0;border-bottom:2px solid var(--ink);border-radius:6px 6px 0 0;padding:5px 8px;font-weight:700;min-height:44px;font-size:17px;max-width:100%}
-#today input{width:4.6em;text-align:center}#today .opt{white-space:nowrap}
+#today input{width:4.6em;text-align:center}#today [hidden]{display:none}
+fieldset{border:0;border-top:1.5px solid var(--ink);margin:16px 0 0;padding:10px 0 0;font-size:17px;line-height:2.1}legend{float:left;font-weight:700;width:100%;padding:0}fieldset label{display:inline-block;margin-right:20px}
+#yours{margin-bottom:26px}#list{columns:3 260px;column-gap:44px;margin-top:12px}#list .fact{break-inside:avoid}
 .go{background:var(--ink);color:var(--page);border:0;border-radius:999px;padding:0 24px;min-height:48px;font-weight:700}
 .go:disabled{opacity:.5}.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
 #scene{margin-top:26px}
@@ -67,8 +69,8 @@ footer{font-size:14px}
 <div class="chips" id="ask"></div>
 <form id="say" style="margin-top:14px"><textarea id="msg" rows="1" placeholder="Ask the hundred of you something" aria-label="Your message"></textarea><button class="go" id="send">Send</button></form>
 <p class="note" id="how"></p></div>
-<aside><h3>What they are allowed to say</h3><p class="note">Every figure in the chat comes from this list. The page writes the figures in, and checks each sentence before you see it. Click a figure to see who it counts.</p><div id="list"></div></aside>
-</div></section>
+<aside><div id="yours"></div><h3>How this stays honest</h3><p class="note">Every figure in the chat comes from the list below. The page writes the figures in and checks each sentence before you see it. Click a figure to see who it counts.</p></aside>
+</div><div class="in"><h3 style="margin-top:34px">All they are allowed to say</h3><div id="list"></div></div></section>
 <section class="band" id="good" style="border-top:1px solid var(--rule)"><div class="in" id="goodin"></div></section>
 <section class="band" id="who" style="border-top:1px solid var(--rule)"><div class="in" id="whoin"></div></section>
 <section class="band" id="need"><div class="in" id="needin"></div></section>

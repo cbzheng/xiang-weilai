@@ -33,9 +33,9 @@ RAW = S.WORK / "sealed" / "raw"
 OPEN = S.WORK / "data" / "open"
 FILES = {
     "79": {"survey": "nlsy79", "zip": "nlsy79_all_1979-2022.zip", "pid": "R0000100", "fam": "R0000149", "cut": 2016,
-           "first": 1979, "month": "CURDATE~M"},
+           "people": 12686, "first": 1979, "month": "CURDATE~M"},
     "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017,
-           "first": 1997, "month": "CV_INTERVIEW_CMONTH"},
+           "people": 8984, "first": 1997, "month": "CV_INTERVIEW_CMONTH"},
 }
 SITE = "https://nlsinfo.org/cohort-data/"
 
@@ -186,9 +186,10 @@ def answered(line: bytes, a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 # ---- the listed columns ----
 
-def take(z: zipfile.ZipFile, cols: list) -> pd.DataFrame:
+def take(z: zipfile.ZipFile, cols: list, people: int) -> pd.DataFrame:
     """The listed columns for everyone. Whole numbers stay whole; a column with decimals or empty cells becomes float."""
-    rows, odd = [], {}
+    table = np.empty((len(cols), people), np.int64)  # one row per column of the file, which makes later steps fast
+    n, odd = 0, {}
     for line in people_lines(z):
         if line.startswith(b'"'):
             place = {n: i for i, n in enumerate(line.decode().replace('"', "").split(","))}
@@ -199,10 +200,12 @@ def take(z: zipfile.ZipFile, cols: list) -> pd.DataFrame:
         cell = [line[i:j] for i, j in zip(a[at].tolist(), b[at].tolist())]
         for k, c in enumerate(cell):
             if b"." in c or not c:
-                odd.setdefault(k, {})[len(rows)] = float(c or "nan")
+                odd.setdefault(k, {})[n] = float(c or "nan")
                 cell[k] = b"0"
-        rows.append(np.array(cell).astype(np.int64))
-    wide = pd.DataFrame(np.column_stack(rows).T, columns=cols)  # stored column by column, which makes later steps fast
+        table[:, n] = np.array(cell).astype(np.int64)
+        n += 1
+    S.must(n == people, f"{n} people in the file instead of {people}")
+    wide = pd.DataFrame(table.T, columns=cols, copy=False)
     for k, exact in odd.items():
         v = wide[cols[k]].astype(float)
         v.iloc[list(exact)] = list(exact.values())
@@ -260,13 +263,14 @@ def seal_listed(no: str, key: bytes, checked: bool) -> dict:
     columns.loc[keep, "year"] = f["first"]
 
     with zipfile.ZipFile(RAW / f["zip"]) as z:
-        wide = take(z, cols)
+        wide = take(z, cols, f["people"])
         check_counts(z, wide)
     met = []
     for r in dates[book.loc[dates].qname == f["month"]]:
         y, m = int(book.year[r]), wide[r]
         said = [d for d in dates if book.qname[d] == "CURDATE~Y" and int(book.year[d]) == y]
-        start = wide[said[0]].where(wide[said[0]] > 0) if said else y
+        start = wide[said[0]].where(wide[said[0]] > 0) if said else pd.Series(y, wide.index)
+        start = start.where(start > 99, start + 1900)  # the 1993 round wrote 93
         when = 1980 + (m - .5) / 12 if f["month"].endswith("CMONTH") else start + (m - .5) / 12  # January 1980 is month 1
         met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0)})[m != -5])
     zipped = RAW / f["zip"]

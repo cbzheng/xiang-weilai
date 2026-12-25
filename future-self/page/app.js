@@ -1,4 +1,5 @@
-import {forecast, hundred, facts as makeFacts} from './talk/futures.js';
+import {forecast, hundred, facts as makeFacts, guesses} from './talk/futures.js';
+import {fill, number} from './talk/form.js';
 import {render, spell, CODE, tidy} from './talk/facts.js';
 import {speak} from './talk/voice.js';
 import {crowd} from './crowd.js';
@@ -11,30 +12,22 @@ const scene = crowd($('crowd'), $('cap'));
 let F = null, people = null, history = [], ask = null, busy = null;
 
 // ---- where they are today, as sentences
-const num = (id, w, attrs = '') => `<input id="f_${id}" inputmode="decimal" style="width:${w}em" ${attrs}>`;
-const pick = (id, opts) => `<select id="f_${id}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
-const SENTENCES = status.form;
-$('today').innerHTML = SENTENCES.map(s => s.replace(/\{(\w+)(?::([\d.]+))?\}/g, (m, id, w) => {
-  const f = status.fields[id];
-  return f.options ? pick(id, f.options) : num(id, w || 3.6, `aria-label="${esc(f.label)}"`);
-})).map(s => `<span class="opt-line">${s}</span>`).join(' ') +
+const box = (id, f) => f.kind === 'pick' ? `<select id="f_${id}" aria-label="${esc(id)}">${f.options.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`
+  : `<input id="f_${id}" inputmode="decimal" style="width:${f.w ?? 3.6}em" aria-label="${esc(f.label)}">`;
+$('today').innerHTML = status.form.map(s => s.replace(/\{(\w+)\}/g, (m, id) => box(id, status.fields[id]))).map(s => `<span>${s}</span>`).join(' ') +
+  (status.guess?.length ? `<fieldset id="guess"><legend>Before you look: how many of the hundred of you, five years on, will…</legend>${status.guess.map(g =>
+    `<label>${esc(g.text)} <input id="f_${g.id}" inputmode="numeric" style="width:3.2em"></label>`).join(' ')}</fieldset>` : '') +
   `<div class="row"><button class="go" id="go">Show me the hundred</button><span class="note" id="formnote">${esc(status.formnote)}</span></div>`;
-const read = () => Object.fromEntries(Object.entries(status.fields).map(([id, f]) => {
-  const v = $('f_' + id)?.value.trim().replace(/[$,]/g, '');
-  return [id, v === '' || v == null || Number.isNaN(+v) ? null : +v];
-}));
-for (const [id, f] of Object.entries(status.fields)) if ($('f_' + id)) $('f_' + id).value = f.start ?? '';
-try { const old = JSON.parse(localStorage.getItem('hundred-form') || 'null'); if (old) for (const id in old) if ($('f_' + id)) $('f_' + id).value = old[id] ?? ''; } catch {}
+const ids = [...Object.keys(status.fields), ...(status.guess || []).map(g => g.id)];
+const typed = () => Object.fromEntries(ids.map(id => [id, $('f_' + id)?.value ?? '']));
+const put = v => { for (const id of ids) if ($('f_' + id) && v?.[id] != null) $('f_' + id).value = v[id]; };
+put(Object.fromEntries(Object.entries(status.fields).map(([id, f]) => [id, f.start ?? ''])));
+try { put(JSON.parse(localStorage.getItem('hundred-form-2') || 'null')); } catch {}
+// Parts of a sentence that do not apply are hidden.
+const fit = () => { const {inputs} = fill(status.fields, typed());
+  for (const s of $('today').querySelectorAll('[data-if]')) s.hidden = !(inputs[s.dataset.if] > 0); };
+$('today').addEventListener('input', fit); fit();
 
-function you(r) {
-  const out = [];
-  for (const [id, f] of Object.entries(status.fields)) {
-    if (r[id] == null) continue;
-    const t = f.options ? f.say?.replace('{}', f.options.find(o => +o[0] === r[id])?.[1] ?? r[id]) : f.say?.replace('{}', r[id].toLocaleString('en-US'));
-    if (t && !(f.unless0 && r[f.unless0] === 0)) out.push({id, text: t});
-  }
-  return out;
-}
 const near = (age, id) => {   // people that age overall, from the survey itself
   const t = model.overall?.[id]; if (!t) return null;
   const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - age) - Math.abs(b - age))[0];
@@ -42,25 +35,28 @@ const near = (age, id) => {   // people that age overall, from the survey itself
 };
 
 function build() {
-  const r = read(), note = $('formnote');
-  if (r.age == null || r.age < model.ages[0] || r.age > model.ages[1]) {
+  const raw = typed(), {inputs, you} = fill(status.fields, raw), note = $('formnote');
+  if (inputs.age == null || inputs.age < model.ages[0] || inputs.age > model.ages[1]) {
     note.textContent = `Give an age from ${model.ages[0]} to ${model.ages[1]}. The model has not followed enough people outside that.`;
     $('f_age').focus(); return false;
   }
   note.textContent = status.formnote;
-  try { localStorage.setItem('hundred-form', JSON.stringify(r)); } catch {}
-  // Pay means nothing without work, so it counts as not given.
-  const inp = {...model.fixed, ...r};
-  for (const [id, f] of Object.entries(status.fields)) if (f.unless0 && r[f.unless0] === 0) inp[id] = null;
-  const fc = forecast(model, inp);
-  people = hundred(model, fc, Math.round(r.age * 1000 + (r.hours ?? 0) * 7 + (r.pay ?? 0)));
-  F = makeFacts(model, people, {age: Math.round(r.age), year: YEAR, you: you(r), raw: inp,
-    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(r.age, y.id)]).filter(([, v]) => v != null))});
-  const all = [...model.y, ...(model.derived || [])];
+  try { localStorage.setItem('hundred-form-2', JSON.stringify(raw)); } catch {}
+  const said = {};
+  for (const g of status.guess || []) { const v = number(raw[g.id]); if (v != null && v >= 0 && v <= 100) said[g.set || g.id] = Math.round(v); }
+  const inp = {...model.fixed, ...inputs};
+  // The survey asked people for their own chances only up to a certain age; beyond it they are shown but not used.
+  if (inputs.age <= (model.guess_until ?? 0)) for (const k in said) if (model.x.some(x => x.id === k)) inp[k] = said[k] / 100;
+  people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
+  F = makeFacts(model, people, {age: Math.round(inputs.age), year: YEAR, you, raw: inp,
+    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(inputs.age, y.id)]).filter(([, v]) => v != null))});
+  const G = guesses(model, F, said), all = [...(model.derived || []), ...model.y];
   for (const y of model.y) if (F.spans[y.id]) F.spans[y.id].without = y.without;
   scene.set(people, F);
-  $('views').innerHTML = [['', 'All of you'], ...all.filter(y => F.odds[y.id] || F.spans[y.id]).map(y => [y.id, y.short])]
+  $('views').innerHTML = [['', 'All of you'], ...(status.order || all.map(y => y.id)).map(id => all.find(y => y.id === id)).filter(y => y && (F.odds[y.id] || F.spans[y.id])).map(y => [y.id, y.short])]
     .map(([id, t]) => `<button type="button" data-v="${id}" aria-pressed="false">${esc(t)}</button>`).join('');
+  $('yours').innerHTML = G.length ? '<h3>Your guess and theirs</h3>' + G.map(g => `<div class="fact"><b>${g.said}</b> you said would ${esc(g.text)}. <b>${g.counted}</b> of the hundred do.` +
+    (g.others ? `<span class="note">In the survey, of the people who put it at about ${g.others.said} in 100, it came true for ${g.others.happened} in 100.</span>` : '') + '</div>').join('') : '';
   $('list').innerHTML = [...Object.entries(F.odds).map(([id, o]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For people that age overall: ${o.all} in 100.</span>` : ''}</div>`),
   ...Object.entries(F.spans).map(([id, s]) =>
@@ -137,9 +133,10 @@ $('today').onsubmit = e => { e.preventDefault(); busy?.abort(); if (build()) { o
 // ---- the rest of the page comes from status.json, which is rewritten at every release
 for (const k of ['good', 'who', 'need', 'foot']) $(k === 'foot' ? 'foot' : k + 'in').innerHTML = status.html[k];
 
-const boot = d => { if (d?.form) for (const id in d.form) if ($('f_' + id)) $('f_' + id).value = d.form[id] ?? '';
-  if (build()) { open(); if (d?.log?.length) { history = d.log; $('log').replaceChildren(); for (const h of history) h.who === 'you' ? add('you', esc(h.text)) : add('us', shown(h.say)); } } $('msg').value = d?.msg ?? ''; };
-self.claude?.hot?.snapshot?.(() => ({form: Object.fromEntries(Object.keys(status.fields).map(id => [id, $('f_' + id)?.value])), log: history, msg: $('msg').value}));
+const boot = d => { put(d?.form); fit();
+  if (build()) { open(); if (d?.log?.length) { history = d.log; $('log').replaceChildren(); for (const h of history) h.who === 'you' ? add('you', esc(h.text)) : add('us', shown(h.say)); } }
+  $('msg').value = d?.msg ?? ''; };
+self.claude?.hot?.snapshot?.(() => ({form: typed(), log: history, msg: $('msg').value}));
 self.claude?.hot?.ready ? self.claude.hot.ready(boot) : boot(self.claude?.hot?.data ?? {});
 how();
 self.claude?.use?.('sample').then(s => { ask = s; how(); }).catch(() => {});
