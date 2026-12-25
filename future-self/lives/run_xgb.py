@@ -3,6 +3,9 @@
     python -m lives.run_xgb tune <outcome>     random search over 40 settings, scored on later years of families it did not see
     python -m lives.run_xgb patch <outcome> <T> ...   redo one outcome in saved years
     python -m lives.run_xgb fit <T>            fit as of T with those settings, rounds chosen again for T, forecast the panel
+
+With "form" in front (form tune <outcome>, form fit <T>) it is the same with nothing but the answers of the page's short form:
+the fair opponent for the model people talk to.
 """
 from __future__ import annotations
 import json
@@ -25,9 +28,14 @@ def held(B, rows, T, seed=3):
     return ~inner & ~late, inner & late & B.five[rows]
 
 
-def tune(k, n=40):
+def short_form(B):
+    from .run_small import FORM
+    return B.only([f["col"] for f in FORM if f["col"] and f["col"] in B.names])
+
+
+def tune(k, n=40, folder="xgb"):
     # one outcome at a time, so several can run side by side
-    B = bench.load()
+    B = bench.load() if folder == "xgb" else short_form(bench.load())
     tr, _ = B.rows(TUNE_T, extra=60000)
     tr = tr[~np.isnan(B.Y[k][tr])]
     if len(tr) > MOST:
@@ -43,20 +51,22 @@ def tune(k, n=40):
         e = float(((b.predict(V, iteration_range=(0, b.best_iteration + 1)) - y[v]) ** 2).mean())
         log.append((e, {**s, "rounds": b.best_iteration + 1}))
     log.sort(key=lambda t: t[0])
-    os.makedirs(f"{bench.KEEP}/xgb", exist_ok=True)
-    json.dump(dict(best=log[0][1], error=log[0][0], tried=len(log), spread=[round(e, 5) for e, _ in log]), open(f"{bench.KEEP}/xgb/{k}.json", "w"))
+    os.makedirs(f"{bench.KEEP}/{folder}", exist_ok=True)
+    json.dump(dict(best=log[0][1], error=log[0][0], tried=len(log), spread=[round(e, 5) for e, _ in log]), open(f"{bench.KEEP}/{folder}/{k}.json", "w"))
     print(k, "rows", len(tr), "check", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), log[0][1]["rows"], log[0][1]["max_depth"], f"{time.time() - t0:.0f}s", flush=True)
 
 
-def as_of(B, T, tr, te, name="xgb", keep=True):
+def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb"):
     """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB."""
     out = {}
     for k, kind in B.kinds.items():
+        if not os.path.exists(f"{bench.KEEP}/{folder}/{k}.json"):       # not tuned: an outcome the short form is not asked about
+            continue
         y = B.Y[k][tr]
         ok = ~np.isnan(y)
         if ok.sum() < 1000:
             continue
-        s = json.load(open(f"{bench.KEEP}/xgb/{k}.json"))["best"]
+        s = json.load(open(f"{bench.KEEP}/{folder}/{k}.json"))["best"]
         five = B.five[tr]
         a, v = held(B, tr, T)
         a, v = a & ok, v & ok
@@ -85,7 +95,18 @@ def as_of(B, T, tr, te, name="xgb", keep=True):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "tune":
+    if sys.argv[1] == "form":
+        if sys.argv[2] == "tune":
+            for k in sys.argv[3:]:
+                tune(k, folder="xgbform")
+        else:
+            B = short_form(bench.load())
+            for T in map(int, sys.argv[3:]):
+                t0 = time.time()
+                tr, te = B.rows(T)
+                as_of(B, T, tr, te, name="xgbform", folder="xgbform")
+                print("xgbform", T, f"{time.time() - t0:.0f}s", flush=True)
+    elif sys.argv[1] == "tune":
         for k in sys.argv[2:]:
             tune(k)
     elif sys.argv[1] == "patch":                                # redo one outcome in saved years: patch <outcome> <T> ...

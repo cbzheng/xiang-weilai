@@ -127,6 +127,14 @@ class Bench:
         B.names, B._pick = [self.names[i] for i in keep] + ["gap"], self._pick[keep]
         return B
 
+    def only(self, cols):
+        """The same bench with these inputs alone (and the gap)."""
+        import copy
+        B = copy.copy(self)
+        keep = [self.names.index(c) for c in cols]
+        B.names, B._pick = [self.names[i] for i in keep] + ["gap"], self._pick[keep]
+        return B
+
     def rows(self, T, extra=80000, extra97=110000, seed=0, panel=True, half=10.):
         """Fit rows: everything whose later interview is dated T or before. Pairs with other gaps are thinned, recent years first,
         separately for the two surveys: in its first years the NLSY97 has no finished five-year pair, so its short gaps are all

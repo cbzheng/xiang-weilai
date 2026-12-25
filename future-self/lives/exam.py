@@ -25,7 +25,7 @@ TESTS = {"B": [2013, 2015, 2017], "C": [1984, 1989, 1994, 1998, 2004, 2008]}
 SCORED = sorted({T for v in TESTS.values() for T in v})
 FITS = sorted(set(SCORED) | {own.FIT.get(a, a) for a in own.YEARS + own.SECOND["newchild"][2]})
 MEMBERS = ["trees", "icl", "seq"]
-PARTS = ["trees", "icl", "seq", "xgb", "small"]
+PARTS = ["trees", "icl", "seq", "xgb", "small", "xgbform"]
 
 
 def rows(E, T):
@@ -64,9 +64,10 @@ def member(name, E, T, tr, te, only=None):
     if name == "seq":
         from . import run_seq
         return run_seq.run(E, T, tr, te, threads=1, say=lambda *a: None)
-    if name == "xgb":
+    if name in ("xgb", "xgbform"):                               # with the full history, and with the page's short form alone
         from . import run_xgb
-        return run_xgb.as_of(only_these(E, only) if only else E, T, tr, te, keep=False), {}
+        F = only_these(E, only) if only else E
+        return run_xgb.as_of(F if name == "xgb" else run_xgb.short_form(F), T, tr, te, keep=False, folder=name), {}
     from . import run_small                                     # the model people talk to: the short form only, on its own thinner rows
     tr, _ = E.rows(T, extra=120000)
     m, _, _, _, form, out = run_small.fit(E, tr, T, threads=1)
@@ -100,7 +101,7 @@ def join(T):
     now = {n: (get(n, "m"), get(n, "q")) for n in MEMBERS}
     m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS, late=E.late[te])
     save = {f"ours|{k}": v for k, v in m.items()} | {f"range|{k}": v for k, v in q.items()}
-    save |= {f"xgb|{k}": v for k, v in get("xgb", "m").items()} | {f"small|{k}": v for k, v in get("small", "m").items()} | {f"smallrange|{k}": v for k, v in get("small", "q").items()}
+    save |= {f"{x}|{k}": v for x in ("xgb", "xgbform") for k, v in get(x, "m").items()} | {f"small|{k}": v for k, v in get("small", "m").items()} | {f"smallrange|{k}": v for k, v in get("small", "q").items()}
     save |= {f"{n}|{k}": v for n in MEMBERS for k, v in now[n][0].items()}
     if len(te) > n5:
         save |= {f"bare|{k}": v for k, v in blend.blend(P, T, MEMBERS, {n: (get(n, "bare"), {}) for n in MEMBERS}, bench.YEARS)[0].items()}
@@ -113,7 +114,7 @@ def join(T):
 def everything(jobs=4):
     """All parts, the longest first, a few side by side. A part that fails is reported and can be started again on its own."""
     os.makedirs(f"{DIR}/out", exist_ok=True)
-    todo = [(T, n) for n in ("xgb", "icl", "seq", "trees", "small") for T in sorted(FITS, reverse=True) if not os.path.exists(f"{DIR}/out/{T}_{n}.npz")]
+    todo = [(T, n) for n in ("xgb", "icl", "seq", "trees", "xgbform", "small") for T in sorted(FITS, reverse=True) if not os.path.exists(f"{DIR}/out/{T}_{n}.npz")]
     run, bad = {}, []
     while todo or run:
         while todo and len(run) < jobs:
@@ -270,7 +271,8 @@ def report():
                     out[t][f"against_{b}_{n}"] = table(E, years, b, survey=s)
         out[t]["ranges"], out[t]["chances"], out[t]["lost"] = ranges(E, years), chances(E, years), lost(E, years)
     every = SCORED
-    out["small"] = {"against_today": table(E, every, "today", pick="small"), "against_xgb": table(E, every, "xgb", pick="small"), "latest_against_today": table(E, TESTS["B"], "today", pick="small"),
+    out["small"] = {"against_today": table(E, every, "today", pick="small"), "against_xgb": table(E, every, "xgb", pick="small"), "against_xgb_with_the_same_form": table(E, every, "xgbform", pick="small"),
+                    "latest_against_xgb": table(E, TESTS["B"], "xgb", pick="small"), "latest_against_xgb_with_the_same_form": table(E, TESTS["B"], "xgbform", pick="small"), "latest_against_today": table(E, TESTS["B"], "today", pick="small"),
                     "ranges": ranges(E, every, "smallrange"), "latest_ranges": ranges(E, TESTS["B"], "smallrange"), "chances": chances(E, every, "small")}
     out["all_years"] = {"ranges": ranges(E, every), "chances": chances(E, every), "against_xgb": table(E, every, "xgb"), "against_today": table(E, every, "today")}
     json.dump(out, open(f"{DIR}/report.json", "w"), indent=1, default=float)
