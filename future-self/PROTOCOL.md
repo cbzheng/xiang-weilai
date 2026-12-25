@@ -102,3 +102,13 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 
 7. **SOEP cannot be run the way the NLSY is.** Its access page says the data may not be used "in AI applications or for training AI models", while its AI policy exempts machine-learning methods other than language models. Until DIW answers in writing, nothing is fitted on it. If it is allowed, a person runs `lives/soep.py` by hand on the permitted computer, and the fitted model is not connected to the conversation unless DIW allows that too.
 8. **The deciding test against people's own forecasts is therefore the NLSY97** (percent chances given in 2000 and 2001 about five years later), with the NLSY79 questions beside it.
+
+**25 December 2026, before the official files were opened to any modeller.** The user allowed the survey sites; the keeper is downloading and sealing NLSY79 (1979-2022) and NLSY97 (1997-2023).
+
+9. **Cut years.** NLSY79: 2016, so 2018, 2020 and 2022 are sealed. NLSY97: 2017, so 2019, 2021 and 2023 are sealed. The `yowie` extract is retired; its sealed part is never opened.
+10. **Outcomes that count**, wherever a survey asks them the same way at both interviews. Yes/no: working for pay now; finished at least one more year of school; enrolled in school; married; living with a spouse or partner; a new child since the origin; owns their home; fair or poor health. Amounts: hourly pay (among those working); pay from work last year; household income last year; hours worked last year; self-rated health; mood; satisfaction with the job. An outcome is dropped only if fewer than 300 sealed people have it, and that is reported.
+11. **Every outcome counts the same** in the pooled comparison, whatever its size. Results are also shown for each survey alone.
+12. **Origins.** Test B: NLSY79 interviews of 2012, 2014 and 2016 (outcomes 2018, 2020, 2022); NLSY97 interviews of 2013, 2015 and 2017 (outcomes 2019, 2021, 2023). Test A: NLSY97 interviews of 2000 and 2001. Test C: every fourth to sixth year before that, so that all age groups from 15 to 60 are covered.
+13. **As-of-year-T fits use both surveys** up to T, open people only. XGBoost gets the same rows and columns, including which survey a person is in.
+14. **What people said about themselves** is an input for both models from the interview at which it was said.
+15. **Practice** is done on open people: one fifth of open families is kept for scoring only. The sealed exam is run once, after the code is frozen.
