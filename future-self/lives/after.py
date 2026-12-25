@@ -103,7 +103,7 @@ def with_odds(E, width=3., half=10.):
     """"Same as today" with odds, as known by T from open people: for yes/no, how often people of about that age with that answer had it
     about five years later; for amounts, a straight line in today's answer. Recent years count more."""
     def look(T, te, k):
-        tr = np.where(~E.panel & E.five & (E.yb <= T) & ~np.isnan(E.Y[k]) & ~np.isnan(E.today[k]))[0]
+        tr = np.where(~E.panel & np.isin(E.survey, E.fit_on) & E.five & (E.yb <= T) & ~np.isnan(E.Y[k]) & ~np.isnan(E.today[k]))[0]
         if len(tr) < 1000:                                         # nothing known yet about how such answers last
             return None
         w0, age, now, y = .5 ** ((T - E.yb[tr]) / half), E.age[tr], E.today[k][tr].astype(float), E.Y[k][tr].astype(float)

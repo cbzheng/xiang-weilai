@@ -1,0 +1,279 @@
+"""The second exam: young adults of a later generation, the children of the NLSY79 women at 16 to 35 (PROTOCOL.md, items 54 to 57).
+
+    python -m lives.young part <T> <version> <member> [fold]    fit one member as of T, forecast the children interviewed in round T
+    python -m lives.young all <version,...> <member,...> [jobs]  many parts, several side by side; finished ones are not redone
+    python -m lives.young report <file> [version ...]            blend, score, print, and write the group figures to a file
+
+version   stands   fitted on the first two surveys alone, as for the first exam: this generation is new to it
+          learns   fitted on all three surveys; every child is forecast by a fit that left its whole family out, mother included
+member    trees, seq (together the large model), small (the page's model), wide and form (XGBoost with what the large and the page's model
+          get, on the same rows)
+
+YOUNG_DIR is the folder with the children in it. With open people alone it is practice: rounds whose outcomes were known by 2014.
+With the sealed people in it, it is the exam: outcomes of 2016, 2018 and 2020, which nobody has seen.
+"""
+from __future__ import annotations
+import json
+import os
+import subprocess
+import sys
+import time
+import numpy as np
+from . import after, bench, blend, exam, own, run_xgb
+from .model import folds
+from .score import compare, coverage, held, reliability
+
+PRACTICE = os.environ.get("LIFE_BENCH3", f"{bench.HOME}/bench3")       # open people of all three surveys, with earlier forecasts for weights and ranges
+DIR = os.environ.get("YOUNG_DIR", PRACTICE)
+OLD = f"{bench.HOME}/bench"                                             # the same for the first two surveys alone
+AGES, K = (16, 36), 5
+LARGE, MEMBERS = ("trees", "seq"), ("trees", "seq", "small", "wide", "form")
+GROUPS = ((16, 25, "16-24"), (25, 36, "25-35"))
+
+
+def rounds(E):
+    return [2010, 2012, 2014] if E.exam else [2000, 2004, 2008]
+
+
+def ready(version, fold=0):
+    """The bench with the right people kept out of the fit, and a mark on the children to be forecast."""
+    E = bench.load(DIR)
+    E.sealed = E.panel if E.exam else np.zeros(len(E.a), bool)
+    kid = (E.survey == 2) & (E.age >= AGES[0]) & (E.age < AGES[1])
+    E.fold = folds(E.o["fam"].to_numpy(), K, seed=77)[E.a] if version == "learns" else np.zeros(len(E.a), int)
+    E.fit_on = (0., 1.) if version == "stands" else (0., 1., 2.)
+    E.panel = kept_out(E, fold)                                           # in practice fold 0 is the panel of every other practice run
+    E.test = kid & (E.fold == fold)
+    return E
+
+
+def kept_out(E, fold):
+    return E.sealed | ((E.fold == fold) & (2. in E.fit_on))
+
+
+def rows(E, T):
+    """Fit rows; then the children of round T: their five-year pairs, then those who said how many children they expect and when."""
+    tr, _ = E.rows(T)
+    now = E.test & (E.ya == T)
+    five, asked = np.where(now & E.five)[0], np.where(now & E.ask)[0]
+    te = np.concatenate([five, asked])
+    assert len(five) and not np.isin(E.pid[tr], E.pid[te]).any() and (E.yb[tr] <= T).all(), "someone to be forecast, or a later year, is in the fit"
+    return tr, te, len(five)
+
+
+def fit(E, T, member):
+    tr, te, n5 = rows(E, T)
+    if member == "wide":
+        F = exam.only_these(E, bench.OUTCOMES)
+        return te, n5, run_xgb.as_of(run_xgb.wide(F), T, tr, te, keep=False, folder="xgbwide"), {}
+    if member == "form":
+        return te, n5, run_xgb.as_of(run_xgb.short_form(E), T, E.rows(T, extra=after.PAGE_ROWS)[0], te, keep=False, folder="xgbform"), {}
+    return te, n5, *exam.member(member, E, T, tr, te)
+
+
+def name_of(T, version, member, fold):
+    return f"{DIR}/young/{T}_{version}_{member}_{fold}.npz"
+
+
+def part(T, version, member, fold=0):
+    f = name_of(T, version, member, fold)
+    if os.path.exists(f):
+        return print("already there", T, version, member, fold, flush=True)
+    t0, E = time.time(), ready(version, fold)
+    te, n5, m, q = fit(E, T, member)
+    os.makedirs(f"{DIR}/young", exist_ok=True)
+    np.savez_compressed(f + ".tmp.npz", te=te, n5=n5, **{f"m|{k}": v for k, v in m.items()}, **{f"q|{k}": v for k, v in q.items()})
+    os.replace(f + ".tmp.npz", f)
+    print("done", T, version, member, fold, "five-year rows", n5, "own forecasts", len(te) - n5, f"{time.time() - t0:.0f}s", flush=True)
+
+
+def everything(versions, members, jobs=2):
+    E = bench.load(DIR)
+    todo = [(T, v, m, f) for m in members for v in versions for f in (range(K) if v == "learns" else [0]) for T in rounds(E)[::-1]]
+    del E
+    todo, now, bad = [p for p in todo if not os.path.exists(name_of(*p))], {}, []
+    while todo or now:
+        while todo and len(now) < jobs:
+            p = todo.pop(0)
+            now[subprocess.Popen([sys.executable, "-W", "ignore", "-m", "lives.young", "part", *map(str, p)], env={**os.environ, "OMP_NUM_THREADS": "1"})] = p
+        for p in [p for p in now if p.poll() is not None]:
+            what = now.pop(p)
+            if p.returncode:
+                bad.append(what)
+                print("FAILED", *what, "code", p.returncode, flush=True)
+        time.sleep(1)
+    if bad:
+        raise SystemExit(f"not finished, start again: {bad}")
+
+
+# ---- scoring
+def gathered(version):
+    """{T: (rows, number of five-year rows, {forecaster: {outcome: values}}, {forecaster: {amount: quantiles}})} over all folds."""
+    E, out = ready(version), {}
+    P = bench.load(OLD if version == "stands" else PRACTICE)
+    for T in rounds(E):
+        some = []
+        for f in range(K) if version == "learns" else [0]:
+            have = {m: np.load(name_of(T, version, m, f)) for m in MEMBERS if os.path.exists(name_of(T, version, m, f))}
+            if not have:
+                continue
+            te = next(iter(have.values()))["te"]
+            assert all((z["te"] == te).all() for z in have.values()), "the parts are about different rows"
+            get = lambda z, s: {k[2:]: z[k].astype(float) for k in z.files if k.startswith(s)}
+            M, Q = {m: get(z, "m|") for m, z in have.items()}, {m: get(z, "q|") for m, z in have.items()}
+            if all(m in have for m in LARGE):
+                M["large"], Q["large"], _ = blend.blend(P, T, list(LARGE), {m: (M[m], Q[m]) for m in LARGE}, bench.YEARS, late=E.survey[te], age=E.age[te])
+            some.append((te, int(next(iter(have.values()))["n5"]), M, Q))
+        if some:
+            out[T] = some
+    return E, out
+
+
+def each(got, who, k, asked=False, quant=False):
+    """Rows and one forecaster's values for one outcome, all rounds and folds together."""
+    at, val = [], []
+    for T, some in got.items():
+        for te, n5, M, Q in some:
+            v = (Q if quant else M).get(who, {}).get(k)
+            if v is not None:
+                s = slice(n5, None) if asked else slice(0, n5)
+                at.append(te[s]); val.append(v[s])
+    return (np.concatenate(at), np.concatenate(val)) if at else (np.zeros(0, int), np.zeros(0))
+
+
+def table(E, got, who, base, only=None, least=300):
+    """base: a forecaster, or a function (T, rows, outcome) -> values."""
+    out = []
+    for k in bench.OUTCOMES:
+        at, m = each(got, who, k)
+        if not len(at):
+            continue
+        if callable(base):
+            b, was = np.full(len(at), np.nan), E.panel
+            for T, f in {(int(T), int(f)) for T, f in zip(E.ya[at], E.fold[at])}:                      # nobody's own family teaches it either
+                r, E.panel = (E.ya[at] == T) & (E.fold[at] == f), kept_out(E, f)
+                v = base(T, at[r], k)
+                b[r] = np.nan if v is None else v
+            E.panel = was
+        else:
+            at2, b = each(got, base, k)
+            if not len(at2):
+                continue
+            assert (at2 == at).all()
+        y = E.Y[k][at]
+        ok = ~np.isnan(y + m + b) & (True if only is None else only[at])
+        if ok.sum() >= least:
+            out.append(dict(name=k, fam=E.fam[at][ok], model=(m[ok] - y[ok]) ** 2, base=(b[ok] - y[ok]) ** 2))
+    return compare(out) if out else None
+
+
+def ranges(E, got, who):
+    c, by = [], {}
+    for k in bench.OUTCOMES + (["hours"] if who == "small" else []):
+        at, q = each(got, who, k, quant=True)
+        if len(at):
+            y = E.Y[k][at].astype(float)
+            ok = ~np.isnan(y) & ~np.isnan(q[:, 1])
+            if ok.sum() >= 300:
+                c.append((y[ok], q[ok, 1], q[ok, 9], E.age[at][ok], E.pid[at][ok]))
+                by[k] = round(100 * float(held(y[ok], q[ok, 1], q[ok, 9]).mean()), 1)
+    if not c:
+        return None
+    y, lo, hi, age, pid = (np.concatenate([x[i] for x in c]) for i in range(5))
+    inside = held(y, lo, hi)
+    group = {n: dict(inside_pct=round(100 * float(inside[(age >= a) & (age < b)].mean()), 1), n=int(((age >= a) & (age < b)).sum())) for a, b, n in GROUPS}
+    return dict(all=coverage(y, lo, hi, age, pid)["all"], by_age=group, by_outcome=by)
+
+
+def chances(E, got, who):
+    y, p, by = [], [], {}
+    for k in bench.OUTCOMES:
+        if E.kinds.get(k) == "chance":
+            at, m = each(got, who, k)
+            if len(at):
+                t = E.Y[k][at]
+                ok = ~np.isnan(t) & ~np.isnan(m)
+                if ok.sum() >= 300:
+                    y.append(t[ok]); p.append(m[ok])
+                    by[k] = [round(100 * float(m[ok].mean()), 1), round(100 * float(t[ok].mean()), 1)]
+    return dict(**reliability(np.concatenate(y), np.concatenate(p)), said_against_happened=by) if y else None
+
+
+def their_own(E, got, who):
+    """Against what they said themselves: a child within five years, yes or no, and the fair reading of that answer (own.fair)."""
+    import pandas as pd
+    at, m = each(got, who, "newchild", asked=True)
+    if not len(at):
+        return None
+    truth = pd.read_parquet(f"{DIR}/truth.parquet")
+    real = truth.set_index(["pid", "year"]).newchild.reindex(pd.MultiIndex.from_arrays([E.pid[at], E.ya[at]])).to_numpy(float)
+    said = E.o["own_newchild_now"].to_numpy(float)[E.a[at]]
+    d = pd.DataFrame(dict(event="newchild", year=E.ya[at], fam=E.fam[at], said=said, real=real, ours=m, row=at))
+    d = d[d.said.notna() & d.real.notna() & d.ours.notna()].reset_index(drop=True)
+    # the fair reading learns from the other families: in turn each fifth is read by the rest
+    d["fair"], part_ = np.nan, folds(d.fam.to_numpy(), 5, seed=3)
+    for (T, v), g in d.groupby(["year", "said"]):
+        for f in range(5):
+            r = d.real[(d.year == T) & (d.said == v) & (part_ != f)]
+            d.loc[g.index[part_[g.index] == f], "fair"] = r.mean() if len(r) >= 10 else np.nan
+    d["leanless"] = np.clip(d.said - (d.said - d.real).groupby(d.year).transform("mean"), 0, 1)
+    out = own.results(d, others=("said", "leanless", "fair"))
+    out["forecasts"], out["people"] = int(len(d)), int(len(np.unique(E.pid[d.row])))
+    return out
+
+
+def report(file, versions=("stands", "learns")):
+    out = {"about": "Children of the NLSY79 women aged 16 to 35 when the forecast is made. Written by lives/young.py. Group figures only."}
+    for v in versions:
+        E, got = gathered(v)
+        if not got:
+            continue
+        out["rounds"], out["exam"] = rounds(E), bool(E.exam)
+        every = np.unique(np.concatenate([each(got, who, "work")[0] for who in ("large", "small")]))
+        out[v] = {"people": int(len(np.unique(E.pid[every]))), "forecast_rows": int(len(every))}
+        for who, foe in (("large", "wide"), ("small", "form")):
+            if not len(each(got, who, "work")[0]):
+                continue
+            today = lambda T, te, k: E.today[k][te]
+            out[v][who] = dict(against_today=table(E, got, who, today), against_today_with_odds=table(E, got, who, after.with_odds(E)), against_group=table(E, got, who, lambda T, te, k: exam.group_average(E, T, te, k)),
+                               against_xgboost=table(E, got, who, foe), against_themselves=their_own(E, got, who), ranges=ranges(E, got, who), chances=chances(E, got, who),
+                               against_today_by_age={n: table(E, got, who, today, only=(E.age >= a) & (E.age < b)) for a, b, n in GROUPS})
+            if E.exam:
+                out[v][who]["against_today_sealed"], out[v][who]["against_today_open"] = table(E, got, who, today, only=E.sealed), table(E, got, who, today, only=~E.sealed)
+                out[v][who]["against_xgboost_sealed"], out[v][who]["against_xgboost_open"] = table(E, got, who, foe, only=E.sealed), table(E, got, who, foe, only=~E.sealed)
+    if file:
+        json.dump(out, open(file, "w"), indent=1, default=float)
+    show(out)
+    return out
+
+
+def show(out):
+    print("exam" if out.get("exam") else "practice, open people only", "| rounds", out.get("rounds"))
+    for v in ("stands", "learns"):
+        for who in ("large", "small"):
+            r = out.get(v, {}).get(who)
+            if not r:
+                continue
+            print(f"\n== {v}, {'the large model' if who == 'large' else 'the page model'}: {out[v]['people']} people, {out[v]['forecast_rows']} interviews")
+            for n, c in r.items():
+                if n.startswith("against") and c and "pooled" in c:
+                    print(f"  {n:26s}", after.line(c), "|", after.each(c))
+            for a, c in r["against_today_by_age"].items():
+                print(f"  against_today, {a}:", after.line(c))
+            s = r["against_themselves"]
+            if s:
+                print("  a child within five years,", s["forecasts"], "forecasts by", s["people"], "people:", {n: after.line(s[n]) for n in ("said", "leanless", "fair") if n in s}, s["said_against_happened"])
+            if r["ranges"]:
+                print("  80% ranges hold", r["ranges"]["all"]["inside_pct"], {a: x["inside_pct"] for a, x in r["ranges"]["by_age"].items()}, r["ranges"]["by_outcome"])
+            if r["chances"]:
+                print("  chances off by", r["chances"]["average_gap"], "| said, happened:", r["chances"]["said_against_happened"])
+
+
+if __name__ == "__main__":
+    step, *more = sys.argv[1:]
+    if step == "part":
+        part(int(more[0]), more[1], more[2], int(more[3]) if len(more) > 3 else 0)
+    elif step == "all":
+        everything(more[0].split(","), more[1].split(","), int(more[2]) if len(more) > 2 else 2)
+    else:
+        report(more[0], more[1:] or ("stands", "learns"))

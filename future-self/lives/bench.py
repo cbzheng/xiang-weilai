@@ -99,6 +99,7 @@ class Origins:
 
 class Bench:
     def __init__(self, keep=KEEP):
+        self.keep, self.fit_on = keep, (0., 1., 2.)               # the folder it came from; the surveys whose people may be fitted on
         self.p = pd.read_parquet(f"{keep}/p.parquet", columns=["a", "b", "gap", "five", "ask"])
         m, z = json.load(open(f"{keep}/meta.json")), np.load(f"{keep}/y.npz")
         self.o = Origins(keep, m["cols"])
@@ -147,6 +148,7 @@ class Bench:
         there is to learn from, and thinning both surveys together would nearly drop it."""
         ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T) & ~self.ask
         r = np.random.default_rng(seed)
+        ok &= np.isin(self.survey, self.fit_on)
         take = [np.where(ok & self.five)[0]]
         for s, most in ((0., extra), (1., extra97), (2., extra97)):
             o = np.where(ok & ~self.five & (self.survey == s))[0]
@@ -173,8 +175,8 @@ def save(name, T, B, te, mean, q=None):
                         **{f"{k}|q": np.asarray(v, np.float32) for k, v in (q or {}).items()})
 
 
-def read(name, T):
-    z = np.load(f"{KEEP}/runs/{name}/{T}.npz")
+def read(name, T, keep=None):
+    z = np.load(f"{keep or KEEP}/runs/{name}/{T}.npz")
     return z["te"], {k[:-2]: z[k].astype(float) for k in z.files if k.endswith("|m")}, {k[:-2]: z[k].astype(float) for k in z.files if k.endswith("|q")}
 
 

@@ -132,7 +132,7 @@ def everything(jobs=4):
 
 def group_average(E, T, te, k, age=2.5):
     """Average outcome of open people of the same sex and about the same age, five-year pairs known by T."""
-    tr = np.where(~E.panel & E.five & (E.yb <= T) & ~np.isnan(E.Y[k]))[0]
+    tr = np.where(~E.panel & np.isin(E.survey, E.fit_on) & E.five & (E.yb <= T) & ~np.isnan(E.Y[k]))[0]
     out, w = np.full(len(te), np.nan), E.o.woman.to_numpy()[E.a]
     for s in (0., 1.):
         a, y = E.age[tr][w[tr] == s], E.Y[k][tr][w[tr] == s]

@@ -24,8 +24,8 @@ def known(B, name, T, years):
     """Earlier forecasts of `name` with outcomes known by T: rows, means, quantiles."""
     out = []
     for S in years:
-        if S < T and os.path.exists(f"{bench.KEEP}/runs/{name}/{S}.npz"):
-            te, m, q = bench.read(name, S)
+        if S < T and os.path.exists(f"{B.keep}/runs/{name}/{S}.npz"):
+            te, m, q = bench.read(name, S, B.keep)
             ok = B.yb[te] <= T
             if ok.any():
                 out.append((S, te, ok, m, q))

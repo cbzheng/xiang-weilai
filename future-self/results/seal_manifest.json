@@ -512,6 +512,113 @@
         "nlsy97_people.parquet": "ec226e0ff4e200600d27cb6e1aab50bf3d79cae68cdf1f79b12eefa59e2a802d",
         "nlsy97_interviews.parquet": "688cc78f5028477afff2416e04577c4ad50737838e20aae135685e05a7c236c1"
       }
+    },
+    "nlsya": {
+      "sealed_on": "2026-12-25",
+      "survey": "nlsy79",
+      "source": {
+        "from": [
+          "https://nlsinfo.org/cohort-data/nlscya_all_1979-2020.zip"
+        ],
+        "sha256": {
+          "nlscya_all_1979-2020.zip": "3c9834bcab972edf41413ce950590c4a39a76f9f034584c1adcae38163785c27",
+          "wantya.csv": "763c906cca42aa39796d6544f4a53fda0b76ca4a3249400ef78fd3df37f41c78"
+        }
+      },
+      "cut_year": 2014,
+      "families": {
+        "open": 3312,
+        "sealed": 915
+      },
+      "people": {
+        "open": 9012,
+        "sealed": 2539
+      },
+      "columns": {
+        "open": 6800,
+        "after the cut": 1577,
+        "no single year": 0,
+        "of these open as they stood at the cut": 0
+      },
+      "interviews": {
+        "1994": {
+          "open": 751,
+          "sealed": 228,
+          "of which sealed families": 228
+        },
+        "1996": {
+          "open": 1280,
+          "sealed": 392,
+          "of which sealed families": 392
+        },
+        "1998": {
+          "open": 1647,
+          "sealed": 496,
+          "of which sealed families": 496
+        },
+        "2000": {
+          "open": 2344,
+          "sealed": 681,
+          "of which sealed families": 681
+        },
+        "2002": {
+          "open": 3284,
+          "sealed": 954,
+          "of which sealed families": 954
+        },
+        "2004": {
+          "open": 3895,
+          "sealed": 1129,
+          "of which sealed families": 1129
+        },
+        "2006": {
+          "open": 4565,
+          "sealed": 1278,
+          "of which sealed families": 1278
+        },
+        "2008": {
+          "open": 4908,
+          "sealed": 1396,
+          "of which sealed families": 1396
+        },
+        "2010": {
+          "open": 4776,
+          "sealed": 1325,
+          "of which sealed families": 1325
+        },
+        "2012": {
+          "open": 4528,
+          "sealed": 1279,
+          "of which sealed families": 1279
+        },
+        "2014": {
+          "open": 4464,
+          "sealed": 1270,
+          "of which sealed families": 1270
+        },
+        "2016": {
+          "open": 0,
+          "sealed": 5351,
+          "of which sealed families": 1217
+        },
+        "2018": {
+          "open": 0,
+          "sealed": 4965,
+          "of which sealed families": 1089
+        },
+        "2020": {
+          "open": 0,
+          "sealed": 4354,
+          "of which sealed families": 992
+        }
+      },
+      "sha256": {
+        "nlsya_sealed.enc": "9a11b4751d826bae7a47a3a969a531346146a09c32dcc2e2c5a3230fd288c85c",
+        "nlsya_open.parquet": "e5b6ac40ae2db757ec78f9418d489f028c439747af276f5585eec9d0e413e878",
+        "nlsya_columns.csv": "353402d86638ac3b9baa86013a053db2ad5096eb9c282731b16ecc5a43ae16cf",
+        "nlsya_people.parquet": "cc57fbd0708f7edc63a27971c1a64fe24fed74e5243988219a85dcc12d6cdbf8",
+        "nlsya_interviews.parquet": "6ecf4036d44926c1d58221c0935e8a1a5958eba55d509bc7722f1e15358737d2"
+      }
     }
   }
 }
