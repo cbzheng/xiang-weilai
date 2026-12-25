@@ -38,7 +38,7 @@ export function spell(facts, id, part) {
     const group = o.of == null ? 'us' : `those ${o.of}`, of = o.of ?? 100;
     if (!part) return `${o.n} of ${group}`;
     if (part === 'not') return `${of - o.n} of ${group}`;
-    if (part === 'all' && o.all != null) return `${o.all} in 100 people that age`;
+    if (part === 'all' && o.all != null) return `${o.all} in 100`;
     return null;
   }
   if (facts.notes?.[id]) return part ? null : facts.notes[id].text;
@@ -54,8 +54,11 @@ export function spell(facts, id, part) {
   return null;
 }
 
-export const render = (text, facts) =>
-  text.replace(CODE, (m, id, part) => spell(facts, id.toLowerCase(), part && part.toLowerCase()) ?? m);
+export const render = (text, facts) => tidy(text.replace(CODE, (m, id, part) => spell(facts, id.toLowerCase(), part && part.toLowerCase()) ?? m));
+
+// A writer sometimes repeats the words a code already printed: "$17 an hour an hour", "62 of us of us".
+const AGAIN = new RegExp(`(${[...Object.values(TAIL).map(t => t.trim()), 'of us', 'in 100'].join('|')})(\\s+\\1)+`, 'g');
+export const tidy = t => t.replace(AGAIN, '$1');
 
 // What the language model is shown: every code, what it means, and the figure, so it can reason about size.
 export function sheet(facts) {
@@ -64,7 +67,7 @@ export function sheet(facts) {
   L.push('', 'What they told us about themselves:');
   for (const y of facts.you) L.push(`- ${y.text}`);
   L.push('', 'Counts among the hundred of us. [[code]] prints "N of us", [[code.not]] prints the rest' +
-    ', [[code.all]] prints the figure for people that age overall:');
+    ', [[code.all]] prints "N in 100", the figure for people that age overall:');
   for (const [id, o] of Object.entries(facts.odds))
     L.push(`- [[${id}]] = ${spell(facts, id)} ${o.yes}; [[${id}.not]] = ${spell(facts, id, 'not')} ${o.no}${o.group ? ` (among ${o.group})` : ''}` +
       (o.all != null ? `; [[${id}.all]] = ${o.all} in 100` : '; no .all'));

@@ -9,7 +9,7 @@ import pytest
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import fake_soep
 from lives import pairs, soep
-from lives.panel import WAVES, check
+from lives.panel import check
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +29,8 @@ def test_shape(made):
     _, files, people, waves = made
     check(people, waves)
     assert set(people) == {"pid", "fam", "survey", "woman", "born", "mother_school", "father_school"}
-    assert set(waves) == set(WAVES) - {"weeks", "wealth"} | {"own_satisfaction"}
+    assert set(waves) == {"pid", "year", "when", "age", "work", "hours", "pay", "earnings", "income", "jobsat", "school", "student", "married",
+                          "partner", "kids", "youngest", "owner", "place", "health", "mood", "satisfaction", "own_satisfaction"}
     assert set(people.survey) == {"soep"} and (people.fam > 0).all() and people.fam.dtype == waves.pid.dtype == "int64"
     assert set(zip(waves.pid, waves.year)) == set(zip(files["pl"].pid, files["pl"].syear))      # every interview, and nothing else
     assert waves.satisfaction.notna().mean() > .9 and waves[["own_satisfaction", "work", "income", "health", "kids"]].notna().mean().min() > .3
@@ -60,6 +61,9 @@ def test_values_by_hand(made):
     assert one(waves, 100201, 2008).mood == pytest.approx(100 * ((5 - 2) + (5 - 1) + (4 - 1) + (5 - 2)) / 16)
     w = one(waves, 100101, 1997)
     assert (w.satisfaction, w.work, w.hours, w.married, w.partner) == (3, 0, 0, 0, 0) and np.isnan(w.pay) and np.isnan(w.jobsat)
+    # Marriage was asked in a form of its own in the guest worker sample and in the refugee samples.
+    assert [one(waves, 100701, y).married for y in (1986, 1987)] == [1, 0]
+    assert [one(waves, 100801, y).married for y in (2016, 2017, 2018)] == [0, 1, 0]
     # East Germany had its own prices until 1999 and none before 1991.
     assert np.isnan(one(waves, 100601, 1990).pay) and np.isnan(one(waves, 100601, 1990).income)
     assert one(waves, 100601, 1991).pay == pytest.approx(1040 / (40 * 52 / 12) * 119.3 / 53.6)
@@ -97,7 +101,8 @@ def test_missing_codes(made):
         files["pgen"].rename(columns={"syear": "year"})[["pid", "year", "pgemplst", "pgbilzeit"]], on=["pid", "year"])
     for mine, theirs in [("satisfaction", "plh0182"), ("own_satisfaction", "plh0183"), ("jobsat", "plh0173"), ("health", "ple0008"),
                          ("student", "plg0012_h"), ("married", "pld0131_h"), ("work", "pgemplst"), ("school", "pgbilzeit")]:
-        assert (raw[mine].isna() == (raw[theirs] < 0)).all(), mine
+        elsewhere = raw.pid.isin([100701, 100801]) & (mine == "married")
+        assert (raw[mine].isna() == (raw[theirs] < 0))[~elsewhere].all(), mine
         assert (raw[theirs] < 0).sum() > 50
 
 
@@ -136,8 +141,9 @@ def test_only_two_files_are_needed(made, tmp_path):
     folder, _, people, waves = made
     for name in ("ppathl", "pl"):
         (tmp_path / f"{name}.dta").write_bytes((folder / "soepdata" / f"{name}.dta").read_bytes())
-    with pytest.warns(UserWarning, match="pgen"):
+    with pytest.warns(UserWarning) as told:
         few, less = soep.load(tmp_path)
+    assert [str(w.message).split(".")[0] for w in told] == ["no pgen", "no pequiv", "no hgen", "no biobirth", "no bioparen"]
     same = ["pid", "year", "satisfaction", "own_satisfaction", "health", "student", "married", "partner", "jobsat", "mood"]
     pd.testing.assert_frame_equal(less[same], waves[same])
     pd.testing.assert_series_equal(few.fam, people.fam)

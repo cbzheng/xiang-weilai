@@ -8,7 +8,7 @@ import {speak, parse, plain} from '../talk/voice.js';
 
 const facts = {now: {age: 24, year: 2026}, then: {age: 29, year: 2031},
   you: [{id: 'age', text: 'is 24 years old'}, {id: 'hours', text: 'works 20 hours a week for pay'}, {id: 'pay', text: 'earns about $15 an hour'}],
-  odds: {work: {n: 88, all: 84, yes: 'worked for pay most of the time', no: 'did not', topic: 'paid work', words: ['work', 'job']},
+  odds: {work: {n: 88, all: 84, ok: '\\b(was|were|kept|stayed) (mostly )?(in|at) (paid )?work\\b', yes: 'worked for pay most of the time', no: 'did not', topic: 'paid work', words: ['work', 'job']},
     school: {n: 31, all: 18, yes: 'finished at least one more year of school', no: 'did not', topic: 'more school', words: ['school', 'degree']},
     even: {n: 52, yes: 'moved', no: 'stayed', topic: 'moving', words: ['move']}},
   spans: {pay: {lo: 13.2, mid: 21.7, hi: 39.9, unit: 'dollars_hour', topic: 'hourly pay', among: 'among those working', words: ['pay', 'money']}},
@@ -32,6 +32,10 @@ const FINE = [
   ['The middle one of us earns [[pay.mid]].', ['pay']],
   ["That sounds heavy, and we're sorry you're carrying it.", ['thought']],
   ['Of those who started out like you, [[school]] finished more school.', ['school']],
+  ['One of us would say: "I was in paid work most of the time."', ['work']],
+  ['You worked about half of last year.', ['you']],
+  ['None of this is certain.', ['limit']],
+  ['Those who were mostly out of work, [[work.not]], would tell it differently.', ['work']],
 ];
 const WRONG = [
   ['88 of us are working.', ['work']], ['Eighty-eight of us are working.', ['work']], ['Most of us are working.', ['work']],
@@ -42,14 +46,15 @@ const WRONG = [
   ['Our friend Marcus says hello.', ['thought']], ['If you go back to school you will earn more.', ['thought']], ['[[love]] found love.', ['love']],
   ['We have two kids and a dog.', ['thought']], ['Half of us are happy.', ['thought']], ['It is likely that you will move.', ['even']],
   ['We started a company together.', ['thought']], ['[[work]] of us [[work', ['work']], ['Hardly any of us, [[school]], went back.', ['school']],
-  ['We expect to live to be 84.', ['thought']], ['We work at a hospital now.', ['thought']], ['A quarter of us retrained as nurses.', ['school']],
+  ['We expect to live to be 84.', ['thought']], ['One of us says: "I opened a bakery and was in paid work."', ['work']], ['We work at a hospital now.', ['thought']], ['A quarter of us retrained as nurses.', ['school']],
 ];
 test('sentences that may be shown', () => { for (const [t, f] of FINE) assert.deepEqual(why(t, f), [], t); });
 test('sentences that may not', () => { for (const [t, f] of WRONG) assert.ok(why(t, f).length, `let through: ${t}`); });
 test('a word the person used is allowed back', () => { assert.deepEqual(why('You asked about Lisbon, and we cannot see where we live.', ['limit'], 'Will I live in Lisbon?'), []); });
 test('figures come only from the facts', () => {
   assert.equal(render('[[work]] / [[work.not]] / [[work.all]] / [[pay]] / [[pay.mid]]', facts),
-    '88 of us / 12 of us / 84 in 100 people that age / $13 to $40 an hour / $22 an hour');
+    '88 of us / 12 of us / 84 in 100 / $13 to $40 an hour / $22 an hour');
+  assert.equal(render('The middle was [[pay.mid]] an hour, and [[work]] of us agree.', facts), 'The middle was $22 an hour, and 88 of us agree.');
   assert.equal(spell(facts, 'pay', 'not'), null);
 });
 test('distress leaves the role, and no one is given a date of death', async () => {

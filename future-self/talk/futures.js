@@ -127,12 +127,12 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
     const vals = people.map(p => p[y.id]).filter(v => v != null);
     if (!vals.length) continue;
     if (y.kind === 'odds') {
-      const o = {n: vals.filter(v => v === 1).length, yes: y.yes, no: y.no, topic: y.topic, words: y.words};
+      const o = {n: vals.filter(v => v === 1).length, yes: y.yes, no: y.no, topic: y.topic, words: y.words, ok: y.ok};
       if (y.given) { o.of = vals.length; o.group = y.group; }
       if (overall[y.id] != null) o.all = Math.round(100 * overall[y.id]);
       F.odds[y.id] = o;
     } else {
-      F.spans[y.id] = {lo: quant(vals, .1), mid: quant(vals, .5), hi: quant(vals, .9), unit: y.unit, topic: y.topic, among: y.among, words: y.words,
+      F.spans[y.id] = {lo: quant(vals, .1), mid: quant(vals, .5), hi: quant(vals, .9), unit: y.unit, topic: y.topic, among: y.among, words: y.words, ok: y.ok,
         ...(overall[y.id] ? {all: overall[y.id]} : {})};
     }
   }
@@ -142,7 +142,7 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
     if (now == null) continue;
     const pool = people.filter(p => p[d.from] != null);
     for (const p of people) p[d.id] = p[d.from] == null ? null : p[d.from] > now * (d.times ?? 1) ? 1 : 0;
-    if (pool.length) F.odds[d.id] = {n: pool.filter(p => p[d.id] === 1).length, of: pool.length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, group: d.group,
+    if (pool.length) F.odds[d.id] = {n: pool.filter(p => p[d.id] === 1).length, of: pool.length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, ok: d.ok, group: d.group,
       ...(overall[d.id] != null ? {all: Math.round(100 * overall[d.id])} : {})};
   }
   return F;

@@ -1,8 +1,9 @@
 """Made-up SOEP files with the real file names, column names and missing codes. Only for finding bugs:
 nobody in them exists, and no score computed from them means anything.
 
-    python tests/fake_soep.py FOLDER          Stata files, as SOEP sends them
-    python tests/fake_soep.py FOLDER csv      the same as csv
+    python tests/fake_soep.py FOLDER            Stata files, as SOEP sends them
+    python tests/fake_soep.py FOLDER csv        the same as csv
+    python tests/fake_soep.py FOLDER dta 2000   more families, to try the whole pipeline on
 """
 from __future__ import annotations
 import sys
@@ -71,7 +72,8 @@ class Files:
                  imonth=a.get("imonth", 3), iday=a.get("iday", 15),
                  plh0182=a.get("plh0182", 7), plh0183=one("plh0183", 8, year in ASKED_FIVE), plh0166=one("plh0166", 7, year in ASKED_ONE),
                  plh0173=one("plh0173", 6, does=works), ple0008=one("ple0008", 2, year == 1992 or year >= 1994), plg0012_h=a.get("plg0012_h", 2),
-                 pld0131_h=a.get("pld0131_h", 1 if partner == 1 else 3), plc0013_h=one("plc0013_h", 2600, does=works),
+                 pld0131_h=a.get("pld0131_h", 1 if partner == 1 else 3), pld0129=a.get("pld0129", -5 if year <= 1995 and year != 1985 else -8),
+                 plj0626=a.get("plj0626", -5 if 2016 <= year <= 2020 else -8), plc0013_h=one("plc0013_h", 2600, does=works),
                  **{c: one(c, v, year >= 2007) for c, v in [("plh0184", 2), ("plh0185", 1), ("plh0186", 4), ("plh0187", 2)]})
         self.add("pgen", cid=cid, hid=hid, pid=pid, syear=year, pgpartz=partner, pgfamstd=a.get("pgfamstd", 1), pglabgro=2600 if works else -2,
                  pgimpgro=0 if works else -2, pgemplst=a.get("pgemplst", 1), pgtatzeit=one("pgtatzeit", 40., does=works),
@@ -85,8 +87,8 @@ def by_hand(f: Files) -> None:
     for y in range(1991, 2001):
         f.household(1001, y, 1001, hghinc=3000, hgowner=2)
         said = {1992: dict(plh0183=8, plh0182=7, plc0013_h=2600, i11110=30000),
-                1995: dict(piyear=1996, imonth=1, iday=20),             # the round ran into January
-                1996: dict(i11110=99999, i11210=.8, imonth=1, iday=10),  # pay last year partly imputed; interview days after the one before
+                1995: dict(piyear=1996, imonth=1, iday=20),             # this round ran into January 1996, past the next one
+                1996: dict(i11110=99999, i11210=.8, imonth=1, iday=10),  # pay of last year partly imputed
                 1997: dict(plh0182=3, pgemplst=5, pld0131_h=4)}.get(y, {})
         f.year(100101, y, 1001, 1001, sex=2, born=1960, partner=1 if y < 1997 else 0, interview=said)
 
@@ -117,7 +119,7 @@ def by_hand(f: Files) -> None:
         y = 2016 + code
         f.household(1005, y, 1005, hghinc=code, hgowner=code)
         f.year(100501, y, 1005, 1005, sex=1, born=1970, partner=-2, interview=dict.fromkeys(
-            ["plh0182", "plh0183", "plh0166", "plh0173", "ple0008", "plg0012_h", "pld0131_h", "plc0013_h", "plh0184", "plh0185", "plh0186", "plh0187",
+            ["plh0182", "plh0183", "plh0166", "plh0173", "ple0008", "plg0012_h", "pld0131_h", "pld0129", "plj0626", "plc0013_h", "plh0184", "plh0185", "plh0186", "plh0187",
              "imonth", "iday", "imonth2", "pgemplst", "pgtatzeit", "pgvebzeit", "pgbilzeit", "i11110", "i11210", "l11101"], code))
 
     # 100601: East Germany. In 1990 pay was in GDR marks and there is no price index; later a price index of its own.
@@ -126,6 +128,16 @@ def by_hand(f: Files) -> None:
     for y in range(1990, 1996):
         f.household(1006, y, 1006, hghinc=1000)
         f.year(100601, y, 1006, 1006, sex=2, born=1950, east=True, interview=dict(plc0013_h=1040, plh0183=9))
+
+    # 100701 is in the guest worker sample, 100801 in a refugee sample: both were asked about marriage in their own way.
+    f.person(100701, 1007)
+    f.person(100801, 1008)
+    for y, answer in ((1986, 1), (1987, 2)):
+        f.household(1007, y, 1007)
+        f.year(100701, y, 1007, 1007, sex=1, born=1940, interview=dict(pld0131_h=-2, pld0129=answer))
+    for y, answer in ((2016, 1), (2017, 2), (2018, 4)):
+        f.household(1008, y, 1008)
+        f.year(100801, y, 1008, 1008, sex=2, born=1990, interview=dict(pld0131_h=-5, plj0626=answer))
 
 
 def by_chance(f: Files, families: int, seed: int) -> None:
@@ -183,7 +195,7 @@ def make(folder, kind: str = "dta", families: int = 60, seed: int = 1, edition: 
     by_hand(hand)
     r = np.random.default_rng(seed + 1)
     out = Path(folder) / "soepdata"
-    (out / "raw").mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     made = {}
     for name in chance.rows:
         t = pd.DataFrame(chance.rows[name])
@@ -201,9 +213,11 @@ def make(folder, kind: str = "dta", families: int = 60, seed: int = 1, edition: 
             t.assign(**{c: t[c].map(m) for c, m in labels.items()}).to_csv(out / f"{name}.csv", index=False)
         else:
             t.to_csv(out / f"{name}.csv", index=False)
+            for beside in ("values", "variables"):      # SOEP puts the labels into files of their own
+                (out / f"{name}_{beside}.csv").write_text("variable,label_de,label\n")
         made[name] = t
     return made
 
 
 if __name__ == "__main__":
-    make(sys.argv[1], *sys.argv[2:3])
+    make(sys.argv[1], *sys.argv[2:3], **{"families": int(n) for n in sys.argv[3:4]})

@@ -1,5 +1,5 @@
 import {forecast, hundred, facts as makeFacts} from './talk/futures.js';
-import {render, spell, CODE, amount} from './talk/facts.js';
+import {render, spell, CODE, tidy} from './talk/facts.js';
 import {speak} from './talk/voice.js';
 import {crowd} from './crowd.js';
 
@@ -81,10 +81,19 @@ function add(who, html, note) {
   $('log').append(d); return d;
 }
 // The reply is built from its codes, so each figure can be traced to the figures standing above.
-const shown = say => say.map(s => esc(s.text.trim()).replace(CODE, (m, id, part) => {
-  const t = spell(F, id.toLowerCase(), part?.toLowerCase());
-  return t == null ? '' : `<button type="button" class="n" data-f="${id.toLowerCase()}">${esc(t)}</button>`;
-})).join(' ');
+const shown = say => say.map(s => {
+  const marks = [];   // print the figures as plain text first, so repeated units can be tidied, then make them buttons
+  const t = tidy(s.text.trim().replace(CODE, (m, id, part) => {
+    const v = spell(F, id.toLowerCase(), part?.toLowerCase());
+    if (v == null) return '';
+    marks.push([v, id.toLowerCase()]); return `\u0001${v}`;
+  }).replace(/\u0001/g, '\u0001'));
+  return esc(t).replace(/\u0001/g, () => '\u0001').split('\u0001').map((piece, k) => {
+    if (!k) return piece;
+    const [v, id] = marks[k - 1], e = esc(v);
+    return piece.startsWith(e) ? `<button type="button" class="n" data-f="${id}">${e}</button>${piece.slice(e.length)}` : piece;
+  }).join('');
+}).join(' ');
 const first = say => { for (const s of say) for (const m of s.text.matchAll(CODE)) return m[1].toLowerCase(); return null; };
 
 function open() {

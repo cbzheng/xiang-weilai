@@ -22,10 +22,12 @@ import pandas as pd
 from .panel import check
 
 # People who said how satisfied they expect to be in five years, per round, in the full v42 data (published counts).
-# 1990: East Germany only. 2012: families samples only. Not asked in any other year.
-# Wording, confirmed for 2009-2023 (for 1990-2008 only the label is public), right after the question on life today:
+# 1990: East Germany only. 2012: families samples only. Not asked in any other year. The 2023 answers cannot be scored before 2027.
+# Wording, confirmed for 2009-2023; for 1990-2008 only the label is public:
 #   Wie zufrieden sind Sie gegenwärtig, alles in allem, mit Ihrem Leben?   How satisfied are you with your life, all things considered?
 #   Und was glauben Sie, wie wird es wohl in fünf Jahren sein?             And how do you think you will feel in five years?
+# In 2008, 2013, 2018 and 2023 the same question about one year from now stands between the two (plh0166; also 1984-1987).
+# It is not loaded, because the shared shape is about five years.
 FORECASTS = {1990: 4408, 1991: 13348, 1992: 13122, 1993: 12966, 1994: 13202, 1995: 13553, 1996: 13363, 1997: 13133, 1998: 14485,
              1999: 13884, 2000: 24016, 2001: 21793, 2002: 23200, 2003: 22060, 2004: 21464, 2008: 19007, 2009: 20228, 2011: 18065,
              2012: 7078, 2013: 23292, 2018: 24772, 2023: 18375}
@@ -57,13 +59,15 @@ BOOK = {
         "hid": "household number in that year",
         "imonth": "month of the interview",
         "iday": "day of the interview",
-        "plh0182": "current life satisfaction, 0 completely dissatisfied to 10 completely satisfied",
-        "plh0183": "satisfaction with life five years from now, same scale; years: FORECASTS",
-        # plh0166, the same one year from now: 1984-1987, 2008, 2013, 2018, 2023. Not loaded, the shared shape is about five years.
+        "plh0182": "Current Life Satisfaction / Lebenszufriedenheit gegenwaertig, 0 completely dissatisfied to 10 completely satisfied",
+        "plh0183": "Satisfaction With Life Five Years From Now / Lebenszufriedenheit in 5 Jahren, same scale; years: FORECASTS",
         "plh0173": "satisfaction with work, 0 to 10, those who work",
         "ple0008": "current health: 1 very good, 2 good, 3 satisfactory, 4 poor, 5 bad; 1992 and since 1994",
         "plg0012_h": "in school or training now: 1 yes, 2 no",
         "pld0131_h": "marital status as answered: 1 married, 2 registered partnership, 3 never married, 4 divorced, 5 widowed",
+        "pld0129": "married: 1 yes, 2 no; asked instead in the guest worker sample until 1995",
+        "plj0626": "marital status: 1 never married, 2 married, 3 registered partnership, 4 divorced, 5 partnership ended, 6 widowed, "
+                   "7 partner died; asked instead in the migrant and refugee samples, 2016 to 2020",
         "plc0013_h": "gross pay last month in euros as answered (marks converted)",
         "plh0184": "angry in the last four weeks, 1 very rarely to 5 very often; since 2007",
         "plh0185": "worried, same",
@@ -77,7 +81,7 @@ BOOK = {
         "pgemplst": "1 full-time, 2 part-time, 3 apprentice, 4 marginal or irregular, 5 not employed, 6 sheltered workshop, 7 short-time work",
         "pgtatzeit": "actual hours a week, up to 80",
         "pgvebzeit": "agreed hours a week, up to 80",
-        "pgbilzeit": "years of education, 7 to 18",
+        "pgbilzeit": "years of education, 7 to 18; not repaired backwards, so it can fall when someone answers differently",
     },
     "pequiv": {     # internationally comparable file, everyone in the household
         "pid": "person number",
@@ -172,7 +176,8 @@ def load(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
     work = w.pgemplst.map({1: 1, 2: 1, 3: 1, 4: 1, 5: 0, 6: 1, 7: 1}).astype(float)
     hours = w.pgtatzeit.where(w.pgtatzeit > 0, w.pgvebzeit).where(lambda h: h > 0)
     pay = _real(w.plc0013_h, w.syear, east) / (hours * 52 / 12)
-    married = w.pld0131_h.isin([1, 2]).astype(float).where(w.pld0131_h.notna())
+    married = w.pld0131_h.map({1: 1, 2: 1, 3: 0, 4: 0, 5: 0}).fillna(w.pld0129.map({1: 1, 2: 0})).fillna(
+        w.plj0626.map({1: 0, 2: 1, 3: 1, 4: 0, 5: 0, 6: 0, 7: 0})).astype(float)
     waves = pd.DataFrame({
         "pid": w.pid.astype("int64"),
         "year": w.syear.astype(int),
