@@ -165,7 +165,7 @@ def rows_of(E, years, pick="ours", base="xgb", only=None, without=()):
             if f"{pick}|{k}" not in z.files or (only and k not in only) or (only is None and k in bench.ALSO):
                 continue
             y, m = E.Y[k][te], z[f"{pick}|{k}"][:n5]
-            b = E.today[k][te] if base == "today" else group_average(E, T, te, k) if base == "group" else z[f"{base}|{k}"][:n5] if f"{base}|{k}" in z.files else None
+            b = base(T, te, k) if callable(base) else E.today[k][te] if base == "today" else group_average(E, T, te, k) if base == "group" else z[f"{base}|{k}"][:n5] if f"{base}|{k}" in z.files else None
             if b is None:
                 continue
             q = ~np.isnan(y) & ~np.isnan(m) & ~np.isnan(b)
@@ -259,10 +259,9 @@ def absolute(E, years):
     return {k: dict(zip(("ours", "xgb", "today"), np.concatenate(v).mean(0).round(4).tolist())) for k, v in got.items() if sum(map(len, v))}
 
 
-def self_forecasts(E, survey=1.):
-    """Test A. Main set: NLSY97, percent chances. Second set (survey 0): NLSY79, a child within five years, yes or no."""
-    import pandas as pd
-    truth, F = pd.read_parquet(f"{DIR}/truth.parquet"), {}
+def own_table(E, truth, survey=1., more=None):
+    """One row per person, event and round of test A with every saved forecast. more(T, rows): further ones, {name: {outcome: chances}}."""
+    F = {}
     for T in FITS:
         f = f"{DIR}/out/{T}.npz"
         if not os.path.exists(f):
@@ -276,10 +275,17 @@ def self_forecasts(E, survey=1.):
                 continue
             get = lambda p, shift=0: {k.split("|")[1]: z[k][q.start - shift:q.stop - shift] for k in z.files if k.startswith(p + "|")}
             F[int(a)] = {"ours": get("ours"), "xgb": get("xgb"), "ours_without_own": get("bare", int(z["n5"])), "small": get("small"),
-                         "group": {v[0]: group_average(E, T, te[q], v[0]) for v in own.EVENTS.values() if v[0] in E.kinds}}
-    if not F:
+                         "group": {v[0]: group_average(E, T, te[q], v[0]) for v in own.EVENTS.values() if v[0] in E.kinds}, **(more(T, q) if more else {})}
+    return own.table(E, truth, F, survey, None if survey else own.SECOND) if F else None
+
+
+def self_forecasts(E, survey=1.):
+    """Test A. Main set: NLSY97, percent chances. Second set (survey 0): NLSY79, a child within five years, yes or no."""
+    import pandas as pd
+    truth = pd.read_parquet(f"{DIR}/truth.parquet")
+    d = own_table(E, truth, survey)
+    if d is None:
         return None
-    d = own.table(E, truth, F, survey, None if survey else own.SECOND)
     if not survey:
         d["fair"] = own.fair(E, truth, d)
         return dict(all=own.results(d, others=("said", "fair", "leanless", "today", "group", "xgb", "ours_without_own", "small")), chances={"ours": reliability(d.real.to_numpy(), d.ours.to_numpy())})

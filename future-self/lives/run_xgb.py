@@ -67,9 +67,11 @@ def tune(k, n=40, folder="xgb"):
     print(k, "rows", len(tr), "check", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), log[0][1]["rows"], log[0][1]["max_depth"], f"{time.time() - t0:.0f}s", flush=True)
 
 
-def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same"):
-    """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB."""
-    out = {}
+def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds=1, recent=False):
+    """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB. seeds: the average of so many fits.
+    recent: rows count as they do for the large model's trees, half as much for every ten years back and 0.4 for other gaps."""
+    out, w = {}, (np.where(B.five[tr], 1., .4) * .5 ** ((T - B.yb[tr]) / 10)).astype(np.float32) if recent else None
+    part = lambda q: None if w is None else w[q]
     for k, kind in B.kinds.items():
         if not os.path.exists(f"{bench.KEEP}/{folder}/{k}.json"):       # not tuned: an outcome the short form is not asked about
             continue
@@ -89,16 +91,16 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same"):
             q = a & five if rows == "five" else a
             if q.sum() < 1000 or v.sum() < 100:
                 continue
-            d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], max_bin=p["max_bin"], nthread=1)
-            e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], max_bin=p["max_bin"], nthread=1, ref=d)
+            d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], weight=part(q), max_bin=p["max_bin"], nthread=1)
+            e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], weight=part(v), max_bin=p["max_bin"], nthread=1, ref=d)
             m = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
             if best is None or m.best_score < best[0]:
                 best = (m.best_score, rows, max(20, m.best_iteration + 1))
             del d, e, m
         _, rows, rounds = best or (0, s["rows"], s["rounds"])
         r = ok & five if rows == "five" else ok
-        d = xgb.QuantileDMatrix(B.X(tr[r]), y[r], max_bin=p["max_bin"], nthread=1)
-        out[k] = xgb.train(p, d, rounds).inplace_predict(B.X(te))
+        d, new = xgb.QuantileDMatrix(B.X(tr[r]), y[r], weight=part(r), max_bin=p["max_bin"], nthread=1), B.X(te)
+        out[k] = np.mean([xgb.train({**p, "seed": p["seed"] + i}, d, rounds).inplace_predict(new) for i in range(seeds)], 0)
         del d
     if keep:
         bench.save(name, T, B, te, out)
