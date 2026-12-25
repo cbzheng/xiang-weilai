@@ -163,7 +163,7 @@ def test_opening(made, capsys):
     said = capsys.readouterr().out
     assert "is ready for exam.py" in said and "same as in the practice bench" in said and str(SECRET) not in said
     assert {f: h for f, h in everything_in(home).items() if not f.startswith(exam)} == made["before"]      # nothing written outside the exam folder
-    assert set(os.listdir(exam)) == {"id.npz", "m.npy", "p.parquet", "y.npz", "meta.json", "sealed_people.npy", "truth.parquet"}
+    assert set(os.listdir(exam)) == {"id.npz", "m.npy", "p.parquet", "y.npz", "meta.json", "sealed_people.npy", "truth.parquet", "flagged.json"}
     with pytest.raises(SystemExit, match="not empty"):
         os.environ["SEAL_KEY"] = KEY
         open_exam.main(made["args"])
