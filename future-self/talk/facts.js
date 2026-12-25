@@ -58,7 +58,7 @@ export const render = (text, facts) => tidy(text.replace(CODE, (m, id, part) => 
 
 // A writer sometimes repeats the words a code already printed: "$17 an hour an hour", "62 of us of us".
 const AGAIN = new RegExp(`(${[...Object.values(TAIL).map(t => t.trim()), 'of us', 'in 100'].join('|')})(\\s+\\1)+`, 'g');
-export const tidy = t => t.replace(AGAIN, '$1');
+export const tidy = t => t.replace(AGAIN, '$1').replace(/(of those \d+) of (those|them|us)\b( \d+)?/g, '$1');
 
 // What the language model is shown: every code, what it means, and the figure, so it can reason about size.
 export function sheet(facts) {

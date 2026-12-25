@@ -16,12 +16,13 @@ const codes = t => [...t.matchAll(CODE)].map(m => [m[1].toLowerCase(), m[2]?.toL
 // Words that state a chance, with the counts (of 100) they may stand beside.
 const BANDS = [
   [/\b(nearly|almost|practically|virtually) (all|every|everyone|always)\b|\balmost certain(ly)?\b|\bvery likely\b/i, 85, 100],
-  [/\bmost\b(?! (important|recent|useful|honest|difficult|of (all|it|this|that|the time|a|an|our|my|your|what|those (years|days))))|\bmostly\b(?! (in|out|not|without|working|at|paid|off|because|about))|\bthe majority\b|\bmore likely than not\b|\bprobabl[ey]\b|(?<!un)(?<!how )(?<!less )(?<!more )(?<!equally )\blikely\b|\bchances are\b|\bodds are\b|\bmore often than not\b/i, 55, 100],
+  [/\bmost\b(?! (important|recent|useful|honest|difficult|of (all|it|this|that|the (time|(past|last|whole|previous) \w+|year|week|day)|a|an|our|my|your|what|those (years|days))))|\bmostly\b(?! (in|out|not|without|working|at|paid|off|because|about))|\bthe majority\b|\bmore likely than not\b|\bprobabl[ey]\b|(?<!un)(?<!how )(?<!less )(?<!more )(?<!equally )\blikely\b|\bchances are\b|\bodds are\b|\bmore often than not\b/i, 55, 100],
   [/\b(about |roughly |nearly |around |almost )?half\b(?! (an|the) (hour|day|time))|\bcoin[- ](flip|toss)\b|\btoss[- ]up\b|\bevenly split\b|\bfifty[- ]fifty\b|\beven odds\b/i, 38, 62],
   [/\bmany of us\b|\ba lot of us\b|\bplenty of us\b/i, 33, 100],
   [/\bunlikely\b|\bless likely than not\b|\bthe minority\b|\ba minority\b/i, 0, 45],
   [/\bonly some of us\b|\ba smaller (group|part)\b/i, 0, 49],
-  [/\b(only )?a? ?few of us\b|\ba handful\b|\bnot many of us\b/i, 0, 22],
+  [/\b(only )?a? ?few of us\b|\ba handful\b/i, 0, 22],
+  [/\bnot many of us\b/i, 0, 33],
   [/\bhardly any\b|\balmost none\b|\bnearly none\b|\brare(ly)?\b|\bvery few\b|\bvery unlikely\b/i, 0, 12],
 ];
 const SURE = /\b(certain(ly)?|definite(ly)?|guarantee[ds]?|inevitabl[ey]|destined|bound to|for sure|without (a )?doubt|no doubt|undoubtedly|surely|always will|never will|will never|will always|all of us|every one of us|none of us|100 ?%)\b/i;
@@ -29,7 +30,7 @@ const HUMBLE = /\b(not|no|none of (this|it|that|these)|never|nothing|nobody|can'
 const FRACTION = /\b(a|one|two|three|four) (third|quarter|fifth|tenth)s?\b(?! (of a|year))|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) (in|out of|of) (every )?(two|three|four|five|six|seven|eight|nine|ten|twenty|(a|one|the) hundred)\b|\b(?!one )(two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) of us\b|\bper ?cent\b|%|\btwice as\b|\bdouble the\b/i;
 const NUMWORD = /\b(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(-(one|two|three|four|five|six|seven|eight|nine))?\b/i;
 // First-person things that happened. Allowed only beside a code or when quoting what they told us.
-const EVENT = /\b(I|we|I've|we've|I'd|we'd|I'm|we're)\b[^.?!]{0,60}?\b(bought|moved|met|married|divorced|got|lost|quit|started|founded|found|became|finished|graduated|learn(ed|t)|travel+ed|visited|adopted|won|published|opened|built|launched|retired|earned|saved|paid|broke|fell|had|have (a|an|two|three|our|my)(?! (lot|say|sense|question|feeling|hunch|word|guess|range|view|reason|way|chance|hard time|hundred|figure|number))|own (a|an|our)|live[ds]? (in|with|near)|work(ed|s)? (at|for|as|in)|working (at|for|as)|run a|teach|promoted|hired|fired|laid off|remember(ed)?)(?!\w)/i;
+const EVENT = /\b(I|we|I've|we've|I'd|we'd|I'm|we're)\b[^.?!]{0,60}?\b(bought|moved|met|married|divorced|got|lost|quit|started|founded|found|became|finished|graduated|learn(ed|t)|travel+ed|visited|adopted|won(?!['’]t)|published|opened|built|launched|retired|earned|saved|paid|broke|fell|had|have (a|an|two|three|our|my)(?! (lot|say|sense|question|feeling|hunch|word|guess|range|view|reason|way|chance|hard time|hundred|figure|number))|own (a|an|our)|live[ds]? (in|with|near)|work(ed|s)? (at|for|as|in)|working (at|for|as)|run a|teach|promoted|hired|fired|laid off|remember(ed)?)(?!\w)/i;
 const DEATH = /\b(die[ds]?|dying|death|dead|pass(ed)? away|life expectancy|live (un)?til|live to be|years left)\b/i;
 const CAUSE = /\bif you (go|get|take|start|stop|quit|marry|have|move|stay|leave|study|work|finish|do|keep|switch|change)\b[^.?!]*\b(you'?ll|you will|will|we'?ll|leads? to|makes? (you|us)|means you)\b/i;
 
