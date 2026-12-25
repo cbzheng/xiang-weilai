@@ -59,7 +59,7 @@ export function check(draft, facts, said = '') {
     if (/\[\[|\]\]/.test(text.replace(CODE, ''))) bad(i, 'A code is written wrongly.');
     if (!from.length) bad(i, 'The sentence does not say what it rests on.');
     for (const f of from)
-      if (!['you', 'limit', 'ask', 'thought'].includes(f) && !facts.odds[f.split('.')[0]] && !facts.spans[f.split('.')[0]])
+      if (!['you', 'limit', 'ask', 'thought'].includes(f) && !facts.odds[f.split('.')[0]] && !facts.spans[f.split('.')[0]] && !facts.notes?.[f])
         bad(i, `"${f}" is not a fact.`);
 
     for (const n of bare.match(/\d[\d,.]*/g) || [])

@@ -1,0 +1,188 @@
+{
+  "about": "What was set aside before any modelling (see PROTOCOL.md). No person, household or answer is in this file.",
+  "families": "sealed when HMAC-SHA256(key, '<survey>|<household number>') / 2^256 < 0.2",
+  "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds",
+  "key": "32 random bytes that only the keeper has; key_sha256 is the SHA-256 of those bytes, not of their hex text",
+  "key_sha256": "78bb541817d46b7257bbc0d649c77b51b4713888d2dce1f243d5d527bf881688",
+  "datasets": {
+    "yowie": {
+      "sealed_on": "2026-12-25",
+      "survey": "nlsy79",
+      "source": {
+        "from": [
+          "https://github.com/numbats/yowie/tree/ae7c4316ae9f2b2f337e67aafde4b2108aee8642/data-raw/NLSY79",
+          "https://github.com/nlsy-links/nlsylinks/tree/37176584b865639d00d85cdc133f156ed887f72f/outside-data/nlsy-79"
+        ],
+        "sha256": {
+          "NLSY79.dat": "e2e69d5d52568ddf6537ada63a5ec3609b672dec28e112533e77b0ddde4ad056",
+          "NLSY79.R": "4b677a662aa5d1ebd082c42954d7748c8dd38c3c0a328882f642ef5703a70c75",
+          "subject-details.csv": "8e05ae24900debc5f4efe3914df555b433479ccf3d567f6dc37abb83e5a94aef",
+          "survey-79.csv": "13d4f7d5236e20f845f9ed9d231cb7587737ac92765c37cac7759f0e85ec287c"
+        }
+      },
+      "cut_year": 2012,
+      "families": {
+        "open": 6981,
+        "sealed": 1789
+      },
+      "people": {
+        "open": 10084,
+        "sealed": 2602
+      },
+      "columns": {
+        "open": 669,
+        "after the cut": 71,
+        "no single year": 2
+      },
+      "interviews": {
+        "1979": {
+          "open": 10084,
+          "sealed": 2602,
+          "of which sealed families": 2602
+        },
+        "1980": {
+          "open": 9669,
+          "sealed": 2472,
+          "of which sealed families": 2472
+        },
+        "1981": {
+          "open": 9704,
+          "sealed": 2491,
+          "of which sealed families": 2491
+        },
+        "1982": {
+          "open": 9637,
+          "sealed": 2486,
+          "of which sealed families": 2486
+        },
+        "1983": {
+          "open": 9724,
+          "sealed": 2497,
+          "of which sealed families": 2497
+        },
+        "1984": {
+          "open": 9608,
+          "sealed": 2461,
+          "of which sealed families": 2461
+        },
+        "1985": {
+          "open": 8651,
+          "sealed": 2243,
+          "of which sealed families": 2243
+        },
+        "1986": {
+          "open": 8455,
+          "sealed": 2200,
+          "of which sealed families": 2200
+        },
+        "1987": {
+          "open": 8316,
+          "sealed": 2169,
+          "of which sealed families": 2169
+        },
+        "1988": {
+          "open": 8299,
+          "sealed": 2166,
+          "of which sealed families": 2166
+        },
+        "1989": {
+          "open": 8404,
+          "sealed": 2201,
+          "of which sealed families": 2201
+        },
+        "1990": {
+          "open": 8276,
+          "sealed": 2160,
+          "of which sealed families": 2160
+        },
+        "1991": {
+          "open": 7146,
+          "sealed": 1872,
+          "of which sealed families": 1872
+        },
+        "1992": {
+          "open": 7146,
+          "sealed": 1870,
+          "of which sealed families": 1870
+        },
+        "1993": {
+          "open": 7142,
+          "sealed": 1869,
+          "of which sealed families": 1869
+        },
+        "1994": {
+          "open": 7045,
+          "sealed": 1846,
+          "of which sealed families": 1846
+        },
+        "1996": {
+          "open": 6824,
+          "sealed": 1812,
+          "of which sealed families": 1812
+        },
+        "1998": {
+          "open": 6645,
+          "sealed": 1754,
+          "of which sealed families": 1754
+        },
+        "2000": {
+          "open": 6349,
+          "sealed": 1684,
+          "of which sealed families": 1684
+        },
+        "2002": {
+          "open": 6116,
+          "sealed": 1608,
+          "of which sealed families": 1608
+        },
+        "2004": {
+          "open": 6077,
+          "sealed": 1584,
+          "of which sealed families": 1584
+        },
+        "2006": {
+          "open": 6056,
+          "sealed": 1598,
+          "of which sealed families": 1598
+        },
+        "2008": {
+          "open": 6125,
+          "sealed": 1632,
+          "of which sealed families": 1632
+        },
+        "2010": {
+          "open": 5981,
+          "sealed": 1584,
+          "of which sealed families": 1584
+        },
+        "2012": {
+          "open": 5761,
+          "sealed": 1539,
+          "of which sealed families": 1539
+        },
+        "2014": {
+          "open": 0,
+          "sealed": 7070,
+          "of which sealed families": 1490
+        },
+        "2016": {
+          "open": 0,
+          "sealed": 6912,
+          "of which sealed families": 1457
+        },
+        "2018": {
+          "open": 0,
+          "sealed": 6878,
+          "of which sealed families": 1440
+        }
+      },
+      "sha256": {
+        "yowie_sealed.enc": "21c768784718f408d3c2f4212e3bccd5f73aeadc3cfeb97a668e13b4e5ba6327",
+        "yowie_open.parquet": "2bfe05ca60ecc5cc2a3317b88a685243dfdb1b3088b36eb66b7b4816df04e69f",
+        "yowie_columns.csv": "f9402b34b478b5663362251ff89824319a77f562942b1baa94d63c6f2ca71bd5",
+        "yowie_people.parquet": "b228077f2a549be7e04923e243ef3d1fe9eb4e4e02fc9dc11ea0d40a5fea7b01",
+        "yowie_interviews.parquet": "9bc0cd3325937b7d23f8a0739455f5848a96b21d2b46d6abbc3c889f338d7f48"
+      }
+    }
+  }
+}

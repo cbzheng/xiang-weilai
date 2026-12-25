@@ -7,7 +7,7 @@ const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (c
 export function crowd(svg, caption) {
   let people = [], F = null, view = null, W = 0;
   const H = () => W < 560 ? 300 : 340;
-  const layer = el('g', {}, svg), figs = [];
+  const back = el('g', {class: 'marks'}, svg), layer = el('g', {}, svg), figs = [];
   const marks = el('g', {class: 'marks'}, svg);
   for (let i = 0; i < 100; i++) {
     const g = el('g', {class: 'fig'}, layer);
@@ -24,15 +24,15 @@ export function crowd(svg, caption) {
   function together() {
     const h = H();
     for (let i = 0; i < 100; i++) {
-      const row = Math.floor(i / 20), n = 20, k = i % n, s = (.62 + row * .115) * Math.min(1.25, W / 640);
+      const row = Math.floor(i / 20), n = 20, k = i % n, s = (.78 + row * .15) * Math.min(1.7, W / 640);
       const span = W * (.72 + row * .06), x = (W - span) / 2 + span * (k + .5 + (row % 2 ? .22 : -.22)) / n;
-      put(i, x, h * .4 + row * h * .125 + 8, s, 'all');
+      put(i, x, h * .3 + row * h * .165 + 8, s, 'all');
     }
   }
   function block(ids, x0, x1, cls, h) {
     const w = x1 - x0, n = ids.length;
     if (!n) return;
-    let s = 1.25;
+    let s = 2.1;
     for (; s > .4; s -= .05) if (Math.floor(w / (17 * s)) * Math.floor((h - 78) / (30 * s)) >= n) break;
     const cols = Math.max(1, Math.min(n, Math.floor(w / (17 * s)))), rows = Math.ceil(n / cols), left = x0 + (w - cols * 17 * s) / 2;
     ids.forEach((p, k) => put(p, left + (k % cols + .5) * 17 * s, h - 14 - (rows - 1 - Math.floor(k / cols)) * 30 * s, s, cls));
@@ -58,14 +58,14 @@ export function crowd(svg, caption) {
     has.sort((a, b) => people[a][id] - people[b][id]);
     const v = has.map(i => people[i][id]), lo = v[Math.floor(v.length * .02)], hi = v[Math.ceil(v.length * .98) - 1];
     const x0 = none.length ? Math.max(70, W * .16) : 26, x1 = W - 30, X = q => x0 + (x1 - x0) * Math.min(1, Math.max(0, (q - lo) / (hi - lo || 1)));
-    let sz = .9, bins, step;
+    let sz = 1.5, bins, step;
     for (; sz > .36; sz -= .06) {
       step = 14 * sz; bins = {};
       let top = 0;
       has.forEach(i => { const b = Math.round(X(people[i][id]) / step); (bins[b] ||= []).push(i); top = Math.max(top, bins[b].length); });
       if (top * 27 * sz < base - 62) break;
     }
-    el('rect', {x: X(s.lo), y: 44, width: Math.max(2, X(s.hi) - X(s.lo)), height: base - 40, class: 'band'}, marks);
+    el('rect', {x: X(s.lo), y: 44, width: Math.max(2, X(s.hi) - X(s.lo)), height: base - 40, class: 'band'}, back);
     for (const b in bins) bins[b].forEach((i, k) => {
       const q = people[i][id];
       put(i, b * step, base - k * 27 * sz, sz, q >= s.lo && q <= s.hi ? 'yes' : 'no');
@@ -85,7 +85,7 @@ export function crowd(svg, caption) {
   function draw() {
     W = svg.clientWidth || 600;
     svg.setAttribute('viewBox', `0 0 ${W} ${H()}`); svg.style.height = H() + 'px';
-    marks.replaceChildren();
+    marks.replaceChildren(); back.replaceChildren();
     if (!F || !view) { together(); caption.textContent = view === null && F ? `A hundred of you, in ${F.then.year}` : ''; return; }
     if (F.odds[view]) { split(view); caption.textContent = cap(F.odds[view].topic); }
     else { along(view); caption.textContent = cap(F.spans[view].topic) + (F.spans[view].among ? `, ${F.spans[view].among}` : ''); }

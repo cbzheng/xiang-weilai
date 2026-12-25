@@ -120,8 +120,8 @@ const quant = (list, u) => { const s = [...list].sort((a, b) => a - b); const p 
   return s[Math.max(0, i)] + (s[Math.min(s.length - 1, i + 1)] - s[Math.max(0, i)]) * Math.max(0, p - i); };
 
 // Everything the voice may say, counted from the hundred.
-export function facts(model, people, {age, year, you, overall = {}}) {
-  const F = {now: {age, year}, then: {age: age + 5, year: year + 5}, you, odds: {}, spans: {}, unseen: model.unseen, hundred: people};
+export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
+  const F = {now: {age, year}, then: {age: age + 5, year: year + 5}, you, odds: {}, spans: {}, notes: model.notes, unseen: model.unseen, hundred: people};
   for (const y of model.y) {
     const vals = people.map(p => p[y.id]).filter(v => v != null);
     if (!vals.length) continue;
@@ -134,6 +134,15 @@ export function facts(model, people, {age, year, you, overall = {}}) {
       F.spans[y.id] = {lo: quant(vals, .1), mid: quant(vals, .5), hi: quant(vals, .9), unit: y.unit, topic: y.topic, among: y.among, words: y.words,
         ...(overall[y.id] ? {all: overall[y.id]} : {})};
     }
+  }
+  // Counts against today's own figure, such as "earn more than you do now".
+  for (const d of model.derived || []) {
+    const now = raw[d.than];
+    if (now == null) continue;
+    const pool = people.filter(p => p[d.from] != null);
+    for (const p of people) p[d.id] = p[d.from] == null ? null : p[d.from] > now * (d.times ?? 1) ? 1 : 0;
+    if (pool.length) F.odds[d.id] = {n: pool.filter(p => p[d.id] === 1).length, of: pool.length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, group: d.group,
+      ...(overall[d.id] != null ? {all: Math.round(100 * overall[d.id])} : {})};
   }
   return F;
 }

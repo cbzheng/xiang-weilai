@@ -89,4 +89,11 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 
 ## Log of changes
 
-(none yet)
+**25 December 2026, before any large model was chosen and with everything sealed still sealed.** From a check of the published work (`docs/markers.md`):
+
+1. **A fourth yardstick: the group average.** The average outcome of people of the same age and sex in earlier years. In 12 of 14 published comparisons it beat people's own forecasts, so it says how much the personal part of a forecast adds. It is reported beside the three baselines; the pass rules stay as they were.
+2. **Own forecasts are scored twice**: as given (this is the one that decides), and after removing their average lean, so that a win is not only a correction of optimism. Where a person's own forecast is used as an input, XGBoost gets it too.
+3. **Answers of exactly 50 percent** in the NLSY97 often mean "I don't know". Results are shown with and without them.
+4. **Who was lost**: the share of people with an origin but no outcome five years later is reported for every test, by age and sex.
+5. **What the sealed set can show**: before it is opened, the smallest gain over XGBoost it could detect is worked out from open people and written here.
+6. **SOEP**: the five-year question seems to have been asked after 2004 as well. The years are confirmed from the data's own documentation before sealing.

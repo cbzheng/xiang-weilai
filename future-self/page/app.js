@@ -49,15 +49,17 @@ function build() {
   }
   note.textContent = status.formnote;
   try { localStorage.setItem('hundred-form', JSON.stringify(r)); } catch {}
-  const inp = {...r};
-  for (const d of status.derive || []) inp[d.to] = r[d.if] === 0 ? d.zero : r[d.if] == null ? null : (d.from ? r[d.from] : d.one);
+  // Pay means nothing without work, so it counts as not given.
+  const inp = {...model.fixed, ...r};
+  for (const [id, f] of Object.entries(status.fields)) if (f.unless0 && r[f.unless0] === 0) inp[id] = null;
   const fc = forecast(model, inp);
   people = hundred(model, fc, Math.round(r.age * 1000 + (r.hours ?? 0) * 7 + (r.pay ?? 0)));
-  F = makeFacts(model, people, {age: Math.round(r.age), year: YEAR, you: you(r),
-    overall: Object.fromEntries(model.y.map(y => [y.id, near(r.age, y.id)]).filter(([, v]) => v != null))});
+  F = makeFacts(model, people, {age: Math.round(r.age), year: YEAR, you: you(r), raw: inp,
+    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(r.age, y.id)]).filter(([, v]) => v != null))});
+  const all = [...model.y, ...(model.derived || [])];
   for (const y of model.y) if (F.spans[y.id]) F.spans[y.id].without = y.without;
   scene.set(people, F);
-  $('views').innerHTML = [['', 'All of you'], ...model.y.filter(y => F.odds[y.id] || F.spans[y.id]).map(y => [y.id, y.short])]
+  $('views').innerHTML = [['', 'All of you'], ...all.filter(y => F.odds[y.id] || F.spans[y.id]).map(y => [y.id, y.short])]
     .map(([id, t]) => `<button type="button" data-v="${id}" aria-pressed="false">${esc(t)}</button>`).join('');
   $('list').innerHTML = [...Object.entries(F.odds).map(([id, o]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For people that age overall: ${o.all} in 100.</span>` : ''}</div>`),

@@ -42,6 +42,7 @@ ABOUT = {
     "about": "What was set aside before any modelling (see PROTOCOL.md). No person, household or answer is in this file.",
     "families": f"sealed when HMAC-SHA256(key, '<survey>|<household number>') / 2^256 < {SHARE}",
     "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds",
+    "key": "32 random bytes that only the keeper has; key_sha256 is the SHA-256 of those bytes, not of their hex text",
 }
 
 
@@ -122,7 +123,8 @@ def check(opened, sealed, survey, cut, wide, columns, people, interviews, pid, k
 
     same(rejoin(opened, sealed, pid), wide.sort_values(pid, ignore_index=True))
     for name, whole, by in (("people", people, ["pid"]), ("interviews", interviews, ["pid", "year"])):
-        same(pd.concat([opened[name], sealed[name]]).sort_values(by, ignore_index=True), whole.sort_values(by, ignore_index=True))
+        parts = pd.concat([opened[name], sealed[name]])
+        same(parts.sort_values(by, ignore_index=True), whole.sort_values(by, ignore_index=True))
 
     n = people.fam.nunique()
     share = sealed["people"].fam.nunique() / n
@@ -179,10 +181,11 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
             same(pd.read_csv(path, keep_default_na=False) if k == "columns" else pd.read_parquet(path), t)
             files.append(path)
 
+    held = sealed["interviews"]
     rounds = pd.DataFrame({
         "open": opened["interviews"].year.value_counts(),
-        "sealed": sealed["interviews"].year.value_counts(),
-        "sealed, from sealed families": sealed["interviews"].year[sealed["interviews"].pid.isin(sealed["people"].pid)].value_counts(),
+        "sealed": held.year.value_counts(),
+        "of which sealed families": held.year[held.pid.isin(sealed["people"].pid)].value_counts(),
     }).fillna(0).astype(int).sort_index()
     year = columns.set_index("rnum").year.reindex(wide.columns)
     book["datasets"][name] = {
@@ -192,7 +195,8 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
         "cut_year": cut,
         "families": {"open": opened["people"].fam.nunique(), "sealed": sealed["people"].fam.nunique()},
         "people": {"open": len(opened["people"]), "sealed": len(sealed["people"])},
-        "columns": {"open": len(opened["columns"]), "after the cut": int((year > cut).sum()), "no single year": int(year.isna().sum())},
+        "columns": {"open": len(opened["columns"]), "after the cut": int((year > cut).sum()),
+                    "no single year": int(year.isna().sum())},
         "interviews": {str(int(y)): r for y, r in rounds.to_dict("index").items()},
         "sha256": {p.name: sha256(p.read_bytes()) for p in files},
     }
@@ -225,13 +229,13 @@ def yowie(raw: Path, links: Path) -> dict:
 
     columns = pd.DataFrame({"rnum": strings("names(new_data) <- "), "label": strings("varlabels <- ")})
     columns["year"] = columns.label.map(year_of)
-    columns["name"] = strings("names(data) <- ")  # question name: tells apart columns that share a label
-    named = columns.name.str.extract(r"_(\d{4})$")[0].astype(float)
+    columns["qname"] = strings("names(data) <- ")  # question name: tells apart columns that share a label
+    named = columns.qname.str.extract(r"_(\d{4})$")[0].astype(float)
     must((named.isna() | (named == columns.year)).all(), "a label and a question name give different years")
 
     wide = pd.read_csv(raw / "NLSY79.dat", sep=" ", header=None)
     must(wide.shape[1] == len(columns), "the data and the labels have different numbers of columns")
-    wide.columns = columns.rnum
+    wide.columns = list(columns.rnum)
 
     people = pd.read_csv(links / "subject-details.csv")
     people = people[people.Generation == 1]
@@ -241,7 +245,7 @@ def yowie(raw: Path, links: Path) -> dict:
     dates = dates[dates.SubjectTag.isin(people.pid * 100) & (dates.SurveySource > 0)]
     day = dates.SurveyDate.dt
     dates = pd.DataFrame({"pid": dates.SubjectTag // 100, "year": dates.SurveyYear,
-                          "when": day.year + (day.dayofyear - 1) / np.where(day.is_leap_year, 366, 365)})
+                          "when": day.year + (day.day_of_year - 1) / np.where(day.is_leap_year, 366, 365)})
     # The dates stop at 2010. From the answers: someone was interviewed unless every column of the round is -5.
     answered = [pd.DataFrame({"pid": wide.R0000100[(wide[list(c)] != -5).any(axis=1)], "year": int(y)})
                 for y, c in columns.groupby("year").rnum]

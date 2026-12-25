@@ -6,6 +6,7 @@
 //   odds: {id: {n, of?, all?, yes, no, topic}}   n of 100 futures (or of the `of` futures in a group);
 //                                           all = same figure for people that age overall
 //   spans:{id: {lo, mid, hi, unit, topic, among?, all?}}   the middle 80 of 100, and the middle one
+//   notes:{id: {text, about}}               set phrases about the model itself, quoted whole
 //   unseen: [text]                          things the model does not know
 // }
 // A reply never contains a figure. It contains codes such as [[work]] or [[pay.mid]],
@@ -40,6 +41,7 @@ export function spell(facts, id, part) {
     if (part === 'all' && o.all != null) return `${o.all} in 100 people that age`;
     return null;
   }
+  if (facts.notes?.[id]) return part ? null : facts.notes[id].text;
   const s = facts.spans[id];
   if (s) {
     const f = UNIT[s.unit];
@@ -70,6 +72,10 @@ export function sheet(facts) {
   for (const [id, s] of Object.entries(facts.spans))
     L.push(`- [[${id}]] = ${spell(facts, id)}; [[${id}.mid]] = ${spell(facts, id, 'mid')}  (${s.topic}${s.among ? ', ' + s.among : ''})` +
       (s.all ? `; [[${id}.all]] = ${spell(facts, id, 'all')} for people that age overall` : ''));
+  if (facts.notes) {
+    L.push('', 'Set phrases about how far to trust us. The code prints the whole phrase:');
+    for (const [id, n] of Object.entries(facts.notes)) L.push(`- [[${id}]] = "${n.text}" (${n.about})`);
+  }
   L.push('', 'What we cannot see at all: ' + facts.unseen.join('; ') + '.');
   return L.join('\n');
 }
