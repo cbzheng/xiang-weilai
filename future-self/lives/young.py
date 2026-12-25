@@ -268,6 +268,16 @@ def their_own(E, got, who):
     return out
 
 
+def verdict(r):
+    """The four parts of PROTOCOL.md, item 61, for one model: less error than (a) people themselves, (b) "same as today", (c) XGBoost, each
+    clear of zero; (d) 80% ranges that hold 78 to 82% overall and 76 to 84% in both age groups."""
+    clear = lambda c: bool(c and c["pooled"]["passes"])
+    own_, g = r["against_themselves"], r["ranges"]
+    held_ = bool(g) and 78 <= g["all"]["inside_pct"] <= 82 and len(g["by_age"]) == len(GROUPS) and all(76 <= x["inside_pct"] <= 84 for x in g["by_age"].values())
+    out = {"a": clear(own_ and own_["said"]), "b": clear(r["against_today"]), "c": clear(r["against_xgboost"]), "d": held_}
+    return {**out, "all": all(out.values())}
+
+
 def report(file, versions=("stands", "learns")):
     out = {"about": "Children of the NLSY79 women aged 16 to 35 when the forecast is made. Written by lives/young.py. Group figures only."}
     for v in versions:
@@ -287,6 +297,7 @@ def report(file, versions=("stands", "learns")):
             new = E.o["born"].to_numpy(float)[E.a] >= NEW
             out[v][who]["born_1985_or_later"] = dict(against_today=table(E, got, who, today, only=new), against_xgboost=table(E, got, who, foe, only=new),
                                                      ranges=ranges(E, got, who, only=new), chances=chances(E, got, who, only=new))
+            out[v][who]["verdict"] = verdict(out[v][who])
             if flagged():
                 out[v][who]["without_flagged"] = {n: table(E, got, who, b, without=flagged()) for n, b in (("today", today), ("xgboost", foe))}
             if E.exam:
@@ -306,6 +317,7 @@ def show(out):
             if not r:
                 continue
             print(f"\n== {v}, {'the large model' if who == 'large' else 'the page model'}: {out[v]['people']} people, {out[v]['forecast_rows']} interviews")
+            print("  the four parts:", ", ".join(f"({k}) {'MET' if x else 'NOT MET'}" for k, x in r["verdict"].items() if k != "all"), "->", "PASSES" if r["verdict"]["all"] else "DOES NOT PASS")
             for n, c in r.items():
                 if n.startswith("against") and c and "pooled" in c:
                     print(f"  {n:26s}", after.line(c), "|", after.each(c))
