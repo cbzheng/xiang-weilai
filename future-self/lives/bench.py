@@ -59,6 +59,9 @@ def build(people, waves, extra=(), keep=None):
     for k in ("mood", "happy"):
         if k in y:
             y[k]["y"] = np.where(changed, np.nan, y[k]["y"])
+    if "event_income_way" in o and "income" in y:                 # the children's household income is known in several ways: it counts only
+        way = [o[c].to_numpy()[p[i].to_numpy()] for c, i in (("event_income_way_known", "a"), ("event_income_way", "b"))]        # where it is the same one twice
+        y["income"]["y"] = np.where((last == "nlsya") & (way[0] != way[1]), np.nan, y["income"]["y"])
     names = [c for c in columns(o) if c not in ("born",)]
     # One matrix on disk that every process maps, so side-by-side runs share a single copy in memory.
     cols = [c for c in o if c not in ("pid", "fam", "year")]
@@ -233,7 +236,9 @@ if __name__ == "__main__":
         assert not third or KEEP != f"{HOME}/bench", "the first two surveys keep their bench: name another folder in LIFE_BENCH"
         people, waves, extra = both(children=third)
         new = KEEP + "_new"
-        o, p, y = build(people, waves, extra, keep=new)
+        from .run_xgb import alone
+        with alone():                                             # it needs several GB for a minute: not while a fit builds its table
+            o, p, y = build(people, waves, extra, keep=new)
         own.truth(children=third).to_parquet(f"{new}/truth.parquet")
         if os.path.isdir(KEEP):
             import shutil
