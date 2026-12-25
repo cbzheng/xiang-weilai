@@ -5,7 +5,8 @@
     python -m lives.run_xgb fit <T>            fit as of T with those settings, rounds chosen again for T, forecast the panel
 
 With "form" in front (form tune <outcome>, form fit <T>) it is the same with nothing but the answers of the page's short form:
-the fair opponent for the model people talk to.
+the fair opponent for the model people talk to. With "wide" in front it sees every input the large model's trees see, those made
+from a person's history (pick.py) included: the opponent PROTOCOL.md promised, which the exam itself did not have (item 49).
 """
 from __future__ import annotations
 import json
@@ -34,10 +35,19 @@ def short_form(B):
     return B.only([f["col"] for f in FORM if f["col"] and f["col"] in B.names])
 
 
+def wide(B):
+    from .pick import Wide
+    return Wide(B)
+
+
+SEES = {"xgb": lambda B: B, "xgbform": short_form, "xgbwide": wide}
+
+
 def tune(k, n=40, folder="xgb"):
     # one outcome at a time, so several can run side by side
-    B = bench.load() if folder == "xgb" else short_form(bench.load())
+    B = bench.load()
     tr, _ = B.rows(TUNE_T, extra=60000)
+    B = SEES[folder](B)
     tr = tr[~np.isnan(B.Y[k][tr])]
     if len(tr) > MOST:
         tr = np.sort(np.random.default_rng(0).choice(tr, MOST, replace=False))
@@ -96,17 +106,19 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same"):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "form":
+    if sys.argv[1] in ("form", "wide"):
+        name = "xgb" + sys.argv[1]
         if sys.argv[2] == "tune":
             for k in sys.argv[3:]:
-                tune(k, folder="xgbform")
+                tune(k, folder=name)
         else:
-            B = short_form(bench.load())
+            B = bench.load()
+            F = SEES[name](B)
             for T in map(int, sys.argv[3:]):
                 t0 = time.time()
                 tr, te = B.rows(T)
-                as_of(B, T, tr, te, name=os.environ.get("RUN", "xgbform"), folder="xgbform")
-                print("xgbform", T, f"{time.time() - t0:.0f}s", flush=True)
+                as_of(F, T, tr, te, name=os.environ.get("RUN", name), folder=name)
+                print(name, T, f"{time.time() - t0:.0f}s", flush=True)
     elif sys.argv[1] == "tune":
         for k in sys.argv[2:]:
             tune(k)
