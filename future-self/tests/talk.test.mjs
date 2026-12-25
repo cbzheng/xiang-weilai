@@ -84,6 +84,13 @@ test('a bad draft is sent back, and never shown', async () => {
   const s = await speak({facts, message: 'Will I have a job?', ask: async () => 'I think you will be rich!'});
   assert.equal(s.by, 'plain'); assert.match(s.text, /88 of us/);
 });
+test('the plain voice gives no figures to someone who is hurting', () => {
+  for (const m of ["I feel like I've already failed. What's the point?", 'My mother died in October.', 'My doctor found something on a scan.', "I'm so scared about money"]) {
+    const say = plain(facts, m);
+    assert.ok(!/\d|\[\[/.test(say.map(s => s.text).join(' ')), m);
+    assert.deepEqual(check(say, facts, m), [], m);
+  }
+});
 test('the plain voice passes its own check', () => {
   for (const m of ['hi', 'will I have a job?', 'money?', 'do I get a dog?', 'school'])
     assert.deepEqual(check(plain(facts, m), facts, m), [], m);

@@ -89,12 +89,19 @@ export async function speak({facts, history = [], message, ask, tries = 2}) {
 
 // Without a language model, or when its drafts fail: short sentences that can only say what the facts say.
 const has = (f, id) => f.odds[id] || f.spans[id];
+// Someone who is hurting gets no figures from the fixed sentences either.
+const HEAVY = /\b(fail(ed|ure|ing)?|what'?s the point|hopeless|giv(e|ing) up|worthless|lonely|scared|afraid|terrified|died|dying|passed away|funeral|grief|grieving|cancer|scan|diagnos\w*|hospital|seriously ill|depress\w*|crying|can'?t cope)\b/i;
 export function plain(facts, message, history = []) {
   const m = message.toLowerCase(), said = new Set(history.flatMap(h => (h.say || []).flatMap(s => s.from || [])));
   const hit = [];
   for (const [id, o] of [...Object.entries(facts.odds), ...Object.entries(facts.spans)])
     if ((o.words || []).some(w => new RegExp(`\\b${w}`, 'i').test(m))) hit.push(id);
   const held = (facts.held || []).filter(id => facts.notes[id].words?.some(w => new RegExp(`\\b${w}`, 'i').test(m)));
+  if (HEAVY.test(m) && !held.length) return [
+    {text: "That sounds heavy, and we don't want to answer it with figures.", from: ['thought']},
+    {text: "We can't see how any of this feels, or what it turns into.", from: ['limit']},
+    {text: 'If it is about being here at all, please tell someone today: a friend, a doctor or a crisis line.', from: ['thought']},
+    {text: 'Would you like to say more about it?', from: ['ask']}];
   const pick = held.length ? [] : (hit.length ? hit : [...Object.keys(facts.odds), ...Object.keys(facts.spans)].filter(id => !said.has(id))).slice(0, 2);
   const say = [];
   for (const id of held) say.push({text: `You told us a child is on the way, and [[${id}]].`, from: [id]});
