@@ -47,7 +47,7 @@ fieldset{border:0;border-top:1.5px solid var(--ink);margin:16px 0 0;padding:10px
 .bar i{display:block;height:26px;background:var(--pale);border-radius:0 5px 5px 0}.bar.me i{background:var(--mark)}.bar span{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 44px;margin-top:22px}
 #need{background:var(--soft)}ol{padding:0;margin:22px 0 0;list-style:none;display:grid;gap:18px}ol li{border-top:2px solid var(--ink);padding-top:12px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:14px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:500;font-size:14px;vertical-align:bottom}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:500;font-size:14px;vertical-align:bottom}td small{white-space:nowrap}
 footer{font-size:14px}
 @media(max-width:820px){#talk{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:8px 5px}}
@@ -59,6 +59,7 @@ footer{font-size:14px}
 <nav aria-label="On this page"><a href="#hero">Try it</a><a href="#good">How good is it</a><a href="#who">Who it is built on</a><a href="#need">Needed from you</a></nav>
 <h1>A hundred of you, five years on</h1>
 <p>Say where you are today. A model fitted to people who were followed for decades works out where people like you ended up, and draws a hundred ways it could go. Then talk to them.</p>
+<p id="proof"></p>
 <form id="today" autocomplete="off"></form>
 <div id="scene"><p id="cap" aria-live="polite"></p><svg id="crowd" role="img" aria-label="A hundred figures standing in groups"></svg><div class="chips" id="views"></div></div>
 </div></header>

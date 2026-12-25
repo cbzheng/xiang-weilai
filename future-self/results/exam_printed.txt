@@ -1,0 +1,70 @@
+== A: against people's own five-year forecasts {'firstwed': 1448, 'married': 2237, 'newchild': 3489, 'student': 1913, 'work20': 1509}
+  against said               +39.87% less error (+37.43 to +42.04) PASS {'firstwed': 45.8, 'married': 47.9, 'newchild': 29.2, 'student': 47.3, 'work20': 25.4}
+  against leanless           +19.98% less error (+17.43 to +22.24) PASS {'firstwed': 14.9, 'married': 23.1, 'newchild': 23.5, 'student': 25.3, 'work20': 12.2}
+  against today              +48.79% less error (+47.15 to +50.35) PASS {'firstwed': 26.1, 'married': 30.9, 'newchild': 47.8, 'student': 69.6, 'work20': 56.7}
+  against group              +23.43% less error (+21.49 to +25.33) PASS {'firstwed': 23.8, 'married': 40.4, 'newchild': 25.9, 'student': 15.4, 'work20': 7.5}
+  against xgb                +6.59% less error (+5.16 to +7.89) PASS {'firstwed': 8.0, 'married': 4.5, 'newchild': 4.1, 'student': 11.7, 'work20': 4.4}
+  against ours_without_own   +0.89% less error (+0.39 to +1.42) PASS {'firstwed': 0.9, 'married': 1.9, 'newchild': 2.7, 'student': -1.2, 'work20': 0.1}
+  error {'ours': {'firstwed': 0.1358, 'married': 0.1416, 'newchild': 0.1517, 'student': 0.1494, 'work20': 0.2047}, 'said': {'firstwed': 0.2504, 'married': 0.2716, 'newchild': 0.2143, 'student': 0.2836, 'work20': 0.2743}, 'leanless': {'firstwed': 0.1596, 'married': 0.184, 'newchild': 0.1984, 'student': 0.2001, 'work20': 0.2332}, 'today': {'firstwed': 0.1837, 'married': 0.2047, 'newchild': 0.2903, 'student': 0.4909, 'work20': 0.4725}, 'group': {'firstwed': 0.1783, 'married': 0.2376, 'newchild': 0.2046, 'student': 0.1766, 'work20': 0.2212}, 'xgb': {'firstwed': 0.1476, 'married': 0.1482, 'newchild': 0.1582, 'student': 0.1693, 'work20': 0.2141}, 'ours_without_own': {'firstwed': 0.1371, 'married': 0.1443, 'newchild': 0.1559, 'student': 0.1477, 'work20': 0.2049}, 'small': {'firstwed': nan, 'married': 0.1473, 'newchild': 0.1527, 'student': 0.1497, 'work20': nan}}
+  said %, happened %, ours %: {'firstwed': [44.0, 18.4, 20.8], 'married': [63.2, 36.7, 37.4], 'newchild': [36.7, 29.0, 27.9], 'student': [44.4, 21.9, 20.5], 'work20': [85.8, 66.4, 67.4]}
+  without answers of exactly 50, against said: +40.61% less error (+37.85 to +43.04) PASS
+  the page's model against said: +41.14% less error (+38.70 to +43.42) PASS | XGBoost against said: +35.63% less error (+32.54 to +38.03) PASS
+
+== A, second set: NLSY79, a child within five years, yes or no {'newchild': 15243}
+  against said               +51.70% less error (+49.66 to +53.63) PASS
+  against fair               +13.11% less error (+11.38 to +14.83) PASS
+  against leanless           +35.62% less error (+33.34 to +37.82) PASS
+  against today              +48.65% less error (+47.02 to +50.09) PASS
+  against group              +23.14% less error (+21.47 to +24.79) PASS
+  against xgb                +2.00% less error (+0.84 to +3.14) PASS
+  against ours_without_own   +2.67% less error (+2.12 to +3.24) PASS
+
+== B [2013, 2015, 2017]
+  against_xgb                +1.21% less error (+0.88 to +1.55) PASS
+  against_xgb_nlsy79         +2.24% less error (+1.54 to +3.32) PASS
+  against_xgb_nlsy97         +0.93% less error (+0.56 to +1.32) PASS
+  against_xgbform            +4.16% less error (+3.45 to +4.83) PASS
+  against_xgbform_nlsy79     +7.10% less error (+5.81 to +8.90) PASS
+  against_xgbform_nlsy97     +3.36% less error (+2.59 to +4.12) PASS
+  against_today              +36.12% less error (+35.01 to +37.29) PASS
+  against_today_nlsy79       +31.17% less error (+28.00 to +34.24) PASS
+  against_today_nlsy97       +38.24% less error (+36.96 to +39.52) PASS
+  against_group              +39.62% less error (+38.37 to +40.91) PASS
+  against_group_nlsy79       +44.97% less error (+42.74 to +47.04) PASS
+  against_group_nlsy97       +34.50% less error (+32.64 to +36.20) PASS
+    by outcome: work +1.3 (n 8086), moreschool +0.8 (n 6080), student +1.1 (n 6108), married +2.6 (n 8091), partner +1.1 (n 8091), newchild +2.1 (n 8107), owner +2.4 (n 6619), poorhealth -0.7 (n 4995), pay -0.4 (n 5358), earnings +2.1 (n 7879), income +1.3 (n 6875), hoursyear +1.3 (n 8001), health -0.2 (n 4995), jobsat +1.9 (n 5273)
+  80% ranges hold {'all': 78.2, '25-34': 77.8, '35-44': 78.4, '45-54': 79.0, '55+': 77.6} {'pay': 78.1, 'earnings': 71.4, 'income': 78.4, 'hoursyear': 79.0, 'health': 82.8, 'mood': 60.0, 'jobsat': 82.5}
+  stated chances are off by 0.0131
+  no outcome five years on, %: {'nlsy79 2012': 7.1, 'nlsy97 2013': 5.4, 'nlsy79 2014': 7.8, 'nlsy97 2015': 6.2, 'nlsy79 2016': 8.4, 'nlsy97 2017': 7.4, 'women': 5.6, 'men': 8.8, 'age 25-34': 5.8, 'age 35-44': 7.7, 'age 45-54': 7.1, 'age 55+': 9.1}
+  left out, fewer than 300 people: mood
+  mean absolute error, ours / XGBoost / same as today: work 0.254/0.258/0.2, moreschool 0.112/0.117/0.0717, student 0.0682/0.0704/0.0691, married 0.208/0.225/0.132, partner 0.242/0.255/0.162, newchild 0.152/0.152/0.122, owner 0.253/0.266/0.186, poorhealth 0.199/0.197/0.154, pay 0.3/0.299/0.365, earnings 0.747/0.766/0.766, income 0.555/0.555/0.644, hoursyear 576/585/641, health 0.623/0.624/0.66, mood 22.1/23.4/17.1, jobsat 0.163/0.164/0.168
+
+== C [1984, 1989, 1994, 1998, 2004, 2008]
+  against_xgb                +3.19% less error (+2.90 to +3.51) PASS
+  against_xgbform            +4.44% less error (+4.01 to +4.90) PASS
+  against_today              +42.29% less error (+41.69 to +42.94) PASS
+  against_group              +29.04% less error (+28.03 to +30.06) PASS
+    by outcome: work +2.3 (n 14794), moreschool +1.9 (n 14790), student +2.5 (n 14804), married +4.0 (n 14823), partner +2.8 (n 14823), newchild +3.9 (n 14833), owner +3.8 (n 13285), pay +4.0 (n 10376), earnings +4.2 (n 14322), income +5.2 (n 12567), hoursyear +0.4 (n 14459), jobsat -0.1 (n 10541), mood +2.1 (n 1800), poorhealth +9.5 (n 5624), health +1.1 (n 5624)
+  80% ranges hold {'all': 80.1, '15-24': 78.3, '25-34': 80.5, '35-44': 81.4, '45-54': 81.8} {'pay': 80.3, 'earnings': 78.2, 'income': 80.3, 'hoursyear': 79.6, 'jobsat': 81.6, 'mood': 78.9, 'health': 82.8}
+  stated chances are off by 0.0086
+  no outcome five years on, %: {'nlsy79 1984': 10.6, 'nlsy79 1989': 17.1, 'nlsy79 1994': 4.4, 'nlsy79 1998': 8.1, 'nlsy97 1998': 4.8, 'nlsy79 2004': 3.7, 'nlsy97 2004': 4.1, 'nlsy79 2008': 7.2, 'nlsy97 2008': 10.3, 'women': 7.2, 'men': 9.4, 'age 15-24': 5.7, 'age 25-34': 12.5, 'age 35-44': 5.9, 'age 45-54': 6.7}
+  mean absolute error, ours / XGBoost / same as today: work 0.281/0.285/0.26, moreschool 0.153/0.161/0.219, student 0.129/0.132/0.167, married 0.272/0.285/0.192, partner 0.314/0.326/0.237, newchild 0.267/0.278/0.239, owner 0.285/0.296/0.22, pay 0.295/0.301/0.386, earnings 0.759/0.78/0.894, income 0.572/0.592/0.718, hoursyear 626/630/749, jobsat 0.175/0.173/0.184, mood 13.3/13.8/15.3, poorhealth 0.15/0.2/0.122, health 0.655/0.662/0.694
+
+== all_years 
+  against_xgb                +2.46% less error (+2.20 to +2.71) PASS
+  against_today              +40.80% less error (+40.24 to +41.34) PASS
+    by outcome: work +2.0 (n 22880), moreschool +1.7 (n 20870), student +2.3 (n 20912), married +3.6 (n 22914), partner +2.3 (n 22914), newchild +3.5 (n 22940), owner +3.4 (n 19904), pay +2.5 (n 15734), earnings +3.4 (n 22201), income +3.9 (n 19442), hoursyear +0.7 (n 22460), jobsat +0.5 (n 15814), mood +2.2 (n 1805), poorhealth +4.4 (n 10619), health +0.5 (n 10619)
+  80% ranges hold {'all': 79.4, '15-24': 78.3, '25-34': 79.4, '35-44': 80.6, '45-54': 80.1, '55+': 77.6} {'pay': 79.6, 'earnings': 75.8, 'income': 79.6, 'hoursyear': 79.4, 'jobsat': 81.9, 'mood': 78.9, 'health': 82.8}
+  stated chances are off by 0.008
+
+== small 
+  against_today              +40.24% less error (+39.67 to +40.80) PASS
+  against_xgb                -0.65% less error (-1.04 to -0.25) not passed
+  against_xgb_with_the_same_form +0.96% less error (+0.77 to +1.16) PASS
+  latest_against_xgb         -2.79% less error (-3.47 to -2.06) not passed
+  latest_against_xgb_with_the_same_form +0.31% less error (+0.05 to +0.58) PASS
+  latest_against_today       +33.60% less error (+32.32 to +35.04) PASS
+    by outcome: work -2.6 (n 22880), moreschool -1.5 (n 20870), student +1.5 (n 20912), married +0.9 (n 22914), partner +0.9 (n 22914), newchild +1.1 (n 22940), owner -2.4 (n 19904), pay -1.7 (n 15734), income -1.4 (n 19442), poorhealth -1.2 (n 10619)
+  80% ranges hold {'all': 79.3, '15-24': 79.5, '25-34': 78.1, '35-44': 79.7, '45-54': 81.2, '55+': 78.2} {'pay': 79.7, 'income': 78.3, 'hours': 80.1}
+  latest years: 80% ranges hold {'all': 78.6, '25-34': 77.7, '35-44': 76.4, '45-54': 80.9, '55+': 78.2}
+  stated chances are off by 0.0114

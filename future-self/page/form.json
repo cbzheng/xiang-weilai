@@ -1,0 +1,497 @@
+{
+ "form": [
+  "I’m {age}, {woman}, with {school}, and I {student}.",
+  "I {work}",
+  "<span data-if=\"work\">about {hours} hours a week, at about $ {pay} an hour</span>.",
+  "I {together} and have {kids}<span data-if=\"kids\">, the youngest aged {youngest}</span>; {expecting}.",
+  "I live {home}, and my health is {health}.",
+  "My household took in about $ {income} last year, before tax.",
+  "Two years ago I {before}<span data-if=\"work2\"> at about $ {pay2} an hour</span>."
+ ],
+ "fields": {
+  "age": {
+   "kind": "number",
+   "set": "age",
+   "label": "your age",
+   "say": "is {} years old",
+   "start": "24",
+   "w": 3.2
+  },
+  "woman": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
+    [
+     "1",
+     "a woman",
+     {
+      "woman": 1
+     },
+     "is a woman"
+    ],
+    [
+     "0",
+     "a man",
+     {
+      "woman": 0
+     },
+     "is a man"
+    ],
+    [
+     "",
+     "a person",
+     {}
+    ]
+   ]
+  },
+  "school": {
+   "kind": "pick",
+   "start": "16",
+   "options": [
+    [
+     "10",
+     "some high school",
+     {
+      "school": 10
+     },
+     "has some high school"
+    ],
+    [
+     "12",
+     "a high school diploma",
+     {
+      "school": 12
+     },
+     "has a high school diploma"
+    ],
+    [
+     "14",
+     "some college",
+     {
+      "school": 14
+     },
+     "has some college"
+    ],
+    [
+     "16",
+     "a bachelor’s degree",
+     {
+      "school": 16
+     },
+     "has a bachelor’s degree"
+    ],
+    [
+     "18",
+     "a master’s degree",
+     {
+      "school": 18
+     },
+     "has a master’s degree"
+    ],
+    [
+     "20",
+     "a doctorate",
+     {
+      "school": 20
+     },
+     "has a doctorate"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "student": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
+    [
+     "1",
+     "am in school now",
+     {
+      "student": 1
+     },
+     "is in school now"
+    ],
+    [
+     "0",
+     "am not in school",
+     {
+      "student": 0
+     },
+     "is not in school"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "work": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
+    [
+     "1",
+     "have paid work",
+     {
+      "work": 1
+     },
+     "has paid work"
+    ],
+    [
+     "0",
+     "have no paid work",
+     {
+      "work": 0
+     },
+     "has no paid work now"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "hours": {
+   "kind": "number",
+   "set": "hours",
+   "needs": {
+    "work": 1
+   },
+   "label": "hours a week in paid work",
+   "say": "works about {} hours a week for pay",
+   "start": "15",
+   "w": 3.2,
+   "lo": 1,
+   "hi": 100
+  },
+  "pay": {
+   "kind": "number",
+   "set": "pay",
+   "needs": {
+    "work": 1
+   },
+   "label": "dollars an hour",
+   "say": "earns about ${} an hour",
+   "start": "18",
+   "w": 3.6,
+   "lo": 2,
+   "hi": 500
+  },
+  "together": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "0",
+     "do not live with a partner",
+     {
+      "partner": 0,
+      "married": 0
+     },
+     "does not live with a partner"
+    ],
+    [
+     "1",
+     "live with a partner",
+     {
+      "partner": 1,
+      "married": 0
+     },
+     "lives with a partner"
+    ],
+    [
+     "2",
+     "live with my husband or wife",
+     {
+      "partner": 1,
+      "married": 1
+     },
+     "is married"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "kids": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "0",
+     "no children",
+     {
+      "kids": 0
+     },
+     "has no children"
+    ],
+    [
+     "1",
+     "one child",
+     {
+      "kids": 1
+     },
+     "has one child"
+    ],
+    [
+     "2",
+     "two children",
+     {
+      "kids": 2
+     },
+     "has two children"
+    ],
+    [
+     "3",
+     "three children",
+     {
+      "kids": 3
+     },
+     "has three children"
+    ],
+    [
+     "4",
+     "four or more children",
+     {
+      "kids": 4
+     },
+     "has four or more children"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "youngest": {
+   "kind": "number",
+   "set": "youngest",
+   "needs": {
+    "kids": "+"
+   },
+   "label": "age of your youngest child",
+   "say": "whose youngest child is {}",
+   "start": "",
+   "w": 3,
+   "lo": 0,
+   "hi": 40
+  },
+  "home": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
+    [
+     "0",
+     "with my parents",
+     {
+      "athome": 1,
+      "owner": 0
+     },
+     "lives with their parents"
+    ],
+    [
+     "1",
+     "in a place I rent",
+     {
+      "athome": 0,
+      "owner": 0
+     },
+     "lives in a rented place"
+    ],
+    [
+     "2",
+     "in a home I own",
+     {
+      "athome": 0,
+      "owner": 1
+     },
+     "owns their home"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "health": {
+   "kind": "pick",
+   "start": "4",
+   "options": [
+    [
+     "5",
+     "excellent",
+     {
+      "health": 5
+     },
+     "says their health is excellent"
+    ],
+    [
+     "4",
+     "very good",
+     {
+      "health": 4
+     },
+     "says their health is very good"
+    ],
+    [
+     "3",
+     "good",
+     {
+      "health": 3
+     },
+     "says their health is good"
+    ],
+    [
+     "2",
+     "fair",
+     {
+      "health": 2
+     },
+     "says their health is fair"
+    ],
+    [
+     "1",
+     "poor",
+     {
+      "health": 1
+     },
+     "says their health is poor"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "income": {
+   "kind": "number",
+   "set": "income",
+   "label": "dollars your household took in last year",
+   "say": "whose household took in about ${} last year",
+   "start": "",
+   "w": 5.4,
+   "lo": 0,
+   "hi": 2000000
+  },
+  "expecting": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "0",
+     "no child is on the way",
+     {
+      "expecting": 0
+     }
+    ],
+    [
+     "1",
+     "a child is on the way",
+     {
+      "expecting": 1
+     },
+     "is expecting a child"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "before": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "1",
+     "had paid work",
+     {
+      "work2": 1
+     },
+     "had paid work two years ago"
+    ],
+    [
+     "0",
+     "had no paid work",
+     {
+      "work2": 0
+     },
+     "had no paid work two years ago"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "pay2": {
+   "kind": "number",
+   "set": "pay2",
+   "needs": {
+    "work2": 1
+   },
+   "label": "dollars an hour two years ago",
+   "say": "earned about ${} an hour two years ago",
+   "start": "",
+   "w": 3.6,
+   "lo": 2,
+   "hi": 500
+  }
+ },
+ "guess": [
+  {
+   "id": "g_married",
+   "set": "own_married",
+   "text": "be married",
+   "fact": "wed"
+  },
+  {
+   "id": "g_child",
+   "set": "own_newchild",
+   "text": "have had a child",
+   "fact": "newchild"
+  },
+  {
+   "id": "g_school",
+   "set": "own_student",
+   "text": "be in school",
+   "fact": "student"
+  },
+  {
+   "id": "g_work",
+   "set": null,
+   "text": "have paid work",
+   "fact": "work"
+  }
+ ],
+ "formnote": "Leave anything blank. The hundred are worked out in this page; Claude sees your answers only when you send a message.",
+ "order": [
+  "work",
+  "pay",
+  "raise",
+  "hours",
+  "income",
+  "school",
+  "student",
+  "partner",
+  "wed",
+  "newchild",
+  "owner",
+  "athome",
+  "goodhealth",
+  "happy"
+ ]
+}

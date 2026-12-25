@@ -132,7 +132,7 @@ $('log').onclick = e => { const b = e.target.closest('.n'); if (b) { show(b.data
 $('today').onsubmit = e => { e.preventDefault(); busy?.abort(); if (build()) { open(); $('scene').scrollIntoView({block: 'nearest', behavior: 'smooth'}); } };
 
 // ---- the rest of the page comes from status.json, which is rewritten at every release
-for (const k of ['good', 'who', 'need', 'foot']) $(k === 'foot' ? 'foot' : k + 'in').innerHTML = status.html[k];
+for (const [k, id] of [['proof', 'proof'], ['good', 'goodin'], ['who', 'whoin'], ['need', 'needin'], ['foot', 'foot']]) $(id).innerHTML = status.html[k];
 
 const boot = d => { put(d?.form); fit();
   if (build()) { open(); if (d?.log?.length) { history = d.log; $('log').replaceChildren(); for (const h of history) h.who === 'you' ? add('you', esc(h.text)) : add('us', shown(h.say)); } }

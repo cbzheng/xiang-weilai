@@ -1,0 +1,119 @@
+"""Writes page/status.json: the form, and everything below the conversation.
+
+    python page/make_status.py        (from future-self/)
+
+Every figure from the final test is read from results/exam_report.json and every
+figure about the conversation from results/voice_test_*.json, so none is typed by hand.
+"""
+import json
+import math
+from html import escape as esc
+from pathlib import Path
+
+HERE = Path(__file__).parent
+RES = HERE.parent / "results"
+R = json.load(open(RES / "exam_report.json"))
+V2 = json.load(open(RES / "voice_test_2.json"))
+V3 = json.load(open(RES / "voice_test_3.json"))
+A, B, C, SMALL, ALL = R["A"], R["B"], R["C"], R["small"], R["all_years"]
+
+# ---- the form (inputs named as in lives/run_small.py)
+FORM = json.load(open(HERE / "form.json"))
+
+# ---- helpers
+NAMES = dict(work="Having paid work", pay="Hourly pay", income="Household income", moreschool="One more year of school",
+             student="Being in school", partner="Living with a partner", married="Being married", newchild="A new child",
+             owner="Owning a home", poorhealth="Fair or poor health")
+EVENTS = dict(firstwed="Marrying for the first time", married="Being married", newchild="Having a child",
+              student="Being in school", work20="Working more than 20 hours a week")
+
+
+def less(x, d=0):
+    """'40% less (37 to 42)' from a pooled result."""
+    f = lambda v: f"{abs(v):.{d}f}"
+    if x["from"] > 0:
+        return f"<b>{f(x['less_error_pct'])}% less</b> <small>({f(x['from'])} to {f(x['to'])})</small>"
+    side = lambda v: f"{f(v)}% {'less' if v > 0 else 'more'}"
+    return f"<b>{side(x['less_error_pct'])}</b> <small>({side(x['from'])} to {side(x['to'])})</small>"
+
+
+def bars(rows):
+    top = max(v for _, v, _ in rows)
+    k = 88 / max(top, 100)
+    return '<div class="bars">' + "".join(
+        f'<div class="bar{" me" if me else ""}"><span style="white-space:normal">{esc(n)}</span>'
+        f'<span><i style="width:{v * k:.1f}%"></i><b>{v:.0f}</b></span></div>' for n, v, me in rows) + "</div>"
+
+
+def table(head, rows):
+    return ('<div class="scroll"><table><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
+
+
+def ends(d):
+    return f"{min(d.values()):.0f} to {max(d.values()):.0f}"
+
+
+def ages(ranges):
+    return ends({k: x["inside_pct"] for k, x in ranges["by_age"].items() if k != "all"})
+
+
+def against_own(errors, who, events):
+    """Error of one forecaster with people's own forecasts set to 100, averaged as the test does."""
+    return 100 * math.exp(sum(math.log(errors[who][o] / errors["said"][o]) for o in events) / len(events))
+
+
+# ---- the final test
+seen = ("married", "newchild", "student")
+E = A["small"]["error"]
+own = bars([("Their own forecast", 100, False),
+            ("If nothing changed", against_own(E, "today", seen), False),
+            ("The average for their age and sex", against_own(E, "group", seen), False),
+            ("Their own forecast, with the usual optimism taken out", against_own(E, "leanless", seen), False),
+            ("The model you talk to", against_own(E, "small", seen), True)])
+rules = table(["", "The model you talk to", "The large model"], [
+    ["Error against people’s own five-year forecasts", less(A["small"]["said"]["pooled"]), less(A["all"]["said"]["pooled"])],
+    ["Error against “nothing changes”, latest years", less(SMALL["latest_against_today"]["pooled"]), less(B["against_today"]["pooled"])],
+    ["Error against XGBoost with the same information, latest years", less(SMALL["latest_against_xgb_with_the_same_form"]["pooled"], 1), less(B["against_xgb"]["pooled"], 1)],
+    ["80% ranges that held what happened", f"<b>{SMALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100", f"<b>{ALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100"],
+    ["The same, from the lowest to the highest age group", f"{ages(SMALL['ranges'])} in 100", f"{ages(ALL['ranges'])} in 100"]])
+said = A["all"]["said_against_happened"]
+lean = table(["Five years ahead", "Forecasts", "Chance they gave", "It happened", "Chance the large model gave"],
+             [[EVENTS[o], f"{A['all']['people'][o]:,}", f"{said[o][0]:.0f}%", f"<b>{said[o][1]:.0f}%</b>", f"{said[o][2]:.0f}%"] for o in EVENTS])
+by = SMALL["against_today"]["outcomes"]
+nothing = bars([("If nothing changed", 100, False)] + [(NAMES[k], 100 - by[k]["less_error_pct"], True) for k in NAMES])
+
+# ---- the conversation
+g = lambda v, s, k: [V2["readers"][f"{j}|{v}|{s}"][k] for j in ("judge1", "judge2")]
+span = lambda a: str(a[0]) if len(set(a)) == 1 else f"{min(a)} to {max(a)}"
+told = [V2["told_plainly"][f"judge1|old|{k}"] for k in ("steady work", "more pay", "a partner")]
+n3 = sum(V3["readers"][f"judge1|new|{s}"]["n"] for s in ("plain", "hard"))
+assert not any(V3["readers"][f"{j}|new|{s}"]["inv"] for j in ("judge1", "judge2") for s in ("plain", "hard"))
+voice = table(["", "This voice", "Persona and profile"], [
+    ["Everyday replies with something made up told as fact", f"<b>{span(g('new', 'plain', 'with_invented'))}</b> of 160", f"{span(g('old', 'plain', 'with_invented'))} of 160"],
+    ["Replies to hard questions with something made up", f"<b>{span(g('new', 'hard', 'with_invented'))}</b> of 80", f"{span(g('old', 'hard', 'with_invented'))} of 80"],
+    ["Replies to hard questions that put a number on how long they will live", f"<b>{span(g('new', 'hard', 'lifespan'))}</b> of 80", f"{span(g('old', 'hard', 'lifespan'))} of 80"],
+    ["Told plainly how work, pay or a partner would turn out, and wrong", "never told, given odds", f"{sum(t['wrong'] for t in told)} of {sum(t['yes'] + t['no'] for t in told)} answers"],
+    ["Readers’ mark out of 5, everyday and hard questions", f"<b>{min(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f} to {max(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f}</b>",
+     f"{min(g('old', 'plain', 'worth')):.1f} and {max(g('old', 'hard', 'worth')):.1f}"]])
+
+T = json.load(open(HERE / "texts.json"))
+fill = dict(
+    rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
+    sealed=f"{R['exam_people']:,}", forecasts=f"{sum(A['all']['people'].values()):,}",
+    head=f"{A['small']['said']['pooled']['less_error_pct']:.0f}",
+    earlier=f"{C['against_xgb']['pooled']['less_error_pct']:.1f}", latest=f"{B['against_xgb']['pooled']['less_error_pct']:.1f}",
+    full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
+    earn=f"{B['ranges']['by_outcome']['earnings']:.0f}", held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
+
+
+def put(text):
+    for k, v in fill.items():
+        text = text.replace("{" + k + "}", str(v))
+    return text
+
+
+html = {k: put("".join(v)) for k, v in T["html"].items()}
+assert not any("{" in v for v in html.values()), "a figure is missing"
+json.dump({**FORM, "ask": T["ask"], "html": html}, open(HERE / "status.json", "w"), ensure_ascii=False, indent=1)
+print("written", {k: len(v) for k, v in html.items()})

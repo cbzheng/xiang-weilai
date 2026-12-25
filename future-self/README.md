@@ -12,7 +12,25 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-25 December 2026: the code is frozen and the sealed exam is about to be run, once. Practice results and the rules for passing are in `PROTOCOL.md`, log items 40 and 41. The exam's outcome will be written here, whatever it is.
+**The final test is done, and by its report both models passed all four parts of the rule written beforehand** (25 December 2026; rule in `PROTOCOL.md`, log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling and opened once, after the code was frozen. Two independent checks of this result are still running.
+
+| On people never seen | Large model | Page's model |
+|---|---|---|
+| Error against people's own five-year forecasts | 39.9% less (37.4 to 42.0) | 41.1% less (38.7 to 43.4) |
+| Error against "same as today", latest years | 36.1% less (35.0 to 37.3) | 33.6% less (32.3 to 35.0) |
+| Error against XGBoost with the same information, latest years | 1.2% less (0.9 to 1.6) | 0.3% less (0.1 to 0.6) |
+| 80% ranges held, overall (lowest to highest age group) | 79.4% (77.6 to 80.6%) | 79.3% (78.1 to 81.2%) |
+
+Error is squared error; brackets hold the 95% interval. The latest years are forecasts made in 2012 to 2017 about 2018 to 2023. Own forecasts are of five kinds for the large model (a first marriage, being married, a child, school, working more than 20 hours a week) and three for the page's model (being married, a child, school).
+
+Where it is weak:
+
+- The lead over XGBoost is small: 3.2% in earlier years, 1.2% in the latest, none for hourly pay or health. The page's model, which sees only the short form, makes 2.8% more error in the latest years than an XGBoost that reads the full history.
+- The large model's ranges for yearly earnings held only 71% in the latest years.
+- People were asked for their own chances only about marriage, children, school and work, at ages 15 to 36. For pay, health and later life there is no forecast of their own to compare with.
+- By mean absolute error, which rewards betting everything on the likelier side, "same as today" does better than the model on most yes/no outcomes. It does worse on every amount.
+
+Every figure is in `results/exam_report.json`; what the exam printed is in `results/exam_printed.txt`.
 
 ## What is where
 
