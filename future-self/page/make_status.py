@@ -76,7 +76,7 @@ own = bars([("Their own forecast", 100, False),
 rules = table(["", "The model you talk to", "The large model"], [
     ["Error against people’s own five-year forecasts", less(A["small"]["said"]["pooled"]), less(A["all"]["said"]["pooled"])],
     ["Error against “nothing changes”, latest years", less(SMALL["latest_against_today"]["pooled"]), less(B["against_today"]["pooled"])],
-    ["Error against XGBoost with the same information, latest years", less(SMALL["latest_against_xgb_with_the_same_form"]["pooled"], 1), less(B["against_xgb"]["pooled"], 1)],
+    ["Error against XGBoost, latest years <small>(being run again)</small>", less(SMALL["latest_against_xgb_with_the_same_form"]["pooled"], 1), less(B["against_xgb"]["pooled"], 1)],
     ["80% ranges that held what happened", f"<b>{SMALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100", f"<b>{RANGES['all_years']['by_age']['all']['inside_pct']:.0f}</b> in 100"],
     ["The same, from the lowest to the highest age group", f"{ages(SMALL['ranges'])} in 100", f"{ages(RANGES['all_years'])} in 100"]])
 said = A["all"]["said_against_happened"]
