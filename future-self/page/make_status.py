@@ -18,6 +18,7 @@ V3 = json.load(open(RES / "voice_test_3.json"))
 A, B, C, SMALL = R["A"], R["B"], R["C"], R["small"]
 AGAIN = json.load(open(RES / "part_c_again.json"))          # XGBoost with everything our models had, run after the exam
 AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
+YOUNG = json.load(open(RES / "young_practice.json"))["stands"]     # a later generation, forecast by the models that never saw it (practice)
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
 # ---- the form (inputs named as in lives/run_small.py)
@@ -100,6 +101,8 @@ voice = table(["", "This voice", "Persona and profile"], [
     ["Readers’ mark out of 5, everyday and hard questions", f"<b>{min(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f} to {max(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f}</b>",
      f"{min(g('old', 'plain', 'worth')):.1f} and {max(g('old', 'hard', 'worth')):.1f}"]])
 
+YS = YOUNG["small"]
+LATE = YS["born_1985_or_later"]["chances"]["said_against_happened"]
 T = json.load(open(HERE / "texts.json"))
 fill = dict(
     rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
@@ -110,6 +113,8 @@ fill = dict(
     full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
     earn=ends({k: v["inside"] for k, v in AFTER["earnings_B"]["NLSY97"].items()}), asprinted=f"{R['all_years']['ranges']['by_age']['all']['inside_pct']:.0f}",
     people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
+    yp=f"{YOUNG['people']:,}", yt=f"{YS['against_today']['pooled']['less_error_pct']:.0f}", yr=f"{YS['ranges']['all']['inside_pct']:.0f}", yo=f"{YS['against_themselves']['said']['pooled']['less_error_pct']:.0f}",
+    ym=f"{LATE['married'][0]:.0f}", yh=f"{LATE['married'][1]:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 

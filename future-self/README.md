@@ -25,6 +25,8 @@ Error is squared error; brackets hold the 95% interval. The latest years are for
 
 The exam's own count for the large model's ranges was 79.4% (77.6 to 80.6%). It had counted 578 outcomes that met the end of a range exactly (nothing earned) as misses. Both counts pass.
 
+**On young Americans of a later generation** (practice on open answers, not a final test; `results/young_practice.json`). The children of the NLSY79 women taught the model nothing, so they show how it does for people closer to those who will use it. As of 2000, 2004 and 2008, on 4,683 of them aged 16 to 35, the page's model makes 46% less error than "same as today" (45 to 47) and 55% less than their own plain yes or no to a child within five years (18% less than the fairest reading of that answer). Its 80% ranges hold 81%, and it is level with XGBoost (0.1% less error, from 0.1% more to 0.4% less). But it expects too much marriage: for those born in 1985 or later it gave 25% and 17% were married. Its chances of a partner, a home and work were 3 to 5 points too high, those of being in school or in poor health 4 to 5 too low. A version that also learns from them is being built.
+
 Where it is weak:
 
 - Most of the lead over people's own forecasts is about how sure they were, not about knowing them better. On people kept for practice the large model made 42% less error than they did. When each answer was first replaced by how often such answers came true, that fell to 9% (7 to 11).
