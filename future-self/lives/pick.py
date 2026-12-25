@@ -33,7 +33,10 @@ def inputs(B, T, tr, k, n=80, most=40000, seed=0, threads=1):
 def quick(B, T, tr, ks, n=80, most=50000, own=20000, seed=0, threads=1, rounds=60):
     """{outcome: column numbers, best first}. One sample of rows serves every outcome; an outcome few of them know gets its own."""
     g, bins = np.random.default_rng(seed), dict(max_bin=31, verbosity=-1, feature_pre_filter=False, force_col_wise=True)
-    draw = lambda r, m: np.sort(g.choice(r, m, replace=False, p=(w := np.where(B.five[r], 1., .4) * .5 ** ((T - B.yb[r]) / 10)) / w.sum())) if len(r) > m else r
+
+    def draw(r, m):
+        w = np.where(B.five[r], 1., .4) * .5 ** ((T - B.yb[r]) / 10)
+        return r if len(r) <= m else np.sort(g.choice(r, m, replace=False, p=w / w.sum()))
     r = draw(tr, most)
     D = lgb.Dataset(B.X(r), np.zeros(len(r)), params=bins).construct()
     must, out = [B.names.index(c) for c in ("age", "woman", "gap", "late") if c in B.names], {}
