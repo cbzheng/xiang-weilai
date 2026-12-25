@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 import numpy as np
-from . import after, bench, blend, exam, own, run_xgb
+from . import after, bench, blend, exam, own, run_small, run_xgb
 from .model import folds
 from .score import compare, coverage, held, reliability
 
@@ -30,6 +30,7 @@ AGES, K = (16, 36), 5
 LARGE, MEMBERS = ("trees", "seq"), ("trees", "seq", "small", "wide", "form")
 GROUPS = ((16, 25, "16-24"), (25, 36, "25-35"))
 NEW = 1985                                                              # born from then on: younger than anyone in the first two surveys
+SEEN = 2014                                                             # what practice has seen of open children, up to this round, does not count in the exam
 
 
 def rounds(E):
@@ -57,16 +58,31 @@ def rows(E, T):
     tr, _ = E.rows(T)
     now = E.test & (E.ya == T)
     five, asked = np.where(now & E.five)[0], np.where(now & E.ask)[0]
+    if E.exam:
+        five, asked = five[E.sealed[five] | (E.yb[five] > SEEN)], asked[E.sealed[asked] | ~seen(E, asked)]
     te = np.concatenate([five, asked])
     assert len(five) and not np.isin(E.pid[tr], E.pid[te]).any() and (E.yb[tr] <= T).all(), "someone to be forecast, or a later year, is in the fit"
     return tr, te, len(five)
 
 
+def seen(E, at):
+    """Forecasts of a child within five years whose outcome was already on record in practice."""
+    import pandas as pd
+    t = pd.read_parquet(f"{PRACTICE}/truth.parquet").set_index(["pid", "year"]).newchild
+    return t.reindex(pd.MultiIndex.from_arrays([E.pid[at], E.ya[at]])).notna().to_numpy()
+
+
 def fit(E, T, member):
     tr, te, n5 = rows(E, T)
+    if member == "small":                                                 # the version that learns also goes by recent levels (run_small.LEVEL)
+        new = dict(form=run_small.YOUNG, level=run_small.LEVEL) if 2. in E.fit_on else {}
+        m, _, _, _, form, out = run_small.fit(E, E.rows(T, extra=after.PAGE_ROWS)[0], T, **new)
+        return te, n5, *run_small.forecast(E, m, form, out, te)[:2]
     if member == "wide":
         F = exam.only_these(E, bench.OUTCOMES)
         return te, n5, run_xgb.as_of(run_xgb.wide(F), T, tr, te, keep=False, folder="xgbwide"), {}
+    if member == "form" and 2. in E.fit_on:                               # the same answers as the page's model, the year of birth included
+        return te, n5, run_xgb.as_of(run_xgb.young_form(E), T, E.rows(T, extra=after.PAGE_ROWS)[0], te, keep=False, folder="xgbyoung", home=PRACTICE), {}
     if member == "form":
         return te, n5, run_xgb.as_of(run_xgb.short_form(E), T, E.rows(T, extra=after.PAGE_ROWS)[0], te, keep=False, folder="xgbform"), {}
     return te, n5, *exam.member(member, E, T, tr, te)
@@ -142,8 +158,14 @@ def each(got, who, k, asked=False, quant=False):
     return (np.concatenate(at), np.concatenate(val)) if at else (np.zeros(0, int), np.zeros(0))
 
 
-def table(E, got, who, base, only=None, least=300):
-    """base: a forecaster, or a function (T, rows, outcome) -> values."""
+def flagged():
+    """Outcomes that the opening marked as possibly misread: {(outcome, round of the answer)}."""
+    f = f"{DIR}/flagged.json"
+    return {(k, int(y)) for k, s, y in json.load(open(f)) if s == 2} if os.path.exists(f) else set()
+
+
+def table(E, got, who, base, only=None, least=300, without=()):
+    """base: a forecaster, or a function (T, rows, outcome) -> values. without: outcomes and rounds left out."""
     out = []
     for k in bench.OUTCOMES:
         at, m = each(got, who, k)
@@ -162,7 +184,7 @@ def table(E, got, who, base, only=None, least=300):
                 continue
             assert (at2 == at).all()
         y = E.Y[k][at]
-        ok = ~np.isnan(y + m + b) & (True if only is None else only[at])
+        ok = ~np.isnan(y + m + b) & (True if only is None else only[at]) & ~np.isin(E.yb[at], [r for o, r in without if o == k])
         if ok.sum() >= least:
             out.append(dict(name=k, fam=E.fam[at][ok], model=(m[ok] - y[ok]) ** 2, base=(b[ok] - y[ok]) ** 2))
     return compare(out) if out else None
@@ -229,7 +251,7 @@ def report(file, versions=("stands", "learns")):
         E, got = gathered(v)
         if not got:
             continue
-        out["rounds"], out["exam"] = rounds(E), bool(E.exam)
+        out["rounds"], out["exam"], out["flagged"] = rounds(E), bool(E.exam), sorted(flagged())
         every = np.unique(np.concatenate([each(got, who, "work")[0] for who in ("large", "small")]))
         out[v] = {"people": int(len(np.unique(E.pid[every]))), "forecast_rows": int(len(every))}
         for who, foe in (("large", "wide"), ("small", "form")):
@@ -242,6 +264,8 @@ def report(file, versions=("stands", "learns")):
             new = E.o["born"].to_numpy(float)[E.a] >= NEW
             out[v][who]["born_1985_or_later"] = dict(against_today=table(E, got, who, today, only=new), against_xgboost=table(E, got, who, foe, only=new),
                                                      ranges=ranges(E, got, who, only=new), chances=chances(E, got, who, only=new))
+            if flagged():
+                out[v][who]["without_flagged"] = {n: table(E, got, who, b, without=flagged()) for n, b in (("today", today), ("xgboost", foe))}
             if E.exam:
                 out[v][who]["against_today_sealed"], out[v][who]["against_today_open"] = table(E, got, who, today, only=E.sealed), table(E, got, who, today, only=~E.sealed)
                 out[v][who]["against_xgboost_sealed"], out[v][who]["against_xgboost_open"] = table(E, got, who, foe, only=E.sealed), table(E, got, who, foe, only=~E.sealed)
@@ -271,6 +295,8 @@ def show(out):
                 print("  80% ranges hold", r["ranges"]["all"]["inside_pct"], {a: x["inside_pct"] for a, x in r["ranges"]["by_age"].items()}, r["ranges"]["by_outcome"])
             if r["chances"]:
                 print("  chances off by", r["chances"]["average_gap"], "| said, happened:", r["chances"]["said_against_happened"])
+            for n, c in r.get("without_flagged", {}).items():
+                print(f"  against {n}, without {out['flagged']}:", after.line(c))
             n = r["born_1985_or_later"]
             print("  born 1985 or later: against today", after.line(n["against_today"]), "| against XGBoost", after.line(n["against_xgboost"]),
                   "| ranges hold", n["ranges"] and n["ranges"]["all"]["inside_pct"], "| chances off by", n["chances"] and n["chances"]["average_gap"], n["chances"] and n["chances"]["said_against_happened"])

@@ -37,6 +37,12 @@ OUT = [dict(id="work", y="work", kind="odds"), dict(id="hours", y="hours", kind=
        dict(id="goodhealth", y="poorhealth", kind="odds", flip=True), dict(id="happy", y="happy", kind="odds")]
 
 
+# The version for young adults (PROTOCOL.md, item 60): it also knows in which year someone was born, and takes the coming years to be like the
+# last three instead of the last ten, because marriage and the rest keep changing.
+YOUNG = [*FORM[:-1], dict(id="born", col="born", flag=False), FORM[-1]]
+LEVEL = {y["id"]: 3 for y in OUT if y["kind"] == "odds"}
+
+
 def tables(B, rows, form=None, out=None):
     form, out = form or [f for f in FORM if f["col"] is None or f["col"] in B.o], out or [y for y in OUT if y["y"] in B.Y]
     a = B.a[rows]
@@ -60,10 +66,10 @@ def weigh(B, rows, T, half=12.):
     return (np.where(B.five[rows], 1., .5) * .5 ** ((T - B.yb[rows]) / half)).astype(np.float32)
 
 
-def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True, level=None):
-    """level: see small.fit. Outcomes with a level of their own are adjusted with the shift of each row's year put back, or the adjustment
+def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True, form=None, level=None):
+    """form: the inputs, FORM unless given. level: see small.fit. Outcomes with a level of their own are adjusted with the shift of each row's year put back, or the adjustment
     would pull them to the average of the last ten years again."""
-    X, Y, form, out = tables(B, rows)
+    X, Y, form, out = tables(B, rows, form)
     ys = [{k2: v for k2, v in y.items() if k2 in ("id", "kind", "f")} for y in out]
     m, oof = S.fit(X, Y, [{k2: v for k2, v in f.items() if k2 != "col"} for f in form], ys, folds(B.fam[rows], k, 5), k=k, width=width, epochs=epochs,
                    weight=weigh(B, rows, T), threads=threads, year=B.yb[rows] if cycle else None, cycle=cycle, trees=trees, level=level)

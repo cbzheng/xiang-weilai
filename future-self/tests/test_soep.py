@@ -30,7 +30,7 @@ def test_shape(made):
     check(people, waves)
     assert set(people) == {"pid", "fam", "survey", "woman", "born", "mother_school", "father_school"}
     assert set(waves) == {"pid", "year", "when", "age", "work", "hours", "pay", "earnings", "income", "jobsat", "school", "student", "married",
-                          "partner", "kids", "youngest", "owner", "place", "health", "mood", "satisfaction", "own_satisfaction"}
+                          "partner", "kids", "youngest", "owner", "x_state", "health", "mood", "satisfaction", "own_satisfaction"}
     assert set(people.survey) == {"soep"} and (people.fam > 0).all() and people.fam.dtype == waves.pid.dtype == "int64"
     assert set(zip(waves.pid, waves.year)) == set(zip(files["pl"].pid, files["pl"].syear))      # every interview, and nothing else
     assert waves.satisfaction.notna().mean() > .9 and waves[["own_satisfaction", "work", "income", "health", "kids"]].notna().mean().min() > .3
@@ -52,7 +52,7 @@ def test_values_by_hand(made):
     assert (who.mother_school, who.father_school) == (9 + 1.5, 13 + 5)
     w = one(waves, 100101, 1992)
     assert w["when"] == pytest.approx(1992 + 2 / 12 + 14.5 / 365) and w.age == pytest.approx(w["when"] - who.born)
-    assert (w.satisfaction, w.own_satisfaction, w.health, w.place, w.school) == (7, 8, 4, 5, 11.5)
+    assert (w.satisfaction, w.own_satisfaction, w.health, w.x_state, w.school) == (7, 8, 4, 5, 11.5)
     assert (w.work, w.hours, w.student, w.married, w.partner, w.owner) == (1, 40, 0, 1, 1, 0) and w.jobsat == pytest.approx(.6)
     # 2024 euros: prices stood at 119.3 in 2024, 65.7 in 1992 and 63.2 in 1991. Pay from work is that of the year before.
     assert w.pay == pytest.approx(2600 / (40 * 52 / 12) * 119.3 / 65.7)
@@ -79,22 +79,22 @@ def test_own_forecast_meets_the_answer_five_years_later(made):
     assert (a.pid == b.pid).all()
     raw = files["pl"].set_index(["pid", "syear"])
     said, felt = raw.plh0183.where(raw.plh0183 >= 0), raw.plh0182.where(raw.plh0182 >= 0)
-    np.testing.assert_array_equal(a.own_satisfaction, said.reindex(list(zip(a.pid, a.year))))
+    np.testing.assert_array_equal(a.own_satisfaction_now, said.reindex(list(zip(a.pid, a.year))))
     np.testing.assert_array_equal(b.satisfaction, felt.reindex(list(zip(b.pid, b.year))))
-    scored = a.own_satisfaction.notna() & b.satisfaction.notna()
+    scored = a.own_satisfaction_now.notna() & b.satisfaction.notna()
     assert scored.sum() > 1000 and set(a.year[scored]) <= set(soep.FORECASTS)
     years = set(zip(raw.index.get_level_values(0), raw.index.get_level_values(1)))
     assert all(y1 - y0 == 5 or (i, y0 + 5) not in years for i, y0, y1 in zip(a.pid, a.year, b.year))
     mine = scored & (a.pid == 100101) & (a.year == 1992)
-    assert (a.own_satisfaction[mine].item(), b.satisfaction[mine].item(), b.year[mine].item()) == (8, 3, 1997)
+    assert (a.own_satisfaction_now[mine].item(), b.satisfaction[mine].item(), b.year[mine].item()) == (8, 3, 1997)
 
 
 def test_missing_codes(made):
     _, files, _, waves = made
     assert sorted(files["pl"][files["pl"].pid == 100501].plh0182) == sorted(soep.MISSING)      # each code from -9 to -1 once
-    nobody = waves[waves.pid == 100501].drop(columns=["pid", "year", "when", "age", "place"])
+    nobody = waves[waves.pid == 100501].drop(columns=["pid", "year", "when", "age", "x_state"])
     assert len(nobody) == 9 and nobody.isna().all().all()
-    assert (waves[waves.pid == 100501].place == 21).all()                   # state unknown, but West is known
+    assert (waves[waves.pid == 100501].x_state == 21).all()                   # state unknown, but West is known
     assert (one(waves, 100501, 2010)["when"], one(waves, 100501, 2015)["when"]) == (2010.5, 2015.5)     # no month: middle of the year
     assert not (waves.select_dtypes("number") < 0).any().any()
     raw = waves.merge(files["pl"].rename(columns={"syear": "year"}), on=["pid", "year"]).merge(
@@ -147,7 +147,7 @@ def test_only_two_files_are_needed(made, tmp_path):
     same = ["pid", "year", "satisfaction", "own_satisfaction", "health", "student", "married", "partner", "jobsat", "mood"]
     pd.testing.assert_frame_equal(less[same], waves[same])
     pd.testing.assert_series_equal(few.fam, people.fam)
-    assert less[["work", "hours", "pay", "earnings", "income", "school", "kids", "owner", "place"]].isna().all().all()
+    assert less[["work", "hours", "pay", "earnings", "income", "school", "kids", "owner", "x_state"]].isna().all().all()
     (tmp_path / "pl.dta").unlink()
     with pytest.raises(FileNotFoundError, match="pl.dta"):
         soep.load(tmp_path)
@@ -165,7 +165,7 @@ def test_another_release_is_noticed(made, tmp_path):
 def test_without_the_federal_state(tmp_path, edition):
     fake_soep.make(tmp_path, families=5, edition=edition)
     _, waves = soep.load(tmp_path)
-    assert set(waves.place.dropna()) == {21, 22}
+    assert set(waves.x_state.dropna()) == {21, 22}
 
 
 def test_opens_no_connection(made, monkeypatch, capsys):

@@ -196,7 +196,7 @@ def load(folder) -> tuple[pd.DataFrame, pd.DataFrame]:
         "kids": kids,
         "youngest": youngest,
         "owner": (w.hgowner == 1).astype(float).where(w.hgowner.notna()),
-        "place": w.l11101.fillna(w.l11101_ew),
+        "x_state": w.l11101.fillna(w.l11101_ew),                 # federal state; `region` in panel.py is a part of the US
         "health": 6 - w.ple0008,
         "mood": (w.plh0186 - w.plh0184 - w.plh0185 - w.plh0187 + 14) / 16 * 100,      # four feelings, each 1 to 5
         "satisfaction": w.plh0182,

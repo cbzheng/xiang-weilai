@@ -138,11 +138,10 @@ class Bench:
         return B
 
     def only(self, cols):
-        """The same bench with these inputs alone (and the gap)."""
+        """The same bench with these inputs alone (and the gap). Any column of the origins will do, also one that is no input otherwise."""
         import copy
         B = copy.copy(self)
-        keep = [self.names.index(c) for c in cols]
-        B.names, B._pick = [self.names[i] for i in keep] + ["gap"], self._pick[keep]
+        B.names, B._pick = [*cols, "gap"], np.array([self.o._i[c] for c in cols])
         return B
 
     def rows(self, T, extra=80000, extra97=110000, seed=0, panel=True, half=10.):

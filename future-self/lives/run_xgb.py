@@ -33,9 +33,15 @@ def held(B, rows, T, seed=3, years="earlier"):
     return ~inner & (~late | (years == "same")), inner & late & B.five[rows]
 
 
-def short_form(B):
+def short_form(B, form=None):
     from .run_small import FORM
-    return B.only([f["col"] for f in FORM if f["col"] and f["col"] in B.names])
+    return B.only([f["col"] for f in form or FORM if f["col"] and f["col"] in B.o])
+
+
+def young_form(B):
+    """What the page's model for young adults gets."""
+    from .run_small import YOUNG
+    return short_form(B, YOUNG)
 
 
 def wide(B):
@@ -43,7 +49,7 @@ def wide(B):
     return Wide(B)
 
 
-SEES = {"xgb": lambda B: B, "xgbform": short_form, "xgbwide": wide}
+SEES = {"xgb": lambda B: B, "xgbform": short_form, "xgbwide": wide, "xgbyoung": young_form}
 
 
 def tune(k, n=40, folder="xgb"):
@@ -78,19 +84,21 @@ def alone():
         yield
 
 
-def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds=1, recent=False):
+def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds=1, recent=False, home=None):
     """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB. seeds: the average of so many fits.
-    recent: rows count as they do for the large model's trees, half as much for every ten years back and 0.4 for other gaps."""
+    recent: rows count as they do for the large model's trees, half as much for every ten years back and 0.4 for other gaps.
+    home: the bench whose tuned settings are used, if not this one."""
+    home = home or bench.KEEP
     out, w = {}, (np.where(B.five[tr], 1., .4) * .5 ** ((T - B.yb[tr]) / 10)).astype(np.float32) if recent else None
     part = lambda q: None if w is None else w[q]
     for k, kind in B.kinds.items():
-        if not os.path.exists(f"{bench.KEEP}/{folder}/{k}.json"):       # not tuned: an outcome the short form is not asked about
+        if not os.path.exists(f"{home}/{folder}/{k}.json"):       # not tuned: an outcome the short form is not asked about
             continue
         y = B.Y[k][tr]
         ok = ~np.isnan(y)
         if ok.sum() < 1000:
             continue
-        s = json.load(open(f"{bench.KEEP}/{folder}/{k}.json"))["best"]
+        s = json.load(open(f"{home}/{folder}/{k}.json"))["best"]
         five = B.five[tr]
         a, v = held(B, tr, T, years=years)
         a, v = a & ok, v & ok
@@ -121,7 +129,7 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds
 
 
 if __name__ == "__main__":
-    if sys.argv[1] in ("form", "wide"):
+    if sys.argv[1] in ("form", "wide", "young"):
         name = "xgb" + sys.argv[1]
         if sys.argv[2] == "tune":
             for k in sys.argv[3:]:
