@@ -60,12 +60,19 @@ def weigh(B, rows, T, half=12.):
     return (np.where(B.five[rows], 1., .5) * .5 ** ((T - B.yb[rows]) / half)).astype(np.float32)
 
 
-def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True):
+def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True, level=None):
+    """level: see small.fit. Outcomes with a level of their own are adjusted with the shift of each row's year put back, or the adjustment
+    would pull them to the average of the last ten years again."""
     X, Y, form, out = tables(B, rows)
     ys = [{k2: v for k2, v in y.items() if k2 in ("id", "kind", "f")} for y in out]
     m, oof = S.fit(X, Y, [{k2: v for k2, v in f.items() if k2 != "col"} for f in form], ys, folds(B.fam[rows], k, 5), k=k, width=width, epochs=epochs,
-                   weight=weigh(B, rows, T), threads=threads, year=B.yb[rows] if cycle else None, cycle=cycle, trees=trees)
+                   weight=weigh(B, rows, T), threads=threads, year=B.yb[rows] if cycle else None, cycle=cycle, trees=trees, level=level)
     late = B.five[rows] & (B.yb[rows] > T - 10)
+    if level:
+        for y in m["ys"]:
+            if y["id"] in level:
+                c = slice(y["at"], y["at"] + (1 if y["kind"] == "odds" else 11))
+                oof[:, c] += m["moved"][:, c]
     S.calibrate(m, oof[late], Y[late])
     return m, oof, X, Y, form, out
 

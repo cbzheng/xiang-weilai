@@ -85,10 +85,22 @@ def loss_of(out, ys, T, M, W=None):
     return total
 
 
-def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.08, weight=None, threads=2, year=None, cycle=10, loose=.25, trees=False):
+def ahead(shift, rule):
+    """The level the coming years are taken to have, from the shift of each year so far (last year last).
+    rule: a number n, the average of the last n years; or ("trend", h), a straight line through the last ten, read h years on."""
+    if isinstance(rule, (int, float)):
+        return float(shift[-int(rule):].mean())
+    v = shift[-10:]
+    slope, now = np.polyfit(np.arange(len(v)) - len(v) + 1., v, 1)
+    return float(now + slope * rule[1])
+
+
+def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.08, weight=None, threads=2, year=None, cycle=10, loose=.25, trees=False, level=None):
     """Y: rows x outcomes on the scale of the outcome (logs taken for f == 'log'), NaN where unknown.
     year: the year each outcome was reported. Good and bad years then get their own shift for each outcome (its size is held back by
     `loose`), so that a recession is not taken for how life goes; forecasts use the average shift of the last `cycle` years.
+    level: {outcome: rule} for outcomes whose coming years should be taken to have another level than that average, see ahead(). Then
+    model["moved"] holds the shift of each row's own year, which calibrate() needs beside the out-of-fold outputs.
     Returns the exportable model and out-of-fold raw outputs per row (standardised scale)."""
     torch.set_num_threads(threads)
     ys = [dict(y) for y in ys]
@@ -100,7 +112,7 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
             y["m"], y["s"] = float(np.nanmean(Y[:, j])), float(np.nanstd(Y[:, j]))
     S = np.stack([Y[:, j] if y["kind"] == "odds" else (Y[:, j] - y["m"]) / y["s"] for j, y in enumerate(ys)], 1)
     ins = Inputs(spec, X)
-    oof, nets, shifts = np.full((len(X), at), np.nan), [], []
+    oof, nets, shifts, moved = np.full((len(X), at), np.nan), [], [], np.zeros((len(X), at), np.float32)
     moves = torch.zeros(at)                                     # what a year may shift: a chance, or the middle of a range
     for y in ys:
         moves[y["at"] + (0 if y["kind"] == "odds" else MID)] = 1.
@@ -137,13 +149,18 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
         if year is not None:                                    # the usual year goes into the last layer, so the exported model stays as it is
             with torch.no_grad():
                 usual = E[max(0, last - first + 1 - cycle):].mean(0)
+                for y in ys:
+                    if level and y["id"] in level:
+                        c = y["at"] + (0 if y["kind"] == "odds" else MID)
+                        usual[c] = ahead(E[:, c].numpy(), level[y["id"]])
                 W[-1].bias += usual * moves
                 shifts.append(((E - usual) * moves).numpy())
+                moved[va] = shifts[-1][when[va].numpy()]
         with torch.no_grad():
             if len(va):
                 oof[va] = run(torch.from_numpy(ins(X[va]))).numpy()
         nets.append([(l.weight.detach().numpy().copy(), l.bias.detach().numpy().copy()) for l in W])
-    model = dict(spec=ins.spec, ys=ys, nets=nets, inputs=ins)
+    model = dict(spec=ins.spec, ys=ys, nets=nets, inputs=ins, moved=moved)
     if trees:
         model["trees"], extra = grow(X, S, ys, spec, fold, k, weight, None if year is None else (year - first).astype(int), shifts)
         for f in range(k):
