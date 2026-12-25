@@ -219,18 +219,44 @@ def chances(E, years, pick="ours"):
 
 
 def lost(E, years):
-    """How many exam people with an origin had no outcome interview about five years later."""
-    pid, year, late = (E.o[c].to_numpy() for c in ("pid", "year", "late"))
-    mine, met, out = np.isin(pid, np.unique(E.pid[E.panel])), np.zeros(len(pid), bool), {}
+    """Exam people with an interview to forecast from but no outcome interview about five years later: by round, age and sex."""
+    pid, year, late, age, woman = (E.o[c].to_numpy() for c in ("pid", "year", "late", "age", "woman"))
+    mine, met, out, all_ = np.isin(pid, np.unique(E.pid[E.panel])), np.zeros(len(pid), bool), {}, []
     met[E.a[E.five]] = True
+    share = lambda q: dict(people=int(q.sum()), no_outcome_pct=round(100 * float(1 - met[q].mean()), 1))
     for T in years:
         for s in (0., 1.):
             r = [y for y in np.unique(year[late == s]) if T - 1 <= y <= T]
             if r:
                 q = mine & (late == s) & (year == r[-1])
                 if q.any():
-                    out[f"{'nlsy97' if s else 'nlsy79'} {int(r[-1])}"] = dict(people=int(q.sum()), no_outcome_pct=round(100 * float(1 - met[q].mean()), 1))
+                    out[f"{'nlsy97' if s else 'nlsy79'} {int(r[-1])}"] = share(q)
+                    all_.append(q)
+    if all_:
+        q = np.any(all_, 0)
+        out["women"], out["men"] = share(q & (woman == 1)), share(q & (woman == 0))
+        for lo, hi, name in AGES:
+            if (q & (age >= lo) & (age < hi)).any():
+                out[f"age {name}"] = share(q & (age >= lo) & (age < hi))
     return out
+
+
+def absolute(E, years):
+    """Mean absolute error beside the squared one, per outcome: the large model, XGBoost and same as today, on the same people."""
+    got = {}
+    for T in years:
+        f = f"{DIR}/out/{T}.npz"
+        if not os.path.exists(f):
+            continue
+        z = np.load(f)
+        n5 = int(z["n5"])
+        te = z["te"][:n5]
+        for k in bench.OUTCOMES:
+            if f"ours|{k}" in z.files and f"xgb|{k}" in z.files:
+                y, m, x, t = E.Y[k][te], z[f"ours|{k}"][:n5], z[f"xgb|{k}"][:n5], E.today[k][te]
+                q = ~np.isnan(y + m + x + t)
+                got.setdefault(k, []).append(np.stack([np.abs(m[q] - y[q]), np.abs(x[q] - y[q]), np.abs(t[q] - y[q])], 1))
+    return {k: dict(zip(("ours", "xgb", "today"), np.concatenate(v).mean(0).round(4).tolist())) for k, v in got.items() if sum(map(len, v))}
 
 
 def self_forecasts(E, survey=1.):
@@ -278,6 +304,8 @@ def report():
                 for s, n in ((0., "nlsy79"), (1., "nlsy97")):
                     out[t][f"against_{b}_{n}"] = table(E, years, b, survey=s)
         out[t]["ranges"], out[t]["chances"], out[t]["lost"] = ranges(E, years), chances(E, years), lost(E, years)
+        out[t]["absolute_error"] = absolute(E, years)
+        out[t]["too_few_people"] = [k for k in bench.OUTCOMES if k not in (out[t]["against_xgb"] or {"outcomes": {}})["outcomes"]]
     every = SCORED
     out["small"] = {"against_today": table(E, every, "today", pick="small"), "against_xgb": table(E, every, "xgb", pick="small"), "against_xgb_with_the_same_form": table(E, every, "xgbform", pick="small"),
                     "latest_against_xgb": table(E, TESTS["B"], "xgb", pick="small"), "latest_against_xgb_with_the_same_form": table(E, TESTS["B"], "xgbform", pick="small"), "latest_against_today": table(E, TESTS["B"], "today", pick="small"),
@@ -322,7 +350,11 @@ def show(out):
         if v.get("chances"):
             print("  stated chances are off by", v["chances"]["average_gap"])
         if v.get("lost"):
-            print("  lost", v["lost"])
+            print("  no outcome five years on, %:", {k: x["no_outcome_pct"] for k, x in v["lost"].items()})
+        if v.get("too_few_people"):
+            print("  left out, fewer than 300 people:", ", ".join(v["too_few_people"]))
+        if v.get("absolute_error"):
+            print("  mean absolute error, ours / XGBoost / same as today:", ", ".join(f"{k} {x['ours']:.3g}/{x['xgb']:.3g}/{x['today']:.3g}" for k, x in v["absolute_error"].items()))
 
 
 if __name__ == "__main__":
