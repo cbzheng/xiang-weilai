@@ -21,7 +21,7 @@ A future self people can talk to, backed by a model fitted to people who were fo
 | Error against XGBoost, latest years (being run again) | 1.2% less (0.9 to 1.6) | 0.3% less (0.1 to 0.6) |
 | 80% ranges held, overall (lowest to highest age group) | 80.0% (78.4 to 81.6%) | 79.3% (78.1 to 81.2%) |
 
-Error is squared error; brackets hold the 95% interval. The latest years are forecasts made in 2012 to 2017 about 2018 to 2023, each six years ahead. Own forecasts are of five kinds for the large model (a first marriage, being married, a child, school, working more than 20 hours a week) and three for the page's model (being married, a child, school). The first row rests on 10,596 forecasts by 1,685 people, the latest years on 2,948 people; 4,049 of the 4,393 are in at least one test.
+Error is squared error; brackets hold the 95% interval. The latest years are forecasts made in 2012 to 2017 about 2018 to 2023, nearly all six years ahead. Own forecasts are of five kinds for the large model (a first marriage, being married, a child, school, working more than 20 hours a week) and three for the page's model (being married, a child, school). The first row rests on 10,596 forecasts by 1,685 people, the latest years on 2,948 people; 4,049 of the 4,393 are in at least one test.
 
 The exam's own count for the large model's ranges was 79.4% (77.6 to 80.6%). It had counted 578 outcomes that met the end of a range exactly (nothing earned) as misses. Both counts pass.
 

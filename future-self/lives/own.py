@@ -85,8 +85,9 @@ EDGES = [.0001, .1, .2, .3, .4, .4999, .5001, .6, .7, .8, .9, .9999]
 def meant(B, truth: pd.DataFrame, d: pd.DataFrame, earlier=None) -> np.ndarray:
     """What a stated chance turned out to mean: each answer becomes the share of people giving about that answer for whom it came true,
     learned from people who are not scored and were asked in the same round (2009 to 2011 count as one). Nobody could have known that
-    share at the time, so this is kinder to people than a real forecast. earlier=2001: for the answers of 2009 to 2011 alone, learned
-    from the answers of 2001, whose outcomes were known by then. Small groups lean to the average of all."""
+    share at the time, so this is kinder to people than a real forecast. What came of the answers of 2015 is sealed for everyone, so
+    they are read by those of 2009 to 2011. earlier=2001: for the answers of 2009 to 2011 alone, learned from the answers of 2001,
+    whose outcomes were known by then. Small groups lean to the average of all."""
     t, out = truth.set_index(["pid", "year"]), np.full(len(d), np.nan)
     late, year, pid = (B.o[c].to_numpy() for c in ("late", "year", "pid"))
     scored, rounds = np.isin(pid, np.unique(B.pid[B.panel])), [2009, 2010, 2011]
@@ -94,7 +95,7 @@ def meant(B, truth: pd.DataFrame, d: pd.DataFrame, earlier=None) -> np.ndarray:
         if earlier and (earlier not in EVENTS[ev][2] or T not in rounds):
             continue
         said = B.o[EVENTS[ev][1] + "_now"].to_numpy(float)
-        q = np.where((late == 1) & np.isin(year, [earlier] if earlier else rounds if T in rounds else [T]) & ~np.isnan(said) & ~scored)[0]
+        q = np.where((late == 1) & np.isin(year, [earlier] if earlier else rounds if T in rounds + [2015] else [T]) & ~np.isnan(said) & ~scored)[0]
         r = t[ev].reindex(pd.MultiIndex.from_arrays([pid[q], year[q]])).to_numpy(float)
         b, r = np.digitize(said[q], EDGES)[~np.isnan(r)], r[~np.isnan(r)]
         share = np.array([(r[b == v].sum() + 10 * r.mean()) / ((b == v).sum() + 10) for v in range(len(EDGES) + 1)])

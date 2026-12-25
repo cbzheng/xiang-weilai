@@ -32,6 +32,14 @@ def parts():
             + [(T, "wide") for T in rest] + [(T, "rows") for T in rest if T in exam.SCORED])
 
 
+def whole(T, name, m, asked):
+    """An outcome without settings is left out without a word. Here it stops the run: whatever the exam's XGBoost forecast must be there."""
+    z = np.load(f"{exam.DIR}/out/{T}_{'xgbform' if name == 'rows' else 'xgb'}.npz")
+    had = {k[2:] for k in z.files if k.startswith("m|")} & set(POOLED + (["mood", *asked] if name == "wide" else []))
+    assert had <= set(m), f"no forecasts for {sorted(had - set(m))}"
+    return m
+
+
 def fit(E, T, name):
     """The rows of the exam and one opponent's forecasts for them."""
     tr, te, n5, blocks = exam.rows(E, T)
@@ -51,6 +59,7 @@ def part(T, name):
         return print("already there", T, name, flush=True)
     t0, E = time.time(), bench.load(exam.DIR)
     te, n5, m = fit(E, T, name)
+    whole(T, name, m, exam.wanted(T, exam.rows(E, T)[3]))
     os.makedirs(f"{exam.DIR}/after", exist_ok=True)
     np.savez_compressed(f + ".tmp.npz", te=te, n5=n5, **{f"m|{k}": v for k, v in m.items()})
     os.replace(f + ".tmp.npz", f)
@@ -136,6 +145,39 @@ def unwidened(E, P):
     return dict(years_changed=moved, by_age=coverage(*[np.concatenate([x[i] for x in c]) for i in range(5)]))
 
 
+def absolute(E, years):
+    """Mean absolute error of the page's model beside the squared one, with its promised XGBoost and "same as today", on the same people."""
+    got, xgb = {}, saved("rows")
+    for T in years:
+        z = np.load(f"{exam.DIR}/out/{T}.npz")
+        te = z["te"][:int(z["n5"])]
+        for k in bench.OUTCOMES:
+            x = xgb(T, te, k) if f"small|{k}" in z.files else None
+            if x is not None:
+                y, m, t = E.Y[k][te], z[f"small|{k}"][:len(te)], E.today[k][te]
+                q = ~np.isnan(y + m + x + t)
+                got.setdefault(k, []).append(np.abs(np.stack([m[q], x[q], t[q]], 1) - y[q][:, None]))
+    return {k: dict(zip(("page", "xgb", "today"), np.concatenate(v).mean(0).round(4).tolist())) for k, v in got.items() if sum(map(len, v)) >= 300}
+
+
+def lost(E, truth):
+    """Of the forecasts people made of their own lives, the share whose outcome 60 months later is not on record: by event, sex and age.
+    As in the test, the answers of 2009 to 2011 count as one."""
+    import pandas as pd
+    t, woman, out = truth.set_index(["pid", "year"]), E.o["woman"].to_numpy(), []
+    for ev, (_, col, years) in own.EVENTS.items():
+        said = E.o[col + "_now"].to_numpy(float)
+        for T in years:
+            te = E.asked(T, 1.)
+            te = te[~np.isnan(said[E.a[te]])]
+            real = t[ev].reindex(pd.MultiIndex.from_arrays([E.pid[te], np.full(len(te), T)])).to_numpy(float)
+            out.append(pd.DataFrame(dict(event=ev, round=2009 if T in (2010, 2011) else T, pid=E.pid[te], age=E.age[te], woman=woman[E.a[te]], lost=np.isnan(real))))
+    d = pd.concat(out).groupby(["event", "round", "pid"]).agg(lost=("lost", "all"), age=("age", "min"), woman=("woman", "first")).reset_index()
+    share = lambda g: dict(forecasts=int(len(g)), people=int(g.pid.nunique()), no_outcome_pct=round(100 * float(g.lost.mean()), 1))
+    return {"all": share(d), **{e: share(g) for e, g in d.groupby("event")}, "women": share(d[d.woman == 1]), "men": share(d[d.woman == 0]),
+            **{f"age {n}": share(d[(d.age >= a) & (d.age < b)]) for a, b, n in ((0, 20, "15-19"), (20, 25, "20-24"), (25, 30, "25-29"), (30, 99, "30-36"))}}
+
+
 def readings(E):
     """Test A with people's percentages read for what such answers turned out to mean, and against the promised XGBoost."""
     import pandas as pd
@@ -148,7 +190,7 @@ def readings(E):
     d["meant"], d["known"] = own.meant(E, truth, d), own.meant(E, truth, d, earlier=2001)
     late, against = d[d.known.notna()], ("said", "leanless", "meant", "group", "wide")
     closer = lambda a, b: round(100 * float(((d[a] - d.real).abs() < (d[b] - d.real).abs() - 1e-9).mean()), 1)
-    return dict(large=own.results(d, others=against), page=own.results(d, ours="small", others=against),
+    return dict(no_outcome=lost(E, truth), large=own.results(d, others=against), page=own.results(d, ours="small", others=against),
                 large_known_in_time=own.results(late, others=("said", "known")), page_known_in_time=own.results(late, ours="small", others=("said", "known")),
                 closer_pct={"large": closer("ours", "said"), "person against large": closer("said", "ours"), "page": closer("small", "said"), "person against page": closer("said", "small")},
                 absolute_error={c: {e: round(float((g[c] - g.real).abs().mean()), 4) for e, g in d.groupby("event")} for c in ("said", "meant", "ours", "small")})
@@ -158,6 +200,8 @@ def report(file=None):
     E, P, B, C = bench.load(exam.DIR), bench.load(), exam.TESTS["B"], exam.TESTS["C"]
     large = {"exam": exam.table(E, B, "xgb"), "promised": exam.table(E, B, saved("wide")), "stronger": exam.table(E, B, saved("plain6", "recent6"))}
     page = {"exam": exam.table(E, B, "xgbform", pick="small"), "promised": exam.table(E, B, saved("rows"), pick="small")}
+    for v in (large, page):
+        assert all(set(v[x]["outcomes"]) == set(v["exam"]["outcomes"]) for x in v), "the opponents were not asked about the same outcomes"
     met = {n: all(v[x]["pooled"]["passes"] for x in ("exam", "promised")) for n, v in (("large", large), ("page", page))}
     odds = with_odds(E)
     out = dict(about="Written by lives/after.py after the sealed exam (PROTOCOL.md, items 50 and 51). Group figures only. less_error_pct: how much less error our "
@@ -166,6 +210,9 @@ def report(file=None):
                large_earlier={"promised": exam.table(E, C, saved("wide"))}, large_all_years={"promised": exam.table(E, exam.SCORED, saved("wide"))},
                page_all_years={"promised": exam.table(E, exam.SCORED, saved("rows"), pick="small"), "promised_with_full_history": exam.table(E, exam.SCORED, saved("wide"), pick="small")},
                page_latest_full_history=exam.table(E, B, saved("wide"), pick="small"),
+               earlier_by_survey={f"{who} against {b}, {n}": exam.table(E, C, base, survey=s, pick=pick) for who, pick, promised in (("large", "ours", "wide"), ("page", "small", "rows"))
+                                  for b, base in (("today", "today"), ("promised", saved(promised))) for s, n in ((0., "nlsy79"), (1., "nlsy97"))},
+               page_absolute_error={"B": absolute(E, B), "C": absolute(E, C)},
                today_with_odds={"large_latest": exam.table(E, B, odds), "large_all_years": exam.table(E, exam.SCORED, odds), "page_latest": exam.table(E, B, odds, pick="small")},
                own_forecasts=readings(E), ranges_without_hand_widening=unwidened(E, P))
     if file:
@@ -185,6 +232,10 @@ def show(out):
         for x, c in out[n].items():
             print(f"  {n} against XGBoost ({x}):", line(c))
     print("  page_latest against the promised XGBoost with the full history:", line(out["page_latest_full_history"]))
+    for n, c in out["earlier_by_survey"].items():
+        print(f"  earlier years, {n}:", line(c))
+    for t, v in out["page_absolute_error"].items():
+        print(f"  {t}: mean absolute error, page's model / its XGBoost / same as today:", ", ".join(f"{k} {x['page']:.3g}/{x['xgb']:.3g}/{x['today']:.3g}" for k, x in v.items()))
     print("\n== Beside part (b): against \"same as today\" with odds")
     for n, c in out["today_with_odds"].items():
         print(f"  {n}:", line(c), "|", each(c))
@@ -195,6 +246,7 @@ def show(out):
             if isinstance(c, dict) and "pooled" in c:
                 print(f"  {n} against {x}:", line(c), "|", each(c))
     print("  forecasts:", a["large"]["people"], "| of 2009 to 2011, read by the 2001 record:", a["large_known_in_time"]["people"])
+    print("  no outcome on record, %:", {k: v["no_outcome_pct"] for k, v in a["no_outcome"].items()})
     print("  closer in % of forecasts:", a["closer_pct"], "| mean absolute error:", a["absolute_error"])
     r = out["ranges_without_hand_widening"]
     print("\n== Beside part (d): ranges without the two widenings, changed in", r["years_changed"], {k: v["inside_pct"] for k, v in r["by_age"].items()})
