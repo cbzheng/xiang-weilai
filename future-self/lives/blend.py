@@ -12,6 +12,10 @@ from .stack import weights
 LEVELS = bench.LEVELS
 
 PRIOR = {"trees": .6, "seq": .4}
+# Yearly amounts that are often nothing at all: where the scale starts, and how close to it a lower end counts as nothing
+# ($1,000 a year, or 100 hours). Averaging two members otherwise lifts the end just off zero, and everyone with nothing is missed.
+FLOOR = {"earnings": (np.log(2000.), np.log(3000.)), "income": (np.log(2000.), np.log(3000.)), "hoursyear": (0., 100.)}
+FRESH = 1.15            # how much wider ranges are for a survey none of whose people has been followed for five years yet
 CUTS = [25, 35, 45, 55]
 
 
@@ -62,7 +66,11 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
                     continue
                 if S_q:
                     q = stretch(B, k, q, wq, w, past, S_q, have, hq, T, age)
-                quant[k] = np.sort(q, 1)
+                for s in np.unique(late) if late is not None else ():
+                    if (B.five & ~B.panel & (B.late == s) & (B.yb <= T)).sum() < 500:
+                        r = late == s
+                        q[r] = q[r, 5:6] + (q[r] - q[r, 5:6]) * FRESH
+                quant[k] = grounded(k, np.sort(q, 1), last=True)
     return mean, quant, used
 
 
@@ -137,6 +145,19 @@ def missed(B, k, grid, wq, w, past, years, have, hq, T, half=8.):
     return float(np.clip((np.array(ws) * np.array(gap)).sum() / (np.sum(ws) + .5), -.12, .12)) if ws else 0.
 
 
+def grounded(k, q, last=False):
+    """Ends of a range that are nearly nothing become nothing. Nobody can fall below such a range, so in the end its upper end
+    comes down from the ninetieth to the eightieth of a hundred: it still holds eighty."""
+    if k not in FLOOR:
+        return q
+    zero, near = FLOOR[k]
+    q = np.where(q < near, zero, q)
+    if last:
+        r = q[:, 1] <= zero
+        q[r, 9] = q[r, 8]
+    return q
+
+
 def stretch(B, k, q, wq, w, past, years, have, hq, T, age=None, half=8., trust=400.):
     """How much wider or narrower earlier ranges should have been, one figure per earlier year and side, averaged on the log
     scale with recent years counting more. One year's evidence is not trusted fully: the average leans towards no change.
@@ -147,6 +168,7 @@ def stretch(B, k, q, wq, w, past, years, have, hq, T, age=None, half=8., trust=4
         m = sum(w[n] * past[n][S][2][k] for n in have)
         p = sum(wq[n] * past[n][S][3][k] for n in hq)
         p = p + (m - np.nanmean(p, 1))[:, None] * .5
+        p = grounded(k, p)
         y = B.Y[k][te]
         g = ok & ~np.isnan(y) & np.isfinite(p[:, 5])
         if g.sum() < 100:
