@@ -130,3 +130,7 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 
 23. **Mood in the NLSY97 stops counting at the 2015 interview.** The questions were typed by the person until then and read out by phone from 2017, so by item 10 later answers are not the same measure. Mood in the NLSY79 still counts.
 24. **More schooling** needs the question to have been asked at the later interview; the NLSY79 did not ask it in 2022, so that round does not count for this outcome.
+
+**25 December 2026, during practice on open people; nothing sealed has been opened.**
+
+25. **Which pairs are used for fitting.** Pairs with gaps other than five years are thinned separately for the two surveys, recent years first, because thinning them together had nearly dropped the NLSY97 in its first years. Our model and XGBoost get exactly the same rows. For each year T, XGBoost chooses between five-year pairs only and all gaps on its own held-out families, instead of once for all years.

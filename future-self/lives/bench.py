@@ -127,16 +127,22 @@ class Bench:
         B.names, B._pick = [self.names[i] for i in keep] + ["gap"], self._pick[keep]
         return B
 
-    def rows(self, T, extra=80000, seed=0, panel=True):
-        """Fit rows: everything whose later interview is dated T or before. Shorter and longer gaps are thinned to `extra`."""
+    def rows(self, T, extra=80000, extra97=110000, seed=0, panel=True, half=10.):
+        """Fit rows: everything whose later interview is dated T or before. Pairs with other gaps are thinned, recent years first,
+        separately for the two surveys: in its first years the NLSY97 has no finished five-year pair, so its short gaps are all
+        there is to learn from, and thinning both surveys together would nearly drop it."""
         ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T) & ~self.ask
         r = np.random.default_rng(seed)
-        o = np.where(ok & ~self.five)[0]
-        if len(o) > extra:
-            o = np.sort(r.choice(o, extra, replace=False))
+        take = [np.where(ok & self.five)[0]]
+        for s, most in ((0., extra), (1., extra97)):
+            o = np.where(ok & ~self.five & (self.late == s))[0]
+            if len(o) > most:
+                w = .5 ** ((T - self.yb[o]) / half)
+                o = r.choice(o, most, replace=False, p=w / w.sum())
+            take.append(o)
         last = {s: max((y for y in np.unique(self.ya[self.late == s]) if T - 1 <= y <= T), default=None) for s in (0., 1.)}
         te = self.panel & self.five & (((self.late == 0) & (self.ya == last[0.])) | ((self.late == 1) & (self.ya == last[1.])))
-        return np.sort(np.r_[np.where(ok & self.five)[0], o]), np.where(te)[0]
+        return np.sort(np.concatenate(take)), np.where(te)[0]
 
     def asked(self, T, survey=1.):
         """Panel rows for test A: interviews of round T at which the person forecast their own next five years."""

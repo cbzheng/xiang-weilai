@@ -59,18 +59,24 @@ def as_of(B, T, tr, te, name="xgb", keep=True):
         five = B.five[tr]
         a, v = held(B, tr, T)
         a, v = a & ok, v & ok
-        if s["rows"] == "five":
-            a = a & five
+        if v.sum() < 300:                                       # too early for finished five-year pairs in later years: judge on any gap of three years or more
+            v = (folds(B.fam[tr], 4, 3) == 0) & (B.yb[tr] > T - 4) & ok & (B.gap[tr] >= 3)
         p = {**_booster(s, kind), "nthread": 1}
-        if v.sum() > 300 and (a & five).sum() > 1000:
-            d = xgb.QuantileDMatrix(B.X(tr[a]), y[a], max_bin=p["max_bin"], nthread=1)
+        best = None
+        for rows in ("five", "all"):                            # which rows help is decided again for each year
+            q = a & five if rows == "five" else a
+            if q.sum() < 1000 or v.sum() < 100:
+                continue
+            d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], max_bin=p["max_bin"], nthread=1)
             e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], max_bin=p["max_bin"], nthread=1, ref=d)
-            b = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
-            s = {**s, "rounds": max(20, b.best_iteration + 1)}
-            del d, e, b
-        r = ok & five if s["rows"] == "five" else ok
+            m = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
+            if best is None or m.best_score < best[0]:
+                best = (m.best_score, rows, max(20, m.best_iteration + 1))
+            del d, e, m
+        _, rows, rounds = best or (0, s["rows"], s["rounds"])
+        r = ok & five if rows == "five" else ok
         d = xgb.QuantileDMatrix(B.X(tr[r]), y[r], max_bin=p["max_bin"], nthread=1)
-        out[k] = xgb.train(p, d, s["rounds"]).inplace_predict(B.X(te))
+        out[k] = xgb.train(p, d, rounds).inplace_predict(B.X(te))
         del d
     if keep:
         bench.save(name, T, B, te, out)
