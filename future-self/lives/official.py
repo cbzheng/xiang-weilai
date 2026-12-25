@@ -291,7 +291,7 @@ def period_end(qname: str):
 
 
 def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.DataFrame, pid: str, cut: int,
-                not_yet: int) -> pd.DataFrame:
+                not_yet: int = -4) -> pd.DataFrame:
     """Cross-round columns as they stood at the cut, for the people in `wide`.
 
     The day of an interview is not public, so a week or month counts as told if it ended before the interview's month began.

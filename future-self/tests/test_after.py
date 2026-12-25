@@ -50,6 +50,7 @@ def test_the_earlier_round_reads_only_later_answers():
 def test_same_as_today_with_odds():
     g, n = np.random.default_rng(1), 6000
     E = copy.copy(Bench(n))
+    E.survey, E.fit_on = np.zeros(n), (0., 1., 2.)
     E.age, E.yb, E.five, E.kinds = np.full(n, 30.), np.where(np.arange(n) < 5000, 2005, 2015), np.ones(n, bool), {"work": "chance", "pay": "amount"}
     now, pay = g.integers(0, 2, n).astype(float), g.normal(3, 1, n)
     E.today = {"work": now, "pay": pay}
@@ -59,6 +60,10 @@ def test_same_as_today_with_odds():
     p, a = after.with_odds(E)(2010, te, "work"), after.with_odds(E)(2010, te, "pay")
     assert abs(p[now[te] == 1].mean() - .8) < .03 and abs(p[now[te] == 0].mean() - .3) < .03
     assert np.abs(a - (1 + .5 * pay[te])).max() < .05
+    E.survey[~E.panel & (np.arange(n) % 4 == 1)] = 2.             # a new generation that the version being tested may not learn from
+    E.Y["work"][E.survey == 2], E.fit_on = 0., (0., 1.)
+    p = after.with_odds(E)(2010, te, "work")
+    assert p[now[te] == 1].mean() > .7                             # it would be about .4 if they had taught it
 
 
 def test_what_decides_is_run_first():
