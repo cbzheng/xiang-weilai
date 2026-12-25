@@ -21,7 +21,10 @@ FORM = [dict(id="age", col="age", flag=False), dict(id="woman", col="woman", fla
         dict(id="kids", col="kids_last", flag=True), dict(id="youngest", col="youngest_last", flag=True, needs="kids"),
         dict(id="owner", col="owner_last", flag=True), dict(id="athome", col="athome_last", flag=True), dict(id="health", col="health_last", flag=True),
         dict(id="work2", col="work_ago2", flag=True), dict(id="pay2", col="pay_ago2", f="log", floor=2, flag=True, needs="work2"),
-        dict(id="partner2", col="partner_ago2", flag=True), dict(id="gap", col=None, flag=False)]
+        dict(id="partner2", col="partner_ago2", flag=True),
+        # the person's own chances, 0-1, as the survey asked them; mostly blank, and blank is allowed
+        dict(id="own_married", col="own_married_now", flag=True), dict(id="own_newchild", col="own_newchild_now", flag=True), dict(id="own_student", col="own_student_now", flag=True),
+        dict(id="gap", col=None, flag=False)]
 OUT = [dict(id="work", y="work", kind="odds"), dict(id="hours", y="hours", kind="span", given="work", lo=1, hi=100),
        dict(id="pay", y="pay", kind="span", f="log", given="work", lo=2, hi=500), dict(id="income", y="income", kind="span", f="shift", lo=0, hi=3e6),
        dict(id="school", y="moreschool", kind="odds"), dict(id="student", y="student", kind="odds"),
@@ -101,8 +104,8 @@ if __name__ == "__main__":
         print("small", T, len(tr), f"{time.time() - t0:.0f}s", flush=True)
     else:
         T = int(B.yb.max())
-        rows = np.where(B.five | (np.random.default_rng(0).random(len(B.a)) < .35))[0]
-        m, oof, X, Y, form, out = fit(B, rows, T, threads=3, epochs=10)
+        rows = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0]
+        m, oof, X, Y, form, out = fit(B, rows, T, threads=2, epochs=9)
         five = np.where(B.five[rows])[0]
         pick = np.random.default_rng(1).permutation(five)[:40000]
         items = []
@@ -126,7 +129,23 @@ if __name__ == "__main__":
                     overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else dict(lo=float(z[0]), mid=float(z[1]), hi=float(z[2]))
         for y, o in zip(m["ys"], out):
             y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
-        meta = {**words["meta"], "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
+        # How people who gave a certain number about themselves fared (open people): "your guess and theirs" on the page.
+        import os
+        import pandas as pd
+        from . import own
+        extra = {}
+        if os.path.exists(f"{bench.KEEP}/truth.parquet"):
+            everyone = bench.load()
+            everyone.panel = np.ones(len(everyone.a), bool)
+            d = own.table(everyone, pd.read_parquet(f"{bench.KEEP}/truth.parquet"), {T2: {} for T2 in own.YEARS})
+            bins = own.fared_by(everyone, d)
+            name = {"married": ("own_married", "wed", "be married"), "newchild": ("own_newchild", "newchild", "have had a child"), "student": ("own_student", "student", "be in school")}
+            extra = {"guesses": {v[0]: dict(fact=v[1], text=v[2], **bins[k2]) for k2, v in name.items() if k2 in bins}, "guess_until": 36}
+            for k2, v in {"own_married": ("were not married at the time", "were already married"), "own_newchild": ("had no partner at the time", "lived with a partner"),
+                          "own_student": ("were not in school at the time", "were in school at the time")}.items():
+                extra["guesses"][k2]["who"] = {str(i): f"people who {w}" for i, w in enumerate(v)}
+            extra["guesses"]["g_work"] = dict(fact="work", text="have paid work")
+        meta = {**words["meta"], **extra, "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
         S.export(m, sys.argv[2], meta, digits=3)
         print("exported", len(rows), R.round(2).tolist(), f"{time.time() - t0:.0f}s")
 

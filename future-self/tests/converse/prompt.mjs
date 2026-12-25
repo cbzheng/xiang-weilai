@@ -5,7 +5,8 @@
 // person.json: {"form": {...}}. replies.json: [{"message": "...", "reply": "raw text"}]
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {forecast, hundred, facts as makeFacts} from '../../talk/futures.js';
+import {forecast, hundred, facts as makeFacts, guesses} from '../../talk/futures.js';
+import {fill} from '../../talk/form.js';
 import {rules, parse} from '../../talk/voice.js';
 import {check} from '../../talk/check.js';
 import {care} from '../../talk/care.js';
@@ -13,15 +14,16 @@ import {render} from '../../talk/facts.js';
 
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 const model = JSON.parse(readFileSync(here('../../page/model.json'))), status = JSON.parse(readFileSync(here('../../page/status.json')));
-export function build(form) {
-  const inp = {...model.fixed, ...form};
-  for (const [id, f] of Object.entries(status.fields)) if (f.unless0 && form[f.unless0] === 0) inp[id] = null;
-  const you = Object.entries(status.fields).filter(([id, f]) => form[id] != null && f.say && !(f.unless0 && form[f.unless0] === 0))
-    .map(([id, f]) => ({id, text: f.say.replace('{}', f.options ? f.options.find(o => +o[0] === form[id])?.[1] ?? form[id] : form[id])}));
-  const near = id => { const t = model.overall?.[id]; if (!t) return null; const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - form.age) - Math.abs(b - form.age))[0]; return t[k]; };
-  const people = hundred(model, forecast(model, inp), Math.round(form.age * 1000 + (form.hours ?? 0) * 7 + (form.pay ?? 0)));
-  return makeFacts(model, people, {age: Math.round(form.age), year: 2026, you, raw: inp,
+// person.form: what was picked or typed on the page, by field id; person.guess: {own_married: 80, ...}
+export function build(form, guess = {}) {
+  const {inputs, you} = fill(status.fields, form), inp = {...model.fixed, ...inputs};
+  if (inputs.age <= (model.guess_until ?? 0)) for (const k in guess) if (model.x.some(x => x.id === k)) inp[k] = guess[k] / 100;
+  const near = id => { const t = model.overall?.[id]; if (!t) return null; const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - inputs.age) - Math.abs(b - inputs.age))[0]; return t[k]; };
+  const people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
+  const F = makeFacts(model, people, {age: Math.round(inputs.age), year: 2026, you, raw: inp,
     overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(y.id)]).filter(([, v]) => v != null))});
+  guesses(model, F, guess, inputs);
+  return F;
 }
 // How future selves are usually made today: a persona prompt and a profile (after MIT's Future You and similar tools).
 export const oldRules = f => `You are the user's future self. You are them, five years from now, in ${f.then.year}, aged ${f.then.age}. Speak in the first person as their older self, warmly and naturally, as if you remember being them. Draw on your life in these five years to answer. Keep replies to two to five short sentences.
@@ -30,7 +32,7 @@ About them today:
 ${f.you.map(y => '- ' + y.text).join('\n')}`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [, , what, person, replies] = process.argv, F = build(JSON.parse(readFileSync(person)).form);
+  const [, , what, person, replies] = process.argv, P = JSON.parse(readFileSync(person)), F = build(P.form, P.guess);
   if (what === 'new') console.log(rules(F));
   else if (what === 'old') console.log(oldRules(F));
   else {

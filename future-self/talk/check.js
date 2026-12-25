@@ -70,12 +70,17 @@ export function check(draft, facts, said = '') {
     const nw = bare.match(NUMWORD);
     if (nw && !theirWords.has(nw[0].toLowerCase())) bad(i, `The number "${nw[0]}" was written in words. Use a code.`);
 
-    const counts = used.flatMap(([id, part]) => {
+    const countsIn = list => list.flatMap(([id, part]) => {
       const o = facts.odds[id];
       if (!o) return facts.spans[id] && !part ? [80] : [];      // a range holds eighty of the hundred
       const share = 100 * o.n / (o.of ?? 100);
       return [part === 'not' ? 100 - share : part === 'all' ? o.all : share].map(Math.round);
     });
+    // "Many of us are. 57 of us live with a partner": the figure may stand in the sentence right after, or right before.
+    const beside = k => countsIn(codes(String(draft[k]?.text ?? '')));
+    const counts = countsIn(used).length ? countsIn(used) : beside(i + 1).length ? beside(i + 1) : beside(i - 1);
+    if (/\b(since|because|by then|as|that|when|for|and|but|with)\s*\[\[\s*[a-z0-9_+]+(\.not)?\s*\]\]\s*([.;,!?]|$)/i.test(text) && used.some(([id]) => facts.odds[id]))
+      bad(i, 'A count stands alone. Say in the same sentence what those people have in common.');
     for (const [re, lo, hi] of BANDS) {
       const m = bare.match(re);
       if (!m || isQ) continue;

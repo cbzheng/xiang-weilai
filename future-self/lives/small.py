@@ -20,6 +20,9 @@ class Inputs:
         for j, s in enumerate(spec):
             v = X[:, j]
             v = np.log(np.maximum(v, s.get("floor", 1))) if s.get("f") == "log" else v
+            if np.isnan(v).all():                               # never asked before this year
+                self.spec.append({**s, "m": 0., "s": 1., "lo": 0., "hi": 1.})
+                continue
             lo, hi = np.nanpercentile(v, [.2, 99.8])
             v = np.clip(v, lo, hi)
             self.spec.append({**s, "m": float(np.nanmean(v)), "s": float(np.nanstd(v) + 1e-6), "lo": float(lo), "hi": float(hi)})

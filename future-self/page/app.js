@@ -50,13 +50,13 @@ function build() {
   people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
   F = makeFacts(model, people, {age: Math.round(inputs.age), year: YEAR, you, raw: inp,
     overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(inputs.age, y.id)]).filter(([, v]) => v != null))});
-  const G = guesses(model, F, said), all = [...(model.derived || []), ...model.y];
+  const G = guesses(model, F, said, inputs), all = [...(model.derived || []), ...model.y];
   for (const y of model.y) if (F.spans[y.id]) F.spans[y.id].without = y.without;
   scene.set(people, F);
   $('views').innerHTML = [['', 'All of you'], ...(status.order || all.map(y => y.id)).map(id => all.find(y => y.id === id)).filter(y => y && (F.odds[y.id] || F.spans[y.id])).map(y => [y.id, y.short])]
     .map(([id, t]) => `<button type="button" data-v="${id}" aria-pressed="false">${esc(t)}</button>`).join('');
   $('yours').innerHTML = G.length ? '<h3>Your guess and theirs</h3>' + G.map(g => `<div class="fact"><b>${g.said}</b> you said would ${esc(g.text)}. <b>${g.counted}</b> of the hundred do.` +
-    (g.others ? `<span class="note">In the survey, of the people who put it at about ${g.others.said} in 100, it came true for ${g.others.happened} in 100.</span>` : '') + '</div>').join('') : '';
+    (g.others ? `<span class="note">In the survey, of ${esc(g.others.who)} and put it at about ${g.others.said} in 100, it came true for ${g.others.happened} in 100.</span>` : '') + '</div>').join('') : '';
   $('list').innerHTML = [...Object.entries(F.odds).map(([id, o]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For people that age overall: ${o.all} in 100.</span>` : ''}</div>`),
   ...Object.entries(F.spans).map(([id, s]) =>

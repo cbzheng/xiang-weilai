@@ -162,16 +162,18 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
 
 // The person's own chances beside ours, and how people in the survey who gave the same number fared.
 // said: {own_married: 80, ...} out of a hundred; model.guesses: {own_married: {fact, text, bins: [[said, happened, people], ...]}}
-export function guesses(model, F, said) {
+export function guesses(model, F, said, raw = {}) {
   const out = [];
   for (const [k, v] of Object.entries(said || {})) {
     const g = model.guesses?.[k];
     if (v == null || !g || !F.odds[g.fact]) continue;
-    const near = g.bins?.reduce((a, b) => Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a);
-    const o = {id: g.fact, text: g.text, said: v, counted: F.odds[g.fact].n, others: near && near[2] >= 60 ? {said: near[0], happened: near[1], people: near[2]} : null};
+    // people in the same situation today (already married or not, in school or not); if that was not said, no comparison
+    const bins = g.by ? g.bins?.[String(raw[g.by])] : g.bins;
+    const near = bins?.reduce((a, b) => Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a);
+    const o = {id: g.fact, text: g.text, said: v, counted: F.odds[g.fact].n, others: near && near[2] >= 60 ? {said: near[0], happened: near[1], people: near[2], who: g.who?.[String(raw[g.by])] ?? 'people'} : null};
     out.push(o);
     F.you.push({id: 'guess_' + g.fact, text: `guessed that ${v} of the hundred would ${g.text}`});
-    if (o.others) F.notes = {...F.notes, ['guess_' + g.fact]: {text: `of the people in the survey who put it at about ${o.others.said} in 100, ${o.others.happened} in 100 did ${g.text} five years later`.replace('did be ', 'were ').replace('did have had', 'had had').replace('did have ', 'had '),
+    if (o.others) F.notes = {...F.notes, ['guess_' + g.fact]: {text: `of ${o.others.who}, in the survey, who put it at about ${o.others.said} in 100, ${o.others.happened} in 100 did ${g.text} five years later`.replace('did be ', 'were ').replace('did have had', 'had had').replace('did have ', 'had '),
       about: `how people who gave a number like theirs fared (${g.text})`}};
   }
   return out;

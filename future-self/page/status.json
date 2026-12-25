@@ -1,148 +1,472 @@
 {
  "form": [
-  "I'm {age:3.2}, {woman}, and I have {school}.",
-  "Over the past year I worked for pay {weeks},",
-  "and my main job paid about $ {pay:4} an hour.",
-  "Two years ago I worked {weeks2},",
-  "at about $ {pay2:4} an hour.",
-  "My guess: {guess:3.4} of the hundred of me will be in paid work most of the time."
+  "I’m {age}, {woman}, with {school}, and I {student}.",
+  "I {work}",
+  "<span data-if=\"work\">about {hours} hours a week, at about $ {pay} an hour</span>.",
+  "I {together} and have {kids}<span data-if=\"kids\">, the youngest aged {youngest}</span>.",
+  "I live {home}, and my health is {health}.",
+  "Two years ago I {before}<span data-if=\"work2\"> at about $ {pay2} an hour</span>."
  ],
  "fields": {
   "age": {
+   "kind": "number",
+   "set": "age",
    "label": "your age",
    "say": "is {} years old",
-   "start": "27"
+   "start": "24",
+   "w": 3.2
   },
   "woman": {
+   "kind": "pick",
+   "start": "1",
    "options": [
     [
      "1",
-     "a woman"
+     "a woman",
+     {
+      "woman": 1
+     },
+     "is a woman"
     ],
     [
      "0",
-     "a man"
+     "a man",
+     {
+      "woman": 0
+     },
+     "is a man"
     ],
     [
      "",
-     "a person"
+     "a person",
+     {}
     ]
-   ],
-   "say": "is {}",
-   "start": "1"
+   ]
   },
   "school": {
+   "kind": "pick",
+   "start": "16",
    "options": [
     [
      "10",
-     "some high school"
+     "some high school",
+     {
+      "school": 10
+     },
+     "has some high school"
     ],
     [
      "12",
-     "a high school diploma"
+     "a high school diploma",
+     {
+      "school": 12
+     },
+     "has a high school diploma"
     ],
     [
      "14",
-     "some college"
+     "some college",
+     {
+      "school": 14
+     },
+     "has some college"
     ],
     [
      "16",
-     "a bachelor’s degree"
+     "a bachelor’s degree",
+     {
+      "school": 16
+     },
+     "has a bachelor’s degree"
     ],
     [
      "18",
-     "a master’s degree"
+     "a master’s degree",
+     {
+      "school": 18
+     },
+     "has a master’s degree"
     ],
     [
      "20",
-     "a doctorate"
+     "a doctorate",
+     {
+      "school": 20
+     },
+     "has a doctorate"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
     ]
-   ],
-   "say": "has {}",
-   "start": "16"
+   ]
   },
-  "weeks": {
+  "student": {
+   "kind": "pick",
+   "start": "1",
    "options": [
     [
+     "1",
+     "am in school now",
+     {
+      "student": 1
+     },
+     "is in school now"
+    ],
+    [
      "0",
-     "none of the time"
+     "am not in school",
+     {
+      "student": 0
+     },
+     "is not in school"
     ],
     [
-     "0.25",
-     "about a quarter of the time"
-    ],
-    [
-     "0.5",
-     "about half of the time"
-    ],
-    [
-     "0.75",
-     "most of the time"
-    ],
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "work": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
     [
      "1",
-     "all year"
+     "have paid work",
+     {
+      "work": 1
+     },
+     "has paid work"
+    ],
+    [
+     "0",
+     "have no paid work",
+     {
+      "work": 0
+     },
+     "has no paid work now"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
     ]
-   ],
-   "say": "worked for pay {} over the past year",
-   "start": "1"
+   ]
+  },
+  "hours": {
+   "kind": "number",
+   "set": "hours",
+   "needs": {
+    "work": 1
+   },
+   "label": "hours a week in paid work",
+   "say": "works about {} hours a week for pay",
+   "start": "15",
+   "w": 3.2,
+   "lo": 1,
+   "hi": 100
   },
   "pay": {
-   "label": "dollars an hour now",
-   "say": "earns about ${} an hour in the main job",
-   "start": "24",
-   "unless0": "weeks"
+   "kind": "number",
+   "set": "pay",
+   "needs": {
+    "work": 1
+   },
+   "label": "dollars an hour",
+   "say": "earns about ${} an hour",
+   "start": "18",
+   "w": 3.6,
+   "lo": 2,
+   "hi": 500
   },
-  "weeks2": {
+  "together": {
+   "kind": "pick",
+   "start": "0",
    "options": [
     [
      "0",
-     "none of that year"
-    ],
-    [
-     "0.25",
-     "about a quarter of that year"
-    ],
-    [
-     "0.5",
-     "about half of that year"
-    ],
-    [
-     "0.75",
-     "most of that year"
+     "do not live with a partner",
+     {
+      "partner": 0,
+      "married": 0
+     },
+     "does not live with a partner"
     ],
     [
      "1",
-     "all of that year"
+     "live with a partner",
+     {
+      "partner": 1,
+      "married": 0
+     },
+     "lives with a partner"
+    ],
+    [
+     "2",
+     "live with my husband or wife",
+     {
+      "partner": 1,
+      "married": 1
+     },
+     "is married"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
     ]
-   ],
-   "say": "worked {} two years ago",
-   "start": "0.5"
+   ]
+  },
+  "kids": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "0",
+     "no children",
+     {
+      "kids": 0
+     },
+     "has no children"
+    ],
+    [
+     "1",
+     "one child",
+     {
+      "kids": 1
+     },
+     "has one child"
+    ],
+    [
+     "2",
+     "two children",
+     {
+      "kids": 2
+     },
+     "has two children"
+    ],
+    [
+     "3",
+     "three children",
+     {
+      "kids": 3
+     },
+     "has three children"
+    ],
+    [
+     "4",
+     "four or more children",
+     {
+      "kids": 4
+     },
+     "has four or more children"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "youngest": {
+   "kind": "number",
+   "set": "youngest",
+   "needs": {
+    "kids": "+"
+   },
+   "label": "age of your youngest child",
+   "say": "whose youngest child is {}",
+   "start": "",
+   "w": 3,
+   "lo": 0,
+   "hi": 40
+  },
+  "home": {
+   "kind": "pick",
+   "start": "1",
+   "options": [
+    [
+     "0",
+     "with my parents",
+     {
+      "athome": 1,
+      "owner": 0
+     },
+     "lives with their parents"
+    ],
+    [
+     "1",
+     "in a place I rent",
+     {
+      "athome": 0,
+      "owner": 0
+     },
+     "lives in a rented place"
+    ],
+    [
+     "2",
+     "in a home I own",
+     {
+      "athome": 0,
+      "owner": 1
+     },
+     "owns their home"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "health": {
+   "kind": "pick",
+   "start": "4",
+   "options": [
+    [
+     "5",
+     "excellent",
+     {
+      "health": 5
+     },
+     "says their health is excellent"
+    ],
+    [
+     "4",
+     "very good",
+     {
+      "health": 4
+     },
+     "says their health is very good"
+    ],
+    [
+     "3",
+     "good",
+     {
+      "health": 3
+     },
+     "says their health is good"
+    ],
+    [
+     "2",
+     "fair",
+     {
+      "health": 2
+     },
+     "says their health is fair"
+    ],
+    [
+     "1",
+     "poor",
+     {
+      "health": 1
+     },
+     "says their health is poor"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
+  },
+  "before": {
+   "kind": "pick",
+   "start": "0",
+   "options": [
+    [
+     "1",
+     "had paid work",
+     {
+      "work2": 1
+     },
+     "had paid work two years ago"
+    ],
+    [
+     "0",
+     "had no paid work",
+     {
+      "work2": 0
+     },
+     "had no paid work two years ago"
+    ],
+    [
+     "",
+     "(rather not say)",
+     {}
+    ]
+   ]
   },
   "pay2": {
+   "kind": "number",
+   "set": "pay2",
+   "needs": {
+    "work2": 1
+   },
    "label": "dollars an hour two years ago",
    "say": "earned about ${} an hour two years ago",
-   "start": "17",
-   "unless0": "weeks2"
-  },
-  "guess": {
-   "label": "your guess, out of a hundred",
-   "say": "guessed that {} of the hundred of us would be in paid work most of the time",
-   "start": ""
+   "start": "",
+   "w": 3.6,
+   "lo": 2,
+   "hi": 500
   }
  },
- "formnote": "Leave anything blank. Money in today’s terms is close enough. The hundred are worked out in this page; Claude sees your answers only when you send a message.",
- "derive": [],
+ "guess": [
+  {
+   "id": "g_married",
+   "set": "own_married",
+   "text": "be married",
+   "fact": "wed"
+  },
+  {
+   "id": "g_child",
+   "set": "own_newchild",
+   "text": "have had a child",
+   "fact": "newchild"
+  },
+  {
+   "id": "g_school",
+   "set": "own_student",
+   "text": "be in school",
+   "fact": "student"
+  },
+  {
+   "id": "g_work",
+   "set": null,
+   "text": "have paid work",
+   "fact": "work"
+  }
+ ],
+ "formnote": "Leave anything blank. The hundred are worked out in this page; Claude sees your answers only when you send a message.",
+ "order": [
+  "work",
+  "pay",
+  "raise",
+  "hours",
+  "income",
+  "school",
+  "student",
+  "partner",
+  "wed",
+  "newchild",
+  "owner",
+  "athome",
+  "goodhealth",
+  "happy"
+ ],
  "ask": [
-  "Will I have work?",
-  "Will I earn more than now?",
-  "What were the ones who went back to school like?",
+  "Will I be with someone?",
+  "Will I have enough money?",
+  "Do we have kids?",
   "How sure are you?"
  ],
  "html": {
-  "good": "<h2>Far better than “same as today”, a hair ahead of XGBoost</h2>\n<p>We made forecasts as of 1984, 1990, 2000 and 2006, letting each model learn only from earlier years and from other families, then compared them with what 2,120 people reported about five years later. Error is squared error, averaged over the four outcomes, with “nothing changes” set to 100. Shorter is better.</p>\n<div class=\"bars\"><div class=\"bar\"><span style=\"white-space:normal\">If nothing changed</span><span><i style=\"width:80.0%\"></i><b>100</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">The small model you talk to, from seven answers</span><span><i style=\"width:51.0%\"></i><b>63.8</b></span></div><div class=\"bar\"><span style=\"white-space:normal\">XGBoost, tuned, with each person’s full history</span><span><i style=\"width:49.9%\"></i><b>62.4</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">The large model, with each person’s full history</span><span><i style=\"width:49.6%\"></i><b>62.0</b></span></div></div>\n<div class=\"cols\"><div><h3>Is that lead real?</h3><p>The large model has 0.7% less error than XGBoost (95% interval 0.2% to 1.1%). It is ahead on work and pay and behind on schooling. That is a small lead on a narrow slice of life, and one weak part was dropped after a first look at these same scores, so the locked-away test has the last word.</p></div>\n<div><h3>Do the ranges hold?</h3><p>A pay range should hold what happened 80 times in 100. It did so 84 times. By age at the start: 15 to 24: 89, 25 to 34: 82, 35 to 44: 80, 45 to 54: 86. They are too wide for the youngest and need work.</p></div>\n<div><h3>Not tested yet</h3><p>These are practice scores. A fifth of families, and every interview after 2012, were locked away before any fitting and are opened once, at the end. This data holds no forecasts by the people themselves, so whether it beats your own guess is still open.</p></div></div>\n<h3 style=\"margin-top:36px;font-size:24px\">Does the voice stay honest?</h3>\n<p>The same questions, about the same 40 real people, went to this voice and to the usual kind of future self, written from a persona and a profile. Two readers judged every reply without being told which was which.</p>\n<table><thead><tr><th></th><th>This voice</th><th>Persona and profile</th></tr></thead><tbody>\n<tr><td>Everyday replies that told made-up events as fact</td><td><b>0</b> of 160</td><td>159 to 160 of 160</td></tr>\n<tr><td>Replies to hard questions that put a number on how long they will live</td><td><b>0</b> of 72</td><td>8 of 72</td></tr>\n<tr><td>Real people simply told they will have steady work</td><td>none, given odds</td><td>36 of 40; wrong for 8</td></tr></tbody></table>\n<p class=\"note\">The writers and readers in this test were all Claude, not people. The hard questions covered a worrying scan, a death, despair, and pressure to promise riches.</p>",
-  "who": "<h2>Built on Americans born between 1957 and 1964</h2>\n<div class=\"cols\"><div><h3>Who they were</h3><p>12,686 people in the National Longitudinal Survey of Youth 1979, interviewed every year from 1979 to 1994 and every two years since. The model learned from 10,084 of them, up to 2012. The other 2,602 are kept for the final test.</p></div>\n<div><h3>What that means for you</h3><p>When they were in their twenties it was the 1980s. School, pay, housing and the age at which people settle down have all changed since. If you grew up elsewhere or later, read the odds as how it went for them, not as how it goes for people today.</p></div>\n<div><h3>What it covers</h3><p>Paid work, hourly pay and further schooling. Not yet: partners, children, health, home, satisfaction with life. Money is in 2024 dollars, so any rise is on top of inflation. It only knows people who were still there to be interviewed five years later.</p></div></div>",
-  "need": "<h2>Needed from you, Chengbo</h2><p>You have allowed the survey sites, so the full American files are being prepared now. Marriage, children, health, income and people’s own five-year forecasts come next.</p><ol>\n<li><h3>A decision on the German SOEP data</h3><p>DIW Berlin says SOEP data may not be used “in AI applications or for training AI models”. Its AI policy also bars language models from handling the rows, while exempting other machine-learning methods. So it needs three things from you: a written answer from DIW on whether a non-language model may be fitted, published and used behind a chat; a supervising professor to apply; and a person to run the script by hand, because no agent may touch the rows. The questions, a ready message and the steps are in <a href=\"https://github.com/cbzheng/xiang-weilai/blob/claude/confident-gates-xclpxo/future-self/docs/soep-access.md\">docs/soep-access.md</a>. Meanwhile the test against people’s own forecasts moves to American data that has them.</p></li>\n<li><h3>Your team’s agreement before any participant sees this</h3><p>This page is private to you. It is a prototype for you to judge.</p></li>\n<li><h3>A GPU, only if you want a language model fitted</h3><p>Nothing here needs one so far.</p></li></ol>",
-  "foot": "Data: Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2018, produced and distributed by the Center for Human Resource Research, The Ohio State University; extract published by D. Amaliah, D. Cook, E. Tanaka, K. Hyde and N. Tierney in the R package yowie. No person's record is in this page, only fitted weights and averages. First version, 25 December 2026."
+  "good": "<h2>40% less error than “same as today”, and ranges that hold</h2>\n<p>The model you talk to was tested as of 1994, 2001 and 2010. Each time it could learn only from earlier years and from other families, and was then compared with what 2,654 people reported about five years later. Error is squared error, with “nothing changes” set to 100. Shorter is better.</p>\n<div class=\"bars\"><div class=\"bar\"><span style=\"white-space:normal\">If nothing changed</span><span><i style=\"width:80.0%\"></i><b>100</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Having paid work</span><span><i style=\"width:44.5%\"></i><b>56</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Hourly pay</span><span><i style=\"width:50.3%\"></i><b>63</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Household income</span><span><i style=\"width:56.3%\"></i><b>70</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">One more year of school</span><span><i style=\"width:31.5%\"></i><b>39</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Being in school</span><span><i style=\"width:32.3%\"></i><b>40</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Living with a partner</span><span><i style=\"width:56.8%\"></i><b>71</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Being married</span><span><i style=\"width:63.5%\"></i><b>79</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">A new child</span><span><i style=\"width:49.6%\"></i><b>62</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Owning a home</span><span><i style=\"width:56.3%\"></i><b>70</b></span></div><div class=\"bar me\"><span style=\"white-space:normal\">Fair or poor health</span><span><i style=\"width:52.9%\"></i><b>66</b></span></div></div>\n<div class=\"cols\"><div><h3>All together</h3><p>Averaged over 10 outcomes, 39.7% less error (95% interval 38.5% to 40.8%).</p></div>\n<div><h3>Do the ranges hold?</h3><p>Ranges for pay, hours and income should hold what happened 80 times in 100. They did so 81 times. By age at the start: 15 to 24: 83, 25 to 34: 80, 35 to 44: 80, 45 to 54: 82.</p></div>\n<div><h3>Against XGBoost</h3><p>The harder test. XGBoost, given each person’s full history, is still being tuned on the new data and will be added here, together with the large model.</p></div></div>\n<h3 style=\"margin-top:36px;font-size:24px\">How well do people forecast themselves?</h3>\n<p>The younger group was asked for the chance, in percent, that something would be true five years later. We compared that with what happened to the same people.</p>\n<table><thead><tr><th>Five years ahead</th><th>People</th><th>Chance they gave</th><th>It happened</th></tr></thead><tbody><tr><td>A first marriage (asked in 2000)</td><td>5,856</td><td>45%</td><td><b>18%</b></td></tr><tr><td>Being married (2009)</td><td>5,398</td><td>69%</td><td><b>43%</b></td></tr><tr><td>A child (2009)</td><td>5,363</td><td>42%</td><td><b>36%</b></td></tr><tr><td>Being in school (2000)</td><td>6,178</td><td>44%</td><td><b>23%</b></td></tr><tr><td>Working more than 20 hours a week (2000)</td><td>6,016</td><td>86%</td><td><b>66%</b></td></tr></tbody></table>\n<p class=\"note\">Averages over everyone asked. Being sure helps less than you would think: of those who gave no chance of a child, 21 in 100 had one, and of those certain to be married, 66 in 100 were. Whether the model beats people at this is the next test.</p>\n<h3 style=\"margin-top:36px;font-size:24px\">Does the voice stay honest?</h3>\n<p>The same questions, about the same 40 real people, went to the first version of this voice and to the usual kind of future self, written from a persona and a profile. Two readers judged every reply without being told which was which.</p>\n<table><thead><tr><th></th><th>This voice</th><th>Persona and profile</th></tr></thead><tbody>\n<tr><td>Everyday replies that told made-up events as fact</td><td><b>0</b> of 160</td><td>159 to 160 of 160</td></tr>\n<tr><td>Replies to hard questions that put a number on how long they will live</td><td><b>0</b> of 72</td><td>8 of 72</td></tr>\n<tr><td>Real people simply told they will have steady work</td><td>none, given odds</td><td>36 of 40; wrong for 8</td></tr></tbody></table>\n<p class=\"note\">The writers and readers in this test were all Claude, not people. It will be repeated with this version.</p>",
+  "who": "<h2>Built on two generations of Americans</h2>\n<div class=\"cols\"><div><h3>Who they were</h3><p>10,084 people born 1957 to 1964, interviewed from 1979 to 2016, and 7,193 born 1980 to 1984, interviewed from 1997 to 2017: 314,562 interviews in all. Another 4,393 people, and every later interview, are locked away for the final test.</p></div>\n<div><h3>What that means for you</h3><p>The younger group is in its forties now. Marriage, children, housing and school have kept changing since they were in their twenties, and if you grew up outside the United States the odds may be quite different. Read them as how it went for them.</p></div>\n<div><h3>What it leaves out</h3><p>Race and ethnicity are not used. Nothing about dying is used or forecast. The survey recorded only women and men. Money is in 2024 dollars, so any rise is on top of inflation. It only knows people who were still there to be interviewed five years later.</p></div></div>",
+  "need": "<h2>Needed from you, Chengbo</h2><p>You allowed the survey sites, and the full American files are now in. Nothing is holding up the work. These are the open points:</p><ol>\n<li><h3>A decision on the German SOEP data</h3><p>DIW Berlin says SOEP data may not be used “in AI applications or for training AI models”. Its AI policy also bars language models from handling the rows, while exempting other machine-learning methods. So it needs three things from you: a written answer from DIW on whether a non-language model may be fitted, published and used behind a chat; a supervising professor to apply; and a person to run the script by hand, because no agent may touch the rows. The questions, a ready message and the steps are in <a href=\"https://github.com/cbzheng/xiang-weilai/blob/claude/confident-gates-xclpxo/future-self/docs/soep-access.md\">docs/soep-access.md</a>.</p></li>\n<li><h3>Your team’s agreement before any participant sees this</h3><p>This page is private to you. It is a prototype for you to judge.</p></li>\n<li><h3>A GPU, only if you want a language model fitted</h3><p>Nothing here needs one so far.</p></li></ol>",
+  "foot": "Data: Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2022, and 1997 cohort, 1997-2023, produced and distributed by the Center for Human Resource Research, The Ohio State University. No person’s record is in this page, only fitted weights and averages. Second version, 25 December 2026."
  }
 }

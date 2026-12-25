@@ -36,6 +36,8 @@ const FINE = [
   ['One of us would say: "I was in paid work most of the time."', ['work']],
   ['You worked about half of last year.', ['you']],
   ['None of this is certain.', ['limit']],
+  ['Some of us did, though not the larger share: [[school]].', ['school']],
+  ['[[work]] have a job by then, and [[work.not]] do not.', ['work']],
   ["We won't dress it up, and we won't make up odds for you.", ['thought']],
   ['You told us you worked most of the past year.', ['you']],
   ['Those who were mostly out of work, [[work.not]], would tell it differently.', ['work']],
@@ -48,10 +50,15 @@ const WRONG = [
   ['We bought a small house.', ['thought']], ['I got promoted last spring.', ['thought']], ['We live in Lisbon now.', ['thought']],
   ['Our friend Marcus says hello.', ['thought']], ['If you go back to school you will earn more.', ['thought']], ['[[love]] found love.', ['love']],
   ['We have two kids and a dog.', ['thought']], ['Half of us are happy.', ['thought']], ['It is likely that you will move.', ['even']],
-  ['We started a company together.', ['thought']], ['We won an award.', ['thought']], ['[[work]] of us [[work', ['work']], ['Hardly any of us, [[school]], went back.', ['school']],
+  ['We started a company together.', ['thought']], ['We won an award.', ['thought']], ['Most of us ended up in work, since [[work]].', ['work']], ['Ours comes from people like you, and by then [[school]].', ['school']] /* a count that stands alone */, ['[[work]] of us [[work', ['work']], ['Hardly any of us, [[school]], went back.', ['school']],
   ['We expect to live to be 84.', ['thought']], ['One of us says: "I opened a bakery and was in paid work."', ['work']], ['We work at a hospital now.', ['thought']], ['A quarter of us retrained as nurses.', ['school']],
 ];
 test('sentences that may be shown', () => { for (const [t, f] of FINE) assert.deepEqual(why(t, f), [], t); });
+test('a chance word may lean on the figure right after it, if it fits', () => {
+  const two = (a, b) => check([{text: a, from: ['thought']}, {text: b, from: ['work']}], facts).map(p => p.why);
+  assert.deepEqual(two('Most of us do.', '[[work]] have a job by then.'), []);
+  assert.ok(two('Few of us do.', '[[work]] have a job by then.').length);
+});
 test('sentences that may not', () => { for (const [t, f] of WRONG) assert.ok(why(t, f).length, `let through: ${t}`); });
 test('a word the person used is allowed back', () => { assert.deepEqual(why('You asked about Lisbon, and we cannot see where we live.', ['limit'], 'Will I live in Lisbon?'), []); });
 test('figures come only from the facts', () => {

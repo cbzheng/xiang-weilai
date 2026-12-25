@@ -41,7 +41,7 @@ def table(B, truth: pd.DataFrame, forecasts: dict, survey=1.) -> pd.DataFrame:
     return d
 
 
-def results(d: pd.DataFrame, ours="ours", others=("said", "leanless", "today", "group", "xgb", "ours_without_own"), drop50=False, draws=2000) -> dict:
+def results(d: pd.DataFrame, ours="ours", others=("said", "leanless", "today", "group", "xgb", "ours_without_own", "small"), drop50=False, draws=2000) -> dict:
     if drop50:
         d = d[(d.said - .5).abs() > 1e-6]
     out = {}
@@ -54,6 +54,17 @@ def results(d: pd.DataFrame, ours="ours", others=("said", "leanless", "today", "
     out["error"] = {c: {e: round(float(((g[c] - g.real) ** 2).mean()), 4) for e, g in d.groupby("event")} for c in [ours, *others] if c in d}
     out["people"] = {e: int(len(g)) for e, g in d.groupby("event")}
     out["said_against_happened"] = {e: [round(100 * float(g.said.mean()), 1), round(100 * float(g.real.mean()), 1), round(100 * float(g[ours].mean()), 1)] for e, g in d.groupby("event")}
+    return out
+
+
+def fared_by(B, d: pd.DataFrame) -> dict:
+    """The same split by where the person stood when asked: already married, living with someone, in school."""
+    key = pd.MultiIndex.from_arrays([B.o["pid"].to_numpy(), B.o["year"].to_numpy()])
+    out = {}
+    for e, col in (("married", "married"), ("newchild", "partner"), ("student", "student")):
+        g = d[d.event == e]
+        s = pd.Series(B.o[col + "_last"].to_numpy(float), key).reindex(pd.MultiIndex.from_arrays([g.pid, g.year])).to_numpy()
+        out[e] = dict(by=col, bins={str(v): fared(g[s == v])[e] for v in (0, 1)})
     return out
 
 

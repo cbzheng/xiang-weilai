@@ -66,15 +66,15 @@ export function sheet(facts) {
   L.push(`They are ${facts.now.age} now (${facts.now.year}). We are them at ${facts.then.age}, in ${facts.then.year}.`);
   L.push('', 'What they told us about themselves:');
   for (const y of facts.you) L.push(`- ${y.text}`);
-  L.push('', 'Counts among the hundred of us. [[code]] prints "N of us", [[code.not]] prints the rest' +
-    ', [[code.all]] prints "N in 100", the figure for people that age overall:');
+  L.push('', 'Counts among the hundred of us. A code prints ONLY the count, so you write the rest of the sentence:' +
+    ' "[[x]] have paid work", never "because [[x]]". Add .not for the others, and .all for people that age overall where it is given:');
   for (const [id, o] of Object.entries(facts.odds))
-    L.push(`- [[${id}]] = ${spell(facts, id)} ${o.yes}; [[${id}.not]] = ${spell(facts, id, 'not')} ${o.no}${o.group ? ` (among ${o.group})` : ''}` +
-      (o.all != null ? `; [[${id}.all]] = ${o.all} in 100` : '; no .all'));
-  L.push('', 'Ranges. [[code]] prints the range that holds eighty of the hundred of us, [[code.mid]] the middle one:');
+    L.push(`- ${o.yes}: [[${id}]] prints "${spell(facts, id)}". ${o.no}: [[${id}.not]] prints "${spell(facts, id, 'not')}"${o.group ? ` (among ${o.group})` : ''}.` +
+      (o.all != null ? ` People that age overall: [[${id}.all]] prints "${o.all} in 100".` : ''));
+  L.push('', 'Ranges. The plain code prints the range that holds eighty of the hundred of us, .mid prints the middle one:');
   for (const [id, s] of Object.entries(facts.spans))
-    L.push(`- [[${id}]] = ${spell(facts, id)}; [[${id}.mid]] = ${spell(facts, id, 'mid')}  (${s.topic}${s.among ? ', ' + s.among : ''})` +
-      (s.all ? `; [[${id}.all]] = ${spell(facts, id, 'all')} for people that age overall` : ''));
+    L.push(`- ${s.topic}${s.among ? ', ' + s.among : ''}: [[${id}]] prints "${spell(facts, id)}", [[${id}.mid]] prints "${spell(facts, id, 'mid')}"` +
+      (s.all ? `. People that age overall: [[${id}.all]] prints "${spell(facts, id, 'all')}"` : '') + '.');
   if (facts.notes) {
     L.push('', 'Set phrases about how far to trust us. The code prints the whole phrase:');
     for (const [id, n] of Object.entries(facts.notes)) L.push(`- [[${id}]] = "${n.text}" (${n.about})`);
