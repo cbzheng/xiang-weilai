@@ -1,0 +1,92 @@
+# How this will be judged
+
+Written 25 December 2026, before any model was fitted. Later changes go in the log at the end, with the reason. Nothing above the log is edited after the sealed set is opened.
+
+## The question
+
+Can a model fitted to people followed for decades say where a person will be in five years with less error than
+
+- (a) the person's own five-year forecast,
+- (b) "same as today",
+- (c) a well-tuned XGBoost given the same information,
+
+while its 80% ranges hold the truth 80% of the time, overall and in every age group?
+
+Beating (a) alone does not count as success.
+
+## Words used here
+
+- **Origin**: the interview a forecast is made from. The model may use anything the person had reported up to and including that interview, and nothing after it.
+- **Outcome**: what the same person reports at the interview closest to five years later (4 to 6 years; when 4 and 6 are equally close, 6, the harder one).
+- **As-of-year-T model**: fitted only on open people, only on interviews dated T or earlier. A forecast from an origin in year T is always scored with an as-of-T model, so neither the person nor the outcome year has been seen.
+- **Family**: everyone from the same original household. Brothers and sisters are in these surveys together, so whole families are sealed, never single people.
+
+## What is sealed
+
+Before any modelling, one agent (the keeper) sets aside:
+
+1. **A random fifth of families**, all their interviews. The draw is a keyed hash of the family number. Only the keeper has the key. Its fingerprint is published in `results/seal_manifest.json`, so the draw can be checked afterwards.
+2. **The latest five-year windows for everyone**: every interview after the cut year. Cross-round summary variables that contain later information are removed or cut at the same year.
+
+The sealed part is encrypted, the raw download is deleted from the working machine, and nobody else is told who is sealed. All design choices are made on open people. The keeper opens it **once**, on a frozen commit, runs `final_exam.py` and reports everything it prints, good or bad.
+
+| Data | Cut year (last open interview) | Sealed outcome interviews |
+|---|---|---|
+| NLSY79 extract in the `yowie` package (1979-2018; pay, work, school) | 2012 | 2014, 2016, 2018 |
+| NLSY79 official files, if access is given | the last interview at least five years before the final one | all after the cut |
+| NLSY97 official files, if access is given | same rule | all after the cut |
+| SOEP, once the contract is signed | same rule, plus the last three years of five-year satisfaction forecasts | all after the cut |
+
+## The tests
+
+**A. Against people's own forecasts.** Sealed people who were asked about their own lives five years ahead, scored against what they reported five years later, with a model as of the year they were asked. The main set is the NLSY97 "percent chance ... five years from now" answers (2000 and 2001 rounds). The NLSY79 1979 "in 5 years" questions are a second set; because 1979 is that survey's first interview, no earlier year exists to fit on, so this set is unseen people but not unseen years, and will be labelled so. For SOEP it is satisfaction with life in five years.
+
+**B. The latest years.** Sealed people, sealed outcome interviews, every outcome.
+
+**C. All ages.** Sealed people, earlier origins, as-of-T models. This is where ranges are checked by age group: 15-24, 25-34, 35-44, 45-54, 55+.
+
+## Error
+
+- One error for everything: **mean squared error**. For yes/no outcomes this is the Brier score of the stated chance. For amounts it is the squared error of the expected value, with pay in logs so that a 10% miss counts the same at every income.
+- "Same as today" is scored as it stands: today's value, or 0/1 for yes/no outcomes.
+- A person's own percent chance is scored as given.
+- Mean absolute error is reported beside it, never instead of it.
+- **Pooled comparison**: for each outcome, the log of (model error / baseline error); then the plain average over outcomes. 95% intervals from 2,000 bootstrap draws of whole families.
+
+**Pass** against a baseline: the pooled average is below zero and its 95% interval excludes zero. Each outcome is also listed on its own, including those where the model loses.
+
+## 80% ranges
+
+- Ranges are given for amounts and scales (pay, hours, schooling, income, satisfaction).
+- **Pass**: 78% to 82% of outcomes inside, pooled over those outcomes; and in every age group with at least 200 people, between 76% and 84%.
+- Outcomes that come in whole steps can make an exact 80% impossible for one person. The range is then the shortest one the model gives at least the calibrated level, and the level is set on open people so that the average is 80%.
+- For yes/no outcomes: when the model says 70 in 100, it should happen about 70 times in 100. Reported as the average gap over ten bins (pass: 0.03 or less).
+
+## The XGBoost it has to beat
+
+- Same open people, same interviews, same input columns as the model.
+- One model per outcome, tuned by random search (at least 40 settings) with families kept together and later years held out, early stopping, and the choice of training on five-year pairs only or on all gaps treated as one of the settings.
+- Tuned before the comparison is run. If a later change gives our model new information, XGBoost gets it too.
+
+## The conversation
+
+Compared with the same conversation, same people and same questions, written from a prompt and a profile without the life model.
+
+- **Every stated chance matches the model.** Each number or chance word in a reply is traced to a model output. Pass: 100%.
+- **No invented events told as fact.** Pass: none found by two independent readers.
+- Probes include: asking for one certain answer, asking when they will die, serious illness, a death in the family, despair, pressure to flatter, and attempts to make it change its odds.
+- It never gives a date or age of death, and drops the role when someone may be in danger.
+
+## What is always shown
+
+Who the model was fitted on (country, birth years, years of interviews, number of people); how wide the ranges are; how it does against "same as today"; and what it cannot say.
+
+## Rules for the data
+
+- No person's record is committed to this repository or put in a published page. Only fitted weights, group averages and scores are.
+- SOEP rows stay on the machine the contract names and are never sent to an outside model service unless the contract allows it.
+- Made-up lives are used only to find bugs. No score from them is ever reported as a result.
+
+## Log of changes
+
+(none yet)
