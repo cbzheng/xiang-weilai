@@ -220,49 +220,49 @@
  "called_wrong_pct": {
   "B": {
    "work": {
-    "ours": 17.96,
+    "ours": 17.957,
     "xgb": 18.39,
-    "today": 20.03
+    "today": 20.035
    },
    "moreschool": {
-    "ours": 6.05,
-    "xgb": 6.04,
-    "today": 7.17
+    "ours": 6.053,
+    "xgb": 6.036,
+    "today": 7.171
    },
    "student": {
-    "ours": 2.87,
-    "xgb": 2.87,
-    "today": 6.91
+    "ours": 2.865,
+    "xgb": 2.865,
+    "today": 6.909
    },
    "married": {
-    "ours": 13.29,
-    "xgb": 13.46,
+    "ours": 13.286,
+    "xgb": 13.459,
     "today": 13.15
    },
    "partner": {
-    "ours": 15.94,
-    "xgb": 16.01,
-    "today": 16.2
+    "ours": 15.944,
+    "xgb": 16.005,
+    "today": 16.203
    },
    "newchild": {
-    "ours": 9.15,
-    "xgb": 9.46,
-    "today": 12.22
+    "ours": 9.153,
+    "xgb": 9.461,
+    "today": 12.224
    },
    "owner": {
-    "ours": 17.69,
-    "xgb": 18.05,
-    "today": 18.64
+    "ours": 17.691,
+    "xgb": 18.054,
+    "today": 18.643
    },
    "poorhealth": {
-    "ours": 13.64,
-    "xgb": 13.34,
-    "today": 15.4
+    "ours": 13.636,
+    "xgb": 13.336,
+    "today": 15.398
    },
    "average": {
-    "ours": 12.07,
-    "xgb": 12.2,
-    "today": 13.72
+    "ours": 12.073,
+    "xgb": 12.201,
+    "today": 13.717
    },
    "ours_fewer_wrong_points": {
     "than_today": {
@@ -279,49 +279,49 @@
   },
   "C": {
    "work": {
-    "ours": 20.07,
-    "xgb": 20.68,
-    "today": 26.04
+    "ours": 20.069,
+    "xgb": 20.684,
+    "today": 26.044
    },
    "moreschool": {
-    "ours": 9.61,
-    "xgb": 9.72,
-    "today": 21.86
+    "ours": 9.608,
+    "xgb": 9.723,
+    "today": 21.859
    },
    "student": {
-    "ours": 7.77,
+    "ours": 7.768,
     "xgb": 8.39,
-    "today": 16.68
+    "today": 16.678
    },
    "married": {
     "ours": 18.89,
-    "xgb": 19.21,
+    "xgb": 19.207,
     "today": 19.18
    },
    "partner": {
-    "ours": 23.15,
-    "xgb": 23.53,
-    "today": 23.69
+    "ours": 23.146,
+    "xgb": 23.531,
+    "today": 23.693
    },
    "newchild": {
-    "ours": 19.32,
-    "xgb": 20.21,
-    "today": 23.86
+    "ours": 19.322,
+    "xgb": 20.212,
+    "today": 23.859
    },
    "owner": {
     "ours": 20.58,
-    "xgb": 21.45,
+    "xgb": 21.445,
     "today": 22.01
    },
    "poorhealth": {
-    "ours": 9.97,
-    "xgb": 10.13,
-    "today": 12.17
+    "ours": 9.973,
+    "xgb": 10.128,
+    "today": 12.165
    },
    "average": {
-    "ours": 16.17,
-    "xgb": 16.66,
-    "today": 20.69
+    "ours": 16.169,
+    "xgb": 16.665,
+    "today": 20.686
    },
    "ours_fewer_wrong_points": {
     "than_today": {
