@@ -12,6 +12,7 @@ export function inputs(model, raw) {
     let v = raw[f.id];
     const gone = v == null || Number.isNaN(v);
     if (!gone && f.f === 'log') v = Math.log(Math.max(v, f.floor ?? 1));
+    if (!gone && f.f === 'shift') v = Math.log(Math.max(v, 0) + 2000);
     if (!gone && f.lo != null) v = Math.min(f.hi, Math.max(f.lo, v));
     const never = f.needs != null && raw[f.needs] === 0;      // pay does not apply to someone who did not work
     x.push(gone || never ? 0 : (v - f.m) / f.s);

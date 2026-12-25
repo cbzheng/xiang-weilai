@@ -22,6 +22,7 @@ FORM = [dict(id="age", col="age", flag=False), dict(id="woman", col="woman", fla
         dict(id="owner", col="owner_last", flag=True), dict(id="athome", col="athome_last", flag=True), dict(id="health", col="health_last", flag=True),
         dict(id="work2", col="work_ago2", flag=True), dict(id="pay2", col="pay_ago2", f="log", floor=2, flag=True, needs="work2"),
         dict(id="partner2", col="partner_ago2", flag=True),
+        dict(id="income", col="income_last", f="shift", flag=True), dict(id="expecting", col="x_expecting", flag=True),
         # the person's own chances, 0-1, as the survey asked them; mostly blank, and blank is allowed
         dict(id="own_married", col="own_married_now", flag=True), dict(id="own_newchild", col="own_newchild_now", flag=True), dict(id="own_student", col="own_student_now", flag=True),
         dict(id="gap", col=None, flag=False)]
@@ -39,7 +40,7 @@ def tables(B, rows, form=None, out=None):
     X = []
     for f in form:
         v = B.gap[rows] if f["col"] is None else B.o[f["col"]].to_numpy(float)[a]
-        X.append(np.exp(v) if f.get("f") == "log" else v)
+        X.append(np.exp(v) if f.get("f") == "log" else np.exp(v) - 2000 if f.get("f") == "shift" else v)
     Y = []
     for y in out:
         v = B.Y[y["y"]][rows].copy()

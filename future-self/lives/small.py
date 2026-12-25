@@ -13,13 +13,20 @@ LEVELS = [.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95]
 MID = 5
 
 
+def scaled(v, s):
+    """log: hourly money; shift: yearly money, which can be zero."""
+    if s.get("f") == "log":
+        return np.log(np.maximum(v, s.get("floor", 1)))
+    return np.log(np.maximum(v, 0) + 2000) if s.get("f") == "shift" else v
+
+
 class Inputs:
     """spec: [{id, f: raw|log, floor?, flag: bool}]. Missing answers become 0 with their flag set."""
     def __init__(self, spec, X):
         self.spec = []
         for j, s in enumerate(spec):
             v = X[:, j]
-            v = np.log(np.maximum(v, s.get("floor", 1))) if s.get("f") == "log" else v
+            v = scaled(v, s)
             if np.isnan(v).all():                               # never asked before this year
                 self.spec.append({**s, "m": 0., "s": 1., "lo": 0., "hi": 1.})
                 continue
@@ -37,8 +44,7 @@ class Inputs:
         at = {s["id"]: j for j, s in enumerate(self.spec)}
         out = []
         for j, s in enumerate(self.spec):
-            v = X[:, j].astype(float)
-            v = np.log(np.maximum(v, s.get("floor", 1))) if s.get("f") == "log" else v
+            v = scaled(X[:, j].astype(float), s)
             v = np.clip(v, s["lo"], s["hi"])
             gone = np.isnan(v)
             if s["id"] in hide:
