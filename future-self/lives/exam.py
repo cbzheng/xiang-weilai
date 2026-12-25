@@ -17,7 +17,7 @@ import sys
 import time
 import numpy as np
 from . import bench, blend, own
-from .score import AGES, compare, coverage, reliability
+from .score import AGES, compare, coverage, held, reliability
 
 DIR = os.environ.get("EXAM_DIR", "/home/user/lifework/exam")
 # A fit of year T forecasts from each survey's last interview in T-1 or T, so three fits cover the six latest rounds once each.
@@ -199,7 +199,7 @@ def ranges(E, years, pick="range"):
                     y, q = E.Y[k][te], z[f"{pick}|{k}"][:n5]
                     ok = ~np.isnan(y) & ~np.isnan(q[:, 1])
                     c.append((y[ok], q[ok, 1], q[ok, 9], E.age[te][ok], E.pid[te][ok]))
-                    by.setdefault(k, []).append((y[ok] >= q[ok, 1] - 1e-9) & (y[ok] <= q[ok, 9] + 1e-9))
+                    by.setdefault(k, []).append(held(y[ok], q[ok, 1], q[ok, 9]))
     return dict(by_age=coverage(*[np.concatenate([x[i] for x in c]) for i in range(5)]),
                 by_outcome={k: round(100 * float(np.concatenate(v).mean()), 1) for k, v in by.items()}) if c else None
 

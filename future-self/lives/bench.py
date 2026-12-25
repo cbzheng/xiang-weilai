@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from .pairs import origins, pairs, columns, outcomes
 from .model import folds
-from .score import compare, coverage
+from .score import compare, coverage, held
 
 HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
 KEEP = f"{HOME}/bench"
@@ -214,7 +214,7 @@ def board(names, years=None, base="xgb", draws=400):
                 cov.append((y[ok], v[ok, 1], v[ok, 9], B.age[te][ok], np.full(ok.sum(), k)))
         if cov:
             c = [np.concatenate([x[i] for x in cov]) for i in range(5)]
-            by = {k: round(100 * float(((c[0] >= c[1]) & (c[0] <= c[2]))[c[4] == k].mean()), 1) for k in np.unique(c[4])}
+            by = {k: round(100 * float(held(*c[:3])[c[4] == k].mean()), 1) for k in np.unique(c[4])}
             print(" " * 23 + "80% ranges hold: " + ", ".join(f"{a} {v['inside_pct']}" for a, v in coverage(*c[:4]).items()) + "  by outcome " + str(by))
     return out
 

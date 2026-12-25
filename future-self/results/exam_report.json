@@ -1,5 +1,5 @@
 {
- "about": "The sealed exam, run once on 25 December 2026 from commit f6dd22a90574789d9430ccd55c297e7d50121dda, on people from families set aside before any modelling. Group figures only. Rule for passing: PROTOCOL.md, log item 40. A: people's own five-year forecasts (NLSY97; five events). A2: NLSY79 yes/no answers about a child. B: the latest years. C: earlier years. small: the page's model. all_years: B and C together; its ranges decide part (d). less_error_pct: less squared error than the forecaster named, from/to: 95% interval over families. null: not forecast by that model.",
+ "about": "The sealed exam, run once on 25 December 2026 from commit f6dd22a90574789d9430ccd55c297e7d50121dda, on people from families set aside before any modelling. Group figures only. Rule for passing: PROTOCOL.md, log item 40. A: people's own five-year forecasts (NLSY97; five events). A2: NLSY79 yes/no answers about a child. B: the latest years. C: earlier years. small: the page's model. all_years: B and C together; its ranges decide part (d). less_error_pct: less squared error than the forecaster named, from/to: 95% interval over families. null: not forecast by that model. Mood in test B is left out: fewer than 10 people had it.",
  "exam_people": 4393,
  "A": {
   "all": {
@@ -3736,7 +3736,6 @@
     "income": 78.4,
     "hoursyear": 79.0,
     "health": 82.8,
-    "mood": 60.0,
     "jobsat": 82.5
    }
   },
@@ -3910,11 +3909,6 @@
     "ours": 0.6231,
     "xgb": 0.6237,
     "today": 0.6602
-   },
-   "mood": {
-    "ours": 22.0592,
-    "xgb": 23.3859,
-    "today": 17.1429
    },
    "jobsat": {
     "ours": 0.1625,

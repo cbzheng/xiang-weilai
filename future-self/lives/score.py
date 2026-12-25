@@ -35,8 +35,15 @@ def compare(rows: list[dict], draws: int = 2000, seed: int = 1) -> dict:
 AGES = [(0, 25, "15-24"), (25, 35, "25-34"), (35, 45, "35-44"), (45, 55, "45-54"), (55, 200, "55+")]
 
 
+def held(y, lo, hi):
+    """Was it inside the range, ends included? Outcomes are stored with about seven digits, so an end that is met exactly
+    (nothing earned, say) can differ in the eighth: that is no miss."""
+    slack = 1e-6 * np.maximum(1., np.abs(y))
+    return (y >= lo - slack) & (y <= hi + slack)
+
+
 def coverage(y, lo, hi, age, pid=None) -> dict:
-    inside = (y >= lo - 1e-9) & (y <= hi + 1e-9)
+    inside = held(y, lo, hi)
     out = {"all": {"inside_pct": round(100 * inside.mean(), 1), "n": int(len(y))}}
     for a, b, name in AGES:
         m = (age >= a) & (age < b)
