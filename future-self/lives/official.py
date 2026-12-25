@@ -21,8 +21,8 @@ except these three kinds:
   keep = 1         a fact fixed at the first interview. The keeper reads these first, then adds --checked
   a dated record   one column per week or month (HISTORY). Open as it stood at the person's last interview up to the cut
   asof = R1234567  asked once, in a round that differs by person; that column holds the year. Open if it is up to the cut
-Whatever a person had not said by then is -4 (not asked) in the open file, for those who came back later and those who
-did not. The survey itself codes it so.
+Whatever a person had not said by then is -4 (not asked; in ya -7) in the open file, for those who came back later and
+those who did not. The survey itself codes it so.
 
 The table inside each zip is 7 to 8 GB. It is read person by person and never held whole.
 """
@@ -45,8 +45,9 @@ FILES = {
            "people": 12686, "first": 1979, "month": "CURDATE~M", "none": "12345"},
     "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017,
            "people": 8984, "first": 1997, "month": "CV_INTERVIEW_CMONTH", "none": "12345"},
+    # fam: the mother's number, from which seal_listed gets the household. none: the codes for no answer, without the minus
     "ya": {"survey": "nlsya", "zip": "nlscya_all_1979-2020.zip", "pid": "C0000100", "fam": "C0000200", "cut": 2014,
-           "people": 11551, "none": "123457"},  # fam: the mother's number. none: the codes for no answer, without the minus
+           "people": 11551, "first": 1979, "none": "123457"},
 }
 SITE = "https://nlsinfo.org/cohort-data/"
 HISTORY = {"EMP_STATUS": "week", "EMP_HOURS": "week", "MAR_STATUS": "month", "SCH_STATUS": "month",
@@ -289,7 +290,8 @@ def period_end(qname: str):
     return saturday + np.timedelta64(7 * int(m[3]) - 6, "D")
 
 
-def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.DataFrame, pid: str, cut: int) -> pd.DataFrame:
+def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.DataFrame, pid: str, cut: int,
+                not_yet: int) -> pd.DataFrame:
     """Cross-round columns as they stood at the cut, for the people in `wide`.
 
     The day of an interview is not public, so a week or month counts as told if it ended before the interview's month began.
@@ -305,8 +307,48 @@ def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.D
         end = period_end(qname[c])
         known = end <= began if end is not None else wide[asof[c]].between(1, cut).to_numpy() if c in asof else None
         if known is not None and known.any():
-            out[c] = np.where(known, wide[c], -4)
+            out[c] = np.where(known, wide[c], not_yet)
     return pd.DataFrame(out)
+
+
+def date_columns(no: str, book: pd.DataFrame) -> list:
+    """One (round, interviewed?, month, year) per round, as reference numbers; None where the survey has no such column."""
+    if no == "ya":
+        own = book[book.rnum.str.startswith("Y")]
+        kinds = [book[book.qname.str.fullmatch(r"YAINTV\d{4}")],
+                 *(own[own.qname.str.fullmatch(rf"(Q-1C_|(SYMBOL!)?CURDATE~){k}")] for k in "MY")]
+    else:
+        single = book[book.year.str.isdigit()]
+        kinds = [single[:0], *(single[single.qname == q] for q in (FILES[no]["month"], "CURDATE~Y"))]
+    flag, month, year = (k.set_index("year").rnum for k in kinds)
+    S.must(flag.index.is_unique and month.index.is_unique and year.index.is_unique, "two interview dates in one round")
+    S.must(no != "ya" or set(flag.index) == set(month.index) == set(year.index), "a round without an interview date")
+    return [(int(y), flag.get(y), month[y], year.get(y)) for y in month.index]
+
+
+def interviews(no: str, wide: pd.DataFrame, dates: list) -> pd.DataFrame:
+    """Who was interviewed in which round, and when. The day is not public: the middle of the month stands for it."""
+    f, met = FILES[no], []
+    for y, flag, month, year in dates:
+        m = wide[month]
+        there = wide[flag] == 1 if flag else m != -5
+        start = wide[year].where(wide[year] > 0) if year else pd.Series(y, wide.index)
+        start = start.where(start > 99, start + 1900)  # the 1993 round wrote 93
+        when = 1980 + (m - .5) / 12 if f.get("month", "").endswith("CMONTH") else start + (m - .5) / 12  # month 1: January 1980
+        met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0), "day_known": False})[there])
+    return pd.concat(met, ignore_index=True)
+
+
+def households(no: str, wide: pd.DataFrame) -> pd.Series:
+    """Household numbers. A child has its mother's, from the file of the mothers."""
+    fam = wide[FILES[no]["fam"]]
+    if no != "ya":
+        return fam
+    m = FILES["79"]
+    with zipfile.ZipFile(RAW / m["zip"]) as z:
+        home = take(z, [m["pid"], m["fam"]], m["people"]).set_index(m["pid"])[m["fam"]]
+    S.must(fam.isin(home.index).all(), "a mother is not in the file of the mothers")
+    return fam.map(home)
 
 
 def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
@@ -316,15 +358,16 @@ def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
     listed = OPEN / f"want{no}.csv"
     want = pd.read_csv(listed, dtype=str)
     want["rnum"] = want.rnum.str.strip().str.replace(".", "")
-    dates = book.rnum[book.qname.isin([f["month"], "CURDATE~Y"]) & book.year.str.isdigit()]
-    cols = list(dict.fromkeys([f["pid"], f["fam"], *dates, *want.rnum]))
+    dates = date_columns(no, book)
+    cols = list(dict.fromkeys([f["pid"], f["fam"], *(c for d in dates for c in d[1:] if c), *want.rnum]))
     S.must(set(cols) <= set(book.index), f"not in the codebook: {sorted(set(cols) - set(book.index))[:9]}")
 
     book = book.loc[cols]
     columns = book[["rnum", "title", "year", "qname"]].reset_index(drop=True)
     columns = columns.rename(columns={"title": "label", "year": "survey_year"})
     columns["year"] = years(book).to_numpy()
-    keep = columns.rnum.isin(want.rnum[want.keep.eq("1")] if "keep" in want else []) & columns.year.isna()
+    fixed = [f["pid"], f["fam"], *(want.rnum[want.keep.eq("1")] if "keep" in want else [])]
+    keep = columns.rnum.isin(fixed) & columns.year.isna()
     if keep.any() and not checked:
         print(book.loc[columns.rnum[keep], ["qname", "title", "qtext"]].to_string(max_colwidth=300))
         raise SystemExit("Are these all fixed at the first interview? If so, run again with --checked.")
@@ -333,23 +376,21 @@ def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
     with zipfile.ZipFile(RAW / f["zip"]) as z:
         wide = take(z, cols, f["people"])
         check_counts(z, wide, f["none"])
-    met = []
-    for r in dates[book.loc[dates].qname == f["month"]]:
-        y, m = int(book.year[r]), wide[r]
-        said = [d for d in dates if book.qname[d] == "CURDATE~Y" and int(book.year[d]) == y]
-        start = wide[said[0]].where(wide[said[0]] > 0) if said else pd.Series(y, wide.index)
-        start = start.where(start > 99, start + 1900)  # the 1993 round wrote 93
-        when = 1980 + (m - .5) / 12 if f["month"].endswith("CMONTH") else start + (m - .5) / 12  # January 1980 is month 1
-        met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0), "day_known": False})[m != -5])
-    met = pd.concat(met, ignore_index=True)
+    met = interviews(no, wide, dates)
 
-    open_people = ~wide[f["fam"]].map(lambda h: S.family_is_sealed(f["survey"], h, key))
+    fam = households(no, wide)
+    draw = "nlsy79" if no == "ya" else f["survey"]
+    open_people = ~fam.map(lambda h: S.family_is_sealed(draw, h, key))
+    if no == "ya":
+        mothers = pd.read_parquet(OPEN / "nlsy79_people.parquet").pid
+        S.must((open_people == wide[f["fam"]].isin(mothers)).all(), "a child and its mother are on different sides")
     dated = want.dropna(subset=["asof"]).set_index("rnum")["asof"] if "asof" in want else pd.Series(dtype=str)
     crossing = columns.rnum[columns.year.isna()]
-    told = told_by_cut(wide.loc[open_people, [f["pid"], *crossing]], book.qname, dated, met, f["pid"], f["cut"])
+    told = told_by_cut(wide.loc[open_people, [f["pid"], *crossing]], book.qname, dated, met, f["pid"], f["cut"],
+                       -7 if no == "ya" else -4)
     source = {"from": [SITE + f["zip"]], "sha256": {p.name: S.sha256(p.read_bytes()) for p in (RAW / f["zip"], listed)}}
-    people = pd.DataFrame({"pid": wide[f["pid"]], "fam": wide[f["fam"]]})
-    return S.seal(f["survey"], f["survey"], f["cut"], wide, columns, people, met, f["pid"], source, key, told, again)
+    people = pd.DataFrame({"pid": wide[f["pid"]], "fam": fam})
+    return S.seal(f["survey"], draw, f["cut"], wide, columns, people, met, f["pid"], source, key, told, again)
 
 
 if __name__ == "__main__":
