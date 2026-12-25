@@ -178,7 +178,7 @@ def week_no(month: int, day: int = 15) -> tuple[int, int]:
     """Year and week number that hold a day of a month (given by its number). Weeks end on Saturday; week 1 has the year's first one."""
     d = pd.Timestamp(1980 + (month - 1) // 12, (month - 1) % 12 + 1, day)
     d += pd.Timedelta(days=(5 - d.weekday()) % 7)
-    return d.year, (d.dayofyear - 1) // 7 + 1
+    return d.year, (d.day_of_year - 1) // 7 + 1
 
 
 def weeks_needed() -> set:

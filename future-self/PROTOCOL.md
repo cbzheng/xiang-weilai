@@ -120,3 +120,8 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 18. **The truth is read at exactly 60 months** after the interview, from the dated records of births, marriages, schooling and work. Every forecaster (the person, "same as today", XGBoost, our model) is scored on that same event.
 19. **Pooling for test A**: each of the five events counts the same; within an event all years are pooled. Results with and without answers of exactly 50 are both shown; the version with them decides.
 20. **What a person said is an input** to our model and to XGBoost, as item 14 says. The result without it is shown too, so it is clear how much the model adds on its own.
+
+**25 December 2026, still before the official files were opened to any modeller.** On the keeper's questions:
+
+21. **Week-by-week and month-by-month histories** (work, marriage, schooling) are cross-round files, which item 2 of the sealing rule keeps shut. For open people each history is opened up to that person's last interview in or before the cut year, and no further. Anything after that was reported later and stays sealed.
+22. The `yowie` cut (2012) no longer binds, because that extract is retired: open people's 2014 and 2016 answers are readable. The sealed families are the same 1,789 as before.

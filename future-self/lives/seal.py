@@ -147,14 +147,16 @@ def lock(tables: dict, path: Path, key: bytes) -> None:
         for name, t in tables.items():
             z.writestr(f"{name}.parquet", t.to_parquet(index=False))
     salt, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
-    path.write_bytes(MAGIC + salt + nonce + AESGCM(file_key(key, salt)).encrypt(nonce, box.getvalue(), MAGIC + salt))
+    with open(path, "wb") as out:
+        out.write(MAGIC + salt + nonce)
+        out.write(AESGCM(file_key(key, salt)).encrypt(nonce, box.getbuffer(), MAGIC + salt))
 
 
 def unlock(path: Path, key: bytes) -> dict:
     """The tables back, in memory. For the final exam."""
     raw, n = Path(path).read_bytes(), len(MAGIC)
     must(raw.startswith(MAGIC), f"{path} is not a sealed file")
-    salt, nonce, body = raw[n:n + 16], raw[n + 16:n + 28], raw[n + 28:]
+    salt, nonce, body = raw[n:n + 16], raw[n + 16:n + 28], memoryview(raw)[n + 28:]
     with zipfile.ZipFile(io.BytesIO(AESGCM(file_key(key, salt)).decrypt(nonce, body, MAGIC + salt))) as z:
         return {Path(f).stem: pd.read_parquet(io.BytesIO(z.read(f))) for f in z.namelist()}
 
