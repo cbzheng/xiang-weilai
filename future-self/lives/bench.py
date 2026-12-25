@@ -24,26 +24,28 @@ HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
 KEEP = f"{HOME}/bench"
 OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
             "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]
+ALSO = ["firstwed"]                              # needed only for the test against own forecasts; not in the pooled score
 YEARS = [1984, 1989, 1994, 1998, 2001, 2006, 2010]
 QUICK = [1994, 2001, 2010]
 LEVELS = np.array([.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95])
 
 
-def build(people, waves, extra=()):
-    os.makedirs(KEEP, exist_ok=True)
+def build(people, waves, extra=(), keep=None):
+    keep = keep or KEEP
+    os.makedirs(keep, exist_ok=True)
     o = origins(people, waves, extra=list(extra))
     p = pairs(o)
     sv = people.set_index("pid").survey
     s = o.pid.map(sv)
     o["late"] = (s == "nlsy97").astype(float)                     # which survey
-    needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health"}
-    y = outcomes(o, p, [k for k in OUTCOMES if needs.get(k, k) in o])
+    needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health", "firstwed": "event_everwed"}
+    y = outcomes(o, p, [k for k in OUTCOMES + ALSO if needs.get(k, k) in o])
     names = [c for c in columns(o) if c not in ("born",)]
-    o.to_parquet(f"{KEEP}/o.parquet")
-    p.to_parquet(f"{KEEP}/p.parquet")
-    np.savez_compressed(f"{KEEP}/y.npz", **{f"{k}|y": v["y"].astype(np.float32) for k, v in y.items()},
+    o.to_parquet(f"{keep}/o.parquet")
+    p.to_parquet(f"{keep}/p.parquet")
+    np.savez_compressed(f"{keep}/y.npz", **{f"{k}|y": v["y"].astype(np.float32) for k, v in y.items()},
                         **{f"{k}|t": v["today"].astype(np.float32) for k, v in y.items()})
-    json.dump(dict(names=names, kinds={k: v["kind"] for k, v in y.items()}), open(f"{KEEP}/meta.json", "w"))
+    json.dump(dict(names=names, kinds={k: v["kind"] for k, v in y.items()}), open(f"{keep}/meta.json", "w"))
     return o, p, y
 
 
@@ -58,7 +60,10 @@ class Bench:
         c = lambda n: self.o[n].to_numpy()
         self.fam, self.pid, self.age = c("fam")[self.a], c("pid")[self.a], c("age")[self.a]
         self.ya, self.yb, self.late = c("year")[self.a], c("year")[self.b], c("late")[self.a]
-        self.panel = folds(c("fam"), 5, seed=77)[self.a] == 0
+        # In practice a fifth of open families is kept for scoring. In the exam the sealed people take that place.
+        shut = f"{keep}/sealed_people.npy"
+        self.exam = os.path.exists(shut)
+        self.panel = np.isin(self.pid, np.load(shut)) if self.exam else folds(c("fam"), 5, seed=77)[self.a] == 0
         self._m = np.stack([self.o[n].to_numpy(np.float32) for n in m["names"]], 1)
 
     def X(self, rows):
@@ -76,8 +81,8 @@ class Bench:
         return np.sort(np.r_[np.where(ok & self.five)[0], o]), np.where(te)[0]
 
 
-def load():
-    return Bench()
+def load(keep=None):
+    return Bench(keep or KEEP)
 
 
 def save(name, T, B, te, mean, q=None):
@@ -105,7 +110,7 @@ def versus(B, name, base, years, least=150):
             if v is None:
                 continue
             q = ~np.isnan(y) & ~np.isnan(m[k]) & ~np.isnan(v)
-            if q.sum() >= least:
+            if q.sum() >= least and k not in ALSO:
                 got.setdefault(k, []).append((B.fam[te][q], (m[k][q] - y[q]) ** 2, (v[q] - y[q]) ** 2))
     return [dict(name=k, fam=np.concatenate([g[0] for g in v]), model=np.concatenate([g[1] for g in v]), base=np.concatenate([g[2] for g in v])) for k, v in got.items()]
 

@@ -61,6 +61,16 @@ def forecast(B, T, tr, te, k, n=3000, bags=3, how="near", threads=2, cols=None, 
     return mean, quant
 
 
+def everything(B, T, tr, te, n=2000, bags=2, threads=1, only=None):
+    M, Q = {}, {}
+    for k in B.kinds:
+        if (only is None or k in only) and np.isfinite(B.Y[k][tr]).sum() > 1000:
+            M[k], q = forecast(B, T, tr, te, k, n, bags, threads=threads)
+            if B.kinds[k] == "amount":
+                Q[k] = q
+    return M, Q
+
+
 if __name__ == "__main__":
     B, T = bench.load(), int(sys.argv[1])
     ks = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else list(B.kinds)

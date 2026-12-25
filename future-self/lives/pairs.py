@@ -83,8 +83,12 @@ def origins(people: pd.DataFrame, waves: pd.DataFrame, extra: list[str] = ()) ->
             out[c + "_mean"] = np.where(cnt > 0, mean, np.nan)
             out[c + "_sd"] = np.where(cnt > 2, np.sqrt(np.maximum(csq / cnt - mean ** 2, 0)), np.nan)
         out[c + "_max"] = g.cummax().groupby(pid, sort=False).ffill().to_numpy()
-    for c in extra:
+    for c in extra:                                              # carried forward from the last time it was asked
+        v = np.log(np.maximum(w[c].to_numpy(float), 0) + 2000) if c in ("x_spouse_earn", "x_parents_poor") else w[c].to_numpy(float)
+        out[c] = pd.Series(v).groupby(pid, sort=False).ffill().to_numpy()
+    for c in [c for c in w if c.startswith("event_")]:
         out[c] = w[c].to_numpy(float)
+        out[c + "_known"] = pd.Series(out[c]).groupby(pid, sort=False).ffill().to_numpy()
     return pd.DataFrame(out)
 
 
@@ -123,6 +127,9 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
         elif k == "moreschool":
             y0, y1 = col("school_last", a), col("school_last", b)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 - y0 >= 1).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))
+        elif k == "firstwed":                                    # never married so far -> married at any time by then
+            y0, y1 = col("event_everwed_known", a), col("event_everwed", b)
+            out[k] = dict(kind="chance", y=np.where((y0 == 0) & ~np.isnan(y1), y1, np.nan), today=np.where(y0 == 0, 0.0, np.nan))
         elif k == "poorhealth":
             y, y0 = col("health", b), col("health_last", a)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y), np.nan, (y <= 2).astype(float)), today=np.where(np.isnan(y0), np.nan, (y0 <= 2).astype(float)))
@@ -139,4 +146,4 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
 
 def columns(o: pd.DataFrame) -> list[str]:
     """Input columns. The calendar year is left out: a model as of year T can never have seen the year it speaks about."""
-    return [c for c in o if c not in ("pid", "fam", "year", "when") and o[c].notna().any() and o[c].nunique() > 1]
+    return [c for c in o if c not in ("pid", "fam", "year", "when") and not c.startswith("event_") and o[c].notna().any() and o[c].nunique() > 1]

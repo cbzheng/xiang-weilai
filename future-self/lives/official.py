@@ -1,0 +1,175 @@
+"""The official NLSY79 and NLSY97 files: a codebook that anyone may read, and the split of the listed columns.
+
+Only the keeper opens these files, because they hold every person and every year. Two steps, from the folder
+future-self, with SEAL_KEY set (see seal.py):
+
+    python -m lives.official codebook 79    cdb79.parquet: names, titles, wording and answer labels of all columns
+    python -m lives.official seal 79        takes the columns listed in want79.csv, splits them and seals the rest
+
+The codebook table says nothing about answers after the cut year or about sealed people. Its labels come from the
+survey's own read program, which has no counts, and `asked` looks at open families up to the cut year only.
+
+want79.csv has rnum and, if needed, keep. Columns that span rounds (XRND) are sealed unless keep is 1, which is only
+for facts fixed at the first interview.
+
+The table inside each zip is 7 to 8 GB. It is read person by person and never held whole.
+"""
+from __future__ import annotations
+import io
+import json
+import re
+import sys
+import zipfile
+from itertools import chain
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from . import seal as S
+
+RAW = S.WORK / "sealed" / "raw"
+OPEN = S.WORK / "data" / "open"
+FILES = {
+    "79": {"survey": "nlsy79", "zip": "nlsy79_all_1979-2022.zip", "pid": "R0000100", "fam": "R0000149", "cut": 2016},
+    "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017},
+}
+
+
+# ---- reading the zip ----
+
+def member(z: zipfile.ZipFile, ending: str) -> str:
+    return next(n for n in z.namelist() if n.endswith(ending))
+
+
+def text_lines(z: zipfile.ZipFile, ending: str):
+    with z.open(member(z, ending)) as h:
+        yield from (line.rstrip("\n") for line in io.TextIOWrapper(h, encoding="utf-8", errors="replace"))
+
+
+def people_lines(z: zipfile.ZipFile):
+    """Lines of the big table as bytes, header first. One person is about a megabyte, so read in large blocks."""
+    with z.open(member(z, ".csv")) as h:
+        rest = b""
+        while block := h.read(1 << 24):
+            *whole, rest = (rest + block).split(b"\n")
+            yield from whole
+        if rest:
+            yield rest
+
+
+def cells(line: bytes) -> tuple[np.ndarray, np.ndarray]:
+    """Where each cell of a line starts and ends."""
+    comma = np.flatnonzero(np.frombuffer(line, np.uint8) == ord(","))
+    return np.append(0, comma + 1), np.append(comma, len(line))
+
+
+# ---- the codebook ----
+
+HEAD = re.compile(r"([A-Z]\d{5})\.(\d{2})\s+\[(.*)\]\s+Survey Year: (\S+)\s*$")
+RULE = re.compile(r"\s*-{5,}\s*$")
+# Notes that describe the answers themselves: top-code limits, averages, numbers of cases, even case numbers
+TELLS = re.compile(r"top.?cod|truncat|recoded to|average (value|for|of)|(that|group) average|(low|high|larg)est value|"
+                   r"frequenc|\bcases?\b|sum of|out of range|is positive for|disclosure|sample of|values were|"
+                   r"values? (higher|greater|more|larger|lower|less|above|over|below|exceed)|"
+                   r"\d\d (nlsy\d\d )*(respondents|people|persons|youths|individuals|children|mothers|interviews|rs)\b", re.I)
+NUMBER = re.compile(r"(?<![\w.-])(?:\$\s?)?\d[\d,]*(?:\.\d+)?(?![\d%])(?! ?percent)", re.I)
+
+
+def quiet(text: str) -> str:
+    """The wording, with every number but a percentage turned into # in sentences that describe answers."""
+    return " ".join(NUMBER.sub("#", s) if TELLS.search(s) else s for s in re.split(r"(?<=[.!?]) ", text))
+
+
+def entries(z: zipfile.ZipFile):
+    """One dict per reference number. Everything from the code list on (counts, minimum, mean ...) is left behind."""
+    entry = []
+    for line in chain(text_lines(z, ".cdb"), ["-" * 60]):  # the last entry has no closing line
+        if not line.startswith("-" * 60):
+            entry.append(line)
+            continue
+        if not any(entry):
+            continue
+        head = HEAD.match(entry[0])
+        stop = next(i for i, l in enumerate(entry) if l.startswith("Refusal("))
+        rules = [i for i in range(stop) if RULE.match(entry[i])]
+        if rules and re.fullmatch(r"\s+\d+\s*", entry[rules[-1] + 1]):  # the code list is the block above its total
+            stop = rules[-1]
+            while entry[stop - 1].strip():
+                stop -= 1
+        body = [l.strip() for l in entry[3:stop]] + [""]
+        blank = body.index("")
+        text, universe, where = [], [], "text"
+        for l in body[blank:]:
+            if l.startswith("UNIVERSE:"):
+                where, l = "universe", l[9:].strip()
+            elif not l:
+                where = "text"
+            (universe if where == "universe" else text).append(l)
+        yield {"rnum": head[1] + head[2], "qname": head[3], "year": head[4], "title": " ".join(body[:blank]),
+               "qtext": quiet(" ".join(t for t in text if t)), "universe": quiet(" ".join(u for u in universe if u)),
+               "level": entry[1].split()[0].lower()}
+        entry = []
+
+
+def answer_labels(z: zipfile.ZipFile) -> dict:
+    """{rnum: ({code: label}, whether plain numbers are answers too)} from the read program, which has no counts."""
+    out, call = {}, []
+    for line in text_lines(z, ".R"):
+        if call or re.match(r"\s*data\$\w+ <- factor\(", line):
+            call.append(line)
+            if line.rstrip().endswith("))"):
+                rnum, levels, labels = re.search(r"data\$(\w+) <- .*?levels=c\((.*?)\)\s*,\s*labels=c\((.*)\)\)", " ".join(call)).groups()
+                named, plain = {}, False
+                for level, label in zip(levels.split(","), re.findall(r'"((?:[^"\\]|\\.)*)"', labels), strict=True):
+                    m = re.fullmatch(r"(-?[\d.]+(?: TO -?[\d.]+)?)(?:: *(.*))?", label)  # "1979" or "1: January"
+                    code, says = (m[1], m[2]) if m else (f"{float(level):.10f}".rstrip("0").rstrip("."), label)
+                    if says:
+                        named[code] = says.replace('\\"', '"')
+                    else:
+                        plain = True
+                out[rnum] = named, plain
+                call = []
+    return out
+
+
+def codebook(no: str, key: bytes) -> pd.DataFrame:
+    """Write the codebook table and return who is who: pid, fam, and whether the family is sealed."""
+    f = FILES[no]
+    with zipfile.ZipFile(RAW / f["zip"]) as z:
+        t = pd.DataFrame(entries(z))
+        labels = answer_labels(z)
+        t.insert(5, "codes", [json.dumps(labels[r][0], ensure_ascii=False) if r in labels else "{}" for r in t.rnum])
+        t["number"] = [labels[r][1] if r in labels else True for r in t.rnum]
+
+        up_to_cut = pd.to_numeric(t.year.replace("78SCRN", "1978"), errors="coerce") <= f["cut"]
+        people, seen = [], np.zeros(len(t), bool)
+        for line in people_lines(z):
+            if line.startswith(b'"'):
+                names = line.decode().replace('"', "").split(",")
+                S.must(names == list(t.rnum), "the codebook and the data list different columns")
+                continue
+            a, b = cells(line)
+            S.must(len(a) == len(names), "a person has the wrong number of cells")
+            pid, fam = (int(line[a[i]:b[i]]) for i in map(names.index, (f["pid"], f["fam"])))
+            hidden = S.family_is_sealed(f["survey"], fam, key)
+            people.append((pid, fam, hidden))
+            if not hidden:
+                todo = np.flatnonzero(up_to_cut & ~seen)
+                seen[todo] = answered(line, a[todo], b[todo])
+        t["asked"] = pd.array(np.where(up_to_cut, seen, None), dtype="boolean")
+    t.to_parquet(OPEN / f"cdb{no}.parquet", index=False)
+    return pd.DataFrame(people, columns=["pid", "fam", "sealed"])
+
+
+def answered(line: bytes, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """False where a cell is empty or one of the survey's codes for no answer, -1 to -5."""
+    c = np.frombuffer(line + b"  ", np.uint8)
+    return (b > a) & ~((b - a == 2) & (c[a] == ord("-")) & (c[a + 1] >= ord("1")) & (c[a + 1] <= ord("5")))
+
+
+if __name__ == "__main__":
+    step, no = sys.argv[1:]
+    if step == "codebook":
+        who = codebook(no, S.read_key())
+        fams = who.drop_duplicates("fam")
+        print(f"nlsy{no}: people {(~who.sealed).sum()} open, {who.sealed.sum()} sealed; "
+              f"families {(~fams.sealed).sum()} open, {fams.sealed.sum()} sealed")
