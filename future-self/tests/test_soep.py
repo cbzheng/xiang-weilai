@@ -155,8 +155,9 @@ def test_another_release_is_noticed(made, tmp_path):
         soep.load(tmp_path)
 
 
-def test_international_edition(tmp_path):
-    fake_soep.make(tmp_path, families=5, edition="international")
+@pytest.mark.parametrize("edition", ["international", "blank"])
+def test_without_the_federal_state(tmp_path, edition):
+    fake_soep.make(tmp_path, families=5, edition=edition)
     _, waves = soep.load(tmp_path)
     assert set(waves.place.dropna()) == {21, 22}
 

@@ -25,14 +25,27 @@ class Inputs:
             self.spec.append({**s, "m": float(np.nanmean(v)), "s": float(np.nanstd(v) + 1e-6), "lo": float(lo), "hi": float(hi)})
 
     def __call__(self, X, drop=0., rng=None):
+        """drop: how often answers are hidden while fitting. Most rows lose none, some a few, a few nearly all,
+        because that is how people fill in forms."""
+        n, hide = len(X), {}
+        if drop:
+            rate = rng.choice([0, .2, .6, 1.], n, p=[1 - 4 * drop, 2 * drop, drop, drop])
+            hide = {s["id"]: rng.random(n) < rate for s in self.spec if s["flag"]}
+        at = {s["id"]: j for j, s in enumerate(self.spec)}
         out = []
         for j, s in enumerate(self.spec):
             v = X[:, j].astype(float)
             v = np.log(np.maximum(v, s.get("floor", 1))) if s.get("f") == "log" else v
             v = np.clip(v, s["lo"], s["hi"])
             gone = np.isnan(v)
-            if drop and s["flag"]:
-                gone = gone | (rng.random(len(v)) < drop)
+            if s["id"] in hide:
+                gone = gone | hide[s["id"]]
+            if "needs" in s:      # pay does not apply to someone known not to have worked: that is an answer, not a blank
+                other = X[:, at[s["needs"]]]
+                never = (other == 0) & ~hide.get(s["needs"], np.zeros(n, bool))
+                out.append(np.where(gone | never, 0, (v - s["m"]) / s["s"]))
+                out.append((gone & ~never).astype(float))
+                continue
             out.append(np.where(gone, 0, (v - s["m"]) / s["s"]))
             if s["flag"]:
                 out.append(gone.astype(float))
@@ -63,7 +76,7 @@ def loss_of(out, ys, T, M, W=None):
     return total
 
 
-def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.12, weight=None, threads=2):
+def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.08, weight=None, threads=2):
     """Y: rows x outcomes on the scale of the outcome (logs taken for f == 'log'), NaN where unknown.
     Returns the exportable model and out-of-fold raw outputs per row (standardised scale)."""
     torch.set_num_threads(threads)
@@ -91,7 +104,7 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
         T, M = torch.from_numpy(np.nan_to_num(S[tr]).astype(np.float32)), torch.from_numpy(~np.isnan(S[tr]))
         WT = None if weight is None else torch.from_numpy(weight[tr].astype(np.float32))
         for e in range(epochs):
-            A = torch.from_numpy(ins(X[tr], drop if e < epochs - 1 else drop / 2, g))
+            A = torch.from_numpy(ins(X[tr], drop, g))
             for i in np.array_split(g.permutation(len(tr)), len(tr) // batch + 1):
                 i = torch.from_numpy(i)
                 l = loss_of(run(A[i]), ys, T[i], M[i], None if WT is None else WT[i])
@@ -146,7 +159,7 @@ def calibrate(model, oof, Y):
         ok = ~np.isnan(Y[:, j]) & ~np.isnan(oof[:, y["at"]])
         if y["kind"] == "odds":
             z = oof[ok, y["at"]][:, None]
-            c = LogisticRegression(C=1e6).fit(z, Y[ok, j].astype(int))
+            c = LogisticRegression(C=np.inf).fit(z, Y[ok, j].astype(int))
             y["a"], y["b"] = float(c.coef_[0, 0]), float(c.intercept_[0])
         else:
             q = quantiles(torch.from_numpy(oof[ok, y["at"]:y["at"] + 11].astype(np.float32))).numpy()

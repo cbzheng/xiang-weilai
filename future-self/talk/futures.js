@@ -13,8 +13,9 @@ export function inputs(model, raw) {
     const gone = v == null || Number.isNaN(v);
     if (!gone && f.f === 'log') v = Math.log(Math.max(v, f.floor ?? 1));
     if (!gone && f.lo != null) v = Math.min(f.hi, Math.max(f.lo, v));
-    x.push(gone ? 0 : (v - f.m) / f.s);
-    if (f.flag) x.push(gone ? 1 : 0);
+    const never = f.needs != null && raw[f.needs] === 0;      // pay does not apply to someone who did not work
+    x.push(gone || never ? 0 : (v - f.m) / f.s);
+    if (f.flag) x.push(gone && !never ? 1 : 0);
   }
   return x;
 }

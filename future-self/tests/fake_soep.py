@@ -177,7 +177,7 @@ def spoil(t: pd.DataFrame, codes: dict, r, share: float) -> None:
 
 def make(folder, kind: str = "dta", families: int = 60, seed: int = 1, edition: str = "eu") -> dict[str, pd.DataFrame]:
     """Write the files below `folder` and return what was written. kind: dta, csv, or labels (csv the way Stata exports it).
-    The international edition leaves the federal state out."""
+    edition: in the international one the federal state is left out ("international") or blank ("blank")."""
     chance, hand = Files(), Files()
     by_chance(chance, families, seed)
     by_hand(hand)
@@ -190,6 +190,8 @@ def make(folder, kind: str = "dta", families: int = 60, seed: int = 1, edition: 
         spoil(t, CODES[name], r, .001 if name == "ppathl" else .03)
         t = pd.concat([t, pd.DataFrame(hand.rows[name])], ignore_index=True)
         if name == "pequiv" and edition == "international":
+            t = t.drop(columns="l11101")
+        if name == "pequiv" and edition == "blank":
             t["l11101"] = -7
         t = t.sample(frac=1, random_state=seed, ignore_index=True)       # nothing may depend on the order of the rows
         labels = {c: {int(v): f"[{int(v)}] {LABELS.get(int(v), int(v))}" for v in sorted(t[c].unique())} for c in LABELLED if c in t}

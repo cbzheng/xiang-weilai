@@ -84,7 +84,7 @@ BOOK = {
         "syear": "survey year",
         "i11110": "own pay from work in the last calendar year, euros",
         "i11210": "share of i11110 that is imputed; negative when nothing is",
-        "l11101": "federal state, 1 Schleswig-Holstein to 16 Thuringia; empty in the international edition",
+        "l11101": "federal state, 1 Schleswig-Holstein to 16 Thuringia; not in the international edition",
         "l11101_ew": "21 West, 22 East",
     },
     "hgen": {       # one row per household and year
@@ -111,6 +111,7 @@ BOOK = {
     },
 }
 NEEDED = ("ppathl", "pl")
+BY_EDITION = ("l11101", "l11101_ew")     # an edition may hold only one of these
 
 # Years of schooling by certificate and training: the table SOEP itself uses for pgbilzeit. 11 mixes 3 and 5 years.
 CERTIFICATE = {1: 7, 2: 9, 3: 10, 4: 13, 5: 10, 7: 12, 8: 7, 9: 10}
@@ -221,16 +222,16 @@ def _read(file: Path, want: list[str]) -> pd.DataFrame:
         sep = max(",;\t", key=head.count)
         names = [c.strip('" ') for c in head.split(sep)]
     real = {c.lower(): c for c in names}
-    if gone := [c for c in want if c not in real]:
+    if gone := [c for c in want if c not in real and c not in BY_EDITION]:
         raise ValueError(f"{file.name} has no {', '.join(gone)}. The names in BOOK are those of SOEP-Core v42.")
-    cols = [real[c] for c in want]
+    cols = {real[c]: c for c in want if c in real}
     if stata:
-        pieces = pd.read_stata(file, columns=cols, convert_categoricals=False, chunksize=20_000)
+        pieces = pd.read_stata(file, columns=list(cols), convert_categoricals=False, chunksize=20_000)
     else:
-        pieces = pd.read_csv(file, usecols=cols, sep=sep, chunksize=200_000, encoding="utf-8-sig", encoding_errors="replace", low_memory=False)
+        pieces = pd.read_csv(file, usecols=list(cols), sep=sep, chunksize=200_000, encoding="utf-8-sig", encoding_errors="replace", low_memory=False)
     with pieces:
-        t = pd.concat([_numbers(p[cols].set_axis(want, axis=1), file.name) for p in pieces], ignore_index=True)
-    return t
+        t = pd.concat([_numbers(p.rename(columns=cols), file.name) for p in pieces], ignore_index=True)
+    return t.reindex(columns=want)
 
 
 def _numbers(t: pd.DataFrame, file: str) -> pd.DataFrame:
@@ -272,6 +273,8 @@ def _families(path: pd.DataFrame) -> pd.Series:
         a, b = sorted((top(a), top(b)))
         if a != b:
             head[b] = a
+    if len(head) > max(10, t.cid.nunique() / 100):       # SOEP describes a handful a year
+        warnings.warn(f"{len(head)} original households were joined to others; cid or hid may not mean what is assumed here")
     return path.dropna(subset=["cid"]).groupby("pid").cid.min().map(top)
 
 
