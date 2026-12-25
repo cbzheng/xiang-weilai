@@ -1,6 +1,6 @@
 # A hundred of you, five years on
 
-A future self people can talk to, backed by a model fitted to people who were followed for decades. It speaks as a hundred likely futures with odds, never as one prophecy. Part of the Future U project. It stands alone: nothing in the rest of this repository uses it, and it changes nothing there.
+A future self people can talk to, backed by a model fitted to people who were followed for decades. It speaks as a hundred likely futures with odds, never as one prophecy. It is for the participants of the Future U project, young adults in the US, and first for the project's team to judge. It stands alone: nothing in the rest of this repository uses it, and it changes nothing there.
 
 ## How it works
 
