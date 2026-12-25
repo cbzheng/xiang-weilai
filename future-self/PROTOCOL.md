@@ -125,3 +125,8 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 
 21. **Week-by-week and month-by-month histories** (work, marriage, schooling) are cross-round files, which item 2 of the sealing rule keeps shut. For open people each history is opened up to that person's last interview in or before the cut year, and no further. Anything after that was reported later and stays sealed.
 22. The `yowie` cut (2012) no longer binds, because that extract is retired: open people's 2014 and 2016 answers are readable. The sealed families are the same 1,789 as before.
+
+**25 December 2026, after the loaders were checked against published figures (open people only), before any score on the full data.**
+
+23. **Mood in the NLSY97 stops counting at the 2015 interview.** The questions were typed by the person until then and read out by phone from 2017, so by item 10 later answers are not the same measure. Mood in the NLSY79 still counts.
+24. **More schooling** needs the question to have been asked at the later interview; the NLSY79 did not ask it in 2022, so that round does not count for this outcome.

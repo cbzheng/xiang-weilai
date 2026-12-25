@@ -14,7 +14,8 @@ an input. Checked against published figures and the survey's own counts: see the
 
 work        a job on the round's list is current on the interview day: employee jobs, armed forces and, for those born
             1980-82 from 2000, 1983 from 2001, everyone from 2002, own business. On unpaid leave counts as working
-hours       all current jobs together, usual hours without overtime; more than 100 a week is set to 100; soldiers were not asked
+hours       all current jobs together, usual hours without overtime; more than 100 a week is set to 100. If a round has no valid
+            answer for a job, the hours told for it before; soldiers were not asked
 pay         main job, usual pay per hour with tips and overtime; under $2 or over $500 in 2024 dollars is taken as an error
 looking     past four weeks in 1997, 2000, 2006 and from 2010. Other rounds: in at least a fifth of the weeks of the jobless spell
             still running (at any time in it before 2002), which gives about the same share where both are known
@@ -528,7 +529,8 @@ def spells(q: Raw, w: pd.DataFrame) -> pd.DataFrame:
 
 
 def work_history(q: Raw, w: pd.DataFrame):
-    """Hours worked last calendar year, and share of weeks worked since the last interview (at the first one: in the last year)."""
+    """Hours worked last calendar year, share of weeks worked since the last interview (at the first one: in the last year), and the
+    usual hours of all current jobs together, with those told earlier for the same job where a round has none."""
     j = spells(q, w)
     a, b, full, told = (j[c].to_numpy() for c in ("a", "b", "full", "told"))
     key, pid, year = pd.MultiIndex.from_frame(w[["pid", "year"]]), j.pid.to_numpy(), j.year.to_numpy()
@@ -550,7 +552,8 @@ def work_history(q: Raw, w: pd.DataFrame):
     part = np.clip(np.minimum(high[r], m + 1) - np.maximum(low[r], m), 0, 1) * np.minimum(full[r], 1)
     busy = pd.Series(part).groupby([pid[r], year[r], m]).sum().clip(upper=1)                 # jobs within one month mostly follow each other
     busy = busy.groupby(level=[0, 1]).sum().reindex(key).fillna(0).to_numpy()
-    return np.minimum(hours, 5200), np.clip(busy / np.maximum((w.when - w.since) * 12, 1), 0, 1)
+    usual = j[j.now == 1].groupby(["pid", "year"]).told.agg(["sum", "count", "size"]).reindex(key)
+    return np.minimum(hours, 5200), np.clip(busy / np.maximum((w.when - w.since) * 12, 1), 0, 1), usual["sum"].where(usual["count"] == usual["size"]).to_numpy()
 
 
 def occupation_rank(w: pd.DataFrame, folder: str) -> np.ndarray:
@@ -601,7 +604,8 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     last = by("when").shift()
     w["before"] = last.fillna(np.minimum(w.pid.map(people.set_index("pid").born) + 14, w.when - 1))      # the first list of jobs starts at age 14
     w["since"] = last.fillna(w.when - 1)
-    w["hoursyear"], w["weeks"] = work_history(q, w)
+    w["hoursyear"], w["weeks"], usual = work_history(q, w)
+    w["hours"] = np.where(w.work == 1, first(w.hours, np.minimum(usual, 100)), w.hours)
     for c in ("school", "degree", "event_everwed"):                                          # can only grow
         w[c] = by(c).cummax()
 
@@ -688,3 +692,21 @@ def fieldwork(folder: str = OPEN) -> pd.DataFrame:
 if __name__ == "__main__" and sys.argv[1:2] == ["want"]:
     t = want(*sys.argv[2:3])
     print(len(t), "columns,", int(t.role.isin(ARRAYS.values()).sum()), "of them dated records;", int(t.keep.sum()), "to keep as facts of the first interview")
+
+
+# CHECKED on 25 December 2026, open people, weighted, at exact ages. Published figures: Bureau of Labor Statistics releases on this survey
+# (2014 to 2026), its articles on young parents and on men out of work, the National Center for Family & Marriage Research (FP-11-08),
+# the Stanford Center on Longevity (homes).
+#                                    ours  published                                     ours  published
+#   married at 29 / 33               39.5 / 48.3   40 / 50 *      men at work at 25 / 30           81.3 / 82.5   82 / 84
+#   cohabiting at 29 / 33            20.1 / 17.2   20 / 17        weeks worked, 18-23 / 24-29 / 30-38   68 / 77 / 78   70 / 78 / 79
+#   bachelor or more at 27 / 29 / 31 28 / 30 / 32  28 / 30 / 32   in college at 19 / 20 / 22       44 / 41 / 28   45 / 42 / 27
+#   a child by 25, women / men       43.0 / 28.1   41.3 / 26.9    owns the home at 30              34.9           35
+#   married ever by 25               29.6          26 **          fair or poor health in 2001      5.9            6
+#   full-time weekly pay, men 33-39  1,091 dollars of 2018        health limits work at 27         6.8            7
+#                                    (national, 35-44: 1,085-1,098)
+#   *  with separated people, as BLS counts: 39.2 / 49.8 from the monthly record
+#   ** the survey's own monthly record gives 28.8; status at the interview and in the record agree in 99.9%
+# Rebuilt weeks per job and year against the survey's own count (1998-2004): within 3 weeks in 95-98% of jobs. Share of weeks worked against
+# the weekly record: correlation .95-.99, 1 point lower. Children: same count in 99.6-100%. truth() against interviews held in the same
+# month: married 100%, firstwed 100%, newchild 98.5%, student 98%, anywork 97%, work20 93.5%.

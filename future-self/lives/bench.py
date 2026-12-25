@@ -49,6 +49,11 @@ def build(people, waves, extra=(), keep=None):
     y = outcomes(o, p, [k for k in OUTCOMES + ALSO if needs.get(k, k) in o])
     for v in y.values():
         v["y"] = np.where(p["ask"].to_numpy(), np.nan, v["y"])
+    # NLSY97 mood questions were typed until 2015 and read out by phone from 2017, so later answers are not the same measure.
+    changed = (s.to_numpy() == "nlsy97")[p.b.to_numpy()] & (o.year.to_numpy()[p.b.to_numpy()] >= 2017)
+    for k in ("mood", "happy"):
+        if k in y:
+            y[k]["y"] = np.where(changed, np.nan, y[k]["y"])
     names = [c for c in columns(o) if c not in ("born",)]
     # One matrix on disk that every process maps, so side-by-side runs share a single copy in memory.
     cols = [c for c in o if c not in ("pid", "fam", "year")]
@@ -199,10 +204,18 @@ def board(names, years=None, base="xgb", draws=400):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "build":
+    if sys.argv[1] == "build":                                   # built beside the old one, then swapped, so running jobs are not disturbed
         from .load import both
         people, waves, extra = both()
-        o, p, y = build(people, waves, extra)
+        new = KEEP + "_new"
+        o, p, y = build(people, waves, extra, keep=new)
+        if os.path.isdir(KEEP):
+            import shutil
+            if os.path.isdir(f"{KEEP}/xgb"):
+                shutil.copytree(f"{KEEP}/xgb", f"{new}/xgb", dirs_exist_ok=True)
+            shutil.rmtree(KEEP + "_old", ignore_errors=True)
+            os.rename(KEEP, KEEP + "_old")
+        os.rename(new, KEEP)
         print(len(people), "people", len(o), "interviews", len(p), "pairs", {k: int((~np.isnan(v["y"]) & p.five.to_numpy()).sum()) for k, v in y.items()})
     else:
         board(sys.argv[2:] or sorted(os.listdir(f"{KEEP}/runs")))
