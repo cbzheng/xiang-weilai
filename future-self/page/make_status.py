@@ -2,8 +2,8 @@
 
     python page/make_status.py        (from future-self/)
 
-Every figure from the final test is read from results/exam_report.json and every
-figure about the conversation from results/voice_test_*.json, so none is typed by hand.
+Every figure from the final test is read from results/exam_report.json or
+results/after_exam.json and every figure about the conversation from results/voice_test_*.json, so none is typed by hand.
 """
 import json
 import math
@@ -15,7 +15,9 @@ RES = HERE.parent / "results"
 R = json.load(open(RES / "exam_report.json"))
 V2 = json.load(open(RES / "voice_test_2.json"))
 V3 = json.load(open(RES / "voice_test_3.json"))
-A, B, C, SMALL, ALL = R["A"], R["B"], R["C"], R["small"], R["all_years"]
+A, B, C, SMALL = R["A"], R["B"], R["C"], R["small"]
+AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
+RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
 # ---- the form (inputs named as in lives/run_small.py)
 FORM = json.load(open(HERE / "form.json"))
@@ -75,8 +77,8 @@ rules = table(["", "The model you talk to", "The large model"], [
     ["Error against people’s own five-year forecasts", less(A["small"]["said"]["pooled"]), less(A["all"]["said"]["pooled"])],
     ["Error against “nothing changes”, latest years", less(SMALL["latest_against_today"]["pooled"]), less(B["against_today"]["pooled"])],
     ["Error against XGBoost with the same information, latest years", less(SMALL["latest_against_xgb_with_the_same_form"]["pooled"], 1), less(B["against_xgb"]["pooled"], 1)],
-    ["80% ranges that held what happened", f"<b>{SMALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100", f"<b>{ALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100"],
-    ["The same, from the lowest to the highest age group", f"{ages(SMALL['ranges'])} in 100", f"{ages(ALL['ranges'])} in 100"]])
+    ["80% ranges that held what happened", f"<b>{SMALL['ranges']['by_age']['all']['inside_pct']:.0f}</b> in 100", f"<b>{RANGES['all_years']['by_age']['all']['inside_pct']:.0f}</b> in 100"],
+    ["The same, from the lowest to the highest age group", f"{ages(SMALL['ranges'])} in 100", f"{ages(RANGES['all_years'])} in 100"]])
 said = A["all"]["said_against_happened"]
 lean = table(["Five years ahead", "Forecasts", "Chance they gave", "It happened", "Chance the large model gave"],
              [[EVENTS[o], f"{A['all']['people'][o]:,}", f"{said[o][0]:.0f}%", f"<b>{said[o][1]:.0f}%</b>", f"{said[o][2]:.0f}%"] for o in EVENTS])
@@ -104,7 +106,9 @@ fill = dict(
     head=f"{A['small']['said']['pooled']['less_error_pct']:.0f}",
     earlier=f"{C['against_xgb']['pooled']['less_error_pct']:.1f}", latest=f"{B['against_xgb']['pooled']['less_error_pct']:.1f}",
     full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
-    earn=f"{B['ranges']['by_outcome']['earnings']:.0f}", held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
+    earn=ends({k: v["inside"] for k, v in AFTER["earnings_B"]["NLSY97"].items()}), asprinted=f"{R['all_years']['ranges']['by_age']['all']['inside_pct']:.0f}",
+    people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
+    held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 
 def put(text):

@@ -1,0 +1,404 @@
+{
+ "about": "Worked out after the sealed exam, on 25 December 2026, by the agent who kept the sealed people, with code of its own. Group figures only. Nothing was fitted again and nothing here decides a pass. ranges_counted_right: the exam's ranges with an outcome that meets the end of a range exactly counted as inside (578 of the large model's 108,075 had been counted as misses). counts: who was in each test (A: people's own forecasts; A2: NLSY79 yes/no answers about a child; B: the latest years; C: earlier years). called_wrong_pct: yes/no outcomes called wrong when each forecast is rounded to the likelier answer. own_without_work20: test A without the forecast of working more than 20 hours, which is built from three stated chances. earnings_B: the large model's ranges for yearly earnings by survey and outcome year.",
+ "ranges_counted_right": {
+  "all_years": {
+   "by_age": {
+    "all": {
+     "inside_pct": 80.0,
+     "n": 108075
+    },
+    "15-24": {
+     "inside_pct": 78.4,
+     "n": 24106,
+     "people": 3305
+    },
+    "25-34": {
+     "inside_pct": 79.6,
+     "n": 38113,
+     "people": 3469
+    },
+    "35-44": {
+     "inside_pct": 80.8,
+     "n": 21546,
+     "people": 2550
+    },
+    "45-54": {
+     "inside_pct": 81.6,
+     "n": 18411,
+     "people": 1580
+    },
+    "55+": {
+     "inside_pct": 81.0,
+     "n": 5899,
+     "people": 871
+    }
+   },
+   "by_outcome": {
+    "pay": 79.6,
+    "earnings": 78.4,
+    "income": 79.6,
+    "hoursyear": 79.4,
+    "jobsat": 81.9,
+    "mood": 78.9,
+    "health": 82.8
+   }
+  },
+  "B": {
+   "by_age": {
+    "all": {
+     "inside_pct": 79.5,
+     "n": 38386
+    },
+    "25-34": {
+     "inside_pct": 78.0,
+     "n": 15403,
+     "people": 1424
+    },
+    "35-44": {
+     "inside_pct": 78.6,
+     "n": 5730,
+     "people": 837
+    },
+    "45-54": {
+     "inside_pct": 81.1,
+     "n": 11354,
+     "people": 1314
+    },
+    "55+": {
+     "inside_pct": 81.0,
+     "n": 5899,
+     "people": 871
+    }
+   },
+   "by_outcome": {
+    "pay": 78.1,
+    "earnings": 77.6,
+    "income": 78.4,
+    "hoursyear": 79.0,
+    "health": 82.8,
+    "jobsat": 82.5
+   }
+  },
+  "C": {
+   "by_age": {
+    "all": {
+     "inside_pct": 80.2,
+     "n": 69689
+    },
+    "15-24": {
+     "inside_pct": 78.4,
+     "n": 24106,
+     "people": 3305
+    },
+    "25-34": {
+     "inside_pct": 80.6,
+     "n": 22710,
+     "people": 3085
+    },
+    "35-44": {
+     "inside_pct": 81.6,
+     "n": 15816,
+     "people": 1713
+    },
+    "45-54": {
+     "inside_pct": 82.5,
+     "n": 7057,
+     "people": 1245
+    }
+   },
+   "by_outcome": {
+    "pay": 80.3,
+    "earnings": 78.9,
+    "income": 80.3,
+    "hoursyear": 79.6,
+    "jobsat": 81.6,
+    "mood": 78.9,
+    "health": 82.8
+   }
+  },
+  "small": {
+   "by_age": {
+    "all": {
+     "inside_pct": 79.3,
+     "n": 51502
+    },
+    "15-24": {
+     "inside_pct": 79.5,
+     "n": 11182,
+     "people": 3191
+    },
+    "25-34": {
+     "inside_pct": 78.1,
+     "n": 18477,
+     "people": 3416
+    },
+    "35-44": {
+     "inside_pct": 79.7,
+     "n": 10208,
+     "people": 2506
+    },
+    "45-54": {
+     "inside_pct": 81.2,
+     "n": 9117,
+     "people": 1556
+    },
+    "55+": {
+     "inside_pct": 78.2,
+     "n": 2518,
+     "people": 809
+    }
+   },
+   "by_outcome": {
+    "pay": 79.7,
+    "income": 78.3,
+    "hours": 80.1
+   }
+  },
+  "small_latest": {
+   "by_age": {
+    "all": {
+     "inside_pct": 78.6,
+     "n": 17775
+    },
+    "25-34": {
+     "inside_pct": 77.7,
+     "n": 6990,
+     "people": 1387
+    },
+    "35-44": {
+     "inside_pct": 76.4,
+     "n": 2657,
+     "people": 819
+    },
+    "45-54": {
+     "inside_pct": 80.9,
+     "n": 5610,
+     "people": 1261
+    },
+    "55+": {
+     "inside_pct": 78.2,
+     "n": 2518,
+     "people": 809
+    }
+   },
+   "by_outcome": {
+    "pay": 77.8,
+    "income": 77.9,
+    "hours": 80.3
+   }
+  }
+ },
+ "counts": {
+  "A": {
+   "people": 1685,
+   "families": 1304,
+   "interviews": 5435,
+   "forecasts": 10596
+  },
+  "A2": {
+   "people": 2311,
+   "families": 1542,
+   "interviews": 15243,
+   "forecasts": 15243
+  },
+  "B": {
+   "people": 2948,
+   "families": 2226,
+   "interviews": 8107,
+   "forecasts": 94558
+  },
+  "C": {
+   "people": 3958,
+   "families": 2828,
+   "interviews": 14833,
+   "forecasts": 177465
+  },
+  "any": {
+   "people": 4049
+  }
+ },
+ "called_wrong_pct": {
+  "B": {
+   "work": {
+    "ours": 17.96,
+    "xgb": 18.39,
+    "today": 20.03
+   },
+   "moreschool": {
+    "ours": 6.05,
+    "xgb": 6.04,
+    "today": 7.17
+   },
+   "student": {
+    "ours": 2.87,
+    "xgb": 2.87,
+    "today": 6.91
+   },
+   "married": {
+    "ours": 13.29,
+    "xgb": 13.46,
+    "today": 13.15
+   },
+   "partner": {
+    "ours": 15.94,
+    "xgb": 16.01,
+    "today": 16.2
+   },
+   "newchild": {
+    "ours": 9.15,
+    "xgb": 9.46,
+    "today": 12.22
+   },
+   "owner": {
+    "ours": 17.69,
+    "xgb": 18.05,
+    "today": 18.64
+   },
+   "poorhealth": {
+    "ours": 13.64,
+    "xgb": 13.34,
+    "today": 15.4
+   },
+   "average": {
+    "ours": 12.07,
+    "xgb": 12.2,
+    "today": 13.72
+   },
+   "ours_fewer_wrong_points": {
+    "than_today": {
+     "points": 1.64,
+     "from": 1.42,
+     "to": 1.88
+    },
+    "than_xgb": {
+     "points": 0.13,
+     "from": 0.01,
+     "to": 0.25
+    }
+   }
+  },
+  "C": {
+   "work": {
+    "ours": 20.07,
+    "xgb": 20.68,
+    "today": 26.04
+   },
+   "moreschool": {
+    "ours": 9.61,
+    "xgb": 9.72,
+    "today": 21.86
+   },
+   "student": {
+    "ours": 7.77,
+    "xgb": 8.39,
+    "today": 16.68
+   },
+   "married": {
+    "ours": 18.89,
+    "xgb": 19.21,
+    "today": 19.18
+   },
+   "partner": {
+    "ours": 23.15,
+    "xgb": 23.53,
+    "today": 23.69
+   },
+   "newchild": {
+    "ours": 19.32,
+    "xgb": 20.21,
+    "today": 23.86
+   },
+   "owner": {
+    "ours": 20.58,
+    "xgb": 21.45,
+    "today": 22.01
+   },
+   "poorhealth": {
+    "ours": 9.97,
+    "xgb": 10.13,
+    "today": 12.17
+   },
+   "average": {
+    "ours": 16.17,
+    "xgb": 16.66,
+    "today": 20.69
+   },
+   "ours_fewer_wrong_points": {
+    "than_today": {
+     "points": 4.52,
+     "from": 4.28,
+     "to": 4.76
+    },
+    "than_xgb": {
+     "points": 0.5,
+     "from": 0.38,
+     "to": 0.61
+    }
+   }
+  }
+ },
+ "own_without_work20": {
+  "less_error_pct": 43.03,
+  "from": 40.51,
+  "to": 45.61
+ },
+ "earnings_B": {
+  "NLSY79": {
+   "2018": {
+    "inside": 80.2,
+    "below": 7.7,
+    "above": 12.1,
+    "under_1000_forecast": 22.1,
+    "under_1000_happened": 30.2,
+    "forecasts": 1388
+   },
+   "2020": {
+    "inside": 81.3,
+    "below": 7.2,
+    "above": 11.5,
+    "under_1000_forecast": 24.7,
+    "under_1000_happened": 32.5,
+    "forecasts": 1322
+   },
+   "2022": {
+    "inside": 81.0,
+    "below": 9.0,
+    "above": 10.0,
+    "under_1000_forecast": 25.1,
+    "under_1000_happened": 37.6,
+    "forecasts": 1190
+   }
+  },
+  "NLSY97": {
+   "2019": {
+    "inside": 74.7,
+    "below": 4.9,
+    "above": 20.4,
+    "under_1000_forecast": 13.6,
+    "under_1000_happened": 15.5,
+    "forecasts": 1360
+   },
+   "2021": {
+    "inside": 74.0,
+    "below": 6.0,
+    "above": 20.0,
+    "under_1000_forecast": 12.8,
+    "under_1000_happened": 18.5,
+    "forecasts": 1299
+   },
+   "2023": {
+    "inside": 72.9,
+    "below": 6.0,
+    "above": 21.1,
+    "under_1000_forecast": 11.8,
+    "under_1000_happened": 14.6,
+    "forecasts": 1175
+   }
+  },
+  "NLSY97_earners_median_above_middle_of_forecast_pct": {
+   "2019": 11.3,
+   "2021": 16.8,
+   "2023": 9.8
+  }
+ }
+}
