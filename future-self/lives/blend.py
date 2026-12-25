@@ -16,6 +16,7 @@ PRIOR = {"trees": .6, "seq": .4}
 # ($1,000 a year, or 100 hours). Averaging two members otherwise lifts the end just off zero, and everyone with nothing is missed.
 FLOOR = {"earnings": (np.log(2000.), np.log(3000.)), "income": (np.log(2000.), np.log(3000.)), "hoursyear": (0., 100.)}
 FRESH = 1.15            # how much wider ranges are for a survey none of whose people has been followed for five years yet
+UNCHECKED = 1.08        # and in the first year of all, when there is no earlier forecast to check ranges against
 CUTS = [25, 35, 45, 55]
 
 
@@ -66,6 +67,8 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
                     continue
                 if S_q:
                     q = stretch(B, k, q, wq, w, past, S_q, have, hq, T, age)
+                else:
+                    q = q[:, 5:6] + (q - q[:, 5:6]) * UNCHECKED
                 for s in np.unique(late) if late is not None else ():
                     if (B.five & ~B.panel & (B.late == s) & (B.yb <= T)).sum() < 500:
                         r = late == s

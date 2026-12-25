@@ -10,6 +10,10 @@ A future self people can talk to, backed by a model fitted to people who were fo
 4. **The voice** (`talk/voice.js`) is written by a language model that never writes a figure: it writes codes such as `[[work]]`, and the page prints "88 of us". Each draft is read by `talk/check.js` before anyone sees it. A draft with a hand-written figure, an invented event, a name nobody gave, or a promise is sent back; after two failures a short fixed answer is used. When a child is on the way, no odds are given on it and nobody raises a loss.
 5. **Distress and death** are handled by fixed text in `talk/care.js`, before the language model is asked. It never gives a date or age of death.
 
+## Where it stands
+
+25 December 2026: the code is frozen and the sealed exam is about to be run, once. Practice results and the rules for passing are in `PROTOCOL.md`, log items 40 and 41. The exam's outcome will be written here, whatever it is.
+
 ## What is where
 
 | Path | What |
