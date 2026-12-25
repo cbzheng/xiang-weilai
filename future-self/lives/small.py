@@ -85,8 +85,10 @@ def loss_of(out, ys, T, M, W=None):
     return total
 
 
-def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.08, weight=None, threads=2):
+def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-3, drop=.08, weight=None, threads=2, year=None, cycle=10, loose=.25, trees=False):
     """Y: rows x outcomes on the scale of the outcome (logs taken for f == 'log'), NaN where unknown.
+    year: the year each outcome was reported. Good and bad years then get their own shift for each outcome (its size is held back by
+    `loose`), so that a recession is not taken for how life goes; forecasts use the average shift of the last `cycle` years.
     Returns the exportable model and out-of-fold raw outputs per row (standardised scale)."""
     torch.set_num_threads(threads)
     ys = [dict(y) for y in ys]
@@ -98,7 +100,13 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
             y["m"], y["s"] = float(np.nanmean(Y[:, j])), float(np.nanstd(Y[:, j]))
     S = np.stack([Y[:, j] if y["kind"] == "odds" else (Y[:, j] - y["m"]) / y["s"] for j, y in enumerate(ys)], 1)
     ins = Inputs(spec, X)
-    oof, nets = np.full((len(X), at), np.nan), []
+    oof, nets, shifts = np.full((len(X), at), np.nan), [], []
+    moves = torch.zeros(at)                                     # what a year may shift: a chance, or the middle of a range
+    for y in ys:
+        moves[y["at"] + (0 if y["kind"] == "odds" else MID)] = 1.
+    if year is not None:
+        first, last = int(year.min()), int(year.max())
+        when = torch.from_numpy((year - first).astype(np.int64))
     for f in range(k):
         torch.manual_seed(f)
         g = np.random.default_rng(f)
@@ -107,7 +115,12 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
         W = [torch.nn.Linear(a, b) for a, b in zip(sizes, sizes[1:])]
         run = lambda x: _forward(W, x)
         par = [p for l in W for p in l.parameters()]
-        opt = torch.optim.AdamW(par, lr=lr, weight_decay=.01)
+        groups = [dict(params=par, weight_decay=.01)]
+        if year is not None:
+            E = torch.zeros(last - first + 1, at, requires_grad=True)
+            groups.append(dict(params=[E], weight_decay=0.))
+            hold = 1 / (2 * loose ** 2 * (len(tr) if weight is None else float(weight[tr].sum())))
+        opt = torch.optim.AdamW(groups, lr=lr)
         steps = epochs * (len(tr) // batch + 1)
         sch = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps, pct_start=.2)
         T, M = torch.from_numpy(np.nan_to_num(S[tr]).astype(np.float32)), torch.from_numpy(~np.isnan(S[tr]))
@@ -116,13 +129,139 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
             A = torch.from_numpy(ins(X[tr], drop, g))
             for i in np.array_split(g.permutation(len(tr)), len(tr) // batch + 1):
                 i = torch.from_numpy(i)
-                l = loss_of(run(A[i]), ys, T[i], M[i], None if WT is None else WT[i])
+                o = run(A[i]) if year is None else run(A[i]) + E[when[tr][i]] * moves
+                l = loss_of(o, ys, T[i], M[i], None if WT is None else WT[i])
+                if year is not None:
+                    l = l + hold * (E ** 2).sum()
                 opt.zero_grad(); l.backward(); opt.step(); sch.step()
+        if year is not None:                                    # the usual year goes into the last layer, so the exported model stays as it is
+            with torch.no_grad():
+                usual = E[max(0, last - first + 1 - cycle):].mean(0)
+                W[-1].bias += usual * moves
+                shifts.append(((E - usual) * moves).numpy())
         with torch.no_grad():
             if len(va):
                 oof[va] = run(torch.from_numpy(ins(X[va]))).numpy()
         nets.append([(l.weight.detach().numpy().copy(), l.bias.detach().numpy().copy()) for l in W])
-    return dict(spec=ins.spec, ys=ys, nets=nets, inputs=ins), oof
+    model = dict(spec=ins.spec, ys=ys, nets=nets, inputs=ins)
+    if trees:
+        model["trees"], extra = grow(X, S, ys, spec, fold, k, weight, None if year is None else (year - first).astype(int), shifts)
+        for f in range(k):
+            va = np.where(fold == f)[0]
+            if len(va):
+                oof[va] = join([oof[va]], ys, extra[va])[0]
+    return model, oof
+
+
+# ---- the other half: small boosted trees on the same answers, averaged with the networks
+
+GROW = dict(learning_rate=.08, num_leaves=14, min_data_in_leaf=150, feature_fraction=.6, bagging_fraction=.7, bagging_freq=1, lambda_l2=20., max_bin=63, verbosity=-1, num_threads=1, force_col_wise=True)
+
+
+def grow(X, S, ys, spec, fold, k, weight, year, shifts, rounds=110, most=140000, drop=.08):
+    """Per outcome k small boosted-tree fits, each without a fold. They take the answers as typed; hidden and missing ones are blank.
+    What the networks found about good and bad years is taken out first. Returns the trees and what left-out rows get from them."""
+    import lightgbm as lgb
+    out, extra = [], np.full((len(X), len(ys)), np.nan)
+    for j, y in enumerate(ys):
+        made = []
+        for f in range(k):
+            if (~np.isnan(S[:, j])).sum() < 2000:                # hardly asked by then: the networks alone
+                break
+            g = np.random.default_rng(100 * j + f)
+            r = np.where((fold != f) & ~np.isnan(S[:, j]))[0]
+            if len(r) > most:
+                w = weight[r] if weight is not None else np.ones(len(r))
+                r = np.sort(r[np.argpartition(g.exponential(size=len(r)) / w, most)[:most]])      # drawn in proportion to their weight
+                w = None
+            else:
+                w = None if weight is None else weight[r]
+            Z = X[r].copy()
+            rate = g.choice([0, .2, .6, 1.], len(r), p=[1 - 4 * drop, 2 * drop, drop, drop])
+            for c, s in enumerate(spec):
+                if s["flag"]:
+                    Z[g.random(len(r)) < rate, c] = np.nan
+            c = y["at"] + (0 if y["kind"] == "odds" else MID)
+            off = np.zeros(len(r)) if year is None else shifts[f][year[r], c].astype(float)
+            t = S[r, j]
+            if y["kind"] == "odds":
+                base = float(np.log((t.mean() + .01) / (1.01 - t.mean())))
+                d = lgb.Dataset(Z, t, weight=w, init_score=base + off, params=dict(max_bin=63, verbosity=-1))
+                b = lgb.train(dict(GROW, objective="binary", seed=f), d, rounds)
+            else:
+                base = float(t.mean())
+                b = lgb.train(dict(GROW, objective="regression", seed=f), lgb.Dataset(Z, t - off - base, weight=w, params=dict(max_bin=63, verbosity=-1)), rounds)
+            made.append(dict(base=base, trees=flat(b)))
+            va = np.where(fold == f)[0]
+            if len(va):
+                extra[va, j] = base + b.predict(X[va], raw_score=True)
+            del b
+        out.append(made)
+    return out, extra
+
+
+def flat(b):
+    """A booster as plain lists: for each tree [feature, threshold, blank goes left, right child] per split in reading order, leaves as [value]."""
+    out = []
+    for t in b.dump_model()["tree_info"]:
+        nodes = []
+
+        def walk(n):
+            if "leaf_value" in n:
+                nodes.append([float(f"{n['leaf_value']:.4g}")])
+                return
+            at = len(nodes)
+            nodes.append(None)
+            walk(n["left_child"])
+            right = len(nodes)
+            walk(n["right_child"])
+            nodes[at] = [n["split_feature"], float(f"{n['threshold']:.6g}"), int(n["default_left"] and n["missing_type"] != "None" or n["missing_type"] == "None"), right]
+        walk(t["tree_structure"])
+        out.append(nodes)
+    return out
+
+
+def climb(made, X):
+    """What the trees of one outcome say, averaged over the fits; from the plain lists, as the page does it."""
+    if not made:
+        return np.full(len(X), np.nan)
+    tot = np.zeros(len(X))
+    for m in made:
+        v = np.full(len(X), m["base"])
+        for nodes in m["trees"]:
+            at, todo = np.zeros(len(X), int), np.arange(len(X))
+            while len(todo):
+                here = at[todo]
+                leaf = np.array([len(nodes[i]) == 1 for i in range(len(nodes))])[here]
+                v[todo[leaf]] += np.array([n[0] if len(n) == 1 else 0. for n in nodes])[here[leaf]]
+                todo, here = todo[~leaf], here[~leaf]
+                if not len(todo):
+                    break
+                F, T, L, R = (np.array([n[q] if len(n) > 1 else 0 for n in nodes]) for q in range(4))
+                x = X[todo, F[here].astype(int)]
+                left = np.where(np.isnan(x), L[here] == 1, x <= T[here])
+                at[todo] = np.where(left, here + 1, R[here])
+        tot += v / len(made)
+    return tot
+
+
+def join(outs, ys, extra, share=.5):
+    """Networks and trees averaged: chances on the logit scale; a range moves by the difference of the two middles."""
+    outs = [o.copy() for o in outs]
+    for j, y in enumerate(ys):
+        if np.isnan(extra[:, j]).all():
+            continue
+        if y["kind"] == "odds":
+            for o in outs:
+                o[:, y["at"]] = (1 - share) * o[:, y["at"]] + share * extra[:, j]
+        else:
+            q = np.mean([quantiles(torch.from_numpy(np.asarray(o[:, y["at"]:y["at"] + 11], np.float32))).numpy() for o in outs], 0)
+            for o in outs:
+                o[:, y["at"] + MID] += share * (extra[:, j] - q @ MEAN)
+    return outs
+
+
+MEAN = np.array([.075, .075, .1, .1, .1, .1, .1, .1, .1, .075, .075])   # the mean from the eleven quantiles
 
 
 def _forward(W, x):
@@ -145,7 +284,10 @@ def raw(model, X):
                 if i < len(n) - 1:
                     h = fn.silu(h)
             outs.append(h)
-    return [o.numpy() for o in outs]
+    outs = [o.numpy() for o in outs]
+    if model.get("trees"):
+        outs = join(outs, model["ys"], np.stack([climb(m, X) for m in model["trees"]], 1))
+    return outs
 
 
 def read(model, outs, y, calibrated=True):
@@ -194,5 +336,7 @@ def export(model, path, meta, digits=4):
     keep = lambda y: {k: v for k, v in y.items() if k not in ("inputs",)}
     d = {**meta, "levels": LEVELS, "x": model["spec"], "y": [keep(y) for y in model["ys"]],
          "nets": [{"layers": [{"w": r(w.T), "b": r(b)} for w, b in n]} for n in model["nets"]]}
+    if model.get("trees"):                                      # one row of numbers per tree: splits are 4 long, leaves 1 (see talk/futures.js)
+        d["trees"] = [[{"base": round(m["base"], 4), "t": [[v for n in t for v in (n if len(n) == 4 else [-1, n[0]])] for t in m["trees"]]} for m in made] for made in model["trees"]]
     json.dump(d, open(path, "w"), separators=(",", ":"))
     return d

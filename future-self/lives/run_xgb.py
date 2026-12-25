@@ -21,11 +21,12 @@ from .xgb import settings, _booster, fit, predict
 TUNE_T, MOST = 2006, 70000
 
 
-def held(B, rows, T, seed=3):
-    """Inside the fit rows: a quarter of families, their last years, are held out for choosing; the rest teaches."""
+def held(B, rows, T, seed=3, years="earlier"):
+    """Inside the fit rows a quarter of families, their last years, are held out for choosing. The other families teach: with their
+    earlier years only ("earlier", a harder test of what carries over) or with all their years ("same", the usual early stopping)."""
     inner = folds(B.fam[rows], 4, seed) == 0
     late = B.yb[rows] > T - 4
-    return ~inner & ~late, inner & late & B.five[rows]
+    return ~inner & (~late | (years == "same")), inner & late & B.five[rows]
 
 
 def short_form(B):
@@ -56,7 +57,7 @@ def tune(k, n=40, folder="xgb"):
     print(k, "rows", len(tr), "check", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), log[0][1]["rows"], log[0][1]["max_depth"], f"{time.time() - t0:.0f}s", flush=True)
 
 
-def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb"):
+def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same"):
     """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB."""
     out = {}
     for k, kind in B.kinds.items():
@@ -68,7 +69,7 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb"):
             continue
         s = json.load(open(f"{bench.KEEP}/{folder}/{k}.json"))["best"]
         five = B.five[tr]
-        a, v = held(B, tr, T)
+        a, v = held(B, tr, T, years=years)
         a, v = a & ok, v & ok
         if v.sum() < 300:                                       # too early for finished five-year pairs in later years: judge on any gap of three years or more
             v = (folds(B.fam[tr], 4, 3) == 0) & (B.yb[tr] > T - 4) & ok & (B.gap[tr] >= 3)
@@ -104,7 +105,7 @@ if __name__ == "__main__":
             for T in map(int, sys.argv[3:]):
                 t0 = time.time()
                 tr, te = B.rows(T)
-                as_of(B, T, tr, te, name="xgbform", folder="xgbform")
+                as_of(B, T, tr, te, name=os.environ.get("RUN", "xgbform"), folder="xgbform")
                 print("xgbform", T, f"{time.time() - t0:.0f}s", flush=True)
     elif sys.argv[1] == "tune":
         for k in sys.argv[2:]:
@@ -122,5 +123,5 @@ if __name__ == "__main__":
         for T in map(int, sys.argv[2:]):
             t0 = time.time()
             tr, te = B.rows(T)
-            as_of(B, T, tr, te)
+            as_of(B, T, tr, te, name=os.environ.get("RUN", "xgb"))
             print("xgb", T, "fit rows", len(tr), "panel rows", len(te), f"{time.time() - t0:.0f}s", flush=True)
