@@ -45,12 +45,12 @@ def forecast(B, T, tr, te, k, n=3000, bags=3, how="near", threads=2, cols=None, 
         w = chooser(B, tr, T, te[s], late, how) * ~np.isnan(y[tr])
         if (w > 0).sum() < 200:
             continue
-        Xt, ms, qs = B.X(te[s])[:, cols], [], []
+        Xt, ms, qs = B.X(te[s], cols), [], []
         for b in range(bags):
             r = np.random.default_rng(seed + 100 * b)
             c = r.choice(tr, min(n, int((w > 0).sum())), replace=False, p=w / w.sum())
             m = (TabICLClassifier if kind == "chance" else TabICLRegressor)(n_estimators=1, device="cpu", allow_auto_download=False, model_path=FILES[kind], random_state=b)
-            m.fit(B.X(c)[:, cols], y[c] if kind == "amount" else y[c].astype(int))
+            m.fit(B.X(c, cols), y[c] if kind == "amount" else y[c].astype(int))
             if kind == "chance":
                 ms.append(m.predict_proba(Xt)[:, 1])
             else:

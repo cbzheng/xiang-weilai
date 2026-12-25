@@ -18,6 +18,12 @@ A future self people can talk to, backed by a model fitted to people who were fo
 | `lives/panel.py` | The one shape every survey is turned into |
 | `lives/yowie.py`, `lives/soep.py` | Loaders: NLSY79 extract; German SOEP (ready for when the contract is signed) |
 | `lives/pairs.py`, `lives/score.py` | Forecasting rows and scoring |
+| `lives/bench.py` | The practice bench: open people only, a fifth of families kept for scoring, forecasts as of past years |
+| `lives/run_trees.py`, `run_icl.py`, `run_seq.py`, `blend.py` | The members of the large model and how they are weighted |
+| `lives/run_xgb.py` | The tuned XGBoost it has to beat |
+| `lives/run_small.py` | The model behind the page |
+| `lives/own.py`, `lives/exam.py` | The test against people's own forecasts; the sealed exam |
+| `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/official.py` | Loaders for the official files; the keeper's extraction |
 | `lives/model.py`, `lives/xgb.py`, `lives/small.py`, `lives/link.py` | The large model, the XGBoost it has to beat, the small in-page model, and how outcomes move together |
 | `lives/seal.py`, `results/seal_manifest.json` | The sealed fifth of families and the latest years |
 | `talk/` | The conversation, usable with any language model: `speak({facts, history, message, ask})` |

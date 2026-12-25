@@ -134,16 +134,17 @@ def chances(E, years):
 
 
 def lost(E, years):
-    """How many people with an origin had no outcome interview five years later."""
-    o = E.o
-    out = {}
+    """How many exam people with an origin had no outcome interview about five years later."""
+    pid, year, late = (E.o[c].to_numpy() for c in ("pid", "year", "late"))
+    mine, met, out = np.isin(pid, np.unique(E.pid[E.panel])), np.zeros(len(pid), bool), {}
+    met[E.a[E.five]] = True
     for T in years:
         for s in (0., 1.):
-            r = [y for y in np.unique(o.year[o.late == s]) if T - 1 <= y <= T]
+            r = [y for y in np.unique(year[late == s]) if T - 1 <= y <= T]
             if r:
-                here = o[(o.late == s) & (o.year == r[-1]) & np.isin(o.pid, np.unique(E.pid[E.panel]))]
-                met = np.isin(here.index.to_numpy(), E.a[E.five])
-                out[f"{'nlsy97' if s else 'nlsy79'} {r[-1]}"] = dict(people=int(len(here)), no_outcome_pct=round(100 * float(1 - met.mean()), 1)) if len(here) else None
+                q = mine & (late == s) & (year == r[-1])
+                if q.any():
+                    out[f"{'nlsy97' if s else 'nlsy79'} {int(r[-1])}"] = dict(people=int(q.sum()), no_outcome_pct=round(100 * float(1 - met[q].mean()), 1))
     return out
 
 

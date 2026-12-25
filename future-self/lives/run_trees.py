@@ -19,7 +19,6 @@ P = dict(learning_rate=.06, num_leaves=31, min_data_in_leaf=60, max_bin=95, feat
 
 def run(B, T, tr, te, k=4, half=10., threads=1, params=None, only=None, seed=5, most=80):
     M.THREADS = threads
-    X0, Xt0 = B.X(tr), B.X(te)
     fold = M.folds(B.fam[tr], k, seed)
     w = np.where(B.five[tr], 1., .5) * .5 ** ((T - B.yb[tr]) / half)
     pr = {**P, "num_threads": threads, **(params or {})}
@@ -33,7 +32,7 @@ def run(B, T, tr, te, k=4, half=10., threads=1, params=None, only=None, seed=5, 
         if ok.sum() < 1000:
             continue
         c = inputs(B, T, tr, name, most, threads=threads)
-        X, Xt = X0[:, c], Xt0[:, c]
+        X, Xt = B.X(tr, c), B.X(te, c)
         if base is not None:
             bt = anchor(B.o, B.a[te], name)
             fill = np.nanmedian(y)

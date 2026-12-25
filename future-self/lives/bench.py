@@ -50,20 +50,50 @@ def build(people, waves, extra=(), keep=None):
     for v in y.values():
         v["y"] = np.where(p["ask"].to_numpy(), np.nan, v["y"])
     names = [c for c in columns(o) if c not in ("born",)]
-    o.to_parquet(f"{keep}/o.parquet")
+    # One matrix on disk that every process maps, so side-by-side runs share a single copy in memory.
+    cols = [c for c in o if c not in ("pid", "fam", "year")]
+    m = np.lib.format.open_memmap(f"{keep}/m.npy", mode="w+", dtype=np.float32, shape=(len(cols), len(o)))
+    for i, c in enumerate(cols):
+        m[i] = o[c].to_numpy(np.float32)
+    m.flush()
+    del m
+    np.savez(f"{keep}/id.npz", pid=o.pid.to_numpy(), fam=o.fam.to_numpy(), year=o.year.to_numpy(), when=o["when"].to_numpy(float), age=o.age.to_numpy(float))
     p.to_parquet(f"{keep}/p.parquet")
     np.savez_compressed(f"{keep}/y.npz", **{f"{k}|y": v["y"].astype(np.float32) for k, v in y.items()},
                         **{f"{k}|t": v["today"].astype(np.float32) for k, v in y.items()})
-    json.dump(dict(names=names, kinds={k: v["kind"] for k, v in y.items()}), open(f"{keep}/meta.json", "w"))
+    json.dump(dict(cols=cols, names=names, kinds={k: v["kind"] for k, v in y.items()}), open(f"{keep}/meta.json", "w"))
     return o, p, y
+
+
+class Origins:
+    """The origin table, read column by column from the shared matrix. Works like a table for o[name], o.name and `name in o`."""
+    def __init__(self, keep, cols):
+        self._m, self._i = np.load(f"{keep}/m.npy", mmap_mode="r"), {c: i for i, c in enumerate(cols)}
+        z = np.load(f"{keep}/id.npz")
+        self._id = {k: z[k] for k in z.files}
+
+    def __contains__(self, c):
+        return c in self._id or c in self._i
+
+    def __getitem__(self, c):
+        return pd.Series(self._id[c] if c in self._id else np.asarray(self._m[self._i[c]]), copy=False)
+
+    def __getattr__(self, c):
+        if c.startswith("_"):
+            raise AttributeError(c)
+        return self[c]
+
+    def __len__(self):
+        return len(self._id["pid"])
 
 
 class Bench:
     def __init__(self, keep=KEEP):
-        self.o, self.p = pd.read_parquet(f"{keep}/o.parquet"), pd.read_parquet(f"{keep}/p.parquet")
+        self.p = pd.read_parquet(f"{keep}/p.parquet", columns=["a", "b", "gap", "five", "ask"])
         m, z = json.load(open(f"{keep}/meta.json")), np.load(f"{keep}/y.npz")
+        self.o = Origins(keep, m["cols"])
         self.names, self.kinds = m["names"] + ["gap"], m["kinds"]
-        self.Y, self.today = {k: z[f"{k}|y"].astype(float) for k in self.kinds}, {k: z[f"{k}|t"].astype(float) for k in self.kinds}
+        self.Y, self.today = {k: z[f"{k}|y"] for k in self.kinds}, {k: z[f"{k}|t"] for k in self.kinds}
         self.a, self.b = self.p.a.to_numpy(), self.p.b.to_numpy()
         self.gap, self.five, self.ask = self.p.gap.to_numpy(), self.p.five.to_numpy(bool), self.p["ask"].to_numpy(bool)
         c = lambda n: self.o[n].to_numpy()
@@ -73,17 +103,23 @@ class Bench:
         shut = f"{keep}/sealed_people.npy"
         self.exam = os.path.exists(shut)
         self.panel = np.isin(self.pid, np.load(shut)) if self.exam else folds(c("fam"), 5, seed=77)[self.a] == 0
-        self._m = np.stack([self.o[n].to_numpy(np.float32) for n in m["names"]], 1)
+        self._pick = np.array([self.o._i[n] for n in m["names"]])
+        self.p = None
 
-    def X(self, rows):
-        return np.hstack([self._m[self.a[rows]], self.gap[rows, None].astype(np.float32)])
+    def X(self, rows, cols=None):
+        """Inputs for these rows; cols picks some of B.names by number."""
+        a, cols = self.a[rows], np.arange(len(self.names)) if cols is None else np.asarray(cols)
+        out = np.empty((len(rows), len(cols)), np.float32)
+        for j, c in enumerate(cols):
+            out[:, j] = self.gap[rows] if c == len(self.names) - 1 else np.asarray(self.o._m[self._pick[c]])[a]
+        return out
 
     def without(self, prefix):
         """The same bench with the inputs that start with `prefix` taken away."""
         import copy
         B = copy.copy(self)
         keep = [i for i, n in enumerate(self.names[:-1]) if not n.startswith(prefix)]
-        B.names, B._m = [self.names[i] for i in keep] + ["gap"], self._m[:, keep]
+        B.names, B._pick = [self.names[i] for i in keep] + ["gap"], self._pick[keep]
         return B
 
     def rows(self, T, extra=80000, seed=0, panel=True):
