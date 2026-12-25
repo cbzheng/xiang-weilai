@@ -84,7 +84,7 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 ## Rules for the data
 
 - No person's record is committed to this repository or put in a published page. Only fitted weights, group averages and scores are.
-- SOEP rows stay on the machine the contract names and are never sent to an outside model service unless the contract allows it.
+- SOEP rows stay on the machine the contract names and are never sent to an outside model service. No language model or coding agent may see, manage or process them (DIW Berlin's AI policy, read 25 December 2026). A person runs the script by hand; only its aggregate output may be shared.
 - Made-up lives are used only to find bugs. No score from them is ever reported as a result.
 
 ## Log of changes
@@ -97,3 +97,8 @@ Who the model was fitted on (country, birth years, years of interviews, number o
 4. **Who was lost**: the share of people with an origin but no outcome five years later is reported for every test, by age and sex.
 5. **What the sealed set can show**: before it is opened, the smallest gain over XGBoost it could detect is worked out from open people and written here.
 6. **SOEP**: the five-year question seems to have been asked after 2004 as well. The years are confirmed from the data's own documentation before sealing.
+
+**25 December 2026, later the same day.** After reading DIW Berlin's pages (`docs/soep-access.md`):
+
+7. **SOEP cannot be run the way the NLSY is.** Its access page says the data may not be used "in AI applications or for training AI models", while its AI policy exempts machine-learning methods other than language models. Until DIW answers in writing, nothing is fitted on it. If it is allowed, a person runs `lives/soep.py` by hand on the permitted computer, and the fitted model is not connected to the conversation unless DIW allows that too.
+8. **The deciding test against people's own forecasts is therefore the NLSY97** (percent chances given in 2000 and 2001 about five years later), with the NLSY79 questions beside it.
