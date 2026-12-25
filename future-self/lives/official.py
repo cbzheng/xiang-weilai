@@ -254,8 +254,9 @@ def period_end(qname: str):
     if not m or m[1] not in HISTORY:
         return None
     if HISTORY[m[1]] == "month":
-        return (np.datetime64(f"{m[2]}-{m[3]}", "M") + 1).astype("datetime64[D]")
-    return np.busday_offset(f"{m[2]}-01-01", 0, roll="forward", weekmask="Sat") + 7 * (int(m[3]) - 1) + 1
+        return (np.datetime64(f"{m[2]}-{m[3]}", "M") + np.timedelta64(1, "M")).astype("datetime64[D]")
+    saturday = np.busday_offset(f"{m[2]}-01-01", 0, roll="forward", weekmask="Sat")
+    return saturday + np.timedelta64(7 * int(m[3]) - 6, "D")
 
 
 def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.DataFrame, pid: str, cut: int) -> pd.DataFrame:
@@ -266,8 +267,9 @@ def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.D
     """
     last = met[met.year <= cut].groupby("pid").when.max().reindex(wide[pid]).to_numpy()
     month = pd.Series(np.floor((last - 1980) * 12)).astype("Int64")  # 0 = January 1980
-    began = np.array([np.datetime64("1980-01", "M") + int(m) if pd.notna(m) else np.datetime64("NaT") for m in month],
-                     "datetime64[D]")
+    january = np.datetime64("1980-01", "M")
+    began = np.array([january + np.timedelta64(m, "M") if pd.notna(m) else np.datetime64("NaT", "M") for m in month],
+                     "datetime64[M]").astype("datetime64[D]")
     out = {pid: wide[pid].to_numpy()}
     for c in wide:
         end = period_end(qname[c])

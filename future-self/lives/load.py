@@ -9,6 +9,7 @@ def both(folder: str = "/home/user/lifework/data/open"):
     P, W = [], []
     for k, m in enumerate((nlsy79, nlsy97)):
         p, w = m.load(folder)
+        w = w[[c for c in w if not any(q in c for q in ("dead", "live_to"))]]      # nothing about death is used anywhere
         check(p, w)
         for t in (p, w):
             t["pid"] = t.pid.astype(int) + k * 1_000_000
