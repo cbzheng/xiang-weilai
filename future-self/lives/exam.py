@@ -98,7 +98,7 @@ def join(T):
     assert all((v["te"] == te).all() for v in z.values()), "the parts are about different rows"
     get = lambda n, kind: {k.split("|")[1]: z[n][k].astype(float) for k in z[n].files if k.startswith(kind + "|")}
     now = {n: (get(n, "m"), get(n, "q")) for n in MEMBERS}
-    m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS)
+    m, q, used = blend.blend(P, T, MEMBERS, now, bench.YEARS, late=E.late[te])
     save = {f"ours|{k}": v for k, v in m.items()} | {f"range|{k}": v for k, v in q.items()}
     save |= {f"xgb|{k}": v for k, v in get("xgb", "m").items()} | {f"small|{k}": v for k, v in get("small", "m").items()} | {f"smallrange|{k}": v for k, v in get("small", "q").items()}
     save |= {f"{n}|{k}": v for n in MEMBERS for k, v in now[n][0].items()}

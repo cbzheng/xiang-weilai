@@ -13,9 +13,9 @@ import {care} from '../../talk/care.js';
 import {render} from '../../talk/facts.js';
 
 const here = p => fileURLToPath(new URL(p, import.meta.url));
-const model = JSON.parse(readFileSync(here('../../page/model.json'))), status = JSON.parse(readFileSync(here('../../page/status.json')));
+const pageModel = JSON.parse(readFileSync(here('../../page/model.json'))), pageStatus = JSON.parse(readFileSync(here('../../page/status.json')));
 // person.form: what was picked or typed on the page, by field id; person.guess: {own_married: 80, ...}
-export function build(form, guess = {}) {
+export function build(form, guess = {}, model = pageModel, status = pageStatus) {
   const {inputs, you} = fill(status.fields, form), inp = {...model.fixed, ...inputs};
   if (inputs.age <= (model.guess_until ?? 0)) for (const k in guess) if (model.x.some(x => x.id === k)) inp[k] = guess[k] / 100;
   const near = id => { const t = model.overall?.[id]; if (!t) return null; const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - inputs.age) - Math.abs(b - inputs.age))[0]; return t[k]; };
