@@ -48,21 +48,30 @@ def tune(k, n=40):
 
 
 def as_of(B, T, tr, te, name="xgb", keep=True):
-    X, Xt, out = B.X(tr), B.X(te), {}
+    """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB."""
+    out = {}
     for k, kind in B.kinds.items():
         y = B.Y[k][tr]
         ok = ~np.isnan(y)
         if ok.sum() < 1000:
             continue
         s = json.load(open(f"{bench.KEEP}/xgb/{k}.json"))["best"]
+        five = B.five[tr]
         a, v = held(B, tr, T)
-        a, v, f = a & ok, v & ok, B.five[tr]
-        if v.sum() > 300 and (a & f).sum() > 1000:
-            use = a & f if s["rows"] == "five" else a
-            b = xgb.train({**_booster(s, kind), "nthread": 1}, xgb.DMatrix(X[use], y[use], nthread=1), 1200, evals=[(xgb.DMatrix(X[v], y[v], nthread=1), "v")],
-                          early_stopping_rounds=30, verbose_eval=False)
+        a, v = a & ok, v & ok
+        if s["rows"] == "five":
+            a = a & five
+        p = {**_booster(s, kind), "nthread": 1}
+        if v.sum() > 300 and (a & five).sum() > 1000:
+            d = xgb.QuantileDMatrix(B.X(tr[a]), y[a], max_bin=p["max_bin"], nthread=1)
+            e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], max_bin=p["max_bin"], nthread=1, ref=d)
+            b = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
             s = {**s, "rounds": max(20, b.best_iteration + 1)}
-        out[k] = predict(fit(X[ok], y[ok], f[ok], kind, s), Xt)
+            del d, e, b
+        r = ok & five if s["rows"] == "five" else ok
+        d = xgb.QuantileDMatrix(B.X(tr[r]), y[r], max_bin=p["max_bin"], nthread=1)
+        out[k] = xgb.train(p, d, s["rounds"]).inplace_predict(B.X(te))
+        del d
     if keep:
         bench.save(name, T, B, te, out)
     return out
