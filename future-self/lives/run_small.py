@@ -1,0 +1,132 @@
+"""The model people talk to: about a dozen answers in, chances and ranges out. Tested on the bench like the large one.
+
+    python -m lives.run_small <T> [name]       practice: fit as of T, forecast the panel
+    python -m lives.run_small export <file>    fit on every open person and year, write the page's model.json
+
+Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
+"""
+from __future__ import annotations
+import json
+import sys
+import time
+import numpy as np
+from . import bench, small as S
+from .link import link, rank_of
+from .model import folds
+
+FORM = [dict(id="age", col="age", flag=False), dict(id="woman", col="woman", flag=True), dict(id="school", col="school_last", flag=True),
+        dict(id="student", col="student_last", flag=True), dict(id="work", col="work_last", flag=True),
+        dict(id="hours", col="hours_last", flag=True, needs="work"), dict(id="pay", col="pay_last", f="log", floor=2, flag=True, needs="work"),
+        dict(id="partner", col="partner_last", flag=True), dict(id="married", col="married_last", flag=True, needs="partner"),
+        dict(id="kids", col="kids_last", flag=True), dict(id="youngest", col="youngest_last", flag=True, needs="kids"),
+        dict(id="owner", col="owner_last", flag=True), dict(id="athome", col="athome_last", flag=True), dict(id="health", col="health_last", flag=True),
+        dict(id="work2", col="work_ago2", flag=True), dict(id="pay2", col="pay_ago2", f="log", floor=2, flag=True, needs="work2"),
+        dict(id="partner2", col="partner_ago2", flag=True), dict(id="gap", col=None, flag=False)]
+OUT = [dict(id="work", y="work", kind="odds"), dict(id="hours", y="hours", kind="span", given="work", lo=1, hi=100),
+       dict(id="pay", y="pay", kind="span", f="log", given="work", lo=2, hi=500), dict(id="income", y="income", kind="span", f="shift", lo=0, hi=3e6),
+       dict(id="school", y="moreschool", kind="odds"), dict(id="student", y="student", kind="odds"),
+       dict(id="partner", y="partner", kind="odds"), dict(id="married", y="married", kind="odds", given="partner"),
+       dict(id="newchild", y="newchild", kind="odds"), dict(id="owner", y="owner", kind="odds"), dict(id="athome", y="athome", kind="odds"),
+       dict(id="goodhealth", y="poorhealth", kind="odds", flip=True), dict(id="happy", y="happy", kind="odds")]
+
+
+def tables(B, rows, form=None, out=None):
+    form, out = form or [f for f in FORM if f["col"] is None or f["col"] in B.o], out or [y for y in OUT if y["y"] in B.Y]
+    a = B.a[rows]
+    X = []
+    for f in form:
+        v = B.gap[rows] if f["col"] is None else B.o[f["col"]].to_numpy(float)[a]
+        X.append(np.exp(v) if f.get("f") == "log" else v)
+    Y = []
+    for y in out:
+        v = B.Y[y["y"]][rows].copy()
+        if y.get("flip"):
+            v = 1 - v
+        if y.get("given"):
+            g = B.Y[next(q["y"] for q in out if q["id"] == y["given"])][rows]
+            v = np.where(g == 1, v, np.nan)
+        Y.append(v)
+    return np.stack(X, 1), np.stack(Y, 1), form, out
+
+
+def weigh(B, rows, T, half=12.):
+    return (np.where(B.five[rows], 1., .5) * .5 ** ((T - B.yb[rows]) / half)).astype(np.float32)
+
+
+def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96)):
+    X, Y, form, out = tables(B, rows)
+    ys = [{k2: v for k2, v in y.items() if k2 in ("id", "kind", "f")} for y in out]
+    m, oof = S.fit(X, Y, [{k2: v for k2, v in f.items() if k2 != "col"} for f in form], ys, folds(B.fam[rows], k, 5), k=k, width=width, epochs=epochs,
+                   weight=weigh(B, rows, T), threads=threads)
+    late = B.five[rows] & (B.yb[rows] > T - 10)
+    S.calibrate(m, oof[late], Y[late])
+    return m, oof, X, Y, form, out
+
+
+def mean_of(q):
+    return q @ np.r_[.075, .075, .1, .1, .1, .1, .1, .1, .1, .075, .075]
+
+
+def forecast(B, m, form, out, te):
+    """In the bench's outcomes and scales, so it can stand beside the large model."""
+    X, _, _, _ = tables(B, te, form, out)
+    outs = S.raw(m, X)
+    R = {y["id"]: S.read(m, outs, y) for y in m["ys"]}
+    M, Q = {}, {}
+    for y in out:
+        v = R[y["id"]]
+        if y["kind"] == "odds":
+            p = 1 - v if y.get("flip") else v
+            if y.get("given") == "partner":
+                p = p * R["partner"]                            # married = has a partner x married if so
+            M[y["y"]] = p
+        else:
+            M[y["y"]], Q[y["y"]] = mean_of(v), v
+    return M, Q, R
+
+
+def back(y, v):
+    v = np.asarray(v, float)
+    return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
+
+
+if __name__ == "__main__":
+    t0, B = time.time(), bench.load()
+    if sys.argv[1] != "export":
+        T = int(sys.argv[1])
+        tr, te = B.rows(T, extra=120000)
+        m, _, _, _, form, out = fit(B, tr, T)
+        M, Q, _ = forecast(B, m, form, out, te)
+        bench.save(sys.argv[2] if len(sys.argv) > 2 else "small", T, B, te, M, Q)
+        print("small", T, len(tr), f"{time.time() - t0:.0f}s", flush=True)
+    else:
+        T = int(B.yb.max())
+        rows = np.where(B.five | (np.random.default_rng(0).random(len(B.a)) < .35))[0]
+        m, oof, X, Y, form, out = fit(B, rows, T, threads=3, epochs=10)
+        five = np.where(B.five[rows])[0]
+        pick = np.random.default_rng(1).permutation(five)[:40000]
+        items = []
+        for j, y in enumerate(m["ys"]):
+            v = S.read(m, [oof[pick]], y)
+            items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
+        R = link(items)
+        np.savez(f"{bench.KEEP}/small_export.npz", link=R)
+        words = json.load(open(sys.argv[3]))                    # what each outcome is called: page/words.json
+        age, rep = B.age[rows][five], B.o["sample"].to_numpy()[B.a[rows][five]] == 1 if "sample" in B.o else np.ones(len(five), bool)
+        late = B.late[rows][five] == 1
+        overall = {}
+        for j, y in enumerate(m["ys"]):
+            overall[y["id"]] = {}
+            for q in range(16, 56):
+                g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True)
+                v = Y[five[g], j]
+                v = v[~np.isnan(v)]
+                if len(v) >= 100:
+                    z = back(y, np.quantile(v, [.1, .5, .9])) if y["kind"] == "span" else None
+                    overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else dict(lo=float(z[0]), mid=float(z[1]), hi=float(z[2]))
+        for y, o in zip(m["ys"], out):
+            y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
+        meta = {**words["meta"], "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
+        S.export(m, sys.argv[2], meta, digits=3)
+        print("exported", len(rows), R.round(2).tolist(), f"{time.time() - t0:.0f}s")
+

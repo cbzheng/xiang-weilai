@@ -7,10 +7,13 @@ future-self, with SEAL_KEY set (see seal.py):
     python -m lives.official seal 79        takes the columns listed in want79.csv, splits them and seals the rest
 
 The codebook table says nothing about answers after the cut year or about sealed people. Its labels come from the
-survey's own read program, which has no counts, and `asked` looks at open families up to the cut year only.
+survey's own read program, which has no counts. Two columns look at the data, at open families up to the cut year only:
+  asked   someone gave an answer
+  filled  it holds answers for people who were not interviewed in that round, so it was built from other rounds or
+          records and may know more than that round did
 
-want79.csv has rnum and, if needed, keep. Columns that span rounds (XRND) are sealed unless keep is 1, which is only
-for facts fixed at the first interview.
+want79.csv has rnum and, if needed, keep. Columns without a single year (XRND, transcripts, COVID) are sealed unless
+keep is 1, which is only for facts fixed at the first interview. The keeper reads those first, then adds --checked.
 
 The table inside each zip is 7 to 8 GB. It is read person by person and never held whole.
 """
@@ -29,9 +32,12 @@ from . import seal as S
 RAW = S.WORK / "sealed" / "raw"
 OPEN = S.WORK / "data" / "open"
 FILES = {
-    "79": {"survey": "nlsy79", "zip": "nlsy79_all_1979-2022.zip", "pid": "R0000100", "fam": "R0000149", "cut": 2016},
-    "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017},
+    "79": {"survey": "nlsy79", "zip": "nlsy79_all_1979-2022.zip", "pid": "R0000100", "fam": "R0000149", "cut": 2016,
+           "first": 1979, "month": "CURDATE~M"},
+    "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017,
+           "first": 1997, "month": "CV_INTERVIEW_CMONTH"},
 }
+SITE = "https://nlsinfo.org/cohort-data/"
 
 
 # ---- reading the zip ----
@@ -104,7 +110,7 @@ def entries(z: zipfile.ZipFile):
             elif not l:
                 where = "text"
             (universe if where == "universe" else text).append(l)
-        yield {"rnum": head[1] + head[2], "qname": head[3], "year": head[4], "title": " ".join(body[:blank]),
+        yield {"rnum": head[1] + head[2], "qname": head[3], "year": head[4], "title": " ".join(" ".join(body[:blank]).split()),
                "qtext": quiet(" ".join(t for t in text if t)), "universe": quiet(" ".join(u for u in universe if u)),
                "level": entry[1].split()[0].lower()}
         entry = []
@@ -122,7 +128,7 @@ def answer_labels(z: zipfile.ZipFile) -> dict:
                 for level, label in zip(levels.split(","), re.findall(r'"((?:[^"\\]|\\.)*)"', labels), strict=True):
                     m = re.fullmatch(r"(-?[\d.]+(?: TO -?[\d.]+)?)(?:: *(.*))?", label)  # "1979" or "1: January"
                     code, says = (m[1], m[2]) if m else (f"{float(level):.10f}".rstrip("0").rstrip("."), label)
-                    if says:
+                    if says and not re.fullmatch(r"<? ?-?[\d,.]+\+?", says):  # "50000+" says no more than its code
                         named[code] = says.replace('\\"', '"')
                     else:
                         plain = True
@@ -140,8 +146,10 @@ def codebook(no: str, key: bytes) -> pd.DataFrame:
         t.insert(5, "codes", [json.dumps(labels[r][0], ensure_ascii=False) if r in labels else "{}" for r in t.rnum])
         t["number"] = [labels[r][1] if r in labels else True for r in t.rnum]
 
-        up_to_cut = pd.to_numeric(t.year.replace("78SCRN", "1978"), errors="coerce") <= f["cut"]
-        people, seen = [], np.zeros(len(t), bool)
+        year = years(t)
+        up_to_cut = (year <= f["cut"]).to_numpy()
+        month = t.index[(t.qname == f["month"]) & up_to_cut]  # -5 there: not interviewed in that round
+        people, seen, filled = [], np.zeros(len(t), bool), np.zeros(len(t), bool)
         for line in people_lines(z):
             if line.startswith(b'"'):
                 names = line.decode().replace('"', "").split(",")
@@ -153,11 +161,20 @@ def codebook(no: str, key: bytes) -> pd.DataFrame:
             hidden = S.family_is_sealed(f["survey"], fam, key)
             people.append((pid, fam, hidden))
             if not hidden:
-                todo = np.flatnonzero(up_to_cut & ~seen)
-                seen[todo] = answered(line, a[todo], b[todo])
+                missed = year.isin([year[i] for i in month if line[a[i]:b[i]] == b"-5"]).to_numpy()
+                todo = np.flatnonzero(up_to_cut & (~seen | (missed & ~filled)))
+                gave = answered(line, a[todo], b[todo])
+                seen[todo] |= gave
+                filled[todo] |= gave & missed[todo]
         t["asked"] = pd.array(np.where(up_to_cut, seen, None), dtype="boolean")
+        t["filled"] = pd.array(np.where(up_to_cut, filled, None), dtype="boolean")
     t.to_parquet(OPEN / f"cdb{no}.parquet", index=False)
     return pd.DataFrame(people, columns=["pid", "fam", "sealed"])
+
+
+def years(t: pd.DataFrame) -> pd.Series:
+    """Survey year as a number; missing for columns that span rounds. The 1978 screener came before the first interview."""
+    return pd.to_numeric(t.year.replace("78SCRN", "1978"), errors="coerce")
 
 
 def answered(line: bytes, a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -166,10 +183,95 @@ def answered(line: bytes, a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return (b > a) & ~((b - a == 2) & (c[a] == ord("-")) & (c[a + 1] >= ord("1")) & (c[a + 1] <= ord("5")))
 
 
+# ---- the listed columns ----
+
+def take(z: zipfile.ZipFile, cols: list) -> pd.DataFrame:
+    """The listed columns for everyone. Whole numbers stay whole; a column with decimals or empty cells becomes float."""
+    rows, odd = [], {}
+    for line in people_lines(z):
+        if line.startswith(b'"'):
+            place = {n: i for i, n in enumerate(line.decode().replace('"', "").split(","))}
+            at = np.array([place[c] for c in cols])
+            continue
+        a, b = cells(line)
+        S.must(len(a) == len(place), "a person has the wrong number of cells")
+        cell = [line[i:j] for i, j in zip(a[at].tolist(), b[at].tolist())]
+        for k, c in enumerate(cell):
+            if b"." in c or not c:
+                odd.setdefault(k, {})[len(rows)] = float(c or "nan")
+                cell[k] = b"0"
+        rows.append(np.array(cell).astype(np.int64))
+    wide = pd.DataFrame(np.vstack(rows), columns=cols)
+    for k, exact in odd.items():
+        v = wide[cols[k]].astype(float)
+        v.iloc[list(exact)] = list(exact.values())
+        wide[cols[k]] = v
+    return wide
+
+
+def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
+    """Every column taken must have the counts, minimum and maximum the codebook prints for it."""
+    entry, checked = [], 0
+    for line in chain(text_lines(z, ".cdb"), ["-" * 60]):
+        if not line.startswith("-" * 60):
+            entry.append(line)
+            continue
+        head = HEAD.match(entry[0]) if any(entry) else None
+        if head and head[1] + head[2] in wide:
+            v, tail = wide[head[1] + head[2]], "\n".join(entry[-20:])
+            counts = {int(c): int(n) for c, n in re.findall(r"\((-[1-5])\) +(\d+)", tail)}
+            real = v[~v.isin(range(-5, 0)) & v.notna()]
+            S.must(all((v == c).sum() == counts.get(c, 0) for c in range(-5, 0)), f"{v.name}: other codes than the codebook")
+            S.must(len(real) + (v.isin([-1, -2, -3])).sum() == int(re.search(r"TOTAL =+> +(\d+)", tail)[1]),
+                   f"{v.name}: another number of answers than the codebook")
+            if len(real) and (m := re.search(r"Min: +(-?[\d.]+) +Max: +(-?[\d.]+)", tail)):
+                S.must(np.allclose([real.min(), real.max()], [float(m[1]), float(m[2])]), f"{v.name}: another range")
+            checked += 1
+        entry = []
+    S.must(checked == wide.shape[1], "a column is not in the codebook")
+
+
+def seal_listed(no: str, key: bytes, checked: bool) -> dict:
+    f = FILES[no]
+    book = pd.read_parquet(OPEN / f"cdb{no}.parquet").set_index("rnum", drop=False)
+    listed = OPEN / f"want{no}.csv"
+    want = pd.read_csv(listed, dtype=str)
+    want["rnum"] = want.rnum.str.strip().str.replace(".", "")
+    dates = book.rnum[book.qname.isin([f["month"], "CURDATE~Y"]) & book.year.str.isdigit()]
+    cols = list(dict.fromkeys([f["pid"], f["fam"], *dates, *want.rnum]))
+    S.must(book.index.is_unique and set(cols) <= set(book.index), f"not in the codebook: {sorted(set(cols) - set(book.index))[:9]}")
+
+    columns = book.loc[cols, ["rnum", "title", "year", "qname"]].reset_index(drop=True)
+    columns = columns.rename(columns={"title": "label", "year": "survey_year"})
+    columns["year"] = years(book.loc[cols]).to_numpy()
+    keep = columns.rnum.isin(want.rnum[want.keep.eq("1")] if "keep" in want else []) & columns.year.isna()
+    if keep.any() and not checked:
+        print(book.loc[columns.rnum[keep], ["qname", "title", "qtext"]].to_string(max_colwidth=300))
+        raise SystemExit("Are these all fixed at the first interview? If so, run again with --checked.")
+    columns.loc[keep, "year"] = f["first"]
+
+    with zipfile.ZipFile(RAW / f["zip"]) as z:
+        wide = take(z, cols)
+        check_counts(z, wide)
+    met = []
+    for r in dates[book.loc[dates].qname == f["month"]]:
+        y, m = int(book.year[r]), wide[r]
+        said = [d for d in dates if book.qname[d] == "CURDATE~Y" and int(book.year[d]) == y]
+        start = wide[said[0]].where(wide[said[0]] > 0) if said else y
+        when = 1980 + (m - .5) / 12 if f["month"].endswith("CMONTH") else start + (m - .5) / 12  # January 1980 is month 1
+        met.append(pd.DataFrame({"pid": wide[f["pid"]], "year": y, "when": when.where(m > 0)})[m != -5])
+    zipped = RAW / f["zip"]
+    return S.seal(f["survey"], f["survey"], f["cut"], wide, columns,
+                  pd.DataFrame({"pid": wide[f["pid"]], "fam": wide[f["fam"]]}), pd.concat(met, ignore_index=True), f["pid"],
+                  {"from": [SITE + f["zip"]], "sha256": {p.name: S.sha256(p.read_bytes()) for p in (zipped, listed)}}, key)
+
+
 if __name__ == "__main__":
-    step, no = sys.argv[1:]
+    step, no, *more = sys.argv[1:]
     if step == "codebook":
         who = codebook(no, S.read_key())
         fams = who.drop_duplicates("fam")
         print(f"nlsy{no}: people {(~who.sealed).sum()} open, {who.sealed.sum()} sealed; "
               f"families {(~fams.sealed).sum()} open, {fams.sealed.sum()} sealed")
+    if step == "seal":
+        print(json.dumps(seal_listed(no, S.read_key(), "--checked" in more), indent=1))

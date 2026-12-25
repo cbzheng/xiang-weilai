@@ -56,20 +56,25 @@ def blend(B, T, members, now, years, pull=.15, half=8.):
     return mean, quant, used
 
 
-def stretch(B, k, q, wq, w, past, years, have, hq, T):
-    """How much wider or narrower earlier ranges should have been, by age at the origin, pulled towards one common figure."""
-    lo, hi, age = [], [], []
+def stretch(B, k, q, wq, w, past, years, have, hq, T, half=8.):
+    """How much wider or narrower earlier ranges should have been, one figure per earlier year and side, averaged on the log
+    scale with recent years counting more. One year's evidence is not trusted fully: the average leans towards no change."""
+    up, dn, ws = [], [], []
     for S in years:
         te, ok, _, _ = past[have[0]][S]
         m = sum(w[n] * past[n][S][2][k] for n in have)
         p = sum(wq[n] * past[n][S][3][k] for n in hq)
         p = p + (m - np.nanmean(p, 1))[:, None] * .5
         y = B.Y[k][te]
-        g = ok & ~np.isnan(y)
+        g = ok & ~np.isnan(y) & np.isfinite(p[:, 5])
+        if g.sum() < 100:
+            continue
         c = p[g, 5]
-        lo.append((c - y[g]) / np.maximum(c - p[g, 1], 1e-3)); hi.append((y[g] - c) / np.maximum(p[g, 9] - c, 1e-3)); age.append(B.age[te][g])
-    lo, hi, age = map(np.concatenate, (lo, hi, age))
-    if len(lo) < 100:
+        dn.append(np.log(np.clip(np.quantile((c - y[g]) / np.maximum(c - p[g, 1], 1e-3), .9), .5, 2.)))
+        up.append(np.log(np.clip(np.quantile((y[g] - c) / np.maximum(p[g, 9] - c, 1e-3), .9), .5, 2.)))
+        ws.append(.5 ** ((T - S) / half))
+    if not ws:
         return q
-    a, b = np.quantile(lo, .9), np.quantile(hi, .9)
-    return np.where(np.arange(11) < 5, q[:, 5:6] + (q - q[:, 5:6]) * max(a, .3), q[:, 5:6] + (q - q[:, 5:6]) * max(b, .3))
+    ws = np.array(ws)
+    a, b = (np.exp((ws * np.array(v)).sum() / (ws.sum() + .5)) for v in (dn, up))
+    return q[:, 5:6] + (q - q[:, 5:6]) * np.where(np.arange(11) < 5, a, b)

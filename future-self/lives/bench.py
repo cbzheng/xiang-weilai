@@ -24,7 +24,7 @@ HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
 KEEP = f"{HOME}/bench"
 OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
             "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]
-ALSO = ["firstwed"]                              # needed only for the test against own forecasts; not in the pooled score
+ALSO = ["firstwed", "hours", "athome", "happy"]                              # for the own-forecast test and the page; not in the pooled score
 YEARS = [1984, 1989, 1994, 1998, 2001, 2006, 2010]
 QUICK = [1994, 2001, 2010]
 LEVELS = np.array([.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95])

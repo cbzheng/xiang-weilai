@@ -10,7 +10,7 @@ import pandas as pd
 
 STATE = ["work", "looking", "hours", "hoursyear", "pay", "weeks", "jobs", "tenure", "earnings", "income", "wealth", "jobsat",
          "school", "degree", "student", "married", "partner", "kids", "youngest", "owner", "athome", "household", "urban",
-         "limits", "health", "mood", "satisfaction"]
+         "limits", "health", "mood", "happy", "satisfaction"]
 LOGGED = {"pay": 1.0}                                            # log(max(value, floor))
 SHIFTED = {"earnings": 2000.0, "income": 2000.0}                 # log(value + shift): zeros stay finite
 AGO = (1, 2, 4, 6)                                                # years back
@@ -122,7 +122,7 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
     col = lambda c, i: o[c].to_numpy(float)[i]
     out = {}
     for k in names:
-        if k in ("work", "married", "partner", "owner", "student", "athome"):
+        if k in ("work", "married", "partner", "owner", "student", "athome", "happy"):
             out[k] = dict(kind="chance", y=col(k, b), today=col(k + "_last", a))
         elif k == "moreschool":
             y0, y1 = col("school_last", a), col("school_last", b)
@@ -139,6 +139,8 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
         elif k == "newchild":
             y0, y1 = col("kids_last", a), col("kids", b)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 > y0).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))
+        elif k == "hours":
+            out[k] = dict(kind="amount", y=np.where(col("work", b) == 1, col("hours", b), np.nan), today=col("hours_last", a))
         else:
             out[k] = dict(kind="amount", y=col(k, b), today=col(k + "_last", a))
     return out

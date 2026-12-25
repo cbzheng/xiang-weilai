@@ -64,6 +64,7 @@ WAVES = {
     "limits": "1 health limits the work they can do",
     "health": "self-rated health, 1 poor to 5 excellent",
     "mood": "0 worst to 100 best",
+    "happy": "1 felt happy most or all of the time in the past month",
     "satisfaction": "satisfaction with life, 0-10",
 }
 

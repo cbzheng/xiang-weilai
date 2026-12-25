@@ -61,6 +61,7 @@ export function forecast(model, raw) {
 const back = (y, v) => {
   v = v * (y.s ?? 1) + (y.m ?? 0);
   if (y.f === 'log') v = Math.exp(v);
+  if (y.f === 'shift') v = Math.exp(v) - 2000;           // yearly money, which can be zero
   return Math.min(y.hi ?? Infinity, Math.max(y.lo ?? -Infinity, v));
 };
 
