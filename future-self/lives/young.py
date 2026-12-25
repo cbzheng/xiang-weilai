@@ -29,6 +29,7 @@ OLD = f"{bench.HOME}/bench"                                             # the sa
 AGES, K = (16, 36), 5
 LARGE, MEMBERS = ("trees", "seq"), ("trees", "seq", "small", "wide", "form")
 GROUPS = ((16, 25, "16-24"), (25, 36, "25-35"))
+NEW = 1985                                                              # born from then on: younger than anyone in the first two surveys
 
 
 def rounds(E):
@@ -167,13 +168,13 @@ def table(E, got, who, base, only=None, least=300):
     return compare(out) if out else None
 
 
-def ranges(E, got, who):
+def ranges(E, got, who, only=None):
     c, by = [], {}
     for k in bench.OUTCOMES + (["hours"] if who == "small" else []):
         at, q = each(got, who, k, quant=True)
         if len(at):
             y = E.Y[k][at].astype(float)
-            ok = ~np.isnan(y) & ~np.isnan(q[:, 1])
+            ok = ~np.isnan(y) & ~np.isnan(q[:, 1]) & (True if only is None else only[at])
             if ok.sum() >= 300:
                 c.append((y[ok], q[ok, 1], q[ok, 9], E.age[at][ok], E.pid[at][ok]))
                 by[k] = round(100 * float(held(y[ok], q[ok, 1], q[ok, 9]).mean()), 1)
@@ -181,18 +182,18 @@ def ranges(E, got, who):
         return None
     y, lo, hi, age, pid = (np.concatenate([x[i] for x in c]) for i in range(5))
     inside = held(y, lo, hi)
-    group = {n: dict(inside_pct=round(100 * float(inside[(age >= a) & (age < b)].mean()), 1), n=int(((age >= a) & (age < b)).sum())) for a, b, n in GROUPS}
+    group = {n: dict(inside_pct=round(100 * float(inside[(age >= a) & (age < b)].mean()), 1), n=int(((age >= a) & (age < b)).sum())) for a, b, n in GROUPS if ((age >= a) & (age < b)).sum() >= 300}
     return dict(all=coverage(y, lo, hi, age, pid)["all"], by_age=group, by_outcome=by)
 
 
-def chances(E, got, who):
+def chances(E, got, who, only=None):
     y, p, by = [], [], {}
     for k in bench.OUTCOMES:
         if E.kinds.get(k) == "chance":
             at, m = each(got, who, k)
             if len(at):
                 t = E.Y[k][at]
-                ok = ~np.isnan(t) & ~np.isnan(m)
+                ok = ~np.isnan(t) & ~np.isnan(m) & (True if only is None else only[at])
                 if ok.sum() >= 300:
                     y.append(t[ok]); p.append(m[ok])
                     by[k] = [round(100 * float(m[ok].mean()), 1), round(100 * float(t[ok].mean()), 1)]
@@ -238,6 +239,9 @@ def report(file, versions=("stands", "learns")):
             out[v][who] = dict(against_today=table(E, got, who, today), against_today_with_odds=table(E, got, who, after.with_odds(E)), against_group=table(E, got, who, lambda T, te, k: exam.group_average(E, T, te, k)),
                                against_xgboost=table(E, got, who, foe), against_themselves=their_own(E, got, who), ranges=ranges(E, got, who), chances=chances(E, got, who),
                                against_today_by_age={n: table(E, got, who, today, only=(E.age >= a) & (E.age < b)) for a, b, n in GROUPS})
+            new = E.o["born"].to_numpy(float)[E.a] >= NEW
+            out[v][who]["born_1985_or_later"] = dict(against_today=table(E, got, who, today, only=new), against_xgboost=table(E, got, who, foe, only=new),
+                                                     ranges=ranges(E, got, who, only=new), chances=chances(E, got, who, only=new))
             if E.exam:
                 out[v][who]["against_today_sealed"], out[v][who]["against_today_open"] = table(E, got, who, today, only=E.sealed), table(E, got, who, today, only=~E.sealed)
                 out[v][who]["against_xgboost_sealed"], out[v][who]["against_xgboost_open"] = table(E, got, who, foe, only=E.sealed), table(E, got, who, foe, only=~E.sealed)
@@ -267,6 +271,9 @@ def show(out):
                 print("  80% ranges hold", r["ranges"]["all"]["inside_pct"], {a: x["inside_pct"] for a, x in r["ranges"]["by_age"].items()}, r["ranges"]["by_outcome"])
             if r["chances"]:
                 print("  chances off by", r["chances"]["average_gap"], "| said, happened:", r["chances"]["said_against_happened"])
+            n = r["born_1985_or_later"]
+            print("  born 1985 or later: against today", after.line(n["against_today"]), "| against XGBoost", after.line(n["against_xgboost"]),
+                  "| ranges hold", n["ranges"] and n["ranges"]["all"]["inside_pct"], "| chances off by", n["chances"] and n["chances"]["average_gap"], n["chances"] and n["chances"]["said_against_happened"])
 
 
 if __name__ == "__main__":
