@@ -1,8 +1,10 @@
 """After the exam: the opponents and readings of PROTOCOL.md items 50 and 51, on the same rows the exam used.
 
-    python -m lives.after all [jobs]            everything below, several parts side by side; finished parts are not redone
+    python -m lives.after first <file> [jobs]   the six parts that settle part (c), several side by side, and the verdict
+    python -m lives.after all <file> [jobs]     every part, then the full report; finished parts are not redone
     python -m lives.after part <T> <name>       fit one opponent as of T on open people, forecast the exam people
-    python -m lives.after report [file]         score them, print it, write the group figures to a file
+    python -m lives.after decide <file>         the verdict alone, from finished parts
+    python -m lives.after report <file>         the full report alone; the file gets group figures only
 
 wide      XGBoost with every input the large model's trees see, tuned with them: what the rules promised. Decides part (c).
 rows      XGBoost with the short form, on the rows the page's model was fitted on. Decides part (c) for the page's model.
@@ -35,7 +37,7 @@ def parts():
 def whole(T, name, m, asked):
     """An outcome without settings is left out without a word. Here it stops the run: whatever the exam's XGBoost forecast must be there."""
     z = np.load(f"{exam.DIR}/out/{T}_{'xgbform' if name == 'rows' else 'xgb'}.npz")
-    had = {k[2:] for k in z.files if k.startswith("m|")} & set(POOLED + (["mood", *asked] if name == "wide" else []))
+    had = {k[2:] for k in z.files if k.startswith("m|")} & set([*bench.OUTCOMES, *asked] if name == "wide" else POOLED)
     assert had <= set(m), f"no forecasts for {sorted(had - set(m))}"
     return m
 
@@ -66,21 +68,21 @@ def part(T, name):
     print("done", T, name, len(m), "outcomes", f"{time.time() - t0:.0f}s", flush=True)
 
 
-def everything(jobs=4, file=None):
-    todo, run, bad = [p for p in parts() if not os.path.exists(f"{exam.DIR}/after/{p[0]}_{p[1]}.npz")], {}, []
-    while todo or run:
-        while todo and len(run) < jobs:
+def run(ps, jobs=4):
+    """These parts, a few side by side; finished ones are not redone. A part that fails is reported and can be started again on its own."""
+    todo, now, bad = [p for p in ps if not os.path.exists(f"{exam.DIR}/after/{p[0]}_{p[1]}.npz")], {}, []
+    while todo or now:
+        while todo and len(now) < jobs:
             T, n = todo.pop(0)
-            run[subprocess.Popen([sys.executable, "-W", "ignore", "-m", "lives.after", "part", str(T), n], env={**os.environ, "OMP_NUM_THREADS": "1"})] = (T, n)
-        for p in [p for p in run if p.poll() is not None]:
-            what = run.pop(p)
+            now[subprocess.Popen([sys.executable, "-W", "ignore", "-m", "lives.after", "part", str(T), n], env={**os.environ, "OMP_NUM_THREADS": "1"})] = (T, n)
+        for p in [p for p in now if p.poll() is not None]:
+            what = now.pop(p)
             if p.returncode:
                 bad.append(what)
                 print("FAILED", *what, "code", p.returncode, flush=True)
         time.sleep(1)
     if bad:
         raise SystemExit(f"not finished, start again: {bad}")
-    report(file)
 
 
 def saved(*names):
@@ -102,14 +104,16 @@ def with_odds(E, width=3., half=10.):
     about five years later; for amounts, a straight line in today's answer. Recent years count more."""
     def look(T, te, k):
         tr = np.where(~E.panel & E.five & (E.yb <= T) & ~np.isnan(E.Y[k]) & ~np.isnan(E.today[k]))[0]
+        if len(tr) < 1000:                                         # nothing known yet about how such answers last
+            return None
         w0, age, now, y = .5 ** ((T - E.yb[tr]) / half), E.age[tr], E.today[k][tr].astype(float), E.Y[k][tr].astype(float)
         mine, t, out = np.round(E.age[te]), E.today[k][te].astype(float), np.full(len(te), np.nan)
         for a in np.unique(mine):
-            w, r = w0 * np.exp(-.5 * ((age - a) / width) ** 2), mine == a
+            w, r = w0 * np.exp(-.5 * ((age - a) / width) ** 2) + 1e-12, mine == a
             if E.kinds[k] == "chance":
                 for v in (0., 1.):
                     if (now == v).any():
-                        out[r & (t == v)] = np.average(y[now == v], weights=w[now == v] + 1e-12)
+                        out[r & (t == v)] = np.average(y[now == v], weights=w[now == v])
             else:
                 mx, my = np.average(now, weights=w), np.average(y, weights=w)
                 out[r] = my + (w * (now - mx) * (y - my)).sum() / (w * (now - mx) ** 2).sum() * (t[r] - mx)
@@ -189,21 +193,35 @@ def readings(E):
     d = exam.own_table(E, truth, more=more)
     d["meant"], d["known"] = own.meant(E, truth, d), own.meant(E, truth, d, earlier=2001)
     late, against = d[d.known.notna()], ("said", "leanless", "meant", "group", "wide")
-    closer = lambda a, b: round(100 * float(((d[a] - d.real).abs() < (d[b] - d.real).abs() - 1e-9).mean()), 1)
+    closer = lambda a, b: round(100 * float(((d[a] - d.real).abs() < (d[b] - d.real).abs() - 1e-9)[d[a].notna() & d[b].notna()].mean()), 1)
     return dict(no_outcome=lost(E, truth), large=own.results(d, others=against), page=own.results(d, ours="small", others=against),
                 large_known_in_time=own.results(late, others=("said", "known")), page_known_in_time=own.results(late, ours="small", others=("said", "known")),
                 closer_pct={"large": closer("ours", "said"), "person against large": closer("said", "ours"), "page": closer("small", "said"), "person against page": closer("said", "small")},
-                absolute_error={c: {e: round(float((g[c] - g.real).abs().mean()), 4) for e, g in d.groupby("event")} for c in ("said", "meant", "ours", "small")})
+                absolute_error={c: {e: round(float((g[c] - g.real).abs().mean()), 4) for e, g in d.groupby("event") if g[c].notna().any()} for c in ("said", "meant", "ours", "small")})
+
+
+def part_c(E):
+    """Met if a model makes less error in the latest years than the exam's XGBoost and than the promised one, each clear of zero."""
+    B = exam.TESTS["B"]
+    large = {"exam": exam.table(E, B, "xgb"), "promised": exam.table(E, B, saved("wide"))}
+    page = {"exam": exam.table(E, B, "xgbform", pick="small"), "promised": exam.table(E, B, saved("rows"), pick="small")}
+    for v in (large, page):
+        assert set(v["promised"]["outcomes"]) == set(v["exam"]["outcomes"]), "the opponents were not asked about the same outcomes"
+    return {n: all(c["pooled"]["passes"] for c in v.values()) for n, v in (("large", large), ("page", page))}, large, page
+
+
+def decide(file=None):
+    met, large, page = part_c(bench.load(exam.DIR))
+    out = dict(part_c_met=met, large_latest=large, page_latest=page)
+    if file:
+        json.dump(out, open(file, "w"), indent=1, default=float)
+    show_c(out)
 
 
 def report(file=None):
     E, P, B, C = bench.load(exam.DIR), bench.load(), exam.TESTS["B"], exam.TESTS["C"]
-    large = {"exam": exam.table(E, B, "xgb"), "promised": exam.table(E, B, saved("wide")), "stronger": exam.table(E, B, saved("plain6", "recent6"))}
-    page = {"exam": exam.table(E, B, "xgbform", pick="small"), "promised": exam.table(E, B, saved("rows"), pick="small")}
-    for v in (large, page):
-        assert all(set(v[x]["outcomes"]) == set(v["exam"]["outcomes"]) for x in v), "the opponents were not asked about the same outcomes"
-    met = {n: all(v[x]["pooled"]["passes"] for x in ("exam", "promised")) for n, v in (("large", large), ("page", page))}
-    odds = with_odds(E)
+    met, large, page = part_c(E)
+    large["stronger"], odds = exam.table(E, B, saved("plain6", "recent6")), with_odds(E)
     out = dict(about="Written by lives/after.py after the sealed exam (PROTOCOL.md, items 50 and 51). Group figures only. less_error_pct: how much less error our "
                      "saved forecasts make than the opponent named. part_c_met is what items 40 and 50 decide; everything else is shown beside it.",
                part_c_met=met, large_latest=large, page_latest=page,
@@ -221,13 +239,24 @@ def report(file=None):
     return out
 
 
-def show(out):
-    line = lambda c: "not enough people" if c is None else f"{c['pooled']['less_error_pct']:+.2f}% less error ({c['pooled']['from']:+.2f} to {c['pooled']['to']:+.2f})"
-    each = lambda c: ", ".join(f"{k} {x['less_error_pct']:+.1f}" for k, x in c["outcomes"].items())
-    print("\n== Part (c), the latest years. MET" if out["part_c_met"]["large"] else "\n== Part (c), the latest years. NOT MET", "for the large model,", "MET" if out["part_c_met"]["page"] else "NOT MET", "for the page's model")
+def line(c):
+    return "not enough people" if c is None else f"{c['pooled']['less_error_pct']:+.2f}% less error ({c['pooled']['from']:+.2f} to {c['pooled']['to']:+.2f})"
+
+
+def each(c):
+    return ", ".join(f"{k} {x['less_error_pct']:+.1f}" for k, x in c["outcomes"].items())
+
+
+def show_c(out):
+    said = {n: "MET" if v else "NOT MET" for n, v in out["part_c_met"].items()}
+    print(f"\n== Part (c), the latest years. Large model: {said['large']}. Page's model: {said['page']}.")
     for who in ("large", "page"):
         for n, c in out[f"{who}_latest"].items():
-            print(f"  {who} against XGBoost ({n}):", line(c), "|", each(c))
+            print(f"  {who} against XGBoost ({n}):", line(c), "|", each(c), flush=True)
+
+
+def show(out):
+    show_c(out)
     for n in ("large_earlier", "large_all_years", "page_all_years"):
         for x, c in out[n].items():
             print(f"  {n} against XGBoost ({x}):", line(c))
@@ -249,14 +278,14 @@ def show(out):
     print("  no outcome on record, %:", {k: v["no_outcome_pct"] for k, v in a["no_outcome"].items()})
     print("  closer in % of forecasts:", a["closer_pct"], "| mean absolute error:", a["absolute_error"])
     r = out["ranges_without_hand_widening"]
-    print("\n== Beside part (d): ranges without the two widenings, changed in", r["years_changed"], {k: v["inside_pct"] for k, v in r["by_age"].items()})
+    print("\n== Beside part (d): ranges without the two widenings, changed in", r["years_changed"], {k: float(v["inside_pct"]) for k, v in r["by_age"].items()})
 
 
 if __name__ == "__main__":
     step, *more = sys.argv[1:]
-    if step == "all":
-        everything(int(more[0]) if more else 4, more[1] if len(more) > 1 else None)
-    elif step == "part":
+    if step == "part":
         part(int(more[0]), more[1])
     else:
-        report(more[0] if more else None)
+        if step in ("first", "all"):
+            run(parts()[:6] if step == "first" else parts(), int(more[1]) if len(more) > 1 else 4)
+        (decide if step in ("first", "decide") else report)(more[0])

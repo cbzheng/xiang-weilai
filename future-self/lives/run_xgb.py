@@ -9,9 +9,12 @@ the fair opponent for the model people talk to. With "wide" in front it sees eve
 from a person's history (pick.py) included: the opponent PROTOCOL.md promised, which the exam itself did not have (item 49).
 """
 from __future__ import annotations
+import contextlib
+import fcntl
 import json
 import os
 import sys
+import tempfile
 import time
 import numpy as np
 import xgboost as xgb
@@ -67,6 +70,14 @@ def tune(k, n=40, folder="xgb"):
     print(k, "rows", len(tr), "check", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), log[0][1]["rows"], log[0][1]["max_depth"], f"{time.time() - t0:.0f}s", flush=True)
 
 
+@contextlib.contextmanager
+def alone():
+    """Building the table for a fit takes more than twice the memory of the fit itself, so only one process at a time does it."""
+    with open(f"{tempfile.gettempdir()}/run_xgb.lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds=1, recent=False):
     """One outcome at a time, only the rows it needs, stored in bins: a run stays near 1.5 GB. seeds: the average of so many fits.
     recent: rows count as they do for the large model's trees, half as much for every ten years back and 0.4 for other gaps."""
@@ -91,15 +102,17 @@ def as_of(B, T, tr, te, name="xgb", keep=True, folder="xgb", years="same", seeds
             q = a & five if rows == "five" else a
             if q.sum() < 1000 or v.sum() < 100:
                 continue
-            d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], weight=part(q), max_bin=p["max_bin"], nthread=1)
-            e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], weight=part(v), max_bin=p["max_bin"], nthread=1, ref=d)
+            with alone():
+                d = xgb.QuantileDMatrix(B.X(tr[q]), y[q], weight=part(q), max_bin=p["max_bin"], nthread=1)
+                e = xgb.QuantileDMatrix(B.X(tr[v]), y[v], weight=part(v), max_bin=p["max_bin"], nthread=1, ref=d)
             m = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
             if best is None or m.best_score < best[0]:
                 best = (m.best_score, rows, max(20, m.best_iteration + 1))
             del d, e, m
         _, rows, rounds = best or (0, s["rows"], s["rounds"])
         r = ok & five if rows == "five" else ok
-        d, new = xgb.QuantileDMatrix(B.X(tr[r]), y[r], weight=part(r), max_bin=p["max_bin"], nthread=1), B.X(te)
+        with alone():
+            d, new = xgb.QuantileDMatrix(B.X(tr[r]), y[r], weight=part(r), max_bin=p["max_bin"], nthread=1), B.X(te)
         out[k] = np.mean([xgb.train({**p, "seed": p["seed"] + i}, d, rounds).inplace_predict(new) for i in range(seeds)], 0)
         del d
     if keep:
