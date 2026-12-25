@@ -1,0 +1,146 @@
+"""The practice bench. Open people only. One fifth of open families ("the panel") is kept for scoring and never fitted on.
+
+    python -m lives.bench build                 make the rows from the loaded surveys (run once after the loaders)
+    B = bench.load()
+    tr, te = B.rows(T)                          rows to fit on as of year T, and panel rows to forecast (origins of round T)
+    X = B.X(rows); B.names                      inputs
+    B.Y[outcome][rows]                          what happened (logs for money); NaN where unknown
+    bench.save("mine", T, B, te, {outcome: mean}, {outcome: rows x 11 quantiles})
+    python -m lives.bench board [names...]      every saved entry against XGBoost and same-as-today
+
+Rules: fit on tr only. Choose settings with families and years inside tr (hold out late years), not by looking at te scores.
+"""
+from __future__ import annotations
+import json
+import os
+import sys
+import numpy as np
+import pandas as pd
+from .pairs import origins, pairs, columns, outcomes
+from .model import folds
+from .score import compare, coverage
+
+HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
+KEEP = f"{HOME}/bench"
+OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
+            "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]
+YEARS = [1984, 1989, 1994, 1998, 2001, 2006, 2010]
+QUICK = [1994, 2001, 2010]
+LEVELS = np.array([.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95])
+
+
+def build(people, waves, extra=()):
+    os.makedirs(KEEP, exist_ok=True)
+    o = origins(people, waves, extra=list(extra))
+    p = pairs(o)
+    sv = people.set_index("pid").survey
+    s = o.pid.map(sv)
+    o["late"] = (s == "nlsy97").astype(float)                     # which survey
+    needs = {"moreschool": "school", "newchild": "kids", "poorhealth": "health"}
+    y = outcomes(o, p, [k for k in OUTCOMES if needs.get(k, k) in o])
+    names = [c for c in columns(o) if c not in ("born",)]
+    o.to_parquet(f"{KEEP}/o.parquet")
+    p.to_parquet(f"{KEEP}/p.parquet")
+    np.savez_compressed(f"{KEEP}/y.npz", **{f"{k}|y": v["y"].astype(np.float32) for k, v in y.items()},
+                        **{f"{k}|t": v["today"].astype(np.float32) for k, v in y.items()})
+    json.dump(dict(names=names, kinds={k: v["kind"] for k, v in y.items()}), open(f"{KEEP}/meta.json", "w"))
+    return o, p, y
+
+
+class Bench:
+    def __init__(self, keep=KEEP):
+        self.o, self.p = pd.read_parquet(f"{keep}/o.parquet"), pd.read_parquet(f"{keep}/p.parquet")
+        m, z = json.load(open(f"{keep}/meta.json")), np.load(f"{keep}/y.npz")
+        self.names, self.kinds = m["names"] + ["gap"], m["kinds"]
+        self.Y, self.today = {k: z[f"{k}|y"].astype(float) for k in self.kinds}, {k: z[f"{k}|t"].astype(float) for k in self.kinds}
+        self.a, self.b = self.p.a.to_numpy(), self.p.b.to_numpy()
+        self.gap, self.five = self.p.gap.to_numpy(), self.p.five.to_numpy()
+        c = lambda n: self.o[n].to_numpy()
+        self.fam, self.pid, self.age = c("fam")[self.a], c("pid")[self.a], c("age")[self.a]
+        self.ya, self.yb, self.late = c("year")[self.a], c("year")[self.b], c("late")[self.a]
+        self.panel = folds(c("fam"), 5, seed=77)[self.a] == 0
+        self._m = np.stack([self.o[n].to_numpy(np.float32) for n in m["names"]], 1)
+
+    def X(self, rows):
+        return np.hstack([self._m[self.a[rows]], self.gap[rows, None].astype(np.float32)])
+
+    def rows(self, T, extra=80000, seed=0, panel=True):
+        """Fit rows: everything whose later interview is dated T or before. Shorter and longer gaps are thinned to `extra`."""
+        ok = (~self.panel if panel else np.ones(len(self.a), bool)) & (self.yb <= T)
+        r = np.random.default_rng(seed)
+        o = np.where(ok & ~self.five)[0]
+        if len(o) > extra:
+            o = np.sort(r.choice(o, extra, replace=False))
+        last = {s: max((y for y in np.unique(self.ya[self.late == s]) if T - 1 <= y <= T), default=None) for s in (0., 1.)}
+        te = self.panel & self.five & (((self.late == 0) & (self.ya == last[0.])) | ((self.late == 1) & (self.ya == last[1.])))
+        return np.sort(np.r_[np.where(ok & self.five)[0], o]), np.where(te)[0]
+
+
+def load():
+    return Bench()
+
+
+def save(name, T, B, te, mean, q=None):
+    os.makedirs(f"{KEEP}/runs/{name}", exist_ok=True)
+    np.savez_compressed(f"{KEEP}/runs/{name}/{T}.npz", te=te, **{f"{k}|m": np.asarray(v, np.float32) for k, v in mean.items()},
+                        **{f"{k}|q": np.asarray(v, np.float32) for k, v in (q or {}).items()})
+
+
+def read(name, T):
+    z = np.load(f"{KEEP}/runs/{name}/{T}.npz")
+    return z["te"], {k[:-2]: z[k].astype(float) for k in z.files if k.endswith("|m")}, {k[:-2]: z[k].astype(float) for k in z.files if k.endswith("|q")}
+
+
+def versus(B, name, base, years, least=150):
+    """Rows for score.compare: every outcome pooled over the given years. base: a saved entry, or 'today'."""
+    got = {}
+    for T in years:
+        te, m, _ = read(name, T)
+        bm = None if base == "today" else read(base, T)
+        if bm is not None:
+            assert (bm[0] == te).all(), "different rows"
+        for k in m:
+            y, t = B.Y[k][te], B.today[k][te]
+            v = t if bm is None else bm[1].get(k)
+            if v is None:
+                continue
+            q = ~np.isnan(y) & ~np.isnan(m[k]) & ~np.isnan(v)
+            if q.sum() >= least:
+                got.setdefault(k, []).append((B.fam[te][q], (m[k][q] - y[q]) ** 2, (v[q] - y[q]) ** 2))
+    return [dict(name=k, fam=np.concatenate([g[0] for g in v]), model=np.concatenate([g[1] for g in v]), base=np.concatenate([g[2] for g in v])) for k, v in got.items()]
+
+
+def board(names, years=None, base="xgb", draws=400):
+    B = load()
+    out = {}
+    for n in names:
+        have = [T for T in (years or YEARS) if os.path.exists(f"{KEEP}/runs/{n}/{T}.npz") and (base == "today" or os.path.exists(f"{KEEP}/runs/{base}/{T}.npz"))]
+        if not have:
+            continue
+        r = compare(versus(B, n, base, have), draws=draws)
+        out[n] = r
+        p = r["pooled"]
+        print(f"{n:22s} {len(have)} years, against {base}: {p['less_error_pct']:+.2f}% less error ({p['from']:+.2f} to {p['to']:+.2f})  " +
+              " ".join(f"{k} {v['less_error_pct']:+.1f}" for k, v in r["outcomes"].items()))
+        cov = []
+        for T in have:
+            te, _, q = read(n, T)
+            for k, v in q.items():
+                y = B.Y[k][te]
+                ok = ~np.isnan(y) & ~np.isnan(v[:, 1])
+                cov.append((y[ok], v[ok, 1], v[ok, 9], B.age[te][ok], np.full(ok.sum(), k)))
+        if cov:
+            c = [np.concatenate([x[i] for x in cov]) for i in range(5)]
+            by = {k: round(100 * float(((c[0] >= c[1]) & (c[0] <= c[2]))[c[4] == k].mean()), 1) for k in np.unique(c[4])}
+            print(" " * 23 + "80% ranges hold: " + ", ".join(f"{a} {v['inside_pct']}" for a, v in coverage(*c[:4]).items()) + "  by outcome " + str(by))
+    return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "build":
+        from .load import both
+        people, waves, extra = both()
+        o, p, y = build(people, waves, extra)
+        print(len(people), "people", len(o), "interviews", len(p), "pairs", {k: int((~np.isnan(v["y"]) & p.five.to_numpy()).sum()) for k, v in y.items()})
+    else:
+        board(sys.argv[2:] or sorted(os.listdir(f"{KEEP}/runs")))

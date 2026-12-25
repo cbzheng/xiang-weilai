@@ -8,9 +8,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-STATE = ["work", "hours", "pay", "weeks", "earnings", "income", "wealth", "jobsat", "school", "student",
-         "married", "partner", "kids", "youngest", "owner", "health", "mood", "satisfaction"]
-LOGGED = {"pay": 1.0, "earnings": 1000.0, "income": 1000.0}      # log(max(value, floor))
+STATE = ["work", "looking", "hours", "hoursyear", "pay", "weeks", "jobs", "tenure", "earnings", "income", "wealth", "jobsat",
+         "school", "degree", "student", "married", "partner", "kids", "youngest", "owner", "athome", "household", "urban",
+         "limits", "health", "mood", "satisfaction"]
+LOGGED = {"pay": 1.0}                                            # log(max(value, floor))
+SHIFTED = {"earnings": 2000.0, "income": 2000.0}                 # log(value + shift): zeros stay finite
 AGO = (1, 2, 4, 6)                                                # years back
 
 
@@ -18,6 +20,8 @@ def scale(name: str, v):
     v = np.asarray(v, float)
     if name in LOGGED:
         return np.log(np.maximum(v, LOGGED[name]))
+    if name in SHIFTED:
+        return np.log(np.maximum(v, 0) + SHIFTED[name])
     if name == "wealth":
         return np.sign(v) * np.log1p(np.abs(v) / 1000)
     return v
@@ -33,9 +37,13 @@ def origins(people: pd.DataFrame, waves: pd.DataFrame, extra: list[str] = ()) ->
     when = w["when"].to_numpy(float)
     out = {"pid": pid, "fam": w.fam.to_numpy(), "year": w.year.to_numpy(), "when": when, "age": w.age.to_numpy(float),
            "woman": w.woman.to_numpy(float), "born": w.born.to_numpy(float)}
-    for c in ("mother_school", "father_school"):
+    for c in ("mother_school", "father_school", "both_parents", "siblings", "abroad"):
         if c in w:
             out[c] = w[c].to_numpy(float)
+    if "ability" in w:      # only once the result was known
+        out["ability"] = np.where(w.year.to_numpy() >= w.ability_year.to_numpy(float), w.ability.to_numpy(float), np.nan)
+    if "region" in w:
+        out["region"] = w.region.to_numpy(float)
     out["seen"] = (np.arange(n) - start).astype(float)           # interviews before this one
     out["since"] = np.where(first, np.nan, when - np.r_[np.nan, when[:-1]])
 
@@ -110,11 +118,17 @@ def outcomes(o: pd.DataFrame, p: pd.DataFrame, names: list[str]) -> dict[str, di
     col = lambda c, i: o[c].to_numpy(float)[i]
     out = {}
     for k in names:
-        if k in ("work", "married", "partner", "owner", "student"):
+        if k in ("work", "married", "partner", "owner", "student", "athome"):
             out[k] = dict(kind="chance", y=col(k, b), today=col(k + "_last", a))
         elif k == "moreschool":
             y0, y1 = col("school_last", a), col("school_last", b)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 - y0 >= 1).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))
+        elif k == "poorhealth":
+            y, y0 = col("health", b), col("health_last", a)
+            out[k] = dict(kind="chance", y=np.where(np.isnan(y), np.nan, (y <= 2).astype(float)), today=np.where(np.isnan(y0), np.nan, (y0 <= 2).astype(float)))
+        elif k == "pay":
+            on = col("work", b)
+            out[k] = dict(kind="amount", y=np.where(on == 1, col("pay", b), np.nan), today=col("pay_last", a))
         elif k == "newchild":
             y0, y1 = col("kids_last", a), col("kids", b)
             out[k] = dict(kind="chance", y=np.where(np.isnan(y0 + y1), np.nan, (y1 > y0).astype(float)), today=np.where(np.isnan(y0), np.nan, 0.0))

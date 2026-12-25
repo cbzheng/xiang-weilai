@@ -5,6 +5,7 @@ import {check} from '../talk/check.js';
 import {care} from '../talk/care.js';
 import {render, spell} from '../talk/facts.js';
 import {speak, parse, plain} from '../talk/voice.js';
+import {hundred, facts as makeFacts} from '../talk/futures.js';
 
 const facts = {now: {age: 24, year: 2026}, then: {age: 29, year: 2031},
   you: [{id: 'age', text: 'is 24 years old'}, {id: 'hours', text: 'works 20 hours a week for pay'}, {id: 'pay', text: 'earns about $15 an hour'}],
@@ -77,5 +78,15 @@ test('a bad draft is sent back, and never shown', async () => {
 test('the plain voice passes its own check', () => {
   for (const m of ['hi', 'will I have a job?', 'money?', 'do I get a dog?', 'school'])
     assert.deepEqual(check(plain(facts, m), facts, m), [], m);
+});
+test('counts equal the chances, and a group never shows as all or none', () => {
+  const model = {y: [{id: 'a', kind: 'odds', yes: 'did', no: 'did not'}, {id: 'b', kind: 'span', unit: 'dollars_hour', given: 'a', topic: 'pay'}], levels: [.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95],
+    link: {order: ['a', 'b'], chol: [[1, 0], [0, 1]]}, unseen: [], derived: [{id: 'c', from: 'b', than: 'pay', yes: 'earn more', no: 'do not'}]};
+  const q = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+  for (const [chance, shown] of [[.62, 62], [.999, 99], [0.0001, 1]]) {
+    const F = makeFacts(model, hundred(model, {odds: {a: chance}, spans: {b: q}}), {age: 30, year: 2026, you: [], raw: {pay: 5}});
+    assert.equal(F.odds.a.n, shown);
+    if (shown > 10) assert.equal(F.odds.c.n, F.odds.c.of - 1);
+  }
 });
 test('reads JSON with text around it', () => { assert.equal(parse('Sure: {"say":[{"text":"a","from":["ask"]}]} ok').length, 1); assert.equal(parse('no'), null); });

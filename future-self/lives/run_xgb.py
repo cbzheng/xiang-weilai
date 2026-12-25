@@ -1,0 +1,80 @@
+"""The baseline on the bench: XGBoost, tuned.
+
+    python -m lives.run_xgb tune <outcome>     random search over 40 settings, scored on later years of families it did not see
+    python -m lives.run_xgb fit <T>            fit as of T with those settings, rounds chosen again for T, forecast the panel
+"""
+from __future__ import annotations
+import json
+import os
+import sys
+import time
+import numpy as np
+import xgboost as xgb
+from . import bench
+from .model import folds
+from .xgb import settings, _booster, fit, predict
+
+TUNE_T, MOST = 2006, 70000
+
+
+def held(B, rows, T, seed=3):
+    """Inside the fit rows: a quarter of families, their last years, are held out for choosing; the rest teaches."""
+    inner = folds(B.fam[rows], 4, seed) == 0
+    late = B.yb[rows] > T - 4
+    return ~inner & ~late, inner & late & B.five[rows]
+
+
+def tune(k, n=40):
+    B = bench.load()
+    tr, _ = B.rows(TUNE_T, extra=60000)
+    tr = tr[~np.isnan(B.Y[k][tr])]
+    if len(tr) > MOST:
+        tr = np.sort(np.random.default_rng(0).choice(tr, MOST, replace=False))
+    X, y, five, kind = B.X(tr), B.Y[k][tr], B.five[tr], B.kinds[k]
+    a, v = held(B, tr, TUNE_T)
+    D = {"five": xgb.DMatrix(X[a & five], y[a & five], nthread=1), "all": xgb.DMatrix(X[a], y[a], nthread=1)}
+    V = xgb.DMatrix(X[v], y[v], nthread=1)
+    log, t0 = [], time.time()
+    for i, s in enumerate(settings(n, seed=len(k))):
+        s["eta"] = max(s["eta"], .04)
+        b = xgb.train({**_booster(s, kind), "nthread": 1}, D[s["rows"]], 700, evals=[(V, "v")], early_stopping_rounds=20, verbose_eval=False)
+        e = float(((b.predict(V, iteration_range=(0, b.best_iteration + 1)) - y[v]) ** 2).mean())
+        log.append((e, {**s, "rounds": b.best_iteration + 1}))
+    log.sort(key=lambda t: t[0])
+    os.makedirs(f"{bench.KEEP}/xgb", exist_ok=True)
+    json.dump(dict(best=log[0][1], error=log[0][0], tried=len(log), spread=[round(e, 5) for e, _ in log]), open(f"{bench.KEEP}/xgb/{k}.json", "w"))
+    print(k, "rows", len(tr), "check", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), log[0][1]["rows"], log[0][1]["max_depth"], f"{time.time() - t0:.0f}s", flush=True)
+
+
+def as_of(B, T, tr, te, name="xgb", keep=True):
+    X, Xt, out = B.X(tr), B.X(te), {}
+    for k, kind in B.kinds.items():
+        y = B.Y[k][tr]
+        ok = ~np.isnan(y)
+        if ok.sum() < 1000:
+            continue
+        s = json.load(open(f"{bench.KEEP}/xgb/{k}.json"))["best"]
+        a, v = held(B, tr, T)
+        a, v, f = a & ok, v & ok, B.five[tr]
+        if v.sum() > 300 and (a & f).sum() > 1000:
+            use = a & f if s["rows"] == "five" else a
+            b = xgb.train({**_booster(s, kind), "nthread": 1}, xgb.DMatrix(X[use], y[use], nthread=1), 1200, evals=[(xgb.DMatrix(X[v], y[v], nthread=1), "v")],
+                          early_stopping_rounds=30, verbose_eval=False)
+            s = {**s, "rounds": max(20, b.best_iteration + 1)}
+        out[k] = predict(fit(X[ok], y[ok], f[ok], kind, s), Xt)
+    if keep:
+        bench.save(name, T, B, te, out)
+    return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "tune":
+        for k in sys.argv[2:]:
+            tune(k)
+    else:
+        B = bench.load()
+        for T in map(int, sys.argv[2:]):
+            t0 = time.time()
+            tr, te = B.rows(T)
+            as_of(B, T, tr, te)
+            print("xgb", T, "fit rows", len(tr), "panel rows", len(te), f"{time.time() - t0:.0f}s", flush=True)

@@ -19,7 +19,14 @@ PEOPLE = {
     "born": "birth date as a decimal year",
     "mother_school": "mother's years of schooling",
     "father_school": "father's years of schooling",
+    "ability": "percentile on the survey's aptitude test (AFQT, ASVAB), known only once `ability_year` has passed",
+    "ability_year": "year the test result was known",
+    "both_parents": "1 lived with both parents in the teens, as reported at the first interview",
+    "siblings": "brothers and sisters, as reported at the first interview",
+    "abroad": "1 born outside the country",
+    "sample": "1 belongs to the nationally representative part of the sample",
 }
+# Race and ethnicity are not loaded: no model here may use them.
 
 WAVES = {
     "pid": "person number",
@@ -28,7 +35,11 @@ WAVES = {
     "age": "when - born",
     # work
     "work": "1 working for pay at the interview, 0 not",
+    "looking": "1 not working and looking for work",
     "hours": "usual weekly hours, 0 when not working",
+    "hoursyear": "hours worked last calendar year",
+    "jobs": "jobs held since the last interview",
+    "tenure": "years with the current employer",
     "pay": "hourly pay, 2024 money, missing when not working",
     "weeks": "share of weeks worked since the last interview, 0-1",
     "earnings": "pay from work last calendar year, 2024 money",
@@ -38,14 +49,19 @@ WAVES = {
     # school
     "school": "years of schooling completed",
     "student": "1 enrolled now",
+    "degree": "highest degree: 0 none, 1 GED, 2 high school, 3 associate, 4 bachelor, 5 master, 6 doctorate or professional",
     # family and home
     "married": "1 married now",
     "partner": "1 married or living with a partner",
     "kids": "children ever had",
     "youngest": "age of the youngest child",
     "owner": "1 lives in a home they or their household own",
-    "place": "region code",
+    "athome": "1 lives with a parent",
+    "household": "people in the household",
+    "region": "part of the country, 1 to 4",
+    "urban": "1 lives in an urban area",
     # wellbeing
+    "limits": "1 health limits the work they can do",
     "health": "self-rated health, 1 poor to 5 excellent",
     "mood": "0 worst to 100 best",
     "satisfaction": "satisfaction with life, 0-10",
@@ -54,6 +70,7 @@ WAVES = {
 # A person's own forecast of their life about five years later, same units as the outcome
 # (a chance 0-1 for yes/no outcomes). Column name: own_<outcome>.
 OWN = ["satisfaction", "married", "student", "work", "newchild", "school", "kids"]
+# Forecasts with other horizons are kept too, as inputs: own_<what>_<horizon>, e.g. own_degree_by30.
 
 # US consumer prices (CPI-U, yearly average, 1982-84 = 100), Bureau of Labor Statistics.
 CPI = {1978: 65.2, 1979: 72.6, 1980: 82.4, 1981: 90.9, 1982: 96.5, 1983: 99.6, 1984: 103.9, 1985: 107.6,
@@ -84,7 +101,7 @@ def check(people: pd.DataFrame, waves: pd.DataFrame) -> None:
     assert not unknown, f"columns outside the shared shape: {unknown}"
     for c, lo, hi in [("age", 11, 110), ("work", 0, 1), ("hours", 0, 168), ("weeks", 0, 1), ("school", 0, 25),
                       ("student", 0, 1), ("married", 0, 1), ("partner", 0, 1), ("kids", 0, 25), ("owner", 0, 1),
-                      ("health", 1, 5), ("mood", 0, 100), ("satisfaction", 0, 10), ("jobsat", 0, 1)]:
+                      ("health", 1, 5), ("hoursyear", 0, 8784), ("degree", 0, 6), ("athome", 0, 1), ("looking", 0, 1), ("limits", 0, 1), ("urban", 0, 1), ("tenure", 0, 60), ("mood", 0, 100), ("satisfaction", 0, 10), ("jobsat", 0, 1)]:
         if c in waves:
             v = waves[c].dropna()
             assert v.between(lo, hi).all(), f"{c} outside {lo}-{hi}: {v.min()} to {v.max()}"

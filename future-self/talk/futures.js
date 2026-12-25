@@ -78,6 +78,9 @@ function random(seed) { // mulberry32: same person, same hundred
 }
 const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 
+// No forecast is certain, so a group of any size never shows as all or none.
+const never = (k, n) => n < 4 ? k : Math.min(n - 1, Math.max(1, k));
+
 export function hundred(model, fc, seed = 7, N = 100) {
   const ids = model.link.order, C = model.link.chol, D = ids.length, r = random(seed);
   const meta = Object.fromEntries(model.y.map(y => [y.id, y]));
@@ -98,7 +101,7 @@ export function hundred(model, fc, seed = 7, N = 100) {
       const pool = y.given ? [...Z.keys()].filter(i => F[i][y.given] === (y.when ?? 1)) : [...Z.keys()];
       const rank = [...pool].sort((a, b) => Z[a][d] - Z[b][d]);
       if (y.kind === 'odds') {
-        const k = Math.round(pool.length * fc.odds[id]);
+        const k = never(Math.round(pool.length * fc.odds[id]), pool.length);
         rank.forEach((i, j) => { F[i][id] = j >= pool.length - k ? 1 : 0; });
       } else rank.forEach((i, j) => { F[i][id] = at(model.levels, fc.spans[id], (j + .5) / pool.length); });
     });
@@ -140,9 +143,11 @@ export function facts(model, people, {age, year, you, overall = {}, raw = {}}) {
   for (const d of model.derived || []) {
     const now = raw[d.than];
     if (now == null) continue;
-    const pool = people.filter(p => p[d.from] != null);
-    for (const p of people) p[d.id] = p[d.from] == null ? null : p[d.from] > now * (d.times ?? 1) ? 1 : 0;
-    if (pool.length) F.odds[d.id] = {n: pool.filter(p => p[d.id] === 1).length, of: pool.length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, ok: d.ok, group: d.group,
+    const pool = people.filter(p => p[d.from] != null).sort((a, b) => b[d.from] - a[d.from]);
+    const k = never(pool.filter(p => p[d.from] > now * (d.times ?? 1)).length, pool.length);
+    for (const p of people) p[d.id] = null;
+    pool.forEach((p, i) => { p[d.id] = i < k ? 1 : 0; });
+    if (pool.length) F.odds[d.id] = {n: k, of: pool.length, yes: d.yes, no: d.no, topic: d.topic, words: d.words, ok: d.ok, group: d.group,
       ...(overall[d.id] != null ? {all: Math.round(100 * overall[d.id])} : {})};
   }
   return F;

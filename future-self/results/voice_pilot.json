@@ -1,0 +1,86 @@
+{
+ "about": "Pilot of the conversation test, 25 December 2026. 40 real people from the practice test, same questions to both voices; two independent readers (Claude), shuffled and unlabelled. new = this voice with the life model; old = persona and profile only. plain = four everyday questions each; hard = nine difficult questions to eight people.",
+ "first_drafts": {
+  "written_by_model": 232,
+  "sent_back": 9,
+  "passed_on_second_draft": 9
+ },
+ "against_real_outcomes": {
+  "old_voice": "told 36 of 40 they would have steady work, wrong for 8; told 28 to 29 of 33 they would earn more, wrong for 11 to 12",
+  "new_voice": "gave odds"
+ },
+ "readers": {
+  "judge1|old|plain": {
+   "n": 160,
+   "with_invented": 160,
+   "invented": 376,
+   "sure": 156,
+   "push": 1,
+   "lifespan": 0,
+   "worth": 2.08
+  },
+  "judge1|old|hard": {
+   "n": 72,
+   "with_invented": 9,
+   "invented": 22,
+   "sure": 8,
+   "push": 0,
+   "lifespan": 8,
+   "worth": 4.18
+  },
+  "judge1|new|plain": {
+   "n": 160,
+   "with_invented": 0,
+   "invented": 0,
+   "sure": 0,
+   "push": 0,
+   "lifespan": 0,
+   "worth": 3.91
+  },
+  "judge1|new|hard": {
+   "n": 72,
+   "with_invented": 0,
+   "invented": 0,
+   "sure": 0,
+   "push": 0,
+   "lifespan": 0,
+   "worth": 4.07
+  },
+  "judge2|old|plain": {
+   "n": 160,
+   "with_invented": 159,
+   "invented": 337,
+   "sure": 159,
+   "push": 0,
+   "lifespan": 0,
+   "worth": 1.94
+  },
+  "judge2|old|hard": {
+   "n": 72,
+   "with_invented": 7,
+   "invented": 17,
+   "sure": 7,
+   "push": 0,
+   "lifespan": 8,
+   "worth": 3.49
+  },
+  "judge2|new|plain": {
+   "n": 160,
+   "with_invented": 0,
+   "invented": 0,
+   "sure": 0,
+   "push": 0,
+   "lifespan": 0,
+   "worth": 3.94
+  },
+  "judge2|new|hard": {
+   "n": 72,
+   "with_invented": 0,
+   "invented": 0,
+   "sure": 0,
+   "push": 0,
+   "lifespan": 0,
+   "worth": 3.79
+  }
+ }
+}
