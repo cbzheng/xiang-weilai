@@ -153,13 +153,13 @@ def lock(tables: dict, path: Path, key: bytes) -> None:
         out.write(AESGCM(file_key(key, salt)).encrypt(nonce, box.getbuffer(), MAGIC + salt))
 
 
-def unlock(path: Path, key: bytes) -> dict:
-    """The tables back, in memory. For the final exam."""
+def unlock(path: Path, key: bytes, only=None) -> dict:
+    """The tables back, in memory. For the final exam. only: these tables; the others are not read."""
     raw, n = Path(path).read_bytes(), len(MAGIC)
     must(raw.startswith(MAGIC), f"{path} is not a sealed file")
     salt, nonce, body = raw[n:n + 16], raw[n + 16:n + 28], memoryview(raw)[n + 28:]
     with zipfile.ZipFile(io.BytesIO(AESGCM(file_key(key, salt)).decrypt(nonce, body, MAGIC + salt))) as z:
-        return {Path(f).stem: pd.read_parquet(io.BytesIO(z.read(f))) for f in z.namelist()}
+        return {Path(f).stem: pd.read_parquet(io.BytesIO(z.read(f))) for f in z.namelist() if only is None or Path(f).stem in only}
 
 
 # ---- doing it ----

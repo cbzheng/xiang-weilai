@@ -10,7 +10,8 @@ import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import fake_lives
-from lives import bench, nlsy79, nlsy97, official, open_exam, own, pairs, seal
+import test_nlsya
+from lives import bench, nlsy79, nlsy97, nlsya, official, open_exam, own, pairs, seal
 from lives.load import both
 
 KEY = "5e" * 32
@@ -40,6 +41,7 @@ def older(n, seed=1):
     a = Answers(n, seed)
     a.add("CASEID", 1979, np.arange(1, n + 1), rnum="R0000100")
     a.add("HHID", 1979, np.arange(n) // 2 + 1), a.add("SAMPLE_SEX", 1979, a.pick(1, 2)), a.add("Q1-3_A~Y", 1979, a.between(57, 64)), a.add("Q1-3_A~M", 1979, a.between(1, 12))
+    a.add("C_SAMPWEIGHT", 1979, np.arange(n) % 2 * 400)
     kids, asked = a.between(0, 3), {}
     for y in (2012, 2014, 2016, 2018, 2020):
         met = a.r.random(n) < .93
@@ -219,3 +221,197 @@ def test_rows_in_blocks_are_the_same_rows():
     assert list(a) == list(b) and all(b[c].dtype == np.float32 for c in b if c not in ("pid", "fam", "year", "when", "age", "born"))
     for c in a:
         np.testing.assert_array_equal(a[c].to_numpy(b[c].dtype), b[c].to_numpy(), err_msg=c)
+
+
+# ---- the second exam: the children of the older survey's women ----
+
+def replies(q, y, n, r, born):
+    """Made-up answers of n young adults to one question of test_nlsya.codebook in round y. -7: not asked."""
+    some, between = (lambda p: r.random(n) < p), (lambda lo, hi: r.integers(lo, hi + 1, n))
+    k, age, none = q.number, y - born, np.full(n, -7)
+    first = k == 1                                                   # everybody has one job, one child on the list and one member of the household at most
+    return {
+        "month": lambda: np.where(some(.03), -2, between(1, 12)), "year": lambda: y + some(.3), "military": lambda: some(.03), "marital": lambda: r.choice([0, 0, 1, 3], n), "cohabits": lambda: some(.2),
+        "job": lambda: np.where(some(.8), 1, -7) if first else none, "job_now": lambda: some(.9) if first else none, "job_y": lambda: y - between(0, 4) if first else none, "job_m": lambda: between(1, 6) if first else none,
+        "job_end_y": lambda: np.full(n, y) if first else none, "job_end_m": lambda: between(7, 12) if first else none, "hours": lambda: between(5, 60) if first else none, "liking": lambda: between(1, 4) if first else none,
+        "class": lambda: r.choice([1, 1, 1, 4], n) if first else none, "occ_job": lambda: r.choice([500, 1000, 4700], n) if first else none, "rate": lambda: between(800, 4000) if first else none,
+        "unit": lambda: np.ones(n) if first else none, "told": lambda: between(800, 4000) if first else none, "extra": lambda: np.zeros(n) if first else none,
+        "wages": lambda: some(.8) * between(2_000, 70_000), "firm": lambda: np.zeros(n), "sp_wages": lambda: between(0, 50_000), "total": lambda: np.where(some(.4), between(0, 120_000), -7), "stamps": lambda: some(.1),
+        "enrolled": lambda: r.choice([0, 0, 1, 2], n), "attended": lambda: some(.4), "grade": lambda: np.clip(between(9, 16), 0, age - 5), "level": lambda: between(2, 9), "diploma": lambda: some(.7), "which": lambda: r.choice([1, 2, -7], n),
+        "place": lambda: r.choice([11, 19, 20], n), "member_of": lambda: r.choice([5, 1, 2, 33, -7], n), "owner": lambda: some(.4), "region": lambda: between(1, 4), "urban": lambda: some(.7), "moved": lambda: some(.3),
+        "kids_first": lambda: some(.2), "kids_new": lambda: some(.15), "kid": lambda: np.where(some(.3), 1, -7) if first else none, "kid_age": lambda: between(0, 9) if first else none,
+        "begin_y": lambda: np.where(some(.2), y - 1, -7) if first else none, "begin_m": lambda: between(1, 12) if first else none,
+        "new_y": lambda: np.where(some(.3), y - 1, -7) if first else none, "new_m": lambda: between(1, 12) if first else none, "new_as_wed": lambda: some(.4) if first else none,
+        "old_end_y": lambda: np.where(some(.1), y - 1, -7), "old_end_m": lambda: between(1, 12),
+        "health": lambda: between(1, 5), "blue": lambda: between(0, 3), "happy": lambda: between(0, 3), "f_kids_any": lambda: 1 + some(.4), "f_kids": lambda: between(0, 3), "f_kid_y": lambda: between(0, 12),
+        "f_kid_wait": lambda: 100 * between(1, 12), "f_kid_unit": lambda: np.full(n, 2), "f_wed": lambda: some(.7), "f_wed_in2": lambda: between(0, 100),
+    }.get(q.role, lambda: none)().astype(int)
+
+
+def young(mothers, n, folder: Path, key: bytes, seed=3):
+    """Children of these women (person number to household), sealed the way official.py does it, everybody's full answers beside them."""
+    r, book = np.random.default_rng(seed), test_nlsya.codebook()
+    mother = np.sort(r.choice(list(mothers), n))
+    child = mother * 100 + pd.Series(mother).groupby(mother).cumcount().to_numpy() + 1
+    fixed = dict(woman=r.integers(1, 3, n), born_m=r.integers(1, 13, n), born_y=r.integers(1976, 2005, n), order=r.integers(1, 4, n), mother_age=r.integers(17, 36, n), mother=r.integers(8, 19, n),
+                 father_home=r.integers(0, 2, n), husband=r.integers(8, 19, n), home_kids=r.integers(1, 5, n), maths=r.integers(1, 100, n), behaviour=r.integers(1, 1000, n))
+    met = {y: (r.random(n) < .9) & (y - fixed["born_y"] >= (15 if y < 2016 else 12)) for y in test_nlsya.ROUNDS}      # as in the real survey
+    wide = {nlsya.PID: child, nlsya.MOTHER: mother}
+    for q in book.itertuples():
+        y = 0 if q.year == "XRND" else int(q.year)
+        wide[q.rnum] = met[y].astype(int) if q.role == "met" else fixed.get(q.role, np.full(n, -7)) if q.letter == "C" else np.where(met[y], replies(q, y, n, r, fixed["born_y"]), -7)
+    wide, fam = pd.DataFrame(wide), pd.Series(mother).map(mothers)
+    hidden = fam.map(lambda f: seal.family_is_sealed("nlsy79", f, key))
+    late = book.rnum[(book.role == "wages") & (book.year == "2018")].iloc[0]
+    wide.loc[hidden & (wide[late] > 0), late] = SECRET
+    columns = pd.concat([pd.DataFrame(dict(rnum=[nlsya.PID, nlsya.MOTHER], label="number", qname="ID", year=1979)),
+                         pd.DataFrame(dict(rnum=book.rnum, label=book.qname, qname=book.qname, year=pd.to_numeric(book.year, errors="coerce").fillna(1979)))])
+    told = lambda role, y: wide[book.rnum[(book.role == role) & (book.year == str(y))].iloc[0]]
+    when = lambda y: (told("year", y) + (told("month", y) - .5) / 12).where(told("month", y) > 0)      # official.interviews: no month, no date
+    rounds = pd.concat([pd.DataFrame(dict(pid=child, year=y, when=when(y)))[met[y]] for y in met], ignore_index=True)
+    opened = folder / "data" / "open"
+    seal.seal("nlsya", "nlsy79", 2014, wide, columns, pd.DataFrame(dict(pid=child, fam=fam)), rounds, nlsya.PID, {"from": ["made up"]}, key, work=folder, manifest=folder / "manifest.json")
+    book[["rnum", "qname", "year"]].to_parquet(opened / "cdbya.parquet", index=False), book[["rnum", "qname", "year", "role"]].to_csv(opened / "wantya.csv", index=False)
+    wide.assign(fam=fam).to_parquet(folder / "full" / "nlsya_open.parquet", index=False)
+    return child[hidden]
+
+
+@pytest.fixture(scope="module")
+def three(tmp_path_factory):
+    """The same with the children as a third survey."""
+    home, key = tmp_path_factory.mktemp("keeper3"), bytes.fromhex(KEY)
+    modules, old = (nlsy79, nlsy97, nlsya), (nlsy79.OPEN, nlsy97.OPEN, nlsya.OPEN)
+    shut = [close(older(240)[0], "nlsy79", home, key), close(younger(120)[0], "nlsy97", home, key)]
+    shut.append(young({p: (p - 1) // 2 + 1 for p in range(1, 241)}, 500, home, key))
+    for m in modules:
+        m.OPEN = str(home / "data" / "open")
+    for source, keep in (("data/open", "practice"), ("full", "all")):
+        people, waves, extra = both(str(home / source), children=True)
+        bench.build(people, waves, extra, keep=str(home / keep))
+        own.truth(str(home / source), children=True).to_parquet(home / keep / "truth.parquet")
+    args = ["--children", f"--open={home}/data/open", f"--locked={home}/sealed", f"--manifest={home}/manifest.json", f"--practice={home}/practice"]
+    yield dict(home=home, args=args, shut=np.concatenate([p + k * 1_000_000 for k, p in enumerate(shut)]), before=everything_in(home))
+    for m, folder in zip(modules, old):
+        m.OPEN = folder
+
+
+def test_second_opening(three, capsys, monkeypatch, tmp_path):
+    exam, shut, read = str(tmp_path / "exam2"), three["shut"], {}
+    unlock = seal.unlock
+    monkeypatch.setattr(seal, "unlock", lambda path, key, only=None: read.setdefault(Path(path).stem, set(only)) and unlock(path, key, only))
+    monkeypatch.setenv("SEAL_KEY", KEY)
+    open_exam.main([*three["args"], f"--exam={exam}"])
+    said = capsys.readouterr().out
+    assert "is ready for young.py" in said and "same as in the practice bench" in said and str(SECRET) not in said
+    met = pd.read_parquet(three["home"] / "data" / "open" / "nlsya_interviews.parquet")
+    assert met["when"].isna().any() and met.pid.value_counts().min() == 1                                          # an unknown month, someone met only once
+    assert everything_in(three["home"]) == three["before"] and "SEAL_KEY" not in os.environ
+    assert set(os.listdir(exam)) == {"id.npz", "m.npy", "p.parquet", "y.npz", "meta.json", "sealed_people.npy", "truth.parquet", "flagged.json", "later_rounds.json"}
+    # what the older surveys hold about open people after their cut was not even read
+    assert read == {"nlsya_sealed": {"sealed_people", "people", "columns", "late", "interviews"}, "nlsy79_sealed": {"sealed_people", "people"}, "nlsy97_sealed": {"people"}}
+
+    E, A, P = bench.Bench(exam), bench.Bench(str(three["home"] / "all")), bench.Bench(str(three["home"] / "practice"))
+    assert np.array_equal(np.load(f"{exam}/sealed_people.npy"), np.sort(shut))
+    pid, year = E.o["pid"].to_numpy(), E.o["year"].to_numpy()
+    survey, hid = own.survey_of(pid), np.isin(pid, shut)
+    assert not hid[survey < 2].any() and year[survey == 0].max() == 2016 and year[survey == 1].max() == 2017      # the older surveys: open people up to the cut
+    assert {2016, 2018, 2020} <= set(year[(survey == 2) & hid]) & set(year[(survey == 2) & ~hid])                  # the children: everyone, every round
+    assert E.exam and np.isin(E.pid, shut).tolist() == E.panel.tolist() and E.names == P.names
+
+    line = next(x for x in said.splitlines() if x.startswith("16-24")).split("/")[0].split()[-1]                    # sealed children of 16 to 24 met in 2010
+    age = E.o["age"].to_numpy()
+    assert int(line) == ((survey == 2) & hid & (year == 2010) & (age >= 16) & (age < 25)).sum()
+
+    # a sealed child's rows are those of the full answers; an open child's too, but for what its mother said after her own cut
+    ep, ap = (pd.MultiIndex.from_arrays([B.o["pid"].to_numpy(), B.o["year"].to_numpy()]) for B in (E, A))
+    at = ap.get_indexer(ep[survey == 2])
+    assert (at >= 0).all() and (own.survey_of(A.o["pid"].to_numpy()) == 2).sum() == len(at)
+    sealed, late = hid[survey == 2], year[survey == 2] > 2016
+    of_income = lambda c: "income" in c or c.startswith("x_poor") or c.startswith("x_parents_poor")
+    for c in A.o._i:
+        x = A.o[c].to_numpy()[at]
+        if c not in E.o:                                             # an older survey asked it after its cut
+            assert np.isnan(x).all(), c
+            continue
+        e = E.o[c].to_numpy()[survey == 2]
+        same = (e == x) | (np.isnan(e) & np.isnan(x))
+        assert same[sealed].all() and same[~late].all() and (same.all() or of_income(c)), c
+    way, used = A.o["event_income_way"].to_numpy()[at], E.o["event_income_way"].to_numpy()[survey == 2]      # 2: the mother's answer
+    assert ((way == 2) & late & ~sealed).sum() > 10 and not (used == 2)[late & ~sealed].any() and (used == 2)[late & sealed].sum() > 10
+    assert np.isnan(E.o["income"].to_numpy()[survey == 2][np.isnan(used)]).all()
+    t, s = (pd.read_parquet(f"{d}/truth.parquet").sort_values(["pid", "year"], ignore_index=True) for d in (exam, three["home"] / "all"))
+    pd.testing.assert_frame_equal(t[t.pid >= 2_000_000].reset_index(drop=True), s[s.pid >= 2_000_000].reset_index(drop=True))
+    # young.py finds what it needs: children of 16 to 35, no sealed person in the fit, and in "learns" nobody of a tested family
+    from lives import young
+    monkeypatch.setattr(young, "DIR", exam)
+    for version, fold in (("stands", 0), ("learns", 1)):
+        B = young.ready(version, fold)
+        tr, te, n5 = young.rows(B, 2014)
+        assert 0 < n5 <= len(te) and (B.survey[te] == 2).all() and B.age[te].min() >= 16 and B.age[te].max() < 36 and (B.yb[te[:n5]] > 2014).all()
+        assert not np.isin(B.pid[tr], np.r_[shut, B.pid[te]]).any() and (B.yb[tr] <= 2014).all() and (version == "stands" or not np.isin(B.fam[tr], B.fam[te]).any())
+        assert (2. in B.survey[tr]) == (version == "learns") and (version == "learns" or {True, False} == set(np.isin(B.pid[te], shut)))
+    with pytest.raises(SystemExit, match="not empty"):
+        monkeypatch.setenv("SEAL_KEY", KEY)
+        open_exam.main([*three["args"], f"--exam={exam}"])
+
+
+@pytest.mark.parametrize("change, says", [("health", "outcome health"), ("truth", "truth.parquet"), ("names", "the list of inputs")])
+def test_second_opening_stops_before_unlocking(three, monkeypatch, tmp_path, change, says):
+    """One number of the practice bench off, and nothing is opened."""
+    shutil.copytree(three["home"] / "practice", tmp_path / "practice")
+    if change == "health":
+        y = dict(np.load(tmp_path / "practice" / "y.npz"))
+        k = np.flatnonzero(~np.isnan(y["health|y"]))[-1]
+        y["health|y"][k] = 6 - y["health|y"][k] if y["health|y"][k] != 3 else 1
+        np.savez(tmp_path / "practice" / "y.npz", **y)
+    elif change == "truth":
+        t = pd.read_parquet(tmp_path / "practice" / "truth.parquet")
+        k = t.index[(t.pid >= 2_000_000) & t.married.notna()][0]
+        t.loc[k, "married"] = 1 - t.married[k]
+        t.to_parquet(tmp_path / "practice" / "truth.parquet")
+    else:
+        meta = json.loads((tmp_path / "practice" / "meta.json").read_text())
+        (tmp_path / "practice" / "meta.json").write_text(json.dumps({**meta, "names": meta["names"][:-1]}))
+    monkeypatch.setenv("SEAL_KEY", KEY)
+    monkeypatch.setattr(seal, "unlock", lambda *_, **__: pytest.fail("a locked file was opened"))
+    with pytest.raises(SystemExit, match=says):
+        open_exam.main([*three["args"], f"--exam={tmp_path}/exam", f"--practice={tmp_path}/practice"])
+    assert not list((tmp_path / "exam").iterdir())
+
+
+class Lives:
+    """A made-up table of children for the check of the later rounds: health and home change slowly, births come at random."""
+    kinds = {"health": "amount", "owner": "chance", "newchild": "chance", "work": "chance", "pay": "amount"}
+
+    def __init__(self, n=4000, seed=5):
+        r, rows = np.random.default_rng(seed), []
+        born, health, owner, kids, work = r.uniform(1972, 1994, n), r.normal(0, 1, n), r.random(n) < .3, np.zeros(n), r.random(n) < .7
+        for y in range(1996, 2021, 2):
+            health, owner, kids, work = .8 * health + .6 * r.normal(0, 1, n), owner ^ (r.random(n) < .06), kids + (r.random(n) < .12), np.where(r.random(n) < .2, r.random(n) < .75, work)
+            rows.append(pd.DataFrame(dict(pid=np.arange(n) + 2_000_001, year=y, when=y + .5, age=y + .5 - born, health=np.clip(np.round(3.5 + health), 1, 5), owner=owner, kids=kids, work=work,
+                                          pay=np.where(work, 3 + .3 * health + r.normal(0, .3, n), np.nan))))
+        self.o = pd.concat(rows, ignore_index=True).astype(float).astype({"pid": int, "year": int})
+
+
+@pytest.mark.parametrize("wrong", [None, "health read the other way round", "births not added", "a third of owners' answers lost", "pay in cents for a fifth", "a third of answers on work belong to others"])
+def test_a_question_read_wrongly_stands_out(wrong, tmp_path, capsys):
+    E, r = Lives(), np.random.default_rng(0)
+    q = E.o.index[E.o.year == 2018]
+    if wrong and "health" in wrong:
+        E.o.loc[q, "health"] = 6 - E.o.health[q]
+    elif wrong and "births" in wrong:
+        E.o.loc[q, "kids"] = E.o.kids[E.o.year == 2016].to_numpy()
+    elif wrong and "owners" in wrong:
+        E.o.loc[q[r.random(len(q)) < .33], "owner"] = np.nan
+    elif wrong and "cents" in wrong:
+        E.o.loc[q, "pay"] += np.log(100) * (r.random(len(q)) < .2)
+    elif wrong:
+        some = q[r.random(len(q)) < .33]
+        E.o.loc[some, "work"] = r.permutation(E.o.work[some])
+    marked, look = open_exam.later_rounds(E, np.arange(len(E.o)) % 5 == 0, 2014, str(tmp_path))
+    assert json.loads((tmp_path / "flagged.json").read_text()) == [list(m[:3]) for m in marked]
+    if wrong is None:
+        assert marked == look == [] and capsys.readouterr().out.count("none") == 2
+    else:
+        outcome = {"health": "health", "births": "newchild", "a": "owner" if "owners" in wrong else "work", "pay": "pay"}[wrong.split()[0]]
+        assert (outcome, 2, 2018) in [m[:3] for m in marked] and all(y >= 2018 for _, _, y, _ in marked + look)
