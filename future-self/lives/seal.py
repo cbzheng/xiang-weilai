@@ -180,9 +180,11 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
     opened, sealed = split(survey, cut, wide, columns, people, interviews, pid, key)
     check(opened, sealed, survey, cut, wide, columns, people, interviews, pid, key)
     if told is not None:
-        must(set(told) - {pid} <= set(sealed["late"]) and set(told[pid]) == set(opened["people"].pid), "told: wrong columns or people")
+        must(set(told) - {pid} <= set(sealed["late"]), "told: a column that is not sealed")
+        must(set(told[pid]) == set(opened["people"].pid), "told: other people than the open ones")
         opened["open"] = opened["open"].merge(told, on=pid, validate="1:1")
-        opened["columns"] = pd.concat([opened["columns"], columns[columns.rnum.isin(told)]], ignore_index=True)
+        opened["columns"] = pd.concat([opened["columns"], columns[columns.rnum.isin(set(told) - {pid})]], ignore_index=True)
+    must(list(opened["columns"].rnum) == list(opened["open"]), "the column list and the open data disagree")
     opened["open"].insert(1, "fam", opened["open"][pid].map(opened["people"].set_index("pid").fam))
 
     for folder in (work / "data" / "open", work / "sealed"):
@@ -221,7 +223,8 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
         "sha256": {p.name: sha256(p.read_bytes()) for p in files},
     }
     if before:
-        entry["replaces"] = before.pop("replaces", []) + [{"sealed_on": before["sealed_on"], "sha256": before["sha256"][locked.name]}]
+        old = {"sealed_on": before["sealed_on"], "sha256": before["sha256"][locked.name]}
+        entry["replaces"] = before.get("replaces", []) + [old]
     book = {**ABOUT, "key_sha256": book["key_sha256"], "datasets": {**book["datasets"], name: entry}}
     manifest.write_text(json.dumps(book, indent=2) + "\n")
     return entry

@@ -13,6 +13,7 @@ import time
 import warnings
 import numpy as np
 from . import bench
+from .pick import inputs
 
 WEIGHTS = os.environ.get("ICL_WEIGHTS", "/home/user/lifework/weights")
 FILES = {k: f"{WEIGHTS}/tabicl-{'classifier' if k == 'chance' else 'regressor'}-v2-20260212.ckpt" for k in ("chance", "amount")}
@@ -38,7 +39,7 @@ def forecast(B, T, tr, te, k, n=3000, bags=3, how="near", threads=2, cols=None, 
     torch.set_num_threads(threads)
     kind, y = B.kinds[k], B.Y[k]
     mean, quant = np.full(len(te), np.nan), np.full((len(te), 11), np.nan)
-    cols = np.arange(len(B.names)) if cols is None else cols
+    cols = inputs(B, T, tr, k, 40, threads=threads) if cols is None else cols
     for late in np.unique(B.late[te]):
         s = np.where(B.late[te] == late)[0]
         w = chooser(B, tr, T, te[s], late, how) * ~np.isnan(y[tr])

@@ -391,7 +391,8 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     w = w.merge(people[["pid", "born"]], on="pid").sort_values(["pid", "year"], ignore_index=True)
     by = lambda s: s.groupby(w.pid, sort=False)
     carry = lambda s: by(s).ffill()
-    w["age"] = w.when - w.born
+    told = pd.Series(date(first("born_y"), first("born_m")), a.raw.index)
+    w["age"] = w.when - w.born.where(w.year >= 1981, w.pid.map(told).fillna(w.born))      # the corrected birth date only from when it was given
 
     # answers skipped because nothing had changed, and counts that grow
     w["school"] = by(carry(w._grade)).cummax().where(w._asked)
@@ -418,7 +419,7 @@ def load(folder: str = OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
     w["x_expecting"] = w.x_expecting.mask(w.x_expecting.isna() & (carry(w.x_expecting) == 1), 0)     # not asked every year: the one told last time is over
     w["x_mother_age"] = (w.born - w._mom).where(lambda v: v.between(12, 50))
     w = w.drop(columns=["born", *[c for c in w if c.startswith("_")]]).dropna(subset=["when", "age"])
-    w = w[w.age.between(13, 70)].dropna(axis=1, how="all").reset_index(drop=True)
+    w = w[w.age.between(13, 70)].dropna(axis=1, how="all").reset_index(drop=True).copy()
     check(people, w)
     return people, w
 

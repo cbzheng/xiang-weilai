@@ -266,7 +266,8 @@ def told_by_cut(wide: pd.DataFrame, qname: pd.Series, asof: pd.Series, met: pd.D
     """
     last = met[met.year <= cut].groupby("pid").when.max().reindex(wide[pid]).to_numpy()
     month = pd.Series(np.floor((last - 1980) * 12)).astype("Int64")  # 0 = January 1980
-    began = np.array([np.datetime64("1980-01", "M") + int(m) if pd.notna(m) else np.datetime64("NaT") for m in month], "datetime64[D]")
+    began = np.array([np.datetime64("1980-01", "M") + int(m) if pd.notna(m) else np.datetime64("NaT") for m in month],
+                     "datetime64[D]")
     out = {pid: wide[pid].to_numpy()}
     for c in wide:
         end = period_end(qname[c])
