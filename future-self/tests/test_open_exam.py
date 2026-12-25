@@ -343,13 +343,21 @@ def test_second_opening(three, capsys, monkeypatch, tmp_path):
     pd.testing.assert_frame_equal(t[t.pid >= 2_000_000].reset_index(drop=True), s[s.pid >= 2_000_000].reset_index(drop=True))
     # young.py finds what it needs: children of 16 to 35, no sealed person in the fit, and in "learns" nobody of a tested family
     from lives import young
-    monkeypatch.setattr(young, "DIR", exam)
+    monkeypatch.setattr(young, "DIR", exam), monkeypatch.setattr(young, "PRACTICE", str(three["home"] / "practice"))
     for version, fold in (("stands", 0), ("learns", 1)):
         B = young.ready(version, fold)
         tr, te, n5 = young.rows(B, 2014)
         assert 0 < n5 <= len(te) and (B.survey[te] == 2).all() and B.age[te].min() >= 16 and B.age[te].max() < 36 and (B.yb[te[:n5]] > 2014).all()
         assert not np.isin(B.pid[tr], np.r_[shut, B.pid[te]]).any() and (B.yb[tr] <= 2014).all() and (version == "stands" or not np.isin(B.fam[tr], B.fam[te]).any())
         assert (2. in B.survey[tr]) == (version == "learns") and (version == "learns" or {True, False} == set(np.isin(B.pid[te], shut)))
+    # what practice has seen of open children does not count: their answers of 2014, and forecasts whose truth was on record. A sealed child keeps all
+    B = young.ready("stands")
+    _, te, n5 = young.rows(B, 2010)
+    now, old = B.test & (B.ya == 2010), pd.read_parquet(three["home"] / "practice" / "truth.parquet").set_index(["pid", "year"]).newchild
+    five, asked, hidden = te[:n5], te[n5:], np.isin(B.pid, shut)
+    known = lambda at: old.reindex(pd.MultiIndex.from_arrays([B.pid[at], B.ya[at]])).notna().to_numpy()
+    assert (now & B.five & ~hidden & (B.yb == 2014)).sum() > 5 and (B.yb[five][~hidden[five]] > 2014).all() and known(np.flatnonzero(now & B.ask & ~hidden)).sum() > 5 and not known(asked)[~hidden[asked]].any()
+    assert set(np.flatnonzero(now & hidden & (B.five | B.ask))) == set(te[hidden[te]])
     with pytest.raises(SystemExit, match="not empty"):
         monkeypatch.setenv("SEAL_KEY", KEY)
         open_exam.main([*three["args"], f"--exam={exam}"])

@@ -2,6 +2,7 @@
 
     python -m lives.run_small <T> [name]       practice: fit as of T, forecast the panel
     python -m lives.run_small export <file> page/words.json      fit on every open person and year, write the page's model.json
+    LIFE_BENCH=... python -m lives.run_small export <file> page/words.json young      the same for the version for young adults
     python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
@@ -110,10 +111,11 @@ def back(y, v):
     return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
 
 
-def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True):
+def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=None, **how):
     """Fit on these rows and write everything the page needs: the fitted weights, how outcomes move together, averages by age,
-    the wording, and how people who gave a certain chance themselves fared. words: page/words.json."""
-    m, oof, X, Y, form, out = fit(B, rows, T, threads=threads, epochs=epochs)
+    the wording, and how people who gave a certain chance themselves fared. words: page/words.json. sample: the people who belong to the
+    nationally representative part of their survey; "people that age overall" then means them alone. how: form and level, see fit()."""
+    m, oof, X, Y, form, out = fit(B, rows, T, threads=threads, epochs=epochs, **how)
     five = np.where(B.five[rows])[0]
     pick = np.random.default_rng(1).permutation(five)[:40000]
     items = []
@@ -121,13 +123,13 @@ def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True):
         v = S.read(m, [oof[pick]], y)
         items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
     R = link(items)
-    age, rep = B.age[rows][five], B.o["sample"].to_numpy()[B.a[rows][five]] == 1 if "sample" in B.o else np.ones(len(five), bool)
+    age, rep = B.age[rows][five], np.isin(B.pid[rows][five], sample) if sample is not None else np.ones(len(five), bool)
     late = B.late[rows][five] == 1
     overall = {}
     for j, y in enumerate(m["ys"]):
         overall[y["id"]] = {}
         for q in range(16, 56):
-            g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True)
+            g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True) & (sample is None or B.yb[rows][five] > T - 12)
             v = Y[five[g], j]
             v = v[~np.isnan(v)]
             if len(v) >= 100:
@@ -156,8 +158,12 @@ def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True):
 if __name__ == "__main__":
     t0, B = time.time(), bench.load()
     if sys.argv[1] == "export":
-        rows = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0]
-        R = release(B, rows, int(B.yb.max()), sys.argv[2], json.load(open(sys.argv[3])))
+        rows, how = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0], {}
+        if "young" in sys.argv[4:]:
+            from .load import both
+            people = both(children=True)[0]
+            how = dict(form=YOUNG, level=LEVEL, sample=people.pid[people["sample"] == 1].to_numpy())
+        R = release(B, rows, int(B.yb.max()), sys.argv[2], json.load(open(sys.argv[3])), **how)
         np.savez(f"{bench.KEEP}/small_export.npz", link=R)
         print("exported", len(rows), f"{time.time() - t0:.0f}s")
     elif sys.argv[1] == "asof":                                  # a page model that knows nothing later than T, without the panel: for testing the conversation

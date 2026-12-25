@@ -44,7 +44,7 @@ function build() {
   try { localStorage.setItem('hundred-form-2', JSON.stringify(raw)); } catch {}
   const said = {};
   for (const g of status.guess || []) { const v = number(raw[g.id]); if (v != null && v >= 0 && v <= 100) said[g.set || g.id] = Math.round(v); }
-  const inp = {...model.fixed, ...inputs};
+  const inp = {...model.fixed, ...inputs, born: YEAR - inputs.age};         // the year of birth, for a model that asks for it
   // The survey asked people for their own chances only up to a certain age; beyond it they are shown but not used.
   if (inputs.age <= (model.guess_until ?? 0)) for (const k in said) if (model.x.some(x => x.id === k)) inp[k] = said[k] / 100;
   people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
