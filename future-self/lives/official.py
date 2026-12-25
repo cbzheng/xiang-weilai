@@ -1,4 +1,7 @@
-"""The official NLSY79 and NLSY97 files: a codebook that anyone may read, and the split of the listed columns.
+"""The official NLSY files: a codebook that anyone may read, and the split of the listed columns.
+
+79 and 97 are the two youth surveys. ya is the survey of the children of the NLSY79 women, as children and, from 15 on, as
+young adults. A child is open if its mother is among the open people of 79, so mothers and children are never split.
 
 Only the keeper opens these files, because they hold every person and every year. Two steps, from the folder
 future-self, with SEAL_KEY set (see seal.py):
@@ -10,7 +13,8 @@ The codebook table says nothing about answers after the cut year or about sealed
 survey's own read program, which has no counts. Two columns look at the data, at open families up to the cut year only:
   asked   someone gave an answer
   filled  it holds answers for people who were not interviewed in that round, so it was built from other rounds or
-          records and may know more than that round did
+          records and may know more than that round did. In ya, the young adults' own columns (Y) go by their interview,
+          the others by any interview or test of the child or its mother in that round
 
 want79.csv has rnum and, if needed, keep and asof. Columns without a single year (XRND, transcripts, COVID) are sealed,
 except these three kinds:
@@ -38,9 +42,11 @@ RAW = S.WORK / "sealed" / "raw"
 OPEN = S.WORK / "data" / "open"
 FILES = {
     "79": {"survey": "nlsy79", "zip": "nlsy79_all_1979-2022.zip", "pid": "R0000100", "fam": "R0000149", "cut": 2016,
-           "people": 12686, "first": 1979, "month": "CURDATE~M"},
+           "people": 12686, "first": 1979, "month": "CURDATE~M", "none": "12345"},
     "97": {"survey": "nlsy97", "zip": "nlsy97_all_1997-2023.zip", "pid": "R0000100", "fam": "R1193000", "cut": 2017,
-           "people": 8984, "first": 1997, "month": "CV_INTERVIEW_CMONTH"},
+           "people": 8984, "first": 1997, "month": "CV_INTERVIEW_CMONTH", "none": "12345"},
+    "ya": {"survey": "nlsya", "zip": "nlscya_all_1979-2020.zip", "pid": "C0000100", "fam": "C0000200", "cut": 2014,
+           "people": 11551, "none": "123457"},  # fam: the mother's number. none: the codes for no answer, without the minus
 }
 SITE = "https://nlsinfo.org/cohort-data/"
 HISTORY = {"EMP_STATUS": "week", "EMP_HOURS": "week", "MAR_STATUS": "month", "SCH_STATUS": "month",
@@ -81,7 +87,8 @@ HEAD = re.compile(r"([A-Z]\d{5})\.(\d{2})\s+\[(.*)\]\s+Survey Year: (\S+)\s*$")
 RULE = re.compile(r"\s*-{5,}\s*$")
 # Notes that describe the answers themselves: top-code limits, averages, numbers of cases, even case numbers
 TELLS = re.compile(r"top.?cod|truncat|recoded to|average (value|for|of)|(that|group) average|(low|high|larg)est value|"
-                   r"frequenc|\bcases?\b|sum of|out of range|is positive for|disclosure|sample of|values were|"
+                   r"frequenc|\bcases?\b|sum of|mean of|out of range|is positive for|disclosure|sample of|values were|"
+                   r"\bid \d{4}|no respondents|"
                    r"values? (higher|greater|more|larger|lower|less|above|over|below|exceed)|"
                    r"\d\d (nlsy\d\d )*(respondents|people|persons|youths|individuals|children|mothers|interviews|rs)\b", re.I)
 NUMBER = re.compile(r"(?<![\w.-])(?:\$\s?)?\d[\d,]*(?:\.\d+)?(?![\d%])(?! ?percent)", re.I)
@@ -145,9 +152,32 @@ def answer_labels(z: zipfile.ZipFile) -> dict:
     return out
 
 
-def codebook(no: str, key: bytes) -> pd.DataFrame:
+def rounds_missed(no: str, t: pd.DataFrame):
+    """A function of one person's cells and family that marks the columns of rounds in which the person was not interviewed."""
+    f, year = FILES[no], years(t)
+    if no != "ya":
+        month = t.index[(t.qname == f["month"]) & (year <= f["cut"])]  # -5 there: not interviewed in that round
+        return lambda cell, fam: year.isin([year[i] for i in month if cell(i) == b"-5"]).to_numpy()
+    own = t.rnum.str.startswith("Y")  # the young adults' own columns
+    young, tested = (t.index[t.qname.str.fullmatch(name) & (year <= f["cut"])] for name in (r"YAINTV\d{4}", r"[CM]SAGE\d{4}"))
+    mothers = pd.read_parquet(OPEN / "nlsy79_interviews.parquet").groupby("pid").year.agg(set)
+
+    def missed(cell, mother):
+        here = {year[i] for i in young if cell(i) == b"1"}
+        some = here | mothers[mother] | {year[i] for i in tested if not cell(i).startswith(b"-")}
+        return (~year.isin(some) | own & ~year.isin(here)).to_numpy()
+    return missed
+
+
+def codebook(no: str) -> pd.DataFrame:
     """Write the codebook table and return who is who: pid, fam, and whether the family is sealed."""
     f = FILES[no]
+    if no == "ya":  # the draw was made for the mothers
+        mothers = set(pd.read_parquet(OPEN / "nlsy79_people.parquet").pid)
+        is_sealed = lambda mother: mother not in mothers
+    else:
+        key = S.read_key()
+        is_sealed = lambda fam: S.family_is_sealed(f["survey"], fam, key)
     with zipfile.ZipFile(RAW / f["zip"]) as z:
         t = pd.DataFrame(entries(z))
         labels = answer_labels(z)
@@ -156,7 +186,7 @@ def codebook(no: str, key: bytes) -> pd.DataFrame:
 
         year = years(t)
         up_to_cut = (year <= f["cut"]).to_numpy()
-        month = t.index[(t.qname == f["month"]) & up_to_cut]  # -5 there: not interviewed in that round
+        away = rounds_missed(no, t)
         people, seen, filled = [], np.zeros(len(t), bool), np.zeros(len(t), bool)
         for line in people_lines(z):
             if line.startswith(b'"'):
@@ -166,12 +196,12 @@ def codebook(no: str, key: bytes) -> pd.DataFrame:
             a, b = cells(line)
             S.must(len(a) == len(names), "a person has the wrong number of cells")
             pid, fam = (int(line[a[i]:b[i]]) for i in map(names.index, (f["pid"], f["fam"])))
-            hidden = S.family_is_sealed(f["survey"], fam, key)
+            hidden = is_sealed(fam)
             people.append((pid, fam, hidden))
             if not hidden:
-                missed = year.isin([year[i] for i in month if line[a[i]:b[i]] == b"-5"]).to_numpy()
+                missed = away(lambda i: line[a[i]:b[i]], fam)
                 todo = np.flatnonzero(up_to_cut & (~seen | (missed & ~filled)))
-                gave = answered(line, a[todo], b[todo])
+                gave = answered(line, a[todo], b[todo], f["none"])
                 seen[todo] |= gave
                 filled[todo] |= gave & missed[todo]
         t["asked"] = pd.array(np.where(up_to_cut, seen, None), dtype="boolean")
@@ -185,10 +215,10 @@ def years(t: pd.DataFrame) -> pd.Series:
     return pd.to_numeric(t.year.replace("78SCRN", "1978"), errors="coerce")
 
 
-def answered(line: bytes, a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """False where a cell is empty or one of the survey's codes for no answer, -1 to -5."""
+def answered(line: bytes, a: np.ndarray, b: np.ndarray, none: str) -> np.ndarray:
+    """False where a cell is empty or one of the survey's codes for no answer."""
     c = np.frombuffer(line + b"  ", np.uint8)
-    return (b > a) & ~((b - a == 2) & (c[a] == ord("-")) & (c[a + 1] >= ord("1")) & (c[a + 1] <= ord("5")))
+    return (b > a) & ~((b - a == 2) & (c[a] == ord("-")) & np.isin(c[a + 1], np.frombuffer(none.encode(), np.uint8)))
 
 
 # ---- the listed columns ----
@@ -220,7 +250,7 @@ def take(z: zipfile.ZipFile, cols: list, people: int) -> pd.DataFrame:
     return wide
 
 
-def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
+def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame, none: str) -> None:
     """Every column taken must have the answers, refusals, minimum and maximum that the codebook prints for it.
 
     Skipped (-4) and not interviewed (-5) are left out: the codebook and the data do not always agree on which is which.
@@ -238,7 +268,7 @@ def check_counts(z: zipfile.ZipFile, wide: pd.DataFrame) -> None:
             printed = {int(c): int(n) for c, n in re.findall(r"\((-[1-3])\) +(\d+)", tail)}
             found = {c: int((v == c).sum()) for c in (-1, -2, -3)}
             S.must(all(found[c] == printed.get(c, 0) for c in found), f"{name}: other codes than the codebook")
-            real = v[~np.isin(v, range(-5, 0)) & ~np.isnan(v)]
+            real = v[~np.isin(v, [-int(c) for c in none]) & ~np.isnan(v)]
             S.must(len(real) + sum(found.values()) == int(re.search(r"TOTAL =+> +(\d+)", tail)[1]),
                    f"{name}: another number of answers")
             if len(real) and (m := re.search(r"Min: +(-?[\d.]+) +Max: +(-?[\d.]+)", tail)):
@@ -302,7 +332,7 @@ def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
 
     with zipfile.ZipFile(RAW / f["zip"]) as z:
         wide = take(z, cols, f["people"])
-        check_counts(z, wide)
+        check_counts(z, wide, f["none"])
     met = []
     for r in dates[book.loc[dates].qname == f["month"]]:
         y, m = int(book.year[r]), wide[r]
@@ -325,9 +355,9 @@ def seal_listed(no: str, key: bytes, checked: bool, again: bool) -> dict:
 if __name__ == "__main__":
     step, no, *more = sys.argv[1:]
     if step == "codebook":
-        who = codebook(no, S.read_key())
+        who = codebook(no)
         fams = who.drop_duplicates("fam")
-        print(f"nlsy{no}: people {(~who.sealed).sum()} open, {who.sealed.sum()} sealed; "
-              f"families {(~fams.sealed).sum()} open, {fams.sealed.sum()} sealed")
+        print(f"{FILES[no]['survey']}: people {(~who.sealed).sum()} open, {who.sealed.sum()} sealed; "
+              f"{'mothers' if no == 'ya' else 'families'} {(~fams.sealed).sum()} open, {fams.sealed.sum()} sealed")
     if step == "seal":
         print(json.dumps(seal_listed(no, S.read_key(), "--checked" in more, "--again" in more), indent=1))
