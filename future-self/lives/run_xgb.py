@@ -1,6 +1,7 @@
 """The baseline on the bench: XGBoost, tuned.
 
     python -m lives.run_xgb tune <outcome>     random search over 40 settings, scored on later years of families it did not see
+    python -m lives.run_xgb patch <outcome> <T> ...   redo one outcome in saved years
     python -m lives.run_xgb fit <T>            fit as of T with those settings, rounds chosen again for T, forecast the panel
 """
 from __future__ import annotations
@@ -87,6 +88,14 @@ if __name__ == "__main__":
     if sys.argv[1] == "tune":
         for k in sys.argv[2:]:
             tune(k)
+    elif sys.argv[1] == "patch":                                # redo one outcome in saved years: patch <outcome> <T> ...
+        B, k = bench.load(), sys.argv[2]
+        kinds, B.kinds = B.kinds, {sys.argv[2]: B.kinds[sys.argv[2]]}
+        for T in map(int, sys.argv[3:]):
+            te, m, _ = bench.read("xgb", T)
+            m.update(as_of(B, T, B.rows(T)[0], te, keep=False))
+            bench.save("xgb", T, B, te, m)
+            print("patched", k, T, flush=True)
     else:
         B = bench.load()
         for T in map(int, sys.argv[2:]):
