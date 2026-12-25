@@ -1,0 +1,93 @@
+"""The one shape every survey is turned into, so the same model code runs on all of them.
+
+Two tables:
+  people  one row per person
+  waves   one row per person and interview
+
+A column a survey never asked is simply absent or all-missing. Missing is NaN, never a code.
+Money is in 2024 units of the survey's own currency.
+"""
+from __future__ import annotations
+import numpy as np
+import pandas as pd
+
+PEOPLE = {
+    "pid": "person number, unique within the survey",
+    "fam": "original household number; sealing and all resampling are by this",
+    "survey": "nlsy79 | nlsy97 | soep",
+    "woman": "1 woman, 0 man",
+    "born": "birth date as a decimal year",
+    "mother_school": "mother's years of schooling",
+    "father_school": "father's years of schooling",
+}
+
+WAVES = {
+    "pid": "person number",
+    "year": "survey round, as a calendar year",
+    "when": "interview date as a decimal year (year + 0.5 if unknown)",
+    "age": "when - born",
+    # work
+    "work": "1 working for pay at the interview, 0 not",
+    "hours": "usual weekly hours, 0 when not working",
+    "pay": "hourly pay, 2024 money, missing when not working",
+    "weeks": "share of weeks worked since the last interview, 0-1",
+    "earnings": "pay from work last calendar year, 2024 money",
+    "income": "household income last calendar year, 2024 money",
+    "wealth": "household net worth, 2024 money",
+    "jobsat": "satisfaction with job, 0-1",
+    # school
+    "school": "years of schooling completed",
+    "student": "1 enrolled now",
+    # family and home
+    "married": "1 married now",
+    "partner": "1 married or living with a partner",
+    "kids": "children ever had",
+    "youngest": "age of the youngest child",
+    "owner": "1 lives in a home they or their household own",
+    "place": "region code",
+    # wellbeing
+    "health": "self-rated health, 1 poor to 5 excellent",
+    "mood": "0 worst to 100 best",
+    "satisfaction": "satisfaction with life, 0-10",
+}
+
+# A person's own forecast of their life about five years later, same units as the outcome
+# (a chance 0-1 for yes/no outcomes). Column name: own_<outcome>.
+OWN = ["satisfaction", "married", "student", "work", "newchild", "school", "kids"]
+
+# US consumer prices (CPI-U, yearly average, 1982-84 = 100), Bureau of Labor Statistics.
+CPI = {1978: 65.2, 1979: 72.6, 1980: 82.4, 1981: 90.9, 1982: 96.5, 1983: 99.6, 1984: 103.9, 1985: 107.6,
+       1986: 109.6, 1987: 113.6, 1988: 118.3, 1989: 124.0, 1990: 130.7, 1991: 136.2, 1992: 140.3,
+       1993: 144.5, 1994: 148.2, 1995: 152.4, 1996: 156.9, 1997: 160.5, 1998: 163.0, 1999: 166.6,
+       2000: 172.2, 2001: 177.1, 2002: 179.9, 2003: 184.0, 2004: 188.9, 2005: 195.3, 2006: 201.6,
+       2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056, 2011: 224.939, 2012: 229.594,
+       2013: 232.957, 2014: 236.736, 2015: 237.017, 2016: 240.007, 2017: 245.120, 2018: 251.107,
+       2019: 255.657, 2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702, 2024: 313.689}
+
+
+def to_2024(amount, year):
+    """Money of `year` in 2024 dollars."""
+    y = pd.Series(year).astype(int).map(CPI).to_numpy(float)
+    return np.asarray(amount, float) * CPI[2024] / y
+
+
+def check(people: pd.DataFrame, waves: pd.DataFrame) -> None:
+    """Fail loudly if a loader broke the shape."""
+    for c in ("pid", "fam", "survey", "woman", "born"):
+        assert c in people, f"people lacks {c}"
+    for c in ("pid", "year", "when", "age"):
+        assert c in waves, f"waves lacks {c}"
+    assert people.pid.is_unique, "a person appears twice"
+    assert not waves.duplicated(["pid", "year"]).any(), "a person has two rows for one round"
+    assert waves.pid.isin(people.pid).all(), "a wave belongs to nobody"
+    unknown = [c for c in waves if c not in WAVES and not c.startswith("own_")]
+    assert not unknown, f"columns outside the shared shape: {unknown}"
+    for c, lo, hi in [("age", 11, 110), ("work", 0, 1), ("hours", 0, 168), ("weeks", 0, 1), ("school", 0, 25),
+                      ("student", 0, 1), ("married", 0, 1), ("partner", 0, 1), ("kids", 0, 25), ("owner", 0, 1),
+                      ("health", 1, 5), ("mood", 0, 100), ("satisfaction", 0, 10), ("jobsat", 0, 1)]:
+        if c in waves:
+            v = waves[c].dropna()
+            assert v.between(lo, hi).all(), f"{c} outside {lo}-{hi}: {v.min()} to {v.max()}"
+    for c in ("pay", "earnings", "wealth", "income"):
+        if c in waves and c != "wealth":
+            assert (waves[c].dropna() >= 0).all(), f"negative {c}"

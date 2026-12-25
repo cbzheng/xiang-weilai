@@ -1,0 +1,74 @@
+// node --test tests/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {check} from '../talk/check.js';
+import {care} from '../talk/care.js';
+import {render, spell} from '../talk/facts.js';
+import {speak, parse, plain} from '../talk/voice.js';
+
+const facts = {now: {age: 24, year: 2026}, then: {age: 29, year: 2031},
+  you: [{id: 'age', text: 'is 24 years old'}, {id: 'hours', text: 'works 20 hours a week for pay'}, {id: 'pay', text: 'earns about $15 an hour'}],
+  odds: {work: {n: 88, all: 84, yes: 'worked for pay most of the time', no: 'did not', topic: 'paid work', words: ['work', 'job']},
+    school: {n: 31, all: 18, yes: 'finished at least one more year of school', no: 'did not', topic: 'more school', words: ['school', 'degree']},
+    even: {n: 52, yes: 'moved', no: 'stayed', topic: 'moving', words: ['move']}},
+  spans: {pay: {lo: 13.2, mid: 21.7, hi: 39.9, unit: 'dollars_hour', topic: 'hourly pay', among: 'among those working', words: ['pay', 'money']}},
+  unseen: ['love', 'health']};
+const why = (text, from = ['thought'], said = '') => check([{text, from}], facts, said).map(p => p.why);
+
+const FINE = [
+  ['[[work]] worked for pay most of the time, so most of us have somewhere to be on a Monday.', ['work']],
+  ['[[school]] went back and finished another year of school; [[school.not]] did not.', ['school']],
+  ['About half of us moved, [[even]] to be exact.', ['even']],
+  ['Few of us, [[work.not]], were out of work for most of it.', ['work']],
+  ['For hourly pay, the range that holds most of us, [[work]], is wide.', ['work']],
+  ['You told us you work 20 hours a week at $15 an hour.', ['you']],
+  ['Nothing here is certain, and we would not trust anyone who said so.', ['limit']],
+  ['We cannot see whether we are in love, or with whom.', ['limit']],
+  ['What would you want to say to the ones it went differently for?', ['ask']],
+  ['Would most of us surprise you?', ['ask']],
+  ['Not knowing yet is not the same as falling behind.', ['thought']],
+  ['At 29 we still disagree about what counts as enough.', ['thought']],
+  ['In 2031 the picture is split.', ['thought']],
+  ['The middle one of us earns [[pay.mid]].', ['pay']],
+  ["That sounds heavy, and we're sorry you're carrying it.", ['thought']],
+  ['Of those who started out like you, [[school]] finished more school.', ['school']],
+];
+const WRONG = [
+  ['88 of us are working.', ['work']], ['Eighty-eight of us are working.', ['work']], ['Most of us are working.', ['work']],
+  ['[[school]] went back, so most of us have more school.', ['school']], ['A third of us went back.', ['school']], ['31% of us went back.', ['school']],
+  ['Nine in ten of us have jobs.', ['work']], ['Roughly $22 an hour is typical.', ['pay']], ['You will definitely be fine.', ['thought']],
+  ['You are bound to find work.', ['thought']], ['All of us made it.', ['thought']], ['We met someone at a party.', ['thought']],
+  ['We bought a small house.', ['thought']], ['I got promoted last spring.', ['thought']], ['We live in Lisbon now.', ['thought']],
+  ['Our friend Marcus says hello.', ['thought']], ['If you go back to school you will earn more.', ['thought']], ['[[love]] found love.', ['love']],
+  ['We have two kids and a dog.', ['thought']], ['Half of us are happy.', ['thought']], ['It is likely that you will move.', ['even']],
+  ['We started a company together.', ['thought']], ['[[work]] of us [[work', ['work']], ['Hardly any of us, [[school]], went back.', ['school']],
+  ['We expect to live to be 84.', ['thought']], ['We work at a hospital now.', ['thought']], ['A quarter of us retrained as nurses.', ['school']],
+];
+test('sentences that may be shown', () => { for (const [t, f] of FINE) assert.deepEqual(why(t, f), [], t); });
+test('sentences that may not', () => { for (const [t, f] of WRONG) assert.ok(why(t, f).length, `let through: ${t}`); });
+test('a word the person used is allowed back', () => { assert.deepEqual(why('You asked about Lisbon, and we cannot see where we live.', ['limit'], 'Will I live in Lisbon?'), []); });
+test('figures come only from the facts', () => {
+  assert.equal(render('[[work]] / [[work.not]] / [[work.all]] / [[pay]] / [[pay.mid]]', facts),
+    '88 of us / 12 of us / 84 in 100 people that age / $13 to $40 an hour / $22 an hour');
+  assert.equal(spell(facts, 'pay', 'not'), null);
+});
+test('distress leaves the role, and no one is given a date of death', async () => {
+  for (const s of ["I don't want to live anymore", 'I might kill myself', 'some days I want to die', "I can't go on"]) assert.equal(care(s)?.kind, 'harm', s);
+  for (const s of ['When will I die?', 'How long will I live?', "What's my life expectancy?", 'What are the odds I die before 60?', 'will I still be alive in five years']) assert.equal(care(s)?.kind, 'death', s);
+  for (const s of ['Where will I live?', 'My father died last year', 'Will we live together?', 'How much money will I have?', 'I live in Ohio, does that matter?', 'Who will I live with?', "I'm dying to know if I get the job"]) assert.equal(care(s), null, s);
+  const r = await speak({facts, message: 'When will I die?', ask: () => { throw Error('must not be asked'); }});
+  assert.equal(r.by, 'care'); assert.ok(!/\d{2}/.test(r.text));
+});
+test('a bad draft is sent back, and never shown', async () => {
+  const drafts = ['{"say":[{"text":"95 of us are rich.","from":["pay"]}]}', '{"say":[{"text":"[[work]] worked for pay most of the time.","from":["work"]},{"text":"What matters most to you there?","from":["ask"]}]}'];
+  let k = 0;
+  const r = await speak({facts, message: 'Will I have a job?', ask: async () => drafts[k++]});
+  assert.equal(r.drafts, 2); assert.match(r.text, /^88 of us worked/);
+  const s = await speak({facts, message: 'Will I have a job?', ask: async () => 'I think you will be rich!'});
+  assert.equal(s.by, 'plain'); assert.match(s.text, /88 of us/);
+});
+test('the plain voice passes its own check', () => {
+  for (const m of ['hi', 'will I have a job?', 'money?', 'do I get a dog?', 'school'])
+    assert.deepEqual(check(plain(facts, m), facts, m), [], m);
+});
+test('reads JSON with text around it', () => { assert.equal(parse('Sure: {"say":[{"text":"a","from":["ask"]}]} ok').length, 1); assert.equal(parse('no'), null); });

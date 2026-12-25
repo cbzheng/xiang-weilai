@@ -1,0 +1,139 @@
+// From the fitted model to a hundred futures. Runs in the browser; nothing the person types leaves the page for this.
+//
+// The model gives, for each outcome, a chance or a set of quantiles, plus how outcomes move together.
+// hundred() draws exactly 100 joint futures whose counts equal those chances (rounded), so everything said can be counted.
+
+const silu = v => v / (1 + Math.exp(-v)), sig = v => 1 / (1 + Math.exp(-v)), softplus = v => v > 30 ? v : Math.log1p(Math.exp(v));
+
+// raw: {id: number | null}. Missing answers are allowed: the model was fitted with answers left out at random.
+export function inputs(model, raw) {
+  const x = [];
+  for (const f of model.x) {
+    let v = raw[f.id];
+    const gone = v == null || Number.isNaN(v);
+    if (!gone && f.f === 'log') v = Math.log(Math.max(v, f.floor ?? 1));
+    if (!gone && f.lo != null) v = Math.min(f.hi, Math.max(f.lo, v));
+    x.push(gone ? 0 : (v - f.m) / f.s);
+    if (f.flag) x.push(gone ? 1 : 0);
+  }
+  return x;
+}
+
+function net(n, x) {
+  let h = x;
+  n.layers.forEach((l, k) => {
+    const out = new Float64Array(l.b.length), wide = h.length;
+    for (let j = 0; j < out.length; j++) {
+      let v = l.b[j];
+      for (let i = 0; i < wide; i++) v += h[i] * l.w[i * out.length + j];
+      out[j] = k < n.layers.length - 1 ? silu(v) : v;
+    }
+    h = out;
+  });
+  return h;
+}
+
+// One forecast per outcome: {odds: {id: chance}, spans: {id: [quantile at each level]}}
+export function forecast(model, raw) {
+  const x = inputs(model, raw), outs = model.nets.map(n => net(n, x)), res = {odds: {}, spans: {}};
+  for (const y of model.y) {
+    if (y.kind === 'odds') {
+      let z = 0;
+      for (const o of outs) z += o[y.at] / outs.length;
+      res.odds[y.id] = sig((y.a ?? 1) * z + (y.b ?? 0));
+    } else {
+      const L = model.levels.length, q = new Array(L).fill(0);
+      for (const o of outs) {
+        const mid = (L - 1) / 2, v = new Array(L);
+        v[mid] = o[y.at + mid];
+        for (let k = mid + 1; k < L; k++) v[k] = v[k - 1] + softplus(o[y.at + k]);
+        for (let k = mid - 1; k >= 0; k--) v[k] = v[k + 1] - softplus(o[y.at + k]);
+        for (let k = 0; k < L; k++) q[k] += v[k] / outs.length;
+      }
+      // calibration found on people held out of the fit: stretch each side around the middle
+      const m = q[(L - 1) / 2];
+      res.spans[y.id] = q.map((v, k) => back(y, m + (v - m) * (y.stretch ? (k < (L - 1) / 2 ? y.stretch[0] : y.stretch[1]) : 1)));
+    }
+  }
+  return res;
+}
+const back = (y, v) => {
+  v = v * (y.s ?? 1) + (y.m ?? 0);
+  if (y.f === 'log') v = Math.exp(v);
+  return Math.min(y.hi ?? Infinity, Math.max(y.lo ?? -Infinity, v));
+};
+
+// Value at chance u from the quantiles, straight lines between them.
+export function at(levels, q, u) {
+  if (u <= levels[0]) return q[0];
+  for (let k = 1; k < levels.length; k++)
+    if (u <= levels[k]) return q[k - 1] + (q[k] - q[k - 1]) * (u - levels[k - 1]) / (levels[k] - levels[k - 1]);
+  return q[q.length - 1];
+}
+
+function random(seed) { // mulberry32: same person, same hundred
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+
+export function hundred(model, fc, seed = 7, N = 100) {
+  const ids = model.link.order, C = model.link.chol, D = ids.length, r = random(seed);
+  const meta = Object.fromEntries(model.y.map(y => [y.id, y]));
+  const draw = n => {
+    const Z = [];
+    for (let i = 0; i < n; i++) {
+      const e = ids.map(() => gauss(r)), z = new Array(D).fill(0);
+      for (let a = 0; a < D; a++) for (let b = 0; b <= a; b++) z[a] += C[a][b] * e[b];
+      Z.push(z);
+    }
+    return Z;
+  };
+  // Give each outcome its exact share by rank: the k lowest of N get the event, where k = N * chance.
+  const settle = Z => {
+    const n = Z.length, F = Z.map(() => ({}));
+    ids.forEach((id, d) => {
+      const y = meta[id];
+      const pool = y.given ? [...Z.keys()].filter(i => F[i][y.given] === (y.when ?? 1)) : [...Z.keys()];
+      const rank = [...pool].sort((a, b) => Z[a][d] - Z[b][d]);
+      if (y.kind === 'odds') {
+        const k = Math.round(pool.length * fc.odds[id]);
+        rank.forEach((i, j) => { F[i][id] = j >= pool.length - k ? 1 : 0; });
+      } else rank.forEach((i, j) => { F[i][id] = at(model.levels, fc.spans[id], (j + .5) / pool.length); });
+    });
+    return F;
+  };
+  // Of several draws, keep the hundred whose joint counts look most like a large draw.
+  const odds = ids.filter(id => meta[id].kind === 'odds');
+  const joint = F => odds.flatMap((a, i) => odds.slice(i + 1).map(b => F.reduce((s, f) => s + (f[a] === 1 && f[b] === 1 ? 1 : 0), 0) / F.length));
+  const goal = joint(settle(draw(4000)));
+  let best = null, miss = Infinity;
+  for (let k = 0; k < 40; k++) {
+    const F = settle(draw(N)), j = joint(F);
+    const m = j.reduce((s, v, i) => s + (v - goal[i]) ** 2, 0);
+    if (m < miss) { miss = m; best = F; }
+  }
+  return best;
+}
+
+const quant = (list, u) => { const s = [...list].sort((a, b) => a - b); const p = u * s.length - .5, i = Math.floor(p);
+  return s[Math.max(0, i)] + (s[Math.min(s.length - 1, i + 1)] - s[Math.max(0, i)]) * Math.max(0, p - i); };
+
+// Everything the voice may say, counted from the hundred.
+export function facts(model, people, {age, year, you, overall = {}}) {
+  const F = {now: {age, year}, then: {age: age + 5, year: year + 5}, you, odds: {}, spans: {}, unseen: model.unseen, hundred: people};
+  for (const y of model.y) {
+    const vals = people.map(p => p[y.id]).filter(v => v != null);
+    if (!vals.length) continue;
+    if (y.kind === 'odds') {
+      const o = {n: vals.filter(v => v === 1).length, yes: y.yes, no: y.no, topic: y.topic, words: y.words};
+      if (y.given) { o.of = vals.length; o.group = y.group; }
+      if (overall[y.id] != null) o.all = Math.round(100 * overall[y.id]);
+      F.odds[y.id] = o;
+    } else {
+      F.spans[y.id] = {lo: quant(vals, .1), mid: quant(vals, .5), hi: quant(vals, .9), unit: y.unit, topic: y.topic, among: y.among, words: y.words,
+        ...(overall[y.id] ? {all: overall[y.id]} : {})};
+    }
+  }
+  return F;
+}
