@@ -43,7 +43,7 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
             P = {n: np.concatenate([past[n][S][2][k][past[n][S][1]] for S in S_ok]) for n in have}
             w = weights(P, y, prior=w, pull=pull)
         used[k] = {n: round(v, 2) for n, v in w.items()}
-        mean[k] = sum(w[n] * now[n][0][k] for n in have)
+        mean[k] = mixed({n: now[n][0][k] for n in have}, w, kind)
         if kind == "amount":
             hq = [n for n in have if k in now[n][1]]
             if hq:
@@ -64,6 +64,14 @@ def blend(B, T, members, now, years, pull=.15, half=8., late=None, age=None):
                     q = stretch(B, k, q, wq, w, past, S_q, have, hq, T, age)
                 quant[k] = np.sort(q, 1)
     return mean, quant, used
+
+
+def mixed(parts, w, kind):
+    """Weighted average of the members; chances are averaged as log odds, which keeps a sure member sure."""
+    if kind != "chance":
+        return sum(w[n] * v for n, v in parts.items())
+    z = sum(w[n] * np.log(np.clip(v, .001, .999) / (1 - np.clip(v, .001, .999))) for n, v in parts.items())
+    return 1 / (1 + np.exp(-z))
 
 
 # ---- outcomes in whole steps, such as health from 1 to 5: the shortest run of steps that holds 80% on average
