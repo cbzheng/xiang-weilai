@@ -1,0 +1,51 @@
+{
+ "about": "Open children of the NLSY79 women whose mother belongs to the nationally representative part of the sample, aged 25 to 34 when interviewed. Unweighted, percent of those with an answer.",
+ "2018 women": {
+  "people": 679,
+  "average_age": 29.6,
+  "married": 40.9,
+  "partner_not_married": 19.7,
+  "in_paid_work": 83.4,
+  "owns_home": 35.8
+ },
+ "2018 men": {
+  "people": 644,
+  "average_age": 29.7,
+  "married": 33.7,
+  "partner_not_married": 18.6,
+  "in_paid_work": 84.9,
+  "owns_home": 32.3
+ },
+ "2018 all": {
+  "people": 1323,
+  "average_age": 29.6,
+  "married": 37.4,
+  "partner_not_married": 19.2,
+  "in_paid_work": 84.1,
+  "owns_home": 34.1
+ },
+ "2020 women": {
+  "people": 573,
+  "average_age": 29.9,
+  "married": 36.8,
+  "partner_not_married": 21.6,
+  "in_paid_work": 76.4,
+  "owns_home": 41.0
+ },
+ "2020 men": {
+  "people": 509,
+  "average_age": 29.9,
+  "married": 31.2,
+  "partner_not_married": 19.8,
+  "in_paid_work": 86.1,
+  "owns_home": 34.2
+ },
+ "2020 all": {
+  "people": 1082,
+  "average_age": 29.9,
+  "married": 34.2,
+  "partner_not_married": 20.8,
+  "in_paid_work": 81.0,
+  "owns_home": 37.8
+ }
+}
