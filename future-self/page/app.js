@@ -6,7 +6,10 @@ import {crowd} from './crowd.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const [model, status] = await Promise.all(['model.json', 'status.json'].map(f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); })));
+const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
+const coming = get('model.json'), status = await get('status.json');      // the model is large: the form and the text do not wait for it
+coming.catch(() => {});                                                   // said below, where it is awaited
+let model = null;
 const YEAR = new Date().getFullYear();
 const scene = crowd($('crowd'), $('cap'));
 let F = null, people = null, history = [], ask = null, busy = null;
@@ -35,6 +38,7 @@ const near = (age, id) => {   // people that age overall, from the survey itself
 };
 
 function build() {
+  if (!model) return false;
   const raw = typed(), {inputs, you} = fill(status.fields, raw), note = $('formnote');
   if (inputs.age == null || inputs.age < model.ages[0] || inputs.age > model.ages[1]) {
     note.textContent = `Give an age from ${model.ages[0]} to ${model.ages[1]}. The model has not followed enough people outside that.`;
@@ -104,7 +108,7 @@ function open() {
   $('ask').innerHTML = status.ask.map(q => `<button type="button">${esc(q)}</button>`).join('');
 }
 async function send(text) {
-  if (!text.trim() || busy) return;
+  if (!text.trim() || busy || !F) return;
   add('you', esc(text)); $('msg').value = ''; $('msg').style.height = '';
   const wait = add('us', 'Thinking…'), ctl = busy = new AbortController();
   $('send').textContent = 'Stop';
@@ -134,6 +138,9 @@ $('today').onsubmit = e => { e.preventDefault(); busy?.abort(); if (build()) { o
 // ---- the rest of the page comes from status.json, which is rewritten at every release
 for (const [k, id] of [['proof', 'proof'], ['good', 'goodin'], ['who', 'whoin'], ['need', 'needin'], ['foot', 'foot']]) $(id).innerHTML = status.html[k];
 
+$('cap').textContent = 'Working out your hundred…';
+try { model = await coming; } catch (e) { $('cap').textContent = 'The model did not load. Please load the page again.'; throw e; }
+$('cap').textContent = '';
 const boot = d => { put(d?.form); fit();
   if (build()) { open(); if (d?.log?.length) { history = d.log; $('log').replaceChildren(); for (const h of history) h.who === 'you' ? add('you', esc(h.text)) : add('us', shown(h.say)); } }
   $('msg').value = d?.msg ?? ''; };
