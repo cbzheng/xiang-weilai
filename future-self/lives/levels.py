@@ -4,11 +4,13 @@ A fit gives every past year its own shift for each outcome, so that a slump is n
 years ahead: the average of the last ten, five, three or two years, or where a straight line through the last ten now stands. This tries them all on
 one fit, so that nothing but the assumption differs.
 
-    python -m lives.levels keep <T> <fold> [nation]     one fit as of T without that fifth of the families; keeps its forecasts before a level is
-                                               chosen. nation: everyone counts as many times as people in the country they stand for (lives/nation.py)
+    python -m lives.levels keep <T> <fold> [nation] [ageonly]     one fit as of T without that fifth of the families; keeps its forecasts before a level
+                                               is chosen. nation: everyone counts as many times as people in the country they stand for (lives/nation.py).
+                                               ageonly: the year of birth is not among the inputs
     python -m lives.levels score <file>        chances given, what happened and errors, by round and outcome; group figures only
-    python -m lives.levels parts <file>        the page's levels with and without those weights, in the nationally representative part of the survey and
-                                               in the rest (PROTOCOL.md, item 72)
+    python -m lives.levels parts <file> [new] [base]     two such ways side by side at the page's levels, in the nationally representative part of the
+                                               survey and in the rest (PROTOCOL.md, items 72 and 73). A way is levels (neither), levels_nation or
+                                               levels_nation_ageonly; without them: levels_nation against levels
 
 YOUNG_DIR is the folder, as in lives/young.py. In the exam's folder this is the keeper's work, once the exam is over.
 """
@@ -28,21 +30,21 @@ IDS = {y["id"]: y for y in run_small.OUT if y["kind"] == "odds" and y["y"] in ("
 AMOUNTS = {y["id"]: y for y in run_small.OUT if y["kind"] == "span"}
 
 
-def folder(national=False):
-    return f"{young.DIR}/levels{'_nation' if national else ''}"
+def folder(national=False, ageonly=False):
+    return f"{young.DIR}/levels{'_nation' if national else ''}{'_ageonly' if ageonly else ''}"
 
 
 def rule(way):
     return ("trend", float(way[5:])) if way.startswith("trend") else int(way[4:])
 
 
-def keep(T, fold, national=False, k=5):
+def keep(T, fold, national=False, ageonly=False, k=5):
     t0, E = time.time(), young.ready("learns", fold)
     _, te, n5 = young.rows(E, T)
     tr, te = E.rows(T, extra=after.PAGE_ROWS)[0], te[:n5]
     w = nation.weights(E)[0][tr] if national else None
     assert w is None or not np.isnan(w).any(), "someone in the fit has no weight"
-    m, oof, _, Y, form, out = run_small.fit(E, tr, T, form=run_small.YOUNG, k=k, nation=w)
+    m, oof, _, Y, form, out = run_small.fit(E, tr, T, form=None if ageonly else run_small.YOUNG, k=k, nation=w)
     outs, late = small.raw(m, run_small.tables(E, te, form, out)[0]), E.five[tr] & (E.yb[tr] > T - 10)
     have = np.bincount((E.yb[tr] - m["first"]).astype(int)) > 0
     save = dict(at=te, first=m["first"], yb=E.yb[tr][late], have=have, **({} if w is None else {"w": w[late]}))
@@ -54,9 +56,10 @@ def keep(T, fold, national=False, k=5):
             c, q = slice(y["at"], y["at"] + 11), lambda o: small.quantiles(torch.from_numpy(np.asarray(o, np.float32))).numpy()
             save |= {f"z|{y['id']}": np.mean([q(o[:, c]) for o in outs], 0), f"oof|{y['id']}": q(oof[late, c]), f"y|{y['id']}": (Y[late, j] - y["m"]) / y["s"],
                      f"shift|{y['id']}": np.stack([s[:, y["at"] + small.MID] for s in m["shifts"]]), f"scale|{y['id']}": np.array([y["m"], y["s"]])}
-    os.makedirs(folder(national), exist_ok=True)
-    np.savez_compressed(f"{folder(national)}/{T}_{fold}.npz", **save)
-    print("kept", T, fold, "nation" if national else "", len(te), f"{time.time() - t0:.0f}s", flush=True)
+    where = folder(national, ageonly)
+    os.makedirs(where, exist_ok=True)
+    np.savez_compressed(f"{where}/{T}_{fold}.npz", **save)
+    print("kept", T, fold, os.path.basename(where), len(te), f"{time.time() - t0:.0f}s", flush=True)
 
 
 def chances(z, way):
@@ -127,16 +130,16 @@ def score(file, files=None):
     return out
 
 
-def parts(file):
-    """With the weights against without, at the page's levels: errors, chances given and happened, amounts and ranges, in both parts of the survey."""
+def parts(file, new="levels_nation", base="levels"):
+    """One way of fitting against another, at the page's levels: errors, chances given and happened, amounts and ranges, in both parts of the survey."""
     E = bench.load(young.DIR)
     rep = nation.weights(E)[1]
-    at, F = [], {"without": ([], []), "with": ([], [])}
-    for f in sorted(glob.glob(f"{folder(True)}/*.npz")):
-        a, b = np.load(f), np.load(f"{folder()}/{os.path.basename(f)}")
+    at, F = [], {base: ([], []), new: ([], [])}
+    for f in sorted(glob.glob(f"{young.DIR}/{new}/*.npz")):
+        a, b = np.load(f), np.load(f"{young.DIR}/{base}/{os.path.basename(f)}")
         assert (a["at"] == b["at"]).all()
         at.append(a["at"])
-        for n, z in (("with", a), ("without", b)):
+        for n, z in ((new, a), (base, b)):
             F[n][0].append(chances(z, "page")); F[n][1].append(amounts(z, "page"))
     at = np.concatenate(at)
     kid = (E.survey[at] == 2) & (E.age[at] >= young.AGES[0]) & (E.age[at] < young.AGES[1])
@@ -147,19 +150,19 @@ def parts(file):
     for name, who in (("representative", rep[at] == 1), ("over-sampled", rep[at] == 0), ("everyone", np.ones(len(at), bool))):
         y = lambda k: E.Y[k][at].astype(float)
         said = lambda n, k: C[n][k] if k in C[n] else run_small.mean_of(Q[n][k])
-        c = [dict(name=k, fam=E.fam[at][ok], model=(said("with", k)[ok] - y(k)[ok]) ** 2, base=(said("without", k)[ok] - y(k)[ok]) ** 2)
-             for k in [*C["with"], "pay", "income"] for ok in [~np.isnan(y(k)) & who] if ok.sum() >= 300]
-        r = dict(people=int(len(np.unique(E.pid[at][who]))), interviews=int(who.sum()), with_against_without=compare(c, draws=500))
+        c = [dict(name=k, fam=E.fam[at][ok], model=(said(new, k)[ok] - y(k)[ok]) ** 2, base=(said(base, k)[ok] - y(k)[ok]) ** 2)
+             for k in [*C[new], "pay", "income"] for ok in [~np.isnan(y(k)) & who] if ok.sum() >= 300]
+        r = dict(people=int(len(np.unique(E.pid[at][who]))), interviews=int(who.sum()), new_against_base=compare(c, draws=500))
         for n in C:
             t = {k: dict(given=round(100 * float(C[n][k][ok].mean()), 1), happened=round(100 * float(y(k)[ok].mean()), 1)) for k in C[n] for ok in [~np.isnan(y(k)) & who] if ok.sum() >= 300}
             inside = {k: held(y(k)[ok], q[ok, 1], q[ok, 9]) for k, q in Q[n].items() for ok in [~np.isnan(y(k)) & who] if ok.sum() >= 300}
             off = {k: round(float(d) if k == "hours" else 100 * float(np.expm1(d)), 1) for k in inside for ok in [~np.isnan(y(k)) & who] for d in [np.mean(run_small.mean_of(Q[n][k][ok]) - y(k)[ok])]}
             r[n] = dict(chances=t, average_gap=round(float(np.mean([abs(v["given"] - v["happened"]) for v in t.values()])), 2), off=off, ranges_hold=round(100 * float(np.concatenate(list(inside.values())).mean()), 1) if inside else None)
         out[name] = r
-        print(f"== {name}: {r['people']} people, {r['interviews']} interviews | with the weights against without:", after.line(r["with_against_without"]), after.each(r["with_against_without"]))
+        print(f"== {name}: {r['people']} people, {r['interviews']} interviews | {new} against {base}:", after.line(r["new_against_base"]), after.each(r["new_against_base"]))
         for n in C:
-            print(f"  {n:8s} average gap {r[n]['average_gap']} | given/happened", " ".join(f"{k} {v['given']:.0f}/{v['happened']:.0f}" for k, v in r[n]["chances"].items()), "| off", r[n]["off"], "| ranges hold", r[n]["ranges_hold"])
-    json.dump(dict(about="Children of the NLSY79 women at 16 to 35: the page's recipe with and without the survey's weights (PROTOCOL.md, item 72). Written by lives/levels.py. Group figures only.", **out), open(file, "w"), indent=1)
+            print(f"  {n:22s} average gap {r[n]['average_gap']} | given/happened", " ".join(f"{k} {v['given']:.0f}/{v['happened']:.0f}" for k, v in r[n]["chances"].items()), "| off", r[n]["off"], "| ranges hold", r[n]["ranges_hold"])
+    json.dump(dict(about="Children of the NLSY79 women at 16 to 35: two ways of fitting the page's model (PROTOCOL.md, items 72 and 73). Written by lives/levels.py. Group figures only.", new=new, base=base, **out), open(file, "w"), indent=1)
     return out
 
 
@@ -191,4 +194,4 @@ def spans(E, some, who):
 
 if __name__ == "__main__":
     step, *more = sys.argv[1:]
-    keep(int(more[0]), int(more[1]), "nation" in more) if step == "keep" else parts(more[0]) if step == "parts" else score(more[0], more[1:] or None)
+    keep(int(more[0]), int(more[1]), "nation" in more, "ageonly" in more) if step == "keep" else parts(*more) if step == "parts" else score(more[0], more[1:] or None)
