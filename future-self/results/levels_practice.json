@@ -1,0 +1,1907 @@
+{
+ "about": "PRACTICE: open children of the NLSY79 women at 16 to 35, forecast as of 2004 and 2008 (five of the ten parts), outcomes known by 2014. Which level the coming years should be taken to have (PROTOCOL.md, items 67 and 71). Written by lives/levels.py. Group figures only.",
+ "ways": [
+  "last10",
+  "last5",
+  "last3",
+  "last2",
+  "trend0"
+ ],
+ "all": {
+  "rounds": {
+   "2004": {
+    "work": {
+     "n": 1293,
+     "happened": 69.1,
+     "last10": {
+      "said": 74.8,
+      "error": 0.19007
+     },
+     "last5": {
+      "said": 75.5,
+      "error": 0.19088
+     },
+     "last3": {
+      "said": 74.6,
+      "error": 0.1898
+     },
+     "last2": {
+      "said": 74.4,
+      "error": 0.18951
+     },
+     "trend0": {
+      "said": 75.8,
+      "error": 0.1913
+     }
+    },
+    "moreschool": {
+     "n": 1292,
+     "happened": 48.3,
+     "last10": {
+      "said": 47.5,
+      "error": 0.13238
+     },
+     "last5": {
+      "said": 47.2,
+      "error": 0.13239
+     },
+     "last3": {
+      "said": 46.8,
+      "error": 0.13247
+     },
+     "last2": {
+      "said": 46.7,
+      "error": 0.1325
+     },
+     "trend0": {
+      "said": 46.9,
+      "error": 0.13243
+     }
+    },
+    "student": {
+     "n": 1293,
+     "happened": 20.0,
+     "last10": {
+      "said": 16.3,
+      "error": 0.15132
+     },
+     "last5": {
+      "said": 15.9,
+      "error": 0.15146
+     },
+     "last3": {
+      "said": 15.8,
+      "error": 0.15149
+     },
+     "last2": {
+      "said": 16.1,
+      "error": 0.1514
+     },
+     "trend0": {
+      "said": 16.0,
+      "error": 0.1514
+     }
+    },
+    "partner": {
+     "n": 1293,
+     "happened": 42.8,
+     "last10": {
+      "said": 43.0,
+      "error": 0.20014
+     },
+     "last5": {
+      "said": 44.0,
+      "error": 0.20026
+     },
+     "last3": {
+      "said": 44.1,
+      "error": 0.20028
+     },
+     "last2": {
+      "said": 43.9,
+      "error": 0.20025
+     },
+     "trend0": {
+      "said": 44.2,
+      "error": 0.20032
+     }
+    },
+    "married": {
+     "n": 1293,
+     "happened": 23.9,
+     "last10": {
+      "said": 26.1,
+      "error": 0.13579
+     },
+     "last5": {
+      "said": 26.5,
+      "error": 0.13599
+     },
+     "last3": {
+      "said": 26.3,
+      "error": 0.1359
+     },
+     "last2": {
+      "said": 26.3,
+      "error": 0.1359
+     },
+     "trend0": {
+      "said": 26.5,
+      "error": 0.136
+     }
+    },
+    "newchild": {
+     "n": 1293,
+     "happened": 38.4,
+     "last10": {
+      "said": 38.4,
+      "error": 0.18299
+     },
+     "last5": {
+      "said": 38.0,
+      "error": 0.18303
+     },
+     "last3": {
+      "said": 37.9,
+      "error": 0.18304
+     },
+     "last2": {
+      "said": 37.5,
+      "error": 0.18314
+     },
+     "trend0": {
+      "said": 37.2,
+      "error": 0.18321
+     }
+    },
+    "owner": {
+     "n": 1291,
+     "happened": 20.1,
+     "last10": {
+      "said": 19.3,
+      "error": 0.13484
+     },
+     "last5": {
+      "said": 19.3,
+      "error": 0.13486
+     },
+     "last3": {
+      "said": 18.7,
+      "error": 0.13502
+     },
+     "last2": {
+      "said": 18.9,
+      "error": 0.13505
+     },
+     "trend0": {
+      "said": 19.4,
+      "error": 0.13487
+     }
+    },
+    "poorhealth": {
+     "n": 1292,
+     "happened": 13.6,
+     "last10": {
+      "said": 10.8,
+      "error": 0.10899
+     },
+     "last5": {
+      "said": 10.7,
+      "error": 0.10908
+     },
+     "last3": {
+      "said": 10.8,
+      "error": 0.10901
+     },
+     "last2": {
+      "said": 10.7,
+      "error": 0.10904
+     },
+     "trend0": {
+      "said": 10.5,
+      "error": 0.10917
+     }
+    }
+   },
+   "2008": {
+    "work": {
+     "n": 2521,
+     "happened": 73.8,
+     "last10": {
+      "said": 78.0,
+      "error": 0.16354
+     },
+     "last5": {
+      "said": 77.8,
+      "error": 0.16329
+     },
+     "last3": {
+      "said": 77.7,
+      "error": 0.16313
+     },
+     "last2": {
+      "said": 77.4,
+      "error": 0.16288
+     },
+     "trend0": {
+      "said": 77.5,
+      "error": 0.16295
+     }
+    },
+    "moreschool": {
+     "n": 2402,
+     "happened": 42.1,
+     "last10": {
+      "said": 42.8,
+      "error": 0.1313
+     },
+     "last5": {
+      "said": 42.3,
+      "error": 0.13112
+     },
+     "last3": {
+      "said": 42.1,
+      "error": 0.13107
+     },
+     "last2": {
+      "said": 42.1,
+      "error": 0.13107
+     },
+     "trend0": {
+      "said": 41.9,
+      "error": 0.13103
+     }
+    },
+    "student": {
+     "n": 2520,
+     "happened": 12.8,
+     "last10": {
+      "said": 12.8,
+      "error": 0.1034
+     },
+     "last5": {
+      "said": 12.9,
+      "error": 0.10341
+     },
+     "last3": {
+      "said": 12.9,
+      "error": 0.10341
+     },
+     "last2": {
+      "said": 13.0,
+      "error": 0.10342
+     },
+     "trend0": {
+      "said": 12.7,
+      "error": 0.10339
+     }
+    },
+    "partner": {
+     "n": 2521,
+     "happened": 47.0,
+     "last10": {
+      "said": 49.7,
+      "error": 0.19972
+     },
+     "last5": {
+      "said": 49.9,
+      "error": 0.19988
+     },
+     "last3": {
+      "said": 49.7,
+      "error": 0.19972
+     },
+     "last2": {
+      "said": 49.5,
+      "error": 0.19965
+     },
+     "trend0": {
+      "said": 50.4,
+      "error": 0.20022
+     }
+    },
+    "married": {
+     "n": 2521,
+     "happened": 28.3,
+     "last10": {
+      "said": 30.7,
+      "error": 0.1502
+     },
+     "last5": {
+      "said": 30.3,
+      "error": 0.14999
+     },
+     "last3": {
+      "said": 29.8,
+      "error": 0.14978
+     },
+     "last2": {
+      "said": 29.4,
+      "error": 0.14969
+     },
+     "trend0": {
+      "said": 30.2,
+      "error": 0.14993
+     }
+    },
+    "newchild": {
+     "n": 2521,
+     "happened": 34.0,
+     "last10": {
+      "said": 38.5,
+      "error": 0.17071
+     },
+     "last5": {
+      "said": 38.3,
+      "error": 0.17049
+     },
+     "last3": {
+      "said": 38.1,
+      "error": 0.17035
+     },
+     "last2": {
+      "said": 37.9,
+      "error": 0.17016
+     },
+     "trend0": {
+      "said": 38.3,
+      "error": 0.17049
+     }
+    },
+    "owner": {
+     "n": 2518,
+     "happened": 24.0,
+     "last10": {
+      "said": 28.2,
+      "error": 0.14399
+     },
+     "last5": {
+      "said": 28.0,
+      "error": 0.1438
+     },
+     "last3": {
+      "said": 27.9,
+      "error": 0.14365
+     },
+     "last2": {
+      "said": 27.1,
+      "error": 0.143
+     },
+     "trend0": {
+      "said": 27.3,
+      "error": 0.14315
+     }
+    },
+    "poorhealth": {
+     "n": 2521,
+     "happened": 16.6,
+     "last10": {
+      "said": 11.0,
+      "error": 0.12483
+     },
+     "last5": {
+      "said": 11.3,
+      "error": 0.1244
+     },
+     "last3": {
+      "said": 11.4,
+      "error": 0.12414
+     },
+     "last2": {
+      "said": 11.6,
+      "error": 0.12395
+     },
+     "trend0": {
+      "said": 11.5,
+      "error": 0.124
+     }
+    }
+   }
+  },
+  "against_last10": {
+   "last5": {
+    "pooled": {
+     "less_error_pct": 0.04,
+     "from": 0.01,
+     "to": 0.07,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.06,
+      "from": -0.13,
+      "to": 0.01,
+      "n": 3814
+     },
+     "newchild": {
+      "less_error_pct": 0.07,
+      "from": 0.02,
+      "to": 0.14,
+      "n": 3814
+     },
+     "poorhealth": {
+      "less_error_pct": 0.21,
+      "from": 0.15,
+      "to": 0.28,
+      "n": 3813
+     },
+     "married": {
+      "less_error_pct": 0.05,
+      "from": -0.02,
+      "to": 0.13,
+      "n": 3814
+     },
+     "student": {
+      "less_error_pct": -0.05,
+      "from": -0.11,
+      "to": 0.02,
+      "n": 3813
+     },
+     "moreschool": {
+      "less_error_pct": 0.09,
+      "from": -0.04,
+      "to": 0.23,
+      "n": 3694
+     },
+     "owner": {
+      "less_error_pct": 0.08,
+      "from": 0.04,
+      "to": 0.12,
+      "n": 3809
+     },
+     "partner": {
+      "less_error_pct": -0.07,
+      "from": -0.18,
+      "to": 0.02,
+      "n": 3814
+     }
+    }
+   },
+   "last3": {
+    "pooled": {
+     "less_error_pct": 0.13,
+     "from": 0.09,
+     "to": 0.17,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 0.21,
+      "from": 0.14,
+      "to": 0.26,
+      "n": 3814
+     },
+     "newchild": {
+      "less_error_pct": 0.12,
+      "from": 0.04,
+      "to": 0.22,
+      "n": 3814
+     },
+     "poorhealth": {
+      "less_error_pct": 0.37,
+      "from": 0.28,
+      "to": 0.48,
+      "n": 3813
+     },
+     "married": {
+      "less_error_pct": 0.17,
+      "from": 0.01,
+      "to": 0.33,
+      "n": 3814
+     },
+     "student": {
+      "less_error_pct": -0.05,
+      "from": -0.12,
+      "to": 0.03,
+      "n": 3813
+     },
+     "moreschool": {
+      "less_error_pct": 0.09,
+      "from": -0.1,
+      "to": 0.29,
+      "n": 3694
+     },
+     "owner": {
+      "less_error_pct": 0.11,
+      "from": 0.01,
+      "to": 0.22,
+      "n": 3809
+     },
+     "partner": {
+      "less_error_pct": -0.02,
+      "from": -0.12,
+      "to": 0.06,
+      "n": 3814
+     }
+    }
+   },
+   "last2": {
+    "pooled": {
+     "less_error_pct": 0.21,
+     "from": 0.15,
+     "to": 0.27,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 0.36,
+      "from": 0.25,
+      "to": 0.45,
+      "n": 3814
+     },
+     "newchild": {
+      "less_error_pct": 0.18,
+      "from": 0.04,
+      "to": 0.33,
+      "n": 3814
+     },
+     "poorhealth": {
+      "less_error_pct": 0.47,
+      "from": 0.34,
+      "to": 0.61,
+      "n": 3813
+     },
+     "married": {
+      "less_error_pct": 0.21,
+      "from": 0.01,
+      "to": 0.42,
+      "n": 3814
+     },
+     "student": {
+      "less_error_pct": -0.03,
+      "from": -0.08,
+      "to": 0.02,
+      "n": 3813
+     },
+     "moreschool": {
+      "less_error_pct": 0.08,
+      "from": -0.12,
+      "to": 0.3,
+      "n": 3694
+     },
+     "owner": {
+      "less_error_pct": 0.41,
+      "from": 0.18,
+      "to": 0.65,
+      "n": 3809
+     },
+     "partner": {
+      "less_error_pct": 0.0,
+      "from": -0.07,
+      "to": 0.08,
+      "n": 3814
+     }
+    }
+   },
+   "trend0": {
+    "pooled": {
+     "less_error_pct": 0.1,
+     "from": 0.05,
+     "to": 0.15,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.02,
+      "from": -0.14,
+      "to": 0.11,
+      "n": 3814
+     },
+     "newchild": {
+      "less_error_pct": 0.04,
+      "from": -0.09,
+      "to": 0.17,
+      "n": 3814
+     },
+     "poorhealth": {
+      "less_error_pct": 0.41,
+      "from": 0.28,
+      "to": 0.54,
+      "n": 3813
+     },
+     "married": {
+      "less_error_pct": 0.07,
+      "from": -0.02,
+      "to": 0.19,
+      "n": 3814
+     },
+     "student": {
+      "less_error_pct": -0.02,
+      "from": -0.06,
+      "to": 0.03,
+      "n": 3813
+     },
+     "moreschool": {
+      "less_error_pct": 0.12,
+      "from": -0.1,
+      "to": 0.35,
+      "n": 3694
+     },
+     "owner": {
+      "less_error_pct": 0.39,
+      "from": 0.21,
+      "to": 0.58,
+      "n": 3809
+     },
+     "partner": {
+      "less_error_pct": -0.2,
+      "from": -0.36,
+      "to": -0.04,
+      "n": 3814
+     }
+    }
+   }
+  },
+  "average_gap_by_outcome": {
+   "last10": 2.57,
+   "last5": 2.57,
+   "last3": 2.42,
+   "last2": 2.23,
+   "trend0": 2.53
+  },
+  "amounts": {
+   "hours": {
+    "rounds": {
+     "2004": {
+      "n": 866,
+      "last10": {
+       "off": 0.1,
+       "inside_pct": 79.1
+      },
+      "last5": {
+       "off": -0.1,
+       "inside_pct": 79.3
+      },
+      "last3": {
+       "off": -0.3,
+       "inside_pct": 79.1
+      },
+      "last2": {
+       "off": -0.4,
+       "inside_pct": 79.0
+      },
+      "trend0": {
+       "off": -0.3,
+       "inside_pct": 79.1
+      }
+     },
+     "2008": {
+      "n": 1822,
+      "last10": {
+       "off": -0.1,
+       "inside_pct": 79.6
+      },
+      "last5": {
+       "off": -0.2,
+       "inside_pct": 79.6
+      },
+      "last3": {
+       "off": -0.1,
+       "inside_pct": 79.6
+      },
+      "last2": {
+       "off": -0.2,
+       "inside_pct": 79.5
+      },
+      "trend0": {
+       "off": -0.3,
+       "inside_pct": 79.6
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": -0.02,
+       "from": -0.11,
+       "to": 0.09,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.02,
+        "from": -0.11,
+        "to": 0.09,
+        "n": 2688
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": -0.02,
+       "from": -0.16,
+       "to": 0.12,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.02,
+        "from": -0.16,
+        "to": 0.12,
+        "n": 2688
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": -0.04,
+       "from": -0.22,
+       "to": 0.16,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.04,
+        "from": -0.22,
+        "to": 0.16,
+        "n": 2688
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": -0.05,
+       "from": -0.21,
+       "to": 0.14,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.05,
+        "from": -0.21,
+        "to": 0.14,
+        "n": 2688
+       }
+      }
+     }
+    }
+   },
+   "pay": {
+    "rounds": {
+     "2004": {
+      "n": 845,
+      "last10": {
+       "off": 0.1,
+       "inside_pct": 79.3
+      },
+      "last5": {
+       "off": 3.0,
+       "inside_pct": 78.3
+      },
+      "last3": {
+       "off": 2.5,
+       "inside_pct": 78.7
+      },
+      "last2": {
+       "off": 2.4,
+       "inside_pct": 78.7
+      },
+      "trend0": {
+       "off": 5.1,
+       "inside_pct": 77.9
+      }
+     },
+     "2008": {
+      "n": 1728,
+      "last10": {
+       "off": 7.3,
+       "inside_pct": 77.1
+      },
+      "last5": {
+       "off": 5.8,
+       "inside_pct": 77.3
+      },
+      "last3": {
+       "off": 5.4,
+       "inside_pct": 77.3
+      },
+      "last2": {
+       "off": 5.5,
+       "inside_pct": 77.3
+      },
+      "trend0": {
+       "off": 4.8,
+       "inside_pct": 77.4
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": 0.5,
+       "from": 0.14,
+       "to": 0.82,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.5,
+        "from": 0.14,
+        "to": 0.82,
+        "n": 2573
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": 0.67,
+       "from": 0.34,
+       "to": 0.99,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.67,
+        "from": 0.34,
+        "to": 0.99,
+        "n": 2573
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": 0.64,
+       "from": 0.31,
+       "to": 0.93,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.64,
+        "from": 0.31,
+        "to": 0.93,
+        "n": 2573
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": 0.57,
+       "from": -0.02,
+       "to": 1.11,
+       "passes": false
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.57,
+        "from": -0.02,
+        "to": 1.11,
+        "n": 2573
+       }
+      }
+     }
+    }
+   },
+   "income": {
+    "rounds": {
+     "2004": {
+      "n": 599,
+      "last10": {
+       "off": 4.3,
+       "inside_pct": 84.0
+      },
+      "last5": {
+       "off": 6.8,
+       "inside_pct": 84.3
+      },
+      "last3": {
+       "off": 6.4,
+       "inside_pct": 84.1
+      },
+      "last2": {
+       "off": 5.5,
+       "inside_pct": 84.0
+      },
+      "trend0": {
+       "off": 8.0,
+       "inside_pct": 84.1
+      }
+     },
+     "2008": {
+      "n": 1294,
+      "last10": {
+       "off": 21.0,
+       "inside_pct": 82.1
+      },
+      "last5": {
+       "off": 21.5,
+       "inside_pct": 82.0
+      },
+      "last3": {
+       "off": 20.4,
+       "inside_pct": 82.0
+      },
+      "last2": {
+       "off": 20.9,
+       "inside_pct": 81.9
+      },
+      "trend0": {
+       "off": 21.0,
+       "inside_pct": 81.8
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": -0.23,
+       "from": -0.39,
+       "to": -0.07,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.23,
+        "from": -0.39,
+        "to": -0.07,
+        "n": 1893
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": 0.1,
+       "from": -0.04,
+       "to": 0.23,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": 0.1,
+        "from": -0.04,
+        "to": 0.23,
+        "n": 1893
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": -0.01,
+       "from": -0.1,
+       "to": 0.07,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.01,
+        "from": -0.1,
+        "to": 0.07,
+        "n": 1893
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": -0.16,
+       "from": -0.4,
+       "to": 0.08,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.16,
+        "from": -0.4,
+        "to": 0.08,
+        "n": 1893
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "born 1985 or later": {
+  "rounds": {
+   "2004": {
+    "work": {
+     "n": 445,
+     "happened": 65.8,
+     "last10": {
+      "said": 73.7,
+      "error": 0.21687
+     },
+     "last5": {
+      "said": 74.4,
+      "error": 0.21805
+     },
+     "last3": {
+      "said": 73.5,
+      "error": 0.21645
+     },
+     "last2": {
+      "said": 73.3,
+      "error": 0.21601
+     },
+     "trend0": {
+      "said": 74.8,
+      "error": 0.21865
+     }
+    },
+    "moreschool": {
+     "n": 445,
+     "happened": 82.0,
+     "last10": {
+      "said": 82.1,
+      "error": 0.09781
+     },
+     "last5": {
+      "said": 81.9,
+      "error": 0.09783
+     },
+     "last3": {
+      "said": 81.6,
+      "error": 0.0979
+     },
+     "last2": {
+      "said": 81.6,
+      "error": 0.09792
+     },
+     "trend0": {
+      "said": 81.7,
+      "error": 0.09787
+     }
+    },
+    "student": {
+     "n": 445,
+     "happened": 29.9,
+     "last10": {
+      "said": 27.8,
+      "error": 0.19892
+     },
+     "last5": {
+      "said": 27.2,
+      "error": 0.199
+     },
+     "last3": {
+      "said": 27.2,
+      "error": 0.19902
+     },
+     "last2": {
+      "said": 27.5,
+      "error": 0.19896
+     },
+     "trend0": {
+      "said": 27.5,
+      "error": 0.19896
+     }
+    },
+    "partner": {
+     "n": 445,
+     "happened": 28.5,
+     "last10": {
+      "said": 27.1,
+      "error": 0.19717
+     },
+     "last5": {
+      "said": 28.1,
+      "error": 0.19703
+     },
+     "last3": {
+      "said": 28.1,
+      "error": 0.19703
+     },
+     "last2": {
+      "said": 28.0,
+      "error": 0.19705
+     },
+     "trend0": {
+      "said": 28.2,
+      "error": 0.19702
+     }
+    },
+    "married": {
+     "n": 445,
+     "happened": 9.9,
+     "last10": {
+      "said": 12.4,
+      "error": 0.08716
+     },
+     "last5": {
+      "said": 12.8,
+      "error": 0.08739
+     },
+     "last3": {
+      "said": 12.6,
+      "error": 0.08724
+     },
+     "last2": {
+      "said": 12.6,
+      "error": 0.08729
+     },
+     "trend0": {
+      "said": 12.8,
+      "error": 0.08739
+     }
+    },
+    "newchild": {
+     "n": 445,
+     "happened": 29.0,
+     "last10": {
+      "said": 28.7,
+      "error": 0.17212
+     },
+     "last5": {
+      "said": 28.3,
+      "error": 0.17222
+     },
+     "last3": {
+      "said": 28.2,
+      "error": 0.17224
+     },
+     "last2": {
+      "said": 27.9,
+      "error": 0.17235
+     },
+     "trend0": {
+      "said": 27.7,
+      "error": 0.17241
+     }
+    },
+    "owner": {
+     "n": 445,
+     "happened": 8.1,
+     "last10": {
+      "said": 7.3,
+      "error": 0.07287
+     },
+     "last5": {
+      "said": 7.3,
+      "error": 0.07288
+     },
+     "last3": {
+      "said": 7.0,
+      "error": 0.07296
+     },
+     "last2": {
+      "said": 7.1,
+      "error": 0.07294
+     },
+     "trend0": {
+      "said": 7.3,
+      "error": 0.07287
+     }
+    },
+    "poorhealth": {
+     "n": 445,
+     "happened": 9.2,
+     "last10": {
+      "said": 9.0,
+      "error": 0.08097
+     },
+     "last5": {
+      "said": 8.9,
+      "error": 0.08093
+     },
+     "last3": {
+      "said": 9.0,
+      "error": 0.08095
+     },
+     "last2": {
+      "said": 9.0,
+      "error": 0.08092
+     },
+     "trend0": {
+      "said": 8.8,
+      "error": 0.0809
+     }
+    }
+   },
+   "2008": {
+    "work": {
+     "n": 1322,
+     "happened": 75.4,
+     "last10": {
+      "said": 78.4,
+      "error": 0.16984
+     },
+     "last5": {
+      "said": 78.1,
+      "error": 0.16971
+     },
+     "last3": {
+      "said": 78.0,
+      "error": 0.16957
+     },
+     "last2": {
+      "said": 77.7,
+      "error": 0.1694
+     },
+     "trend0": {
+      "said": 77.8,
+      "error": 0.16951
+     }
+    },
+    "moreschool": {
+     "n": 1259,
+     "happened": 63.8,
+     "last10": {
+      "said": 64.7,
+      "error": 0.12883
+     },
+     "last5": {
+      "said": 64.1,
+      "error": 0.12866
+     },
+     "last3": {
+      "said": 64.0,
+      "error": 0.12862
+     },
+     "last2": {
+      "said": 63.9,
+      "error": 0.12864
+     },
+     "trend0": {
+      "said": 63.8,
+      "error": 0.12857
+     }
+    },
+    "student": {
+     "n": 1322,
+     "happened": 15.9,
+     "last10": {
+      "said": 17.6,
+      "error": 0.12424
+     },
+     "last5": {
+      "said": 17.8,
+      "error": 0.12431
+     },
+     "last3": {
+      "said": 17.7,
+      "error": 0.12427
+     },
+     "last2": {
+      "said": 17.8,
+      "error": 0.12435
+     },
+     "trend0": {
+      "said": 17.5,
+      "error": 0.1242
+     }
+    },
+    "partner": {
+     "n": 1322,
+     "happened": 38.4,
+     "last10": {
+      "said": 42.4,
+      "error": 0.21324
+     },
+     "last5": {
+      "said": 42.7,
+      "error": 0.21348
+     },
+     "last3": {
+      "said": 42.4,
+      "error": 0.21323
+     },
+     "last2": {
+      "said": 42.2,
+      "error": 0.21312
+     },
+     "trend0": {
+      "said": 43.2,
+      "error": 0.21397
+     }
+    },
+    "married": {
+     "n": 1322,
+     "happened": 19.3,
+     "last10": {
+      "said": 22.6,
+      "error": 0.14039
+     },
+     "last5": {
+      "said": 22.2,
+      "error": 0.14004
+     },
+     "last3": {
+      "said": 21.6,
+      "error": 0.13969
+     },
+     "last2": {
+      "said": 21.3,
+      "error": 0.13951
+     },
+     "trend0": {
+      "said": 22.0,
+      "error": 0.13991
+     }
+    },
+    "newchild": {
+     "n": 1322,
+     "happened": 30.3,
+     "last10": {
+      "said": 37.0,
+      "error": 0.16268
+     },
+     "last5": {
+      "said": 36.8,
+      "error": 0.16236
+     },
+     "last3": {
+      "said": 36.6,
+      "error": 0.16217
+     },
+     "last2": {
+      "said": 36.4,
+      "error": 0.16187
+     },
+     "trend0": {
+      "said": 36.8,
+      "error": 0.16237
+     }
+    },
+    "owner": {
+     "n": 1320,
+     "happened": 15.8,
+     "last10": {
+      "said": 18.6,
+      "error": 0.12142
+     },
+     "last5": {
+      "said": 18.4,
+      "error": 0.12131
+     },
+     "last3": {
+      "said": 18.2,
+      "error": 0.12122
+     },
+     "last2": {
+      "said": 17.6,
+      "error": 0.12087
+     },
+     "trend0": {
+      "said": 17.7,
+      "error": 0.12094
+     }
+    },
+    "poorhealth": {
+     "n": 1322,
+     "happened": 14.6,
+     "last10": {
+      "said": 9.1,
+      "error": 0.11501
+     },
+     "last5": {
+      "said": 9.4,
+      "error": 0.1146
+     },
+     "last3": {
+      "said": 9.5,
+      "error": 0.11434
+     },
+     "last2": {
+      "said": 9.7,
+      "error": 0.11414
+     },
+     "trend0": {
+      "said": 9.6,
+      "error": 0.11421
+     }
+    }
+   }
+  },
+  "against_last10": {
+   "last5": {
+    "pooled": {
+     "less_error_pct": 0.07,
+     "from": 0.03,
+     "to": 0.11,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.11,
+      "from": -0.21,
+      "to": -0.01,
+      "n": 1767
+     },
+     "newchild": {
+      "less_error_pct": 0.13,
+      "from": 0.05,
+      "to": 0.21,
+      "n": 1767
+     },
+     "poorhealth": {
+      "less_error_pct": 0.29,
+      "from": 0.19,
+      "to": 0.37,
+      "n": 1767
+     },
+     "married": {
+      "less_error_pct": 0.16,
+      "from": 0.05,
+      "to": 0.29,
+      "n": 1767
+     },
+     "student": {
+      "less_error_pct": -0.05,
+      "from": -0.16,
+      "to": 0.05,
+      "n": 1767
+     },
+     "moreschool": {
+      "less_error_pct": 0.1,
+      "from": -0.08,
+      "to": 0.31,
+      "n": 1704
+     },
+     "owner": {
+      "less_error_pct": 0.08,
+      "from": 0.02,
+      "to": 0.15,
+      "n": 1765
+     },
+     "partner": {
+      "less_error_pct": -0.07,
+      "from": -0.18,
+      "to": 0.05,
+      "n": 1767
+     }
+    }
+   },
+   "last3": {
+    "pooled": {
+     "less_error_pct": 0.18,
+     "from": 0.12,
+     "to": 0.26,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 0.17,
+      "from": 0.08,
+      "to": 0.24,
+      "n": 1767
+     },
+     "newchild": {
+      "less_error_pct": 0.21,
+      "from": 0.1,
+      "to": 0.34,
+      "n": 1767
+     },
+     "poorhealth": {
+      "less_error_pct": 0.47,
+      "from": 0.31,
+      "to": 0.6,
+      "n": 1767
+     },
+     "married": {
+      "less_error_pct": 0.4,
+      "from": 0.14,
+      "to": 0.69,
+      "n": 1767
+     },
+     "student": {
+      "less_error_pct": -0.03,
+      "from": -0.14,
+      "to": 0.07,
+      "n": 1767
+     },
+     "moreschool": {
+      "less_error_pct": 0.11,
+      "from": -0.15,
+      "to": 0.4,
+      "n": 1704
+     },
+     "owner": {
+      "less_error_pct": 0.12,
+      "from": -0.0,
+      "to": 0.26,
+      "n": 1765
+     },
+     "partner": {
+      "less_error_pct": 0.02,
+      "from": -0.08,
+      "to": 0.12,
+      "n": 1767
+     }
+    }
+   },
+   "last2": {
+    "pooled": {
+     "less_error_pct": 0.27,
+     "from": 0.18,
+     "to": 0.38,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 0.3,
+      "from": 0.16,
+      "to": 0.42,
+      "n": 1767
+     },
+     "newchild": {
+      "less_error_pct": 0.33,
+      "from": 0.14,
+      "to": 0.54,
+      "n": 1767
+     },
+     "poorhealth": {
+      "less_error_pct": 0.62,
+      "from": 0.41,
+      "to": 0.8,
+      "n": 1767
+     },
+     "married": {
+      "less_error_pct": 0.49,
+      "from": 0.15,
+      "to": 0.87,
+      "n": 1767
+     },
+     "student": {
+      "less_error_pct": -0.06,
+      "from": -0.15,
+      "to": 0.01,
+      "n": 1767
+     },
+     "moreschool": {
+      "less_error_pct": 0.09,
+      "from": -0.18,
+      "to": 0.4,
+      "n": 1704
+     },
+     "owner": {
+      "less_error_pct": 0.36,
+      "from": 0.02,
+      "to": 0.79,
+      "n": 1765
+     },
+     "partner": {
+      "less_error_pct": 0.06,
+      "from": -0.04,
+      "to": 0.14,
+      "n": 1767
+     }
+    }
+   },
+   "trend0": {
+    "pooled": {
+     "less_error_pct": 0.13,
+     "from": 0.06,
+     "to": 0.22,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.11,
+      "from": -0.29,
+      "to": 0.07,
+      "n": 1767
+     },
+     "newchild": {
+      "less_error_pct": 0.09,
+      "from": -0.05,
+      "to": 0.26,
+      "n": 1767
+     },
+     "poorhealth": {
+      "less_error_pct": 0.58,
+      "from": 0.38,
+      "to": 0.74,
+      "n": 1767
+     },
+     "married": {
+      "less_error_pct": 0.24,
+      "from": 0.08,
+      "to": 0.41,
+      "n": 1767
+     },
+     "student": {
+      "less_error_pct": 0.02,
+      "from": -0.04,
+      "to": 0.08,
+      "n": 1767
+     },
+     "moreschool": {
+      "less_error_pct": 0.15,
+      "from": -0.16,
+      "to": 0.49,
+      "n": 1704
+     },
+     "owner": {
+      "less_error_pct": 0.33,
+      "from": 0.05,
+      "to": 0.69,
+      "n": 1765
+     },
+     "partner": {
+      "less_error_pct": -0.24,
+      "from": -0.46,
+      "to": -0.04,
+      "n": 1767
+     }
+    }
+   }
+  },
+  "average_gap_by_outcome": {
+   "last10": 2.8,
+   "last5": 2.7,
+   "last3": 2.48,
+   "last2": 2.32,
+   "trend0": 2.58
+  },
+  "amounts": {
+   "hours": {
+    "rounds": {
+     "2008": {
+      "n": 972,
+      "last10": {
+       "off": -0.3,
+       "inside_pct": 79.7
+      },
+      "last5": {
+       "off": -0.4,
+       "inside_pct": 79.7
+      },
+      "last3": {
+       "off": -0.3,
+       "inside_pct": 79.7
+      },
+      "last2": {
+       "off": -0.4,
+       "inside_pct": 79.7
+      },
+      "trend0": {
+       "off": -0.5,
+       "inside_pct": 79.8
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": -0.03,
+       "from": -0.12,
+       "to": 0.06,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.03,
+        "from": -0.12,
+        "to": 0.06,
+        "n": 972
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": -0.01,
+       "from": -0.03,
+       "to": 0.02,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.01,
+        "from": -0.03,
+        "to": 0.02,
+        "n": 972
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": -0.03,
+       "from": -0.11,
+       "to": 0.04,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.03,
+        "from": -0.11,
+        "to": 0.04,
+        "n": 972
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": -0.08,
+       "from": -0.26,
+       "to": 0.11,
+       "passes": false
+      },
+      "outcomes": {
+       "hours": {
+        "less_error_pct": -0.08,
+        "from": -0.26,
+        "to": 0.11,
+        "n": 972
+       }
+      }
+     }
+    }
+   },
+   "pay": {
+    "rounds": {
+     "2008": {
+      "n": 926,
+      "last10": {
+       "off": 6.9,
+       "inside_pct": 75.5
+      },
+      "last5": {
+       "off": 5.4,
+       "inside_pct": 75.7
+      },
+      "last3": {
+       "off": 5.1,
+       "inside_pct": 75.7
+      },
+      "last2": {
+       "off": 5.2,
+       "inside_pct": 75.7
+      },
+      "trend0": {
+       "off": 4.5,
+       "inside_pct": 75.8
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": 0.82,
+       "from": 0.42,
+       "to": 1.24,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.82,
+        "from": 0.42,
+        "to": 1.24,
+        "n": 926
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": 0.97,
+       "from": 0.48,
+       "to": 1.48,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.97,
+        "from": 0.48,
+        "to": 1.48,
+        "n": 926
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": 0.91,
+       "from": 0.45,
+       "to": 1.36,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 0.91,
+        "from": 0.45,
+        "to": 1.36,
+        "n": 926
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": 1.24,
+       "from": 0.59,
+       "to": 1.91,
+       "passes": true
+      },
+      "outcomes": {
+       "pay": {
+        "less_error_pct": 1.24,
+        "from": 0.59,
+        "to": 1.91,
+        "n": 926
+       }
+      }
+     }
+    }
+   },
+   "income": {
+    "rounds": {
+     "2008": {
+      "n": 543,
+      "last10": {
+       "off": 17.2,
+       "inside_pct": 84.0
+      },
+      "last5": {
+       "off": 17.6,
+       "inside_pct": 84.0
+      },
+      "last3": {
+       "off": 16.5,
+       "inside_pct": 83.8
+      },
+      "last2": {
+       "off": 17.1,
+       "inside_pct": 84.0
+      },
+      "trend0": {
+       "off": 17.1,
+       "inside_pct": 83.8
+      }
+     }
+    },
+    "against_last10": {
+     "last5": {
+      "pooled": {
+       "less_error_pct": -0.18,
+       "from": -0.28,
+       "to": -0.09,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.18,
+        "from": -0.28,
+        "to": -0.09,
+        "n": 543
+       }
+      }
+     },
+     "last3": {
+      "pooled": {
+       "less_error_pct": 0.15,
+       "from": 0.02,
+       "to": 0.28,
+       "passes": true
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": 0.15,
+        "from": 0.02,
+        "to": 0.28,
+        "n": 543
+       }
+      }
+     },
+     "last2": {
+      "pooled": {
+       "less_error_pct": -0.03,
+       "from": -0.16,
+       "to": 0.09,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.03,
+        "from": -0.16,
+        "to": 0.09,
+        "n": 543
+       }
+      }
+     },
+     "trend0": {
+      "pooled": {
+       "less_error_pct": -0.1,
+       "from": -0.28,
+       "to": 0.07,
+       "passes": false
+      },
+      "outcomes": {
+       "income": {
+        "less_error_pct": -0.1,
+        "from": -0.28,
+        "to": 0.07,
+        "n": 543
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

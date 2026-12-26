@@ -44,6 +44,9 @@ OUT = [dict(id="work", y="work", kind="odds"), dict(id="hours", y="hours", kind=
 YOUNG = [*FORM[:-1], dict(id="born", col="born", flag=False), FORM[-1]]
 LEVEL = {y["id"]: 3 for y in OUT if y["kind"] == "odds"}
 FOR_YOUNG = dict(form=YOUNG, level=LEVEL, k=10)
+# The same fitted again for the page after the second exam. Three years had been the wrong choice: as of 2010 to 2014 they were a slump. By the rule of
+# PROTOCOL.md, item 67, all take the last ten years but two, a new child and health, which kept moving one way (item 71). Amounts as before.
+FOR_PAGE = dict(FOR_YOUNG, level={y["id"]: 2 if y["id"] in ("newchild", "goodhealth") else 10 for y in OUT if y["kind"] == "odds"})
 
 
 def tables(B, rows, form=None, out=None):
@@ -175,11 +178,11 @@ if __name__ == "__main__":
     if sys.argv[1] == "export":
         T = int(B.yb.max())
         rows, how = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0], {}
-        if "young" in sys.argv[4:]:                              # the rows of the tested version (lives/young.py), as of the last year there is
+        if "young" in sys.argv[4:]:                              # the recipe and rows of the tested version (lives/young.py), as of the last year there is
             from .load import both
             people = both(children=True)[0]
             print("one more year of school made certain in", B.sure_of_school(), "pairs of interviews")
-            rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
+            rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_PAGE, sample=people.pid[people["sample"] == 1].to_numpy())
         assert not B.exam or not np.isin(B.fam[rows], B.fam[B.panel]).any(), "a sealed family is in the fit"
         R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, before=os.path.join(os.path.dirname(sys.argv[3]), "model.json") if B.exam else None, **how)
         if not B.exam:
