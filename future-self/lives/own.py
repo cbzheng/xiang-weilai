@@ -141,10 +141,11 @@ def fared_by(B, d: pd.DataFrame) -> dict:
     return out
 
 
-def fared(d: pd.DataFrame, edges=(0, .001, .1, .25, .4999, .5001, .75, .9, .9999, 1.01)) -> dict:
-    """How people who gave a certain number fared: for the page's 'your guess and theirs'."""
+def fared(d: pd.DataFrame, edges=(0, .001, .1, .25, .4999, .5001, .75, .9, .9999, 1.01), least=60) -> dict:
+    """How people who gave a certain number fared: for the page's 'your guess and theirs'. Groups of fewer than `least` people are left blank: the page
+    would not show them, so its file does not hold them either."""
     out = {}
     for e, g in d.groupby("event"):
         b = np.digitize(g.said, edges)
-        out[e] = [[int(round(100 * x.said.mean())), int(round(100 * x.real.mean())), int(len(x))] for _, x in g.groupby(b)]
+        out[e] = [[int(round(100 * x.said.mean())), int(round(100 * x.real.mean())), int(len(x))] if len(x) >= least else [int(round(100 * x.said.mean())), None, 0] for _, x in g.groupby(b)]
     return out

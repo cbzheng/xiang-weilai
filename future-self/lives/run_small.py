@@ -113,10 +113,11 @@ def back(y, v):
     return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
 
 
-def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=None, **how):
+def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=None, before=None, **how):
     """Fit on these rows and write everything the page needs: the fitted weights, how outcomes move together, averages by age,
     the wording, and how people who gave a certain chance themselves fared. words: page/words.json. sample: the people who belong to the
-    nationally representative part of their survey; "people that age overall" then means them alone. how: form and level, see fit()."""
+    nationally representative part of their survey; "people that age overall" then means them alone. before: an earlier model of the page, to take from it
+    how people who gave a certain chance fared (only the NLSY97 asked for one, so later interviews of others change nothing). how: form and level, see fit()."""
     m, oof, X, Y, form, out = fit(B, rows, T, threads=threads, epochs=epochs, **how)
     five = np.where(B.five[rows])[0]
     pick = np.random.default_rng(1).permutation(five)[:40000]
@@ -140,7 +141,7 @@ def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=N
     for y, o in zip(m["ys"], out):
         y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
     # How people who gave a certain number about themselves fared (open people): "your guess and theirs" on the page.
-    extra = {}
+    extra = {k2: v for k2, v in json.load(open(before)).items() if k2 in ("guesses", "guess_until")} if before else {}
     if guesses and os.path.exists(f"{bench.KEEP}/truth.parquet"):
         everyone = bench.load()
         everyone.panel = np.ones(len(everyone.a), bool)
@@ -179,12 +180,15 @@ if __name__ == "__main__":
             people = both(children=True)[0]
             rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
         assert not B.exam or not np.isin(B.fam[rows], B.fam[B.panel]).any(), "a sealed family is in the fit"
-        R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, **how)
+        R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, before=os.path.join(os.path.dirname(sys.argv[3]), "model.json") if B.exam else None, **how)
         if not B.exam:
             np.savez(f"{bench.KEEP}/small_export.npz", link=R)
         pid, s_ = B.o["pid"].to_numpy(), own.survey_of(B.o["pid"].to_numpy())
         used = {n: dict(people=int(len(np.unique(B.pid[rows][B.survey[rows] == s]))), interviews=int(((s_ == s) & np.isin(pid, B.pid[rows])).sum()), last=int(B.yb[rows][B.survey[rows] == s].max()))
                 for s, n in enumerate(("NLSY79", "NLSY97", "children of the NLSY79 women")) if (B.survey[rows] == s).any()}
+        for s, n in enumerate(used):
+            y, c = np.unique(pd.Series(np.floor(B.o["born"].to_numpy()[B.a[rows][B.survey[rows] == s]]), B.pid[rows][B.survey[rows] == s]).groupby(level=0).first(), return_counts=True)
+            used[n]["born"] = [int(y[c >= 10].min()), int(y[c >= 10].max())] if (c >= 10).any() else None      # years with at least ten people
         print("exported", len(rows), "rows, as of", T, json.dumps(used), f"{time.time() - t0:.0f}s")
     elif sys.argv[1] == "asof":                                  # a page model that knows nothing later than T, without the panel: for testing the conversation
         T = int(sys.argv[2])
