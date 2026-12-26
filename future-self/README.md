@@ -16,7 +16,7 @@ Two final tests are done, each on interviews nobody had looked at, by a rule wri
 
 ### The test on young adults in the US, 26 December 2026
 
-The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 66). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
+The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 73). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
 
 | On these interviews | New version | Page's earlier version |
 |---|---|---|
@@ -27,8 +27,9 @@ The project's participants are young adults in the US, so this is the test that 
 
 Both meet all four parts of the rule. What has to be said with it:
 
-- **It is about level with XGBoost, not ahead of it.** The rule's XGBoost for the new version turned out weak. Against the earlier version's XGBoost, which had less to go on, the lead is 0.6%, and most of that is household income alone. In practice, an XGBoost that learned from the same interviews without being told the year of birth did as well as the new version. It is being run on these interviews too (log item 69).
+- **It is level with XGBoost, not ahead of it.** The rule's XGBoost for the new version turned out weak, probably because it was told the year of birth. One that learned from the same interviews without it is exactly level with the new version (0.0% difference, from 0.2% more to 0.2% less error; `results/young_further.json`).
 - **The new version did no better than the earlier one overall.** Outcome by outcome its chances were off by 3.3 points on average, those of the earlier one by 2.8. It was closer on marriage and household income, further off on work, being in school and pay.
+- **Whom the odds fit.** The surveys took in more Black, Hispanic and poor families than the country has, on purpose. In the part that mirrors the country the new version's chances were too gloomy and off by 4.7 points on average, those of the earlier one by 2.7. In the rest they were off by 3.4 and 4.5 (`results/young_parts.json`). In the representative part, 40.9% of women and 33.7% of men aged 25 to 34 were married in 2018, close to the Census (43 and 34% in 2022).
 - A quarter of the forecasts are of families that were locked away completely. The earlier interviews of the others had helped to choose the new version.
 - All are children of women who lived in the US in 1978. Children of later immigrants are missing, and the older ones among them were born to young mothers.
 - The young adults were asked for a forecast of one thing only, children. When each answer is replaced by how often it came true for others, the lead over it falls from 62% to 19%.
@@ -76,7 +77,8 @@ Every figure of this test is in `results/exam_report.json`, `results/part_c_agai
 | `lives/run_xgb.py` | The tuned XGBoost it has to beat |
 | `lives/run_small.py` | The model behind the page |
 | `lives/own.py`, `lives/exam.py`, `lives/after.py` | The test against people's own forecasts; the first exam; what was run after it |
-| `lives/young.py`, `lives/levels.py` | The second exam, on young adults; and which level to assume for the coming years |
+| `lives/young.py` | The second exam, on young adults, and what was run after it |
+| `lives/levels.py`, `lives/nation.py`, `lives/look.py` | Building the page's model after that exam: which level to assume for the coming years, odds that fit the country's mix, and the look that decides whether it takes the page |
 | `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/nlsya.py`, `lives/official.py`, `lives/open_exam.py` | Loaders for the official files; the keeper's extraction and opening |
 | `lives/model.py`, `lives/xgb.py`, `lives/small.py`, `lives/link.py` | The large model, the XGBoost it has to beat, the small in-page model, and how outcomes move together |
 | `lives/seal.py`, `results/seal_manifest.json` | The sealed fifth of families and the latest years |
