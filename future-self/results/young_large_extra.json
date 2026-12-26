@@ -1,0 +1,1221 @@
+{
+ "about": "Second exam, the large model as it stands: extra readings by the keeper from the saved forecasts. They decide nothing. Nothing was fitted for them. less_error_pct: how much less squared error the first makes than the second (minus: more), pooled over the outcomes, with the 95% interval of lives/young.py (2,000 draws of whole families). n: interviews with an answer. Group figures only, no cell under 60 people.",
+ "people": 6369,
+ "interviews": 13683,
+ "rounds": "interviews of 2010, 2012 and 2014, answers four or six years later; children of the NLSY79 women aged 16 to 35: the sealed ones, and the open ones on interviews after 2014",
+ "ranges": {
+  "about": "How often the 80% ranges held. The print counts seven amounts; item 61 (d) names three. without_widening: the same without the factor of 1.15 set by hand in lives/blend.py (FRESH) for a survey nobody has been followed in yet. That is hindsight and changes no verdict.",
+  "the three amounts of item 61 (d)": {
+   "all": {
+    "inside_pct": 86.7,
+    "n": 26752,
+    "people": 5853
+   },
+   "by_age": {
+    "16-24": {
+     "inside_pct": 86.9,
+     "n": 13188,
+     "people": 3358
+    },
+    "25-35": {
+     "inside_pct": 86.4,
+     "n": 13564,
+     "people": 3784
+    }
+   },
+   "by_amount": {
+    "pay": {
+     "inside_pct": 84.6,
+     "n": 9959,
+     "people": 5020
+    },
+    "hours": {
+     "inside_pct": 86.9,
+     "n": 10674,
+     "people": 5286
+    },
+    "income": {
+     "inside_pct": 89.6,
+     "n": 6119,
+     "people": 3900
+    }
+   }
+  },
+  "the seven amounts of the print": {
+   "all": {
+    "inside_pct": 82.4,
+    "n": 72969,
+    "people": 6369
+   },
+   "by_age": {
+    "16-24": {
+     "inside_pct": 81.6,
+     "n": 38562,
+     "people": 3698
+    },
+    "25-35": {
+     "inside_pct": 83.2,
+     "n": 34407,
+     "people": 4139
+    }
+   },
+   "by_amount": {
+    "pay": {
+     "inside_pct": 84.6,
+     "n": 9959,
+     "people": 5020
+    },
+    "earnings": {
+     "inside_pct": 83.9,
+     "n": 13407,
+     "people": 6291
+    },
+    "income": {
+     "inside_pct": 89.6,
+     "n": 6119,
+     "people": 3900
+    },
+    "hoursyear": {
+     "inside_pct": 79.8,
+     "n": 13385,
+     "people": 6263
+    },
+    "health": {
+     "inside_pct": 80.5,
+     "n": 13677,
+     "people": 6368
+    },
+    "mood": {
+     "inside_pct": 79.2,
+     "n": 5708,
+     "people": 3757
+    },
+    "jobsat": {
+     "inside_pct": 81.4,
+     "n": 10714,
+     "people": 5298
+    }
+   }
+  },
+  "without_widening": {
+   "the three amounts of item 61 (d)": {
+    "all": {
+     "inside_pct": 82.6,
+     "n": 26752,
+     "people": 5853
+    },
+    "by_age": {
+     "16-24": {
+      "inside_pct": 82.7,
+      "n": 13188,
+      "people": 3358
+     },
+     "25-35": {
+      "inside_pct": 82.5,
+      "n": 13564,
+      "people": 3784
+     }
+    },
+    "by_amount": {
+     "pay": {
+      "inside_pct": 79.7,
+      "n": 9959,
+      "people": 5020
+     },
+     "hours": {
+      "inside_pct": 83.4,
+      "n": 10674,
+      "people": 5286
+     },
+     "income": {
+      "inside_pct": 85.8,
+      "n": 6119,
+      "people": 3900
+     }
+    }
+   },
+   "the seven amounts of the print": {
+    "all": {
+     "inside_pct": 79.9,
+     "n": 72969,
+     "people": 6369
+    },
+    "by_age": {
+     "16-24": {
+      "inside_pct": 79.2,
+      "n": 38562,
+      "people": 3698
+     },
+     "25-35": {
+      "inside_pct": 80.7,
+      "n": 34407,
+      "people": 4139
+     }
+    },
+    "by_amount": {
+     "pay": {
+      "inside_pct": 79.7,
+      "n": 9959,
+      "people": 5020
+     },
+     "earnings": {
+      "inside_pct": 80.2,
+      "n": 13407,
+      "people": 6291
+     },
+     "income": {
+      "inside_pct": 85.8,
+      "n": 6119,
+      "people": 3900
+     },
+     "hoursyear": {
+      "inside_pct": 75.7,
+      "n": 13385,
+      "people": 6263
+     },
+     "health": {
+      "inside_pct": 80.5,
+      "n": 13677,
+      "people": 6368
+     },
+     "mood": {
+      "inside_pct": 79.2,
+      "n": 5708,
+      "people": 3757
+     },
+     "jobsat": {
+      "inside_pct": 81.4,
+      "n": 10714,
+      "people": 5298
+     }
+    }
+   }
+  }
+ },
+ "members_against_xgboost": {
+  "about": "The two halves of the large model, each alone, and the blend, against the same XGBoost (all 465 columns, one fit for each outcome and round).",
+  "on the 15 outcomes of the print": {
+   "trees alone": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 15
+    },
+    "pooled": {
+     "less_error_pct": -0.03,
+     "from": -0.33,
+     "to": 0.25,
+     "passes": false
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 2.71,
+      "from": 2.03,
+      "to": 3.4,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -2.57,
+      "from": -3.44,
+      "to": -1.7,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -6.82,
+      "from": -8.49,
+      "to": -5.28,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": -1.53,
+      "from": -2.66,
+      "to": -0.42,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": -0.03,
+      "from": -0.68,
+      "to": 0.63,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -0.5,
+      "from": -1.07,
+      "to": 0.05,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": 1.25,
+      "from": 0.36,
+      "to": 2.09,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 0.15,
+      "from": -0.43,
+      "to": 0.75,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 4.57,
+      "from": 3.7,
+      "to": 5.41,
+      "n": 9959,
+      "people": 5020
+     },
+     "earnings": {
+      "less_error_pct": 4.69,
+      "from": 3.74,
+      "to": 5.52,
+      "n": 13407,
+      "people": 6291
+     },
+     "income": {
+      "less_error_pct": -3.56,
+      "from": -5.36,
+      "to": -1.65,
+      "n": 6119,
+      "people": 3900
+     },
+     "hoursyear": {
+      "less_error_pct": 0.05,
+      "from": -0.57,
+      "to": 0.63,
+      "n": 13385,
+      "people": 6263
+     },
+     "health": {
+      "less_error_pct": -2.46,
+      "from": -2.94,
+      "to": -1.99,
+      "n": 13677,
+      "people": 6368
+     },
+     "mood": {
+      "less_error_pct": 2.25,
+      "from": 1.01,
+      "to": 3.56,
+      "n": 5708,
+      "people": 3757
+     },
+     "jobsat": {
+      "less_error_pct": 0.6,
+      "from": 0.14,
+      "to": 1.08,
+      "n": 10714,
+      "people": 5298
+     }
+    }
+   },
+   "network alone": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 15
+    },
+    "pooled": {
+     "less_error_pct": -0.64,
+     "from": -0.96,
+     "to": -0.31,
+     "passes": false
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 1.97,
+      "from": 1.22,
+      "to": 2.76,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -1.94,
+      "from": -3.08,
+      "to": -0.85,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -3.88,
+      "from": -5.06,
+      "to": -2.76,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": 0.52,
+      "from": -0.44,
+      "to": 1.49,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": -2.58,
+      "from": -3.44,
+      "to": -1.71,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -1.62,
+      "from": -2.4,
+      "to": -0.88,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": -0.34,
+      "from": -1.08,
+      "to": 0.41,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 1.7,
+      "from": 0.71,
+      "to": 2.69,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 0.48,
+      "from": -0.51,
+      "to": 1.5,
+      "n": 9959,
+      "people": 5020
+     },
+     "earnings": {
+      "less_error_pct": -0.2,
+      "from": -1.4,
+      "to": 0.9,
+      "n": 13407,
+      "people": 6291
+     },
+     "income": {
+      "less_error_pct": 1.81,
+      "from": 0.33,
+      "to": 3.22,
+      "n": 6119,
+      "people": 3900
+     },
+     "hoursyear": {
+      "less_error_pct": -0.03,
+      "from": -0.8,
+      "to": 0.67,
+      "n": 13385,
+      "people": 6263
+     },
+     "health": {
+      "less_error_pct": -3.0,
+      "from": -3.67,
+      "to": -2.35,
+      "n": 13677,
+      "people": 6368
+     },
+     "mood": {
+      "less_error_pct": -3.9,
+      "from": -5.85,
+      "to": -1.99,
+      "n": 5708,
+      "people": 3757
+     },
+     "jobsat": {
+      "less_error_pct": 1.18,
+      "from": 0.58,
+      "to": 1.78,
+      "n": 10714,
+      "people": 5298
+     }
+    }
+   },
+   "large": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 15
+    },
+    "pooled": {
+     "less_error_pct": 0.83,
+     "from": 0.59,
+     "to": 1.08,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 3.07,
+      "from": 2.45,
+      "to": 3.7,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -1.29,
+      "from": -2.13,
+      "to": -0.46,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -3.65,
+      "from": -4.86,
+      "to": -2.52,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": 1.19,
+      "from": 0.37,
+      "to": 2.01,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": 0.35,
+      "from": -0.21,
+      "to": 0.87,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -0.15,
+      "from": -0.7,
+      "to": 0.41,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": 1.56,
+      "from": 0.92,
+      "to": 2.19,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 1.29,
+      "from": 0.66,
+      "to": 1.96,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 3.74,
+      "from": 2.92,
+      "to": 4.52,
+      "n": 9959,
+      "people": 5020
+     },
+     "earnings": {
+      "less_error_pct": 4.13,
+      "from": 3.22,
+      "to": 4.93,
+      "n": 13407,
+      "people": 6291
+     },
+     "income": {
+      "less_error_pct": 0.73,
+      "from": -0.69,
+      "to": 2.19,
+      "n": 6119,
+      "people": 3900
+     },
+     "hoursyear": {
+      "less_error_pct": 0.81,
+      "from": 0.24,
+      "to": 1.34,
+      "n": 13385,
+      "people": 6263
+     },
+     "health": {
+      "less_error_pct": -2.05,
+      "from": -2.51,
+      "to": -1.61,
+      "n": 13677,
+      "people": 6368
+     },
+     "mood": {
+      "less_error_pct": 1.3,
+      "from": -0.01,
+      "to": 2.6,
+      "n": 5708,
+      "people": 3757
+     },
+     "jobsat": {
+      "less_error_pct": 1.07,
+      "from": 0.59,
+      "to": 1.54,
+      "n": 10714,
+      "people": 5298
+     }
+    }
+   }
+  },
+  "on the 10 outcomes of the page's model": {
+   "trees alone": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 10
+    },
+    "pooled": {
+     "less_error_pct": -0.58,
+     "from": -0.97,
+     "to": -0.22,
+     "passes": false
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 2.71,
+      "from": 2.03,
+      "to": 3.4,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -2.57,
+      "from": -3.44,
+      "to": -1.7,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -6.82,
+      "from": -8.49,
+      "to": -5.28,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": -1.53,
+      "from": -2.66,
+      "to": -0.42,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": -0.03,
+      "from": -0.68,
+      "to": 0.63,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -0.5,
+      "from": -1.07,
+      "to": 0.05,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": 1.25,
+      "from": 0.36,
+      "to": 2.09,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 0.15,
+      "from": -0.43,
+      "to": 0.75,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 4.57,
+      "from": 3.7,
+      "to": 5.41,
+      "n": 9959,
+      "people": 5020
+     },
+     "income": {
+      "less_error_pct": -3.56,
+      "from": -5.36,
+      "to": -1.65,
+      "n": 6119,
+      "people": 3900
+     }
+    }
+   },
+   "network alone": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 10
+    },
+    "pooled": {
+     "less_error_pct": -0.37,
+     "from": -0.71,
+     "to": -0.01,
+     "passes": false
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 1.97,
+      "from": 1.22,
+      "to": 2.76,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -1.94,
+      "from": -3.08,
+      "to": -0.85,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -3.88,
+      "from": -5.06,
+      "to": -2.76,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": 0.52,
+      "from": -0.44,
+      "to": 1.49,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": -2.58,
+      "from": -3.44,
+      "to": -1.71,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -1.62,
+      "from": -2.4,
+      "to": -0.88,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": -0.34,
+      "from": -1.08,
+      "to": 0.41,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 1.7,
+      "from": 0.71,
+      "to": 2.69,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 0.48,
+      "from": -0.51,
+      "to": 1.5,
+      "n": 9959,
+      "people": 5020
+     },
+     "income": {
+      "less_error_pct": 1.81,
+      "from": 0.33,
+      "to": 3.22,
+      "n": 6119,
+      "people": 3900
+     }
+    }
+   },
+   "large": {
+    "rests_on": {
+     "people": 6369,
+     "interviews": 13683,
+     "outcomes": 10
+    },
+    "pooled": {
+     "less_error_pct": 0.7,
+     "from": 0.4,
+     "to": 0.99,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 3.07,
+      "from": 2.45,
+      "to": 3.7,
+      "n": 13683,
+      "people": 6369
+     },
+     "moreschool": {
+      "less_error_pct": -1.29,
+      "from": -2.13,
+      "to": -0.46,
+      "n": 12671,
+      "people": 6077
+     },
+     "student": {
+      "less_error_pct": -3.65,
+      "from": -4.86,
+      "to": -2.52,
+      "n": 13682,
+      "people": 6369
+     },
+     "married": {
+      "less_error_pct": 1.19,
+      "from": 0.37,
+      "to": 2.01,
+      "n": 13683,
+      "people": 6369
+     },
+     "partner": {
+      "less_error_pct": 0.35,
+      "from": -0.21,
+      "to": 0.87,
+      "n": 13683,
+      "people": 6369
+     },
+     "newchild": {
+      "less_error_pct": -0.15,
+      "from": -0.7,
+      "to": 0.41,
+      "n": 13683,
+      "people": 6369
+     },
+     "owner": {
+      "less_error_pct": 1.56,
+      "from": 0.92,
+      "to": 2.19,
+      "n": 13668,
+      "people": 6365
+     },
+     "poorhealth": {
+      "less_error_pct": 1.29,
+      "from": 0.66,
+      "to": 1.96,
+      "n": 13677,
+      "people": 6368
+     },
+     "pay": {
+      "less_error_pct": 3.74,
+      "from": 2.92,
+      "to": 4.52,
+      "n": 9959,
+      "people": 5020
+     },
+     "income": {
+      "less_error_pct": 0.73,
+      "from": -0.69,
+      "to": 2.19,
+      "n": 6119,
+      "people": 3900
+     }
+    }
+   }
+  }
+ },
+ "large_against_page": {
+  "about": "On the ten outcomes both forecast, the same interviews for both. as it stood: the page's model of the first exam (small in stands); version for young adults: small in learns. model_v7.json is not among them.",
+  "against the page model as it stood": {
+   "rests_on": {
+    "people": 6369,
+    "interviews": 13683,
+    "outcomes": 10
+   },
+   "pooled": {
+    "less_error_pct": 2.82,
+    "from": 2.39,
+    "to": 3.24,
+    "passes": true
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": 3.88,
+     "from": 2.94,
+     "to": 4.82,
+     "n": 13683,
+     "people": 6369
+    },
+    "moreschool": {
+     "less_error_pct": 2.59,
+     "from": 1.58,
+     "to": 3.6,
+     "n": 12671,
+     "people": 6077
+    },
+    "student": {
+     "less_error_pct": -3.58,
+     "from": -5.09,
+     "to": -2.08,
+     "n": 13682,
+     "people": 6369
+    },
+    "married": {
+     "less_error_pct": 4.04,
+     "from": 3.08,
+     "to": 5.0,
+     "n": 13683,
+     "people": 6369
+    },
+    "partner": {
+     "less_error_pct": 3.14,
+     "from": 2.18,
+     "to": 4.07,
+     "n": 13683,
+     "people": 6369
+    },
+    "newchild": {
+     "less_error_pct": 2.97,
+     "from": 1.99,
+     "to": 4.03,
+     "n": 13683,
+     "people": 6369
+    },
+    "owner": {
+     "less_error_pct": 3.86,
+     "from": 3.02,
+     "to": 4.7,
+     "n": 13668,
+     "people": 6365
+    },
+    "poorhealth": {
+     "less_error_pct": 4.82,
+     "from": 3.57,
+     "to": 6.09,
+     "n": 13677,
+     "people": 6368
+    },
+    "pay": {
+     "less_error_pct": 5.23,
+     "from": 3.99,
+     "to": 6.45,
+     "n": 9959,
+     "people": 5020
+    },
+    "income": {
+     "less_error_pct": 0.95,
+     "from": -0.59,
+     "to": 2.55,
+     "n": 6119,
+     "people": 3900
+    }
+   }
+  },
+  "against the version for young adults": {
+   "rests_on": {
+    "people": 6369,
+    "interviews": 13683,
+    "outcomes": 10
+   },
+   "pooled": {
+    "less_error_pct": 2.65,
+    "from": 2.21,
+    "to": 3.08,
+    "passes": true
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": 6.14,
+     "from": 5.17,
+     "to": 7.17,
+     "n": 13683,
+     "people": 6369
+    },
+    "moreschool": {
+     "less_error_pct": 1.43,
+     "from": 0.44,
+     "to": 2.45,
+     "n": 12671,
+     "people": 6077
+    },
+    "student": {
+     "less_error_pct": -0.95,
+     "from": -1.87,
+     "to": 0.01,
+     "n": 13682,
+     "people": 6369
+    },
+    "married": {
+     "less_error_pct": 2.51,
+     "from": 1.28,
+     "to": 3.74,
+     "n": 13683,
+     "people": 6369
+    },
+    "partner": {
+     "less_error_pct": 2.82,
+     "from": 1.98,
+     "to": 3.59,
+     "n": 13683,
+     "people": 6369
+    },
+    "newchild": {
+     "less_error_pct": 2.85,
+     "from": 1.87,
+     "to": 3.92,
+     "n": 13683,
+     "people": 6369
+    },
+    "owner": {
+     "less_error_pct": 4.12,
+     "from": 3.28,
+     "to": 4.95,
+     "n": 13668,
+     "people": 6365
+    },
+    "poorhealth": {
+     "less_error_pct": 3.78,
+     "from": 2.45,
+     "to": 5.04,
+     "n": 13677,
+     "people": 6368
+    },
+    "pay": {
+     "less_error_pct": 6.35,
+     "from": 5.17,
+     "to": 7.5,
+     "n": 9959,
+     "people": 5020
+    },
+    "income": {
+     "less_error_pct": -2.91,
+     "from": -4.84,
+     "to": -0.88,
+     "n": 6119,
+     "people": 3900
+    }
+   }
+  }
+ },
+ "average_gap": {
+  "about": "Chances given and what happened, in percent; average_gap: the average distance over the eight yes/no outcomes, in points. representative: the child's mother belongs to the part of the NLSY79 that stood for the whole country; over-sampled: the rest, mostly Black, Hispanic and poorer families.",
+  "everyone": {
+   "rests_on": {
+    "people": 6369,
+    "interviews": 13683
+   },
+   "outcomes": {
+    "work": {
+     "given": 75.7,
+     "happened": 79.5,
+     "n": 13683,
+     "people": 6369
+    },
+    "moreschool": {
+     "given": 38.3,
+     "happened": 32.8,
+     "n": 12671,
+     "people": 6077
+    },
+    "student": {
+     "given": 14.8,
+     "happened": 10.8,
+     "n": 13682,
+     "people": 6369
+    },
+    "married": {
+     "given": 31.8,
+     "happened": 29.7,
+     "n": 13683,
+     "people": 6369
+    },
+    "partner": {
+     "given": 46.8,
+     "happened": 48.3,
+     "n": 13683,
+     "people": 6369
+    },
+    "newchild": {
+     "given": 26.6,
+     "happened": 28.5,
+     "n": 13683,
+     "people": 6369
+    },
+    "owner": {
+     "given": 27.3,
+     "happened": 28.1,
+     "n": 13668,
+     "people": 6365
+    },
+    "poorhealth": {
+     "given": 12.0,
+     "happened": 16.7,
+     "n": 13677,
+     "people": 6368
+    }
+   },
+   "average_gap": 3.1
+  },
+  "born 1985 or later": {
+   "rests_on": {
+    "people": 4108,
+    "interviews": 10030
+   },
+   "outcomes": {
+    "work": {
+     "given": 76.3,
+     "happened": 80.3,
+     "n": 10030,
+     "people": 4108
+    },
+    "moreschool": {
+     "given": 47.5,
+     "happened": 40.7,
+     "n": 9292,
+     "people": 3972
+    },
+    "student": {
+     "given": 17.5,
+     "happened": 12.2,
+     "n": 10029,
+     "people": 4108
+    },
+    "married": {
+     "given": 28.4,
+     "happened": 25.7,
+     "n": 10030,
+     "people": 4108
+    },
+    "partner": {
+     "given": 42.7,
+     "happened": 45.0,
+     "n": 10030,
+     "people": 4108
+    },
+    "newchild": {
+     "given": 25.8,
+     "happened": 28.0,
+     "n": 10030,
+     "people": 4108
+    },
+    "owner": {
+     "given": 23.0,
+     "happened": 24.7,
+     "n": 10019,
+     "people": 4106
+    },
+    "poorhealth": {
+     "given": 10.6,
+     "happened": 15.2,
+     "n": 10028,
+     "people": 4108
+    }
+   },
+   "average_gap": 3.7
+  },
+  "representative": {
+   "rests_on": {
+    "people": 3698,
+    "interviews": 8070
+   },
+   "outcomes": {
+    "work": {
+     "given": 78.0,
+     "happened": 81.8,
+     "n": 8070,
+     "people": 3698
+    },
+    "moreschool": {
+     "given": 40.9,
+     "happened": 35.6,
+     "n": 7507,
+     "people": 3540
+    },
+    "student": {
+     "given": 15.7,
+     "happened": 10.4,
+     "n": 8069,
+     "people": 3698
+    },
+    "married": {
+     "given": 34.9,
+     "happened": 35.1,
+     "n": 8070,
+     "people": 3698
+    },
+    "partner": {
+     "given": 49.4,
+     "happened": 53.9,
+     "n": 8070,
+     "people": 3698
+    },
+    "newchild": {
+     "given": 26.2,
+     "happened": 27.9,
+     "n": 8070,
+     "people": 3698
+    },
+    "owner": {
+     "given": 30.7,
+     "happened": 34.1,
+     "n": 8063,
+     "people": 3696
+    },
+    "poorhealth": {
+     "given": 10.7,
+     "happened": 15.0,
+     "n": 8065,
+     "people": 3697
+    }
+   },
+   "average_gap": 3.6
+  },
+  "over-sampled": {
+   "rests_on": {
+    "people": 2671,
+    "interviews": 5613
+   },
+   "outcomes": {
+    "work": {
+     "given": 72.4,
+     "happened": 76.2,
+     "n": 5613,
+     "people": 2671
+    },
+    "moreschool": {
+     "given": 34.5,
+     "happened": 28.6,
+     "n": 5164,
+     "people": 2537
+    },
+    "student": {
+     "given": 13.4,
+     "happened": 11.4,
+     "n": 5613,
+     "people": 2671
+    },
+    "married": {
+     "given": 27.4,
+     "happened": 22.1,
+     "n": 5613,
+     "people": 2671
+    },
+    "partner": {
+     "given": 43.1,
+     "happened": 40.4,
+     "n": 5613,
+     "people": 2671
+    },
+    "newchild": {
+     "given": 27.2,
+     "happened": 29.5,
+     "n": 5613,
+     "people": 2671
+    },
+    "owner": {
+     "given": 22.4,
+     "happened": 19.5,
+     "n": 5605,
+     "people": 2669
+    },
+    "poorhealth": {
+     "given": 14.0,
+     "happened": 19.2,
+     "n": 5612,
+     "people": 2671
+    }
+   },
+   "average_gap": 3.8
+  }
+ }
+}

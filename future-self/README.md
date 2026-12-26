@@ -12,11 +12,11 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-Two final tests are done, each on interviews nobody had looked at, by a rule written down first. Both were passed as the rules were written. A reviewer then tried to prove each result wrong; what they found is in the text below and in the log.
+Two final tests are done, each on interviews nobody had looked at, by a rule written down first. The page's models passed both as the rules were written. The large model passed the first and not the second: its ranges were too wide for young adults. A reviewer tried to prove each result wrong; what they found is in the text below and in the log.
 
 ### The test on young adults in the US, 26 December 2026
 
-The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 69). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
+The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 77). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
 
 | On these interviews | New version | Page's earlier version |
 |---|---|---|
@@ -28,6 +28,7 @@ The project's participants are young adults in the US, so this is the test that 
 Both meet all four parts of the rule. What has to be said with it:
 
 - **It is level with XGBoost, not ahead of it.** The rule's XGBoost for the new version turned out weak, probably because it was told the year of birth. One that learned from the same interviews without it is exactly level with the new version (0.0% difference, from 0.2% more to 0.2% less error; `results/young_further.json`).
+- **The large model did not pass.** It reads a person's full history and was run on the same interviews afterwards. It made less error than their own forecast (63%), "same as today" (49%) and XGBoost (0.8%, 0.6 to 1.1). But its ranges held 82.4% over all its amounts and 86.7% over the three the rule names, where 78 to 82% was allowed. They had been widened by 15%, by hand, for a generation nobody had been followed in yet. The page does not use this model. It made 2.8% less error than the page's earlier version (`results/young_large.json`, `results/young_large_extra.json`).
 - **The new version did no better than the earlier one overall.** Outcome by outcome its chances were off by 3.3 points on average, those of the earlier one by 2.8. It was closer on marriage and household income, further off on work, being in school and pay.
 - **Whom the odds fit.** The surveys took in more Black, Hispanic and poor families than the country has, on purpose. In the part that mirrors the country the new version's chances were too gloomy and off by 4.7 points on average, those of the earlier one by 2.7. In the rest they were off by 3.4 and 4.5 (`results/young_parts.json`). In the representative part, 40.9% of women and 33.7% of men aged 25 to 34 were married in 2018, close to the Census (43 and 34% in 2022).
 - A quarter of the forecasts are of families that were locked away completely. The earlier interviews of the others had helped to choose the new version.

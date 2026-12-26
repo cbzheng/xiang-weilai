@@ -22,6 +22,8 @@ YOUNG = json.load(open(RES / "young_exam.json"))            # the second exam: y
 YEXTRA = json.load(open(RES / "young_extra.json"))          # further readings of it by the same agent
 FURTHER = json.load(open(RES / "young_further.json"))       # against a third XGBoost, run after it
 PARTS = json.load(open(RES / "young_parts.json"))           # in the representative part of the survey and in the rest
+LARGE = json.load(open(RES / "young_large.json"))["stands"]["large"]        # the large model on the same interviews, run after it
+LARGE2 = json.load(open(RES / "young_large_extra.json"))    # further readings of that by the agent who ran it
 FIT = json.load(open(RES / "page_model.json"))["learned_from"]      # whom the page's model has learned from
 LOOK = json.load(open(RES / "look.json"))                   # the page's model against the earlier version, on young adults kept out of both
 BORN = [x["hi"] for x in json.load(open(HERE / "model.json"))["x"] if x["id"] == "born"]      # later years of birth count as this one
@@ -117,6 +119,7 @@ young = table(["", "The version for young adults", "The earlier version"], [
     ["Error against XGBoost, as the rule set it up", *both(lambda v: less(v["against_xgboost"]["pooled"], 1))],
     ["80% ranges that held what happened", *both(lambda v: f"<b>{v['ranges']['all']['inside_pct']:.0f}</b> in 100")],
     ["The same, at 16 to 24 and at 25 to 35", *both(lambda v: " and ".join(f"{a['inside_pct']:.0f}" for a in v["ranges"]["by_age"].values()))]])
+assert [LARGE["verdict"][k] for k in "abcd"] == [True, True, True, False]     # as the text says
 gave = {v: YEXTRA["chances"][v] for v in ("new", "old")}
 # ---- the model people talk to: the refit beside the earlier version, on young adults kept out of both
 mirror, rest = LOOK["representative"], LOOK["over-sampled"]
@@ -145,6 +148,9 @@ fill = dict(
     young=young, odds=odds, yp=f"{YOUNG['learns']['people']:,}", yf=f"{child['fair']['pooled']['less_error_pct']:.0f}", yg=f"{gave['new']['everyone']['average_gap']:.1f}", yq=f"{gave['old']['everyone']['average_gap']:.1f}", yn=f"{YOUNG['learns']['forecast_rows']:,}",
     **{k: f"{v:.0f}" for k, v in zip(("ys", "yh", "yo"), child["said_against_happened"]["newchild"])}, xf=f"{YEXTRA['against_xgboost']['new'][kind]['pooled']['less_error_pct']:.1f}",
     pay=f"{100 / (1 + YEXTRA['hourly_pay']['new']['by round of the answer']['all']['off_pct'] / 100) - 100:.0f}",
+    la=f"{LARGE['against_themselves']['said']['pooled']['less_error_pct']:.0f}", lt=f"{LARGE['against_today']['pooled']['less_error_pct']:.0f}", lx=f"{LARGE['against_xgboost']['pooled']['less_error_pct']:.1f}",
+    lh=f"{LARGE['ranges']['all']['inside_pct']:.1f}", lh3=f"{LARGE2['ranges']['the three amounts of item 61 (d)']['all']['inside_pct']:.1f}",
+    lp=f"{LARGE2['large_against_page']['against the page model as it stood']['pooled']['less_error_pct']:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 
