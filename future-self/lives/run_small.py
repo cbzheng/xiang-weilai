@@ -4,7 +4,7 @@
     python -m lives.run_small export <file> page/words.json      fit on every open person and year, write the page's model.json
     LIFE_BENCH=... python -m lives.run_small export <file> page/words.json young      the same for the version for young adults. In an exam's folder the
                                                sealed people are left out. A list of made-up people with their forecasts is written beside the model.
-                                               `young nation`: with the surveys' weights (lives/nation.py)
+                                               `young nation`: with the surveys' weights (lives/nation.py); `young ageonly`: without the year of birth
     python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
@@ -185,6 +185,8 @@ if __name__ == "__main__":
             people = both(children=True)[0]
             print("one more year of school made certain in", B.sure_of_school(), "pairs of interviews")
             rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_PAGE, sample=people.pid[people["sample"] == 1].to_numpy())
+        if "ageonly" in sys.argv[4:]:
+            how["form"] = None                                   # FORM, which has no year of birth
         if "nation" in sys.argv[4:]:
             from .nation import weights
             how["nation"] = weights(B)[0][rows]
