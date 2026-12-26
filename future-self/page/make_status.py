@@ -26,6 +26,8 @@ LARGE = json.load(open(RES / "young_large.json"))["stands"]["large"]        # th
 LARGE2 = json.load(open(RES / "young_large_extra.json"))    # further readings of that by the agent who ran it
 FIT = json.load(open(RES / "page_model.json"))["learned_from"]      # whom the page's model has learned from
 LOOK = json.load(open(RES / "look.json"))                   # the page's model against the earlier version, on young adults kept out of both
+MORE = json.load(open(RES / "look_more.json"))              # what the page shows beside the outcomes that were tested, on the same people
+BLAME = json.load(open(RES / "born_exam.json"))["representative"]          # the page's recipe with ten years as normal, with and without the year of birth
 BORN = [x["hi"] for x in json.load(open(HERE / "model.json"))["x"] if x["id"] == "born"]      # later years of birth count as this one
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
@@ -36,6 +38,7 @@ FORM = json.load(open(HERE / "form.json"))
 NAMES = dict(work="Having paid work", pay="Hourly pay", income="Household income", moreschool="One more year of school",
              student="Being in school", partner="Living with a partner", married="Being married", newchild="A new child",
              owner="Owning a home", poorhealth="Fair or poor health")
+UNTESTED = dict(athome="Living with a parent", happy="Happy most of the time")          # on the page, but in neither test
 EVENTS = dict(firstwed="Marrying for the first time", married="Being married", newchild="Having a child",
               student="Being in school", work20="Working more than 20 hours a week")
 
@@ -120,13 +123,16 @@ young = table(["", "The version for young adults", "The earlier version"], [
     ["80% ranges that held what happened", *both(lambda v: f"<b>{v['ranges']['all']['inside_pct']:.0f}</b> in 100")],
     ["The same, at 16 to 24 and at 25 to 35", *both(lambda v: " and ".join(f"{a['inside_pct']:.0f}" for a in v["ranges"]["by_age"].values()))]])
 assert [LARGE["verdict"][k] for k in "abcd"] == [True, True, True, False]     # as the text says
+assert round(LARGE2["large_against_page"]["against the version for young adults"]["pooled"]["less_error_pct"]) == round(LARGE2["large_against_page"]["against the page model as it stood"]["pooled"]["less_error_pct"])
 gave = {v: YEXTRA["chances"][v] for v in ("new", "old")}
 # ---- the model people talk to: the refit beside the earlier version, on young adults kept out of both
 mirror, rest = LOOK["representative"], LOOK["over-sampled"]
 assert LOOK["takes_the_page"]
 cell = lambda part, k: [f"{part['new']['chances'][k]['given']:.0f}", f"<b>{part['new']['chances'][k]['happened']:.0f}</b>"]
+RAISE = [["Earning more per hour than before", *(x for part in ("representative", "over-sampled") for x in (f"{MORE['raise'][part]['model_v7']['given']:.0f}", f"<b>{MORE['raise'][part]['happened']:.0f}</b>"))]]
 odds = table(["In 100 young adults", "Like the country: it gave", "happened", "The rest: it gave", "happened"],
-             [[NAMES[k], *cell(mirror, k), *cell(rest, k)] for k in NAMES if k in mirror["new"]["chances"] and k in rest["new"]["chances"]]
+             [[name, *cell(mirror, k), *cell(rest, k)] for k, name in {**NAMES, **UNTESTED}.items() if k in mirror["new"]["chances"] and k in rest["new"]["chances"]]
+             + RAISE
              + [["80% ranges that held", f"{mirror['new']['ranges_hold']:.0f}", "", f"{rest['new']['ranges_hold']:.0f}", ""]])
 third = FURTHER["new against third"]["all"]["pooled"]
 child = new["against_themselves"]
@@ -151,6 +157,9 @@ fill = dict(
     la=f"{LARGE['against_themselves']['said']['pooled']['less_error_pct']:.0f}", lt=f"{LARGE['against_today']['pooled']['less_error_pct']:.0f}", lx=f"{LARGE['against_xgboost']['pooled']['less_error_pct']:.1f}",
     lh=f"{LARGE['ranges']['all']['inside_pct']:.1f}", lh3=f"{LARGE2['ranges']['the three amounts of item 61 (d)']['all']['inside_pct']:.1f}",
     lp=f"{LARGE2['large_against_page']['against the page model as it stood']['pooled']['less_error_pct']:.0f}",
+    lw=f"{LARGE2['ranges']['without_widening']['the seven amounts of the print']['all']['inside_pct']:.1f}", lw3=f"{LARGE2['ranges']['without_widening']['the three amounts of item 61 (d)']['all']['inside_pct']:.1f}",
+    g10=f"{BLAME['levels']['average_gap']:.1f}", gnb=f"{BLAME['levels_ageonly']['average_gap']:.1f}", ly=f"{LOOK['born 1985 or later, representative']['new']['average_gap']:.1f}",
+    iv=f"{100 / (1 + mirror['new']['off']['income'] / 100) - 100:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 

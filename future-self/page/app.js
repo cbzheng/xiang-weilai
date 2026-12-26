@@ -31,11 +31,7 @@ const fit = () => { const {inputs} = fill(status.fields, typed());
   for (const s of $('today').querySelectorAll('[data-if]')) s.hidden = !(inputs[s.dataset.if] > 0); };
 $('today').addEventListener('input', fit); fit();
 
-const near = (age, id) => {   // people that age overall, from the survey itself
-  const t = model.overall?.[id]; if (!t) return null;
-  const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - age) - Math.abs(b - age))[0];
-  return t[k];
-};
+const peers = (age, id) => model.overall?.[id]?.[Math.floor(age)] ?? null;      // people that age overall, from the survey itself; no figure where it has too few of them
 
 function build() {
   if (!model) return false;
@@ -53,7 +49,7 @@ function build() {
   if (inputs.age <= (model.guess_until ?? 0)) for (const k in said) if (model.x.some(x => x.id === k)) inp[k] = said[k] / 100;
   people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
   F = makeFacts(model, people, {age: Math.round(inputs.age), year: YEAR, you, raw: inp,
-    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(inputs.age, y.id)]).filter(([, v]) => v != null))});
+    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, peers(inputs.age, y.id)]).filter(([, v]) => v != null))});
   const G = guesses(model, F, said, inputs), all = [...(model.derived || []), ...model.y];
   for (const y of model.y) if (F.spans[y.id]) F.spans[y.id].without = y.without;
   scene.set(people, F);

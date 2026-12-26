@@ -6,6 +6,7 @@
                                                sealed people are left out. A list of made-up people with their forecasts is written beside the model.
                                                `young nation`: with the surveys' weights (lives/nation.py); `young ageonly`: without the year of birth
     python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
+    python -m lives.run_small reword <file> page/words.json results/age_averages.json      new wording in a finished model; the fit stays as it is
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
 """
@@ -113,6 +114,33 @@ def forecast(B, m, form, out, te):
     return M, Q, R
 
 
+def shown(y, z):
+    """The low, middle and high amount as the page prints them, so that nobody's exact answer is in the file."""
+    return dict(zip(("lo", "mid", "hi"), (int(round(float(v), -3 if y.get("f") == "shift" else 0)) for v in z)))
+
+
+def enough(age, people, children):
+    """Whether an average may stand for "people that age": it rests on 60 people or more, and past 30 not mostly on the children of the NLSY79 women,
+    because those who are that old in the years used had very young mothers."""
+    return people >= 60 and (age <= 30 or children < people / 2)
+
+
+def reword(file, words, counts):
+    """New wording in a finished model, and its averages by age by today's rule. The fit is not touched. counts: results/age_averages.json, how many
+    people stand behind each average."""
+    m, words, counts = json.load(open(file)), json.load(open(words)), json.load(open(counts))["by_outcome_and_age"]
+
+    def children(c):                                             # where one survey has fewer than 60 people the file gives no numbers, only who has the rest
+        n = c["by_survey"]["children of the NLSY79 women"]
+        return n if isinstance(n, int) else {"none": 0, "fewer than 60": 0, "all the others": c["people"]}[n]
+    for y in m["y"]:
+        y.update(words["outcomes"][y["id"]])
+        old, c = m["overall"][y["id"]], counts[y["id"]]
+        m["overall"][y["id"]] = {a: shown(y, (v["lo"], v["mid"], v["hi"])) if y["kind"] == "span" else v for a, v in old.items() if enough(int(a), c[a]["people"], children(c[a]))}
+    m.update(words["meta"], derived=words["derived"])
+    json.dump(m, open(file, "w"), separators=(",", ":"))
+
+
 def back(y, v):
     v = np.asarray(v, float)
     return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
@@ -132,17 +160,16 @@ def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=N
         items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
     R = link(items)
     age, rep = B.age[rows][five], np.isin(B.pid[rows][five], sample) if sample is not None else np.ones(len(five), bool)
-    late = B.late[rows][five] == 1
+    late, kid, pid = B.late[rows][five] == 1, B.survey[rows][five] == 2, B.pid[rows][five]
     overall = {}
     for j, y in enumerate(m["ys"]):
         overall[y["id"]] = {}
         for q in range(16, 56):
-            g = rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True) & (sample is None or B.yb[rows][five] > T - 12)
-            v = Y[five[g], j]
-            v = v[~np.isnan(v)]
-            if len(v) >= 100:
-                z = back(y, np.quantile(v, [.1, .5, .9])) if y["kind"] == "span" else None
-                overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else dict(lo=float(z[0]), mid=float(z[1]), hi=float(z[2]))
+            g = np.where(rep & (np.abs(age - q - .5) <= 1.5) & ((late) if q <= 30 else True) & (sample is None or B.yb[rows][five] > T - 12) & ~np.isnan(Y[five, j]))[0]
+            who, one = np.unique(pid[g], return_index=True)
+            if len(g) >= 100 and enough(q, len(who), kid[g][one].sum()):
+                v = Y[five[g], j]
+                overall[y["id"]][str(q)] = round(float(v.mean()), 3) if y["kind"] == "odds" else shown(y, back(y, np.quantile(v, [.1, .5, .9])))
     for y, o in zip(m["ys"], out):
         y.update({k2: o[k2] for k2 in ("given", "lo", "hi") if k2 in o}, **words["outcomes"][y["id"]])
     # How people who gave a certain number about themselves fared (open people): "your guess and theirs" on the page.
@@ -176,6 +203,9 @@ def made_up(m, form, out, file, n=300):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "reword":
+        reword(*sys.argv[2:5])
+        sys.exit()
     t0, B = time.time(), bench.load()
     if sys.argv[1] == "export":
         T = int(B.yb.max())

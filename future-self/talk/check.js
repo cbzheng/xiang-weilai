@@ -82,7 +82,7 @@ export function check(draft, facts, said = '') {
     // "Many of us are. 57 of us live with a partner": the figure may stand in the sentence right after, or right before.
     const beside = k => countsIn(codes(String(draft[k]?.text ?? '')));
     const counts = countsIn(used).length ? countsIn(used) : beside(i + 1).length ? beside(i + 1) : beside(i - 1);
-    if (/\b(since|because|by then|as|that|when|and|but|with)\s*\[\[\s*[a-z0-9_+]+(\.not)?\s*\]\]\s*([.;,!?]|$)/i.test(text) && used.some(([id]) => facts.odds[id]))
+    if ([...text.matchAll(/\b(?:since|because|by then|as|that|when|and|but|with)\s*\[\[\s*([a-z0-9_+]+)(?:\.not)?\s*\]\]\s*(?:[.;,!?]|$)/gi)].some(m => facts.odds[m[1].toLowerCase()]))
       bad(i, 'A count stands alone. Say in the same sentence what those people have in common.');
     for (const [re, lo, hi] of BANDS) {
       const m = bare.match(re);

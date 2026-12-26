@@ -1,0 +1,6335 @@
+{
+ "about": "How many people, not interviews, stand behind each average that page/model.json has under overall and the page shows as 'people that age overall'. Counted on the refit's own rows, as release() in lives/run_small.py picks them: the nationally representative part, answers of 2009 to 2020, one and a half years either side, up to 30 the two younger surveys only. An average is shown from 100 interviews on. Where a survey has fewer than 60 people, no number is given for it nor for the others. By the keeper; counts only.",
+ "fewest_people_behind_any_figure": {
+  "people": 101,
+  "outcome": "goodhealth",
+  "age": 48
+ },
+ "shown_with_fewer_than_60_people": [],
+ "not_shown": {
+  "goodhealth": "40-41, 49-55",
+  "happy": "33-35, 40-55"
+ },
+ "one_survey_alone": {
+  "work": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "hours": {
+   "children of the NLSY79 women": "16-17, 36-37",
+   "NLSY79": "45-55"
+  },
+  "pay": {
+   "children of the NLSY79 women": "16-17, 36-37",
+   "NLSY79": "45-55"
+  },
+  "income": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "school": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "student": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "partner": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "married": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "44-55"
+  },
+  "newchild": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "owner": {
+   "children of the NLSY79 women": "16-17, 36-37",
+   "NLSY79": "45-55"
+  },
+  "athome": {
+   "children of the NLSY79 women": "16, 36-37",
+   "NLSY79": "45-55"
+  },
+  "goodhealth": {
+   "children of the NLSY79 women": "16, 36-39",
+   "NLSY79": "45-48"
+  },
+  "happy": {
+   "children of the NLSY79 women": "16-17, 36-39"
+  }
+ },
+ "nine_in_ten_or_more_from_one_survey": {
+  "work": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "hours": {
+   "children of the NLSY79 women": "18",
+   "NLSY79": "40-44"
+  },
+  "pay": {
+   "children of the NLSY79 women": "18",
+   "NLSY79": "40-44"
+  },
+  "income": {
+   "children of the NLSY79 women": "17",
+   "NLSY79": "40-44"
+  },
+  "school": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "student": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "partner": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "married": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-43"
+  },
+  "newchild": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "owner": {
+   "children of the NLSY79 women": "18-19",
+   "NLSY79": "40-44"
+  },
+  "athome": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "40-44"
+  },
+  "goodhealth": {
+   "children of the NLSY79 women": "17-18",
+   "NLSY79": "42-44"
+  },
+  "happy": {
+   "children of the NLSY79 women": "18-19"
+  }
+ },
+ "figures_on_the_page_from_32_to_42": {
+  "partner": {
+   "32": 0.672,
+   "33": 0.67,
+   "34": 0.656,
+   "35": 0.619,
+   "36": 0.558,
+   "37": 0.561,
+   "38": 0.608,
+   "39": 0.649,
+   "40": 0.669,
+   "41": 0.671,
+   "42": 0.672
+  },
+  "married": {
+   "32": 0.779,
+   "33": 0.779,
+   "34": 0.784,
+   "35": 0.775,
+   "36": 0.827,
+   "37": 0.822,
+   "38": 0.837,
+   "39": 0.848,
+   "40": 0.87,
+   "41": 0.875,
+   "42": 0.891
+  },
+  "owner": {
+   "32": 0.499,
+   "33": 0.489,
+   "34": 0.494,
+   "35": 0.453,
+   "36": 0.51,
+   "37": 0.502,
+   "38": 0.575,
+   "39": 0.626,
+   "40": 0.676,
+   "41": 0.689,
+   "42": 0.703
+  },
+  "work": {
+   "32": 0.795,
+   "33": 0.807,
+   "34": 0.811,
+   "35": 0.81,
+   "36": 0.783,
+   "37": 0.797,
+   "38": 0.793,
+   "39": 0.765,
+   "40": 0.769,
+   "41": 0.762,
+   "42": 0.768
+  },
+  "newchild": {
+   "32": 0.279,
+   "33": 0.23,
+   "34": 0.208,
+   "35": 0.152,
+   "36": 0.08,
+   "37": 0.063,
+   "38": 0.07,
+   "39": 0.062,
+   "40": 0.05,
+   "41": 0.039,
+   "42": 0.034
+  },
+  "athome": {
+   "32": 0.113,
+   "33": 0.112,
+   "34": 0.12,
+   "35": 0.106,
+   "36": 0.1,
+   "37": 0.096,
+   "38": 0.101,
+   "39": 0.076,
+   "40": 0.068,
+   "41": 0.062,
+   "42": 0.059
+  },
+  "goodhealth": {
+   "32": 0.86,
+   "33": 0.845,
+   "34": 0.831,
+   "35": 0.797,
+   "36": 0.771,
+   "37": 0.738,
+   "38": 0.73,
+   "39": 0.681,
+   "40": null,
+   "41": null,
+   "42": 0.828
+  },
+  "pay": {
+   "32": 28.122209934706603,
+   "33": 27.54989688190373,
+   "34": 27.27087473029848,
+   "35": 26.233710905083875,
+   "36": 26.260193747725175,
+   "37": 25.761324238238103,
+   "38": 26.431318225053207,
+   "39": 27.030744337961053,
+   "40": 27.781176907398336,
+   "41": 28.117480055661755,
+   "42": 28.117480055661755
+  },
+  "income": {
+   "32": 92796.96599043372,
+   "33": 93703.2000497385,
+   "34": 91489.93783169873,
+   "35": 78601.01192421275,
+   "36": 78419.92456449718,
+   "37": 75282.20357866319,
+   "38": 80699.82579212343,
+   "39": 87837.64129540912,
+   "40": 92879.7683048184,
+   "41": 93434.92445501398,
+   "42": 92116.58712550109
+  }
+ },
+ "mothers_of_the_children_by_age": {
+  "about": "The children of the NLSY79 women behind these averages: how old the mother was when they were born.",
+  "20": {
+   "children": 2330,
+   "mothers_age_at_birth_middle": 27.8,
+   "mother_19_or_younger_pct": 2
+  },
+  "25": {
+   "children": 2226,
+   "mothers_age_at_birth_middle": 25.3,
+   "mother_19_or_younger_pct": 10
+  },
+  "30": {
+   "children": 1295,
+   "mothers_age_at_birth_middle": 22.8,
+   "mother_19_or_younger_pct": 24
+  },
+  "33": {
+   "children": 781,
+   "mothers_age_at_birth_middle": 20.3,
+   "mother_19_or_younger_pct": 44
+  },
+  "34": {
+   "children": 730,
+   "mothers_age_at_birth_middle": 20.7,
+   "mother_19_or_younger_pct": 40
+  },
+  "35": {
+   "children": 403,
+   "mothers_age_at_birth_middle": 20.5,
+   "mother_19_or_younger_pct": 43
+  },
+  "36": {
+   "children": 231,
+   "mothers_age_at_birth_middle": 19.1,
+   "mother_19_or_younger_pct": 66
+  },
+  "37": {
+   "children": 263,
+   "mothers_age_at_birth_middle": 18.4,
+   "mother_19_or_younger_pct": 79
+  },
+  "38": {
+   "children": 265,
+   "mothers_age_at_birth_middle": 18.4,
+   "mother_19_or_younger_pct": 78
+  },
+  "39": {
+   "children": 135,
+   "mothers_age_at_birth_middle": 18.2,
+   "mother_19_or_younger_pct": 84
+  }
+ },
+ "by_outcome_and_age": {
+  "work": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2454,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1959,
+    "interviews": 2711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2221,
+    "interviews": 3012,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 105,
+     "children of the NLSY79 women": 2116
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3172,
+    "interviews": 4126,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 943,
+     "children of the NLSY79 women": 2229
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4184,
+    "interviews": 6089,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1854,
+     "children of the NLSY79 women": 2330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5206,
+    "interviews": 8885,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2811,
+     "children of the NLSY79 women": 2395
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6106,
+    "interviews": 11629,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3675,
+     "children of the NLSY79 women": 2431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6768,
+    "interviews": 13974,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4396,
+     "children of the NLSY79 women": 2372
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6722,
+    "interviews": 15307,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4474,
+     "children of the NLSY79 women": 2248
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6673,
+    "interviews": 15805,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4447,
+     "children of the NLSY79 women": 2226
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6520,
+    "interviews": 15244,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4408,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6131,
+    "interviews": 13877,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4328,
+     "children of the NLSY79 women": 1803
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5792,
+    "interviews": 12482,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4285,
+     "children of the NLSY79 women": 1507
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5615,
+    "interviews": 10441,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4143,
+     "children of the NLSY79 women": 1472
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5275,
+    "interviews": 8074,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3980,
+     "children of the NLSY79 women": 1295
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3909,
+    "interviews": 5332,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3180,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2840,
+    "interviews": 3446,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2289,
+     "children of the NLSY79 women": 551
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2243,
+    "interviews": 2285,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1462,
+     "children of the NLSY79 women": 781
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1423,
+    "interviews": 1436,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 693,
+     "children of the NLSY79 women": 730
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 461,
+    "interviews": 473,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 482,
+    "interviews": 484,
+    "by_survey": {
+     "NLSY79": 217,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 802,
+    "interviews": 805,
+    "by_survey": {
+     "NLSY79": 667,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1212,
+    "interviews": 1461,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1688,
+    "interviews": 2190,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2190,
+    "interviews": 2997,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2620,
+    "interviews": 3655,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2951,
+    "interviews": 4325,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3339,
+    "interviews": 4845,
+    "by_survey": {
+     "NLSY79": 3339,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3439,
+    "interviews": 4920,
+    "by_survey": {
+     "NLSY79": 3439,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3424,
+    "interviews": 4974,
+    "by_survey": {
+     "NLSY79": 3424,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3388,
+    "interviews": 4582,
+    "by_survey": {
+     "NLSY79": 3388,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3321,
+    "interviews": 4317,
+    "by_survey": {
+     "NLSY79": 3321,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2929,
+    "interviews": 3563,
+    "by_survey": {
+     "NLSY79": 2929,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2423,
+    "interviews": 2962,
+    "by_survey": {
+     "NLSY79": 2423,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1929,
+    "interviews": 2124,
+    "by_survey": {
+     "NLSY79": 1929,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1447,
+    "interviews": 1565,
+    "by_survey": {
+     "NLSY79": 1447,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1008,
+    "interviews": 1060,
+    "by_survey": {
+     "NLSY79": 1008,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 663,
+    "interviews": 663,
+    "by_survey": {
+     "NLSY79": 663,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "hours": {
+   "16": {
+    "shown": true,
+    "people": 1327,
+    "interviews": 1693,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1327
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1500,
+    "interviews": 1956,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1500
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 1738,
+    "interviews": 2268,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 73,
+     "children of the NLSY79 women": 1665
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 2496,
+    "interviews": 3159,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 700,
+     "children of the NLSY79 women": 1796
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 3363,
+    "interviews": 4649,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1441,
+     "children of the NLSY79 women": 1922
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 4216,
+    "interviews": 6731,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2262,
+     "children of the NLSY79 women": 1954
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 5019,
+    "interviews": 8792,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3040,
+     "children of the NLSY79 women": 1979
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 5524,
+    "interviews": 10606,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3659,
+     "children of the NLSY79 women": 1865
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 5506,
+    "interviews": 11660,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3771,
+     "children of the NLSY79 women": 1735
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 5483,
+    "interviews": 12111,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3758,
+     "children of the NLSY79 women": 1725
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 5409,
+    "interviews": 11770,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3728,
+     "children of the NLSY79 women": 1681
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 5068,
+    "interviews": 10764,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3654,
+     "children of the NLSY79 women": 1414
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 4709,
+    "interviews": 9717,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3553,
+     "children of the NLSY79 women": 1156
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 4547,
+    "interviews": 8180,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3401,
+     "children of the NLSY79 women": 1146
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 4213,
+    "interviews": 6329,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3205,
+     "children of the NLSY79 women": 1008
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3090,
+    "interviews": 4194,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2532,
+     "children of the NLSY79 women": 558
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2229,
+    "interviews": 2700,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1798,
+     "children of the NLSY79 women": 431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 1784,
+    "interviews": 1819,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1167,
+     "children of the NLSY79 women": 617
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1146,
+    "interviews": 1152,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 567,
+     "children of the NLSY79 women": 579
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 371,
+    "interviews": 381,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 182,
+    "interviews": 194,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 182
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 208,
+    "interviews": 215,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 208
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 381,
+    "interviews": 382,
+    "by_survey": {
+     "NLSY79": 174,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 207
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 612,
+    "interviews": 614,
+    "by_survey": {
+     "NLSY79": 509,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 103
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 939,
+    "interviews": 1119,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1323,
+    "interviews": 1663,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 1730,
+    "interviews": 2291,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2039,
+    "interviews": 2761,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2280,
+    "interviews": 3248,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 2566,
+    "interviews": 3582,
+    "by_survey": {
+     "NLSY79": 2566,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 2600,
+    "interviews": 3612,
+    "by_survey": {
+     "NLSY79": 2600,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 2565,
+    "interviews": 3609,
+    "by_survey": {
+     "NLSY79": 2565,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 2489,
+    "interviews": 3296,
+    "by_survey": {
+     "NLSY79": 2489,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 2411,
+    "interviews": 3068,
+    "by_survey": {
+     "NLSY79": 2411,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2090,
+    "interviews": 2517,
+    "by_survey": {
+     "NLSY79": 2090,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 1728,
+    "interviews": 2076,
+    "by_survey": {
+     "NLSY79": 1728,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1345,
+    "interviews": 1473,
+    "by_survey": {
+     "NLSY79": 1345,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 996,
+    "interviews": 1079,
+    "by_survey": {
+     "NLSY79": 996,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 695,
+    "interviews": 732,
+    "by_survey": {
+     "NLSY79": 695,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 458,
+    "interviews": 458,
+    "by_survey": {
+     "NLSY79": 458,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "pay": {
+   "16": {
+    "shown": true,
+    "people": 1291,
+    "interviews": 1632,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1291
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1450,
+    "interviews": 1880,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1450
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 1673,
+    "interviews": 2160,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 72,
+     "children of the NLSY79 women": 1601
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 2405,
+    "interviews": 3017,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 682,
+     "children of the NLSY79 women": 1723
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 3244,
+    "interviews": 4461,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1405,
+     "children of the NLSY79 women": 1839
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 4089,
+    "interviews": 6501,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2212,
+     "children of the NLSY79 women": 1877
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 4885,
+    "interviews": 8512,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2988,
+     "children of the NLSY79 women": 1897
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 5363,
+    "interviews": 10279,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3591,
+     "children of the NLSY79 women": 1772
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 5336,
+    "interviews": 11269,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3701,
+     "children of the NLSY79 women": 1635
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 5315,
+    "interviews": 11711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3689,
+     "children of the NLSY79 women": 1626
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 5253,
+    "interviews": 11353,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3663,
+     "children of the NLSY79 women": 1590
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 4914,
+    "interviews": 10357,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3584,
+     "children of the NLSY79 women": 1330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 4533,
+    "interviews": 9318,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3464,
+     "children of the NLSY79 women": 1069
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 4364,
+    "interviews": 7813,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3307,
+     "children of the NLSY79 women": 1057
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 4036,
+    "interviews": 6039,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3108,
+     "children of the NLSY79 women": 928
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 2949,
+    "interviews": 3997,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2441,
+     "children of the NLSY79 women": 508
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2119,
+    "interviews": 2564,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1725,
+     "children of the NLSY79 women": 394
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 1685,
+    "interviews": 1717,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1119,
+     "children of the NLSY79 women": 566
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1073,
+    "interviews": 1077,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 540,
+     "children of the NLSY79 women": 533
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 346,
+    "interviews": 355,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 175,
+    "interviews": 187,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 175
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 195,
+    "interviews": 202,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 195
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 361,
+    "interviews": 362,
+    "by_survey": {
+     "NLSY79": 166,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 195
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 583,
+    "interviews": 585,
+    "by_survey": {
+     "NLSY79": 488,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 95
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 900,
+    "interviews": 1069,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1270,
+    "interviews": 1597,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 1664,
+    "interviews": 2191,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 1956,
+    "interviews": 2645,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2186,
+    "interviews": 3104,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 2466,
+    "interviews": 3426,
+    "by_survey": {
+     "NLSY79": 2466,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 2505,
+    "interviews": 3460,
+    "by_survey": {
+     "NLSY79": 2505,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 2478,
+    "interviews": 3457,
+    "by_survey": {
+     "NLSY79": 2478,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 2401,
+    "interviews": 3173,
+    "by_survey": {
+     "NLSY79": 2401,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 2330,
+    "interviews": 2945,
+    "by_survey": {
+     "NLSY79": 2330,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2007,
+    "interviews": 2412,
+    "by_survey": {
+     "NLSY79": 2007,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 1659,
+    "interviews": 1987,
+    "by_survey": {
+     "NLSY79": 1659,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1293,
+    "interviews": 1414,
+    "by_survey": {
+     "NLSY79": 1293,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 959,
+    "interviews": 1034,
+    "by_survey": {
+     "NLSY79": 959,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 670,
+    "interviews": 706,
+    "by_survey": {
+     "NLSY79": 670,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 445,
+    "interviews": 445,
+    "by_survey": {
+     "NLSY79": 445,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "income": {
+   "16": {
+    "shown": true,
+    "people": 703,
+    "interviews": 833,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 703
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 654,
+    "interviews": 774,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 734,
+    "interviews": 839,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 89,
+     "children of the NLSY79 women": 645
+    },
+    "only": null,
+    "mostly": null
+   },
+   "19": {
+    "shown": true,
+    "people": 1584,
+    "interviews": 1784,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 840,
+     "children of the NLSY79 women": 744
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 2580,
+    "interviews": 3540,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1704,
+     "children of the NLSY79 women": 876
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 3643,
+    "interviews": 6191,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2622,
+     "children of the NLSY79 women": 1021
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 4680,
+    "interviews": 8799,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3484,
+     "children of the NLSY79 women": 1196
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 5448,
+    "interviews": 11169,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4158,
+     "children of the NLSY79 women": 1290
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 5595,
+    "interviews": 12606,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4288,
+     "children of the NLSY79 women": 1307
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 5650,
+    "interviews": 13276,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4264,
+     "children of the NLSY79 women": 1386
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 5583,
+    "interviews": 12964,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4217,
+     "children of the NLSY79 women": 1366
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 5345,
+    "interviews": 11882,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4127,
+     "children of the NLSY79 women": 1218
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5079,
+    "interviews": 10737,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4039,
+     "children of the NLSY79 women": 1040
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 4892,
+    "interviews": 8999,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3859,
+     "children of the NLSY79 women": 1033
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 4572,
+    "interviews": 6975,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3672,
+     "children of the NLSY79 women": 900
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3416,
+    "interviews": 4620,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2921,
+     "children of the NLSY79 women": 495
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2450,
+    "interviews": 2954,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2082,
+     "children of the NLSY79 women": 368
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 1859,
+    "interviews": 1882,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1329,
+     "children of the NLSY79 women": 530
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1122,
+    "interviews": 1125,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 621,
+     "children of the NLSY79 women": 501
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 335,
+    "interviews": 340,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 168,
+    "interviews": 177,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 168
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 180,
+    "interviews": 184,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 180
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 372,
+    "interviews": 372,
+    "by_survey": {
+     "NLSY79": 189,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 183
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 670,
+    "interviews": 670,
+    "by_survey": {
+     "NLSY79": 580,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 90
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1068,
+    "interviews": 1268,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1507,
+    "interviews": 1919,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 1976,
+    "interviews": 2650,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2372,
+    "interviews": 3239,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2690,
+    "interviews": 3827,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3038,
+    "interviews": 4262,
+    "by_survey": {
+     "NLSY79": 3038,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3119,
+    "interviews": 4330,
+    "by_survey": {
+     "NLSY79": 3119,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3095,
+    "interviews": 4360,
+    "by_survey": {
+     "NLSY79": 3095,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3029,
+    "interviews": 4031,
+    "by_survey": {
+     "NLSY79": 3029,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 2972,
+    "interviews": 3796,
+    "by_survey": {
+     "NLSY79": 2972,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2612,
+    "interviews": 3128,
+    "by_survey": {
+     "NLSY79": 2612,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2145,
+    "interviews": 2600,
+    "by_survey": {
+     "NLSY79": 2145,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1699,
+    "interviews": 1859,
+    "by_survey": {
+     "NLSY79": 1699,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1271,
+    "interviews": 1374,
+    "by_survey": {
+     "NLSY79": 1271,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 885,
+    "interviews": 928,
+    "by_survey": {
+     "NLSY79": 885,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 582,
+    "interviews": 582,
+    "by_survey": {
+     "NLSY79": 582,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "school": {
+   "16": {
+    "shown": true,
+    "people": 1782,
+    "interviews": 2438,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1782
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1955,
+    "interviews": 2698,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2207,
+    "interviews": 2981,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 103,
+     "children of the NLSY79 women": 2104
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3140,
+    "interviews": 4058,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 936,
+     "children of the NLSY79 women": 2204
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4110,
+    "interviews": 5972,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1832,
+     "children of the NLSY79 women": 2278
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5132,
+    "interviews": 8728,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2788,
+     "children of the NLSY79 women": 2344
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6014,
+    "interviews": 11441,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3643,
+     "children of the NLSY79 women": 2371
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6655,
+    "interviews": 13753,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4359,
+     "children of the NLSY79 women": 2296
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6588,
+    "interviews": 15065,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4437,
+     "children of the NLSY79 women": 2151
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6543,
+    "interviews": 15527,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4412,
+     "children of the NLSY79 women": 2131
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6377,
+    "interviews": 14966,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4369,
+     "children of the NLSY79 women": 2008
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 5985,
+    "interviews": 13604,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4289,
+     "children of the NLSY79 women": 1696
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5651,
+    "interviews": 12239,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4240,
+     "children of the NLSY79 women": 1411
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5478,
+    "interviews": 10229,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4100,
+     "children of the NLSY79 women": 1378
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5145,
+    "interviews": 7912,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3939,
+     "children of the NLSY79 women": 1206
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3822,
+    "interviews": 5226,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3144,
+     "children of the NLSY79 women": 678
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2789,
+    "interviews": 3383,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2267,
+     "children of the NLSY79 women": 522
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2188,
+    "interviews": 2228,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1448,
+     "children of the NLSY79 women": 740
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1382,
+    "interviews": 1395,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 688,
+     "children of the NLSY79 women": 694
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 442,
+    "interviews": 453,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 221,
+    "interviews": 239,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 221
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 248,
+    "interviews": 256,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 248
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 469,
+    "interviews": 471,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 251
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 801,
+    "interviews": 804,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 128
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1225,
+    "interviews": 1476,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1702,
+    "interviews": 2208,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2192,
+    "interviews": 3012,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2618,
+    "interviews": 3665,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2950,
+    "interviews": 4330,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3342,
+    "interviews": 4855,
+    "by_survey": {
+     "NLSY79": 3342,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3442,
+    "interviews": 4930,
+    "by_survey": {
+     "NLSY79": 3442,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3423,
+    "interviews": 4984,
+    "by_survey": {
+     "NLSY79": 3423,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3390,
+    "interviews": 4588,
+    "by_survey": {
+     "NLSY79": 3390,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3324,
+    "interviews": 4319,
+    "by_survey": {
+     "NLSY79": 3324,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2932,
+    "interviews": 3567,
+    "by_survey": {
+     "NLSY79": 2932,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2428,
+    "interviews": 2965,
+    "by_survey": {
+     "NLSY79": 2428,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1931,
+    "interviews": 2124,
+    "by_survey": {
+     "NLSY79": 1931,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1447,
+    "interviews": 1564,
+    "by_survey": {
+     "NLSY79": 1447,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1007,
+    "interviews": 1059,
+    "by_survey": {
+     "NLSY79": 1007,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 663,
+    "interviews": 663,
+    "by_survey": {
+     "NLSY79": 663,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "student": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2452,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1959,
+    "interviews": 2711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2221,
+    "interviews": 3012,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 105,
+     "children of the NLSY79 women": 2116
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3169,
+    "interviews": 4123,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 941,
+     "children of the NLSY79 women": 2228
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4173,
+    "interviews": 6071,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1845,
+     "children of the NLSY79 women": 2328
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5192,
+    "interviews": 8850,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2799,
+     "children of the NLSY79 women": 2393
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6094,
+    "interviews": 11580,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3663,
+     "children of the NLSY79 women": 2431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6756,
+    "interviews": 13920,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4384,
+     "children of the NLSY79 women": 2372
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6713,
+    "interviews": 15254,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4465,
+     "children of the NLSY79 women": 2248
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6664,
+    "interviews": 15748,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4438,
+     "children of the NLSY79 women": 2226
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6513,
+    "interviews": 15185,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4401,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6122,
+    "interviews": 13820,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4319,
+     "children of the NLSY79 women": 1803
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5782,
+    "interviews": 12434,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4275,
+     "children of the NLSY79 women": 1507
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5602,
+    "interviews": 10402,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4130,
+     "children of the NLSY79 women": 1472
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5260,
+    "interviews": 8048,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3965,
+     "children of the NLSY79 women": 1295
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3896,
+    "interviews": 5313,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3167,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2832,
+    "interviews": 3436,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2281,
+     "children of the NLSY79 women": 551
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2237,
+    "interviews": 2279,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1456,
+     "children of the NLSY79 women": 781
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1422,
+    "interviews": 1435,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 692,
+     "children of the NLSY79 women": 730
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 461,
+    "interviews": 473,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 483,
+    "interviews": 485,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 808,
+    "interviews": 811,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1226,
+    "interviews": 1477,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1703,
+    "interviews": 2209,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2196,
+    "interviews": 3016,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2623,
+    "interviews": 3671,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2958,
+    "interviews": 4342,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3351,
+    "interviews": 4867,
+    "by_survey": {
+     "NLSY79": 3351,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3451,
+    "interviews": 4943,
+    "by_survey": {
+     "NLSY79": 3451,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3431,
+    "interviews": 4995,
+    "by_survey": {
+     "NLSY79": 3431,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3398,
+    "interviews": 4601,
+    "by_survey": {
+     "NLSY79": 3398,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3333,
+    "interviews": 4333,
+    "by_survey": {
+     "NLSY79": 3333,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2941,
+    "interviews": 3580,
+    "by_survey": {
+     "NLSY79": 2941,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2436,
+    "interviews": 2975,
+    "by_survey": {
+     "NLSY79": 2436,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1938,
+    "interviews": 2133,
+    "by_survey": {
+     "NLSY79": 1938,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1452,
+    "interviews": 1571,
+    "by_survey": {
+     "NLSY79": 1452,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1011,
+    "interviews": 1063,
+    "by_survey": {
+     "NLSY79": 1011,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 665,
+    "interviews": 665,
+    "by_survey": {
+     "NLSY79": 665,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "partner": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2454,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1959,
+    "interviews": 2711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2220,
+    "interviews": 3011,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 104,
+     "children of the NLSY79 women": 2116
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3171,
+    "interviews": 4124,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 942,
+     "children of the NLSY79 women": 2229
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4184,
+    "interviews": 6087,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1854,
+     "children of the NLSY79 women": 2330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5204,
+    "interviews": 8880,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2809,
+     "children of the NLSY79 women": 2395
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6102,
+    "interviews": 11617,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3671,
+     "children of the NLSY79 women": 2431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6765,
+    "interviews": 13955,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4393,
+     "children of the NLSY79 women": 2372
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6719,
+    "interviews": 15281,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4471,
+     "children of the NLSY79 women": 2248
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6668,
+    "interviews": 15778,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4442,
+     "children of the NLSY79 women": 2226
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6515,
+    "interviews": 15210,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4403,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6122,
+    "interviews": 13844,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4319,
+     "children of the NLSY79 women": 1803
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5781,
+    "interviews": 12447,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4274,
+     "children of the NLSY79 women": 1507
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5600,
+    "interviews": 10407,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4128,
+     "children of the NLSY79 women": 1472
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5255,
+    "interviews": 8041,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3960,
+     "children of the NLSY79 women": 1295
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3892,
+    "interviews": 5308,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3163,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2828,
+    "interviews": 3431,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2277,
+     "children of the NLSY79 women": 551
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2235,
+    "interviews": 2277,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1454,
+     "children of the NLSY79 women": 781
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1420,
+    "interviews": 1433,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 690,
+     "children of the NLSY79 women": 730
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 461,
+    "interviews": 473,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 483,
+    "interviews": 485,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 808,
+    "interviews": 811,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1226,
+    "interviews": 1477,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1702,
+    "interviews": 2209,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2196,
+    "interviews": 3016,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2623,
+    "interviews": 3671,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2958,
+    "interviews": 4342,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3351,
+    "interviews": 4867,
+    "by_survey": {
+     "NLSY79": 3351,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3451,
+    "interviews": 4945,
+    "by_survey": {
+     "NLSY79": 3451,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3433,
+    "interviews": 4997,
+    "by_survey": {
+     "NLSY79": 3433,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3398,
+    "interviews": 4603,
+    "by_survey": {
+     "NLSY79": 3398,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3333,
+    "interviews": 4333,
+    "by_survey": {
+     "NLSY79": 3333,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2941,
+    "interviews": 3580,
+    "by_survey": {
+     "NLSY79": 2941,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2436,
+    "interviews": 2975,
+    "by_survey": {
+     "NLSY79": 2436,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1938,
+    "interviews": 2133,
+    "by_survey": {
+     "NLSY79": 1938,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1452,
+    "interviews": 1571,
+    "by_survey": {
+     "NLSY79": 1452,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1011,
+    "interviews": 1063,
+    "by_survey": {
+     "NLSY79": 1011,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 665,
+    "interviews": 665,
+    "by_survey": {
+     "NLSY79": 665,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "married": {
+   "16": {
+    "shown": true,
+    "people": 472,
+    "interviews": 562,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 472
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 670,
+    "interviews": 815,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 923,
+    "interviews": 1148,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 1465,
+    "interviews": 1791,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 423,
+     "children of the NLSY79 women": 1042
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 2130,
+    "interviews": 2893,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 942,
+     "children of the NLSY79 women": 1188
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 2879,
+    "interviews": 4470,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1592,
+     "children of the NLSY79 women": 1287
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 3652,
+    "interviews": 6245,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2251,
+     "children of the NLSY79 women": 1401
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 4224,
+    "interviews": 7983,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2833,
+     "children of the NLSY79 women": 1391
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 4366,
+    "interviews": 9138,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3027,
+     "children of the NLSY79 women": 1339
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 4457,
+    "interviews": 9783,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3084,
+     "children of the NLSY79 women": 1373
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 4438,
+    "interviews": 9690,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3064,
+     "children of the NLSY79 women": 1374
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 4212,
+    "interviews": 9001,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3043,
+     "children of the NLSY79 women": 1169
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 3939,
+    "interviews": 8205,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2976,
+     "children of the NLSY79 women": 963
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 3770,
+    "interviews": 6894,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2823,
+     "children of the NLSY79 women": 947
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 3520,
+    "interviews": 5342,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2686,
+     "children of the NLSY79 women": 834
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 2591,
+    "interviews": 3516,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2133,
+     "children of the NLSY79 women": 458
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 1902,
+    "interviews": 2306,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1558,
+     "children of the NLSY79 women": 344
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 1498,
+    "interviews": 1525,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1009,
+     "children of the NLSY79 women": 489
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 933,
+    "interviews": 940,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 475,
+     "children of the NLSY79 women": 458
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 290,
+    "interviews": 293,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 129,
+    "interviews": 139,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 129
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 150,
+    "interviews": 152,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 150
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 295,
+    "interviews": 295,
+    "by_survey": {
+     "NLSY79": 147,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 148
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 525,
+    "interviews": 526,
+    "by_survey": {
+     "NLSY79": 454,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 71
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 829,
+    "interviews": 988,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1162,
+    "interviews": 1483,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 1503,
+    "interviews": 2028,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 1801,
+    "interviews": 2469,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2018,
+    "interviews": 2916,
+    "by_survey": {
+     "NLSY79": 2018,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 2285,
+    "interviews": 3262,
+    "by_survey": {
+     "NLSY79": 2285,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 2355,
+    "interviews": 3297,
+    "by_survey": {
+     "NLSY79": 2355,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 2320,
+    "interviews": 3338,
+    "by_survey": {
+     "NLSY79": 2320,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 2273,
+    "interviews": 3049,
+    "by_survey": {
+     "NLSY79": 2273,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 2212,
+    "interviews": 2854,
+    "by_survey": {
+     "NLSY79": 2212,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 1925,
+    "interviews": 2339,
+    "by_survey": {
+     "NLSY79": 1925,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 1600,
+    "interviews": 1948,
+    "by_survey": {
+     "NLSY79": 1600,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1279,
+    "interviews": 1407,
+    "by_survey": {
+     "NLSY79": 1279,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 963,
+    "interviews": 1041,
+    "by_survey": {
+     "NLSY79": 963,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 679,
+    "interviews": 714,
+    "by_survey": {
+     "NLSY79": 679,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 443,
+    "interviews": 443,
+    "by_survey": {
+     "NLSY79": 443,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "newchild": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2454,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1959,
+    "interviews": 2711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2221,
+    "interviews": 3012,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 105,
+     "children of the NLSY79 women": 2116
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3172,
+    "interviews": 4126,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 943,
+     "children of the NLSY79 women": 2229
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4184,
+    "interviews": 6089,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1854,
+     "children of the NLSY79 women": 2330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5206,
+    "interviews": 8885,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2811,
+     "children of the NLSY79 women": 2395
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6106,
+    "interviews": 11629,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3675,
+     "children of the NLSY79 women": 2431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6768,
+    "interviews": 13974,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4396,
+     "children of the NLSY79 women": 2372
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6722,
+    "interviews": 15307,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4474,
+     "children of the NLSY79 women": 2248
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6673,
+    "interviews": 15805,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4447,
+     "children of the NLSY79 women": 2226
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6520,
+    "interviews": 15244,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4408,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6131,
+    "interviews": 13877,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4328,
+     "children of the NLSY79 women": 1803
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5792,
+    "interviews": 12482,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4285,
+     "children of the NLSY79 women": 1507
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5615,
+    "interviews": 10441,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4143,
+     "children of the NLSY79 women": 1472
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5275,
+    "interviews": 8074,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3980,
+     "children of the NLSY79 women": 1295
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3909,
+    "interviews": 5332,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3180,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2840,
+    "interviews": 3446,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2289,
+     "children of the NLSY79 women": 551
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2243,
+    "interviews": 2285,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1462,
+     "children of the NLSY79 women": 781
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1423,
+    "interviews": 1436,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 693,
+     "children of the NLSY79 women": 730
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 461,
+    "interviews": 473,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 483,
+    "interviews": 485,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 808,
+    "interviews": 811,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1226,
+    "interviews": 1477,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1703,
+    "interviews": 2210,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2197,
+    "interviews": 3017,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2623,
+    "interviews": 3672,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2958,
+    "interviews": 4342,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3351,
+    "interviews": 4867,
+    "by_survey": {
+     "NLSY79": 3351,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3451,
+    "interviews": 4945,
+    "by_survey": {
+     "NLSY79": 3451,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3433,
+    "interviews": 4997,
+    "by_survey": {
+     "NLSY79": 3433,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3398,
+    "interviews": 4603,
+    "by_survey": {
+     "NLSY79": 3398,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3333,
+    "interviews": 4333,
+    "by_survey": {
+     "NLSY79": 3333,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2941,
+    "interviews": 3580,
+    "by_survey": {
+     "NLSY79": 2941,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2436,
+    "interviews": 2975,
+    "by_survey": {
+     "NLSY79": 2436,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1938,
+    "interviews": 2133,
+    "by_survey": {
+     "NLSY79": 1938,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1452,
+    "interviews": 1571,
+    "by_survey": {
+     "NLSY79": 1452,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1011,
+    "interviews": 1063,
+    "by_survey": {
+     "NLSY79": 1011,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 665,
+    "interviews": 665,
+    "by_survey": {
+     "NLSY79": 665,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "owner": {
+   "16": {
+    "shown": true,
+    "people": 1791,
+    "interviews": 2452,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1791
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1956,
+    "interviews": 2707,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1956
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2118,
+    "interviews": 2906,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 2391,
+    "interviews": 3237,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 163,
+     "children of the NLSY79 women": 2228
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "20": {
+    "shown": true,
+    "people": 4059,
+    "interviews": 5114,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1729,
+     "children of the NLSY79 women": 2330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5136,
+    "interviews": 7935,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2743,
+     "children of the NLSY79 women": 2393
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6055,
+    "interviews": 11460,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3626,
+     "children of the NLSY79 women": 2429
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6739,
+    "interviews": 13906,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4369,
+     "children of the NLSY79 women": 2370
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6701,
+    "interviews": 15262,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4456,
+     "children of the NLSY79 women": 2245
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6663,
+    "interviews": 15770,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4439,
+     "children of the NLSY79 women": 2224
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6517,
+    "interviews": 15212,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4406,
+     "children of the NLSY79 women": 2111
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6127,
+    "interviews": 13845,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4325,
+     "children of the NLSY79 women": 1802
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5790,
+    "interviews": 12457,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4284,
+     "children of the NLSY79 women": 1506
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5606,
+    "interviews": 10418,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4135,
+     "children of the NLSY79 women": 1471
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5265,
+    "interviews": 8056,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3971,
+     "children of the NLSY79 women": 1294
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3899,
+    "interviews": 5317,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3172,
+     "children of the NLSY79 women": 727
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2832,
+    "interviews": 3433,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2282,
+     "children of the NLSY79 women": 550
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2235,
+    "interviews": 2276,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1455,
+     "children of the NLSY79 women": 780
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1417,
+    "interviews": 1430,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 688,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 460,
+    "interviews": 472,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 483,
+    "interviews": 485,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 808,
+    "interviews": 811,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1226,
+    "interviews": 1477,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1702,
+    "interviews": 2209,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2195,
+    "interviews": 3014,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2617,
+    "interviews": 3665,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2952,
+    "interviews": 4334,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3345,
+    "interviews": 4860,
+    "by_survey": {
+     "NLSY79": 3345,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3449,
+    "interviews": 4939,
+    "by_survey": {
+     "NLSY79": 3449,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3432,
+    "interviews": 4993,
+    "by_survey": {
+     "NLSY79": 3432,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3396,
+    "interviews": 4599,
+    "by_survey": {
+     "NLSY79": 3396,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3333,
+    "interviews": 4331,
+    "by_survey": {
+     "NLSY79": 3333,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2941,
+    "interviews": 3580,
+    "by_survey": {
+     "NLSY79": 2941,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2436,
+    "interviews": 2975,
+    "by_survey": {
+     "NLSY79": 2436,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1938,
+    "interviews": 2133,
+    "by_survey": {
+     "NLSY79": 1938,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1452,
+    "interviews": 1571,
+    "by_survey": {
+     "NLSY79": 1452,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1011,
+    "interviews": 1063,
+    "by_survey": {
+     "NLSY79": 1011,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 665,
+    "interviews": 665,
+    "by_survey": {
+     "NLSY79": 665,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "athome": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2454,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1959,
+    "interviews": 2711,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2221,
+    "interviews": 3012,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 105,
+     "children of the NLSY79 women": 2116
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3172,
+    "interviews": 4126,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 943,
+     "children of the NLSY79 women": 2229
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4181,
+    "interviews": 6086,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1851,
+     "children of the NLSY79 women": 2330
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5204,
+    "interviews": 8880,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2809,
+     "children of the NLSY79 women": 2395
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6106,
+    "interviews": 11623,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3675,
+     "children of the NLSY79 women": 2431
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6768,
+    "interviews": 13970,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4396,
+     "children of the NLSY79 women": 2372
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6722,
+    "interviews": 15304,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4474,
+     "children of the NLSY79 women": 2248
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6673,
+    "interviews": 15800,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4447,
+     "children of the NLSY79 women": 2226
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6520,
+    "interviews": 15236,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4408,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6129,
+    "interviews": 13868,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4326,
+     "children of the NLSY79 women": 1803
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5789,
+    "interviews": 12475,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4282,
+     "children of the NLSY79 women": 1507
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5612,
+    "interviews": 10437,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4140,
+     "children of the NLSY79 women": 1472
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5273,
+    "interviews": 8072,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3978,
+     "children of the NLSY79 women": 1295
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3907,
+    "interviews": 5330,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3178,
+     "children of the NLSY79 women": 729
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2840,
+    "interviews": 3446,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2289,
+     "children of the NLSY79 women": 551
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2243,
+    "interviews": 2285,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1462,
+     "children of the NLSY79 women": 781
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1423,
+    "interviews": 1436,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 693,
+     "children of the NLSY79 women": 730
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 461,
+    "interviews": 473,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 483,
+    "interviews": 485,
+    "by_survey": {
+     "NLSY79": 218,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": null,
+    "mostly": null
+   },
+   "39": {
+    "shown": true,
+    "people": 808,
+    "interviews": 811,
+    "by_survey": {
+     "NLSY79": 673,
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": null,
+    "mostly": null
+   },
+   "40": {
+    "shown": true,
+    "people": 1226,
+    "interviews": 1477,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "41": {
+    "shown": true,
+    "people": 1703,
+    "interviews": 2210,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "42": {
+    "shown": true,
+    "people": 2197,
+    "interviews": 3017,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2623,
+    "interviews": 3672,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2958,
+    "interviews": 4342,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 3351,
+    "interviews": 4867,
+    "by_survey": {
+     "NLSY79": 3351,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 3451,
+    "interviews": 4945,
+    "by_survey": {
+     "NLSY79": 3451,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 3433,
+    "interviews": 4997,
+    "by_survey": {
+     "NLSY79": 3433,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 3398,
+    "interviews": 4603,
+    "by_survey": {
+     "NLSY79": 3398,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": true,
+    "people": 3333,
+    "interviews": 4333,
+    "by_survey": {
+     "NLSY79": 3333,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "50": {
+    "shown": true,
+    "people": 2941,
+    "interviews": 3580,
+    "by_survey": {
+     "NLSY79": 2941,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "51": {
+    "shown": true,
+    "people": 2436,
+    "interviews": 2975,
+    "by_survey": {
+     "NLSY79": 2436,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "52": {
+    "shown": true,
+    "people": 1938,
+    "interviews": 2133,
+    "by_survey": {
+     "NLSY79": 1938,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "53": {
+    "shown": true,
+    "people": 1452,
+    "interviews": 1571,
+    "by_survey": {
+     "NLSY79": 1452,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "54": {
+    "shown": true,
+    "people": 1011,
+    "interviews": 1063,
+    "by_survey": {
+     "NLSY79": 1011,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "55": {
+    "shown": true,
+    "people": 665,
+    "interviews": 665,
+    "by_survey": {
+     "NLSY79": 665,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   }
+  },
+  "goodhealth": {
+   "16": {
+    "shown": true,
+    "people": 1792,
+    "interviews": 2454,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1792
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1958,
+    "interviews": 2710,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 2220,
+    "interviews": 3011,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 105,
+     "children of the NLSY79 women": 2115
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 3171,
+    "interviews": 4124,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 943,
+     "children of the NLSY79 women": 2228
+    },
+    "only": null,
+    "mostly": null
+   },
+   "20": {
+    "shown": true,
+    "people": 4182,
+    "interviews": 6086,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1853,
+     "children of the NLSY79 women": 2329
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 5203,
+    "interviews": 8878,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2810,
+     "children of the NLSY79 women": 2393
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 6101,
+    "interviews": 11618,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3674,
+     "children of the NLSY79 women": 2427
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 6764,
+    "interviews": 13961,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4396,
+     "children of the NLSY79 women": 2368
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 6718,
+    "interviews": 15296,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4474,
+     "children of the NLSY79 women": 2244
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 6670,
+    "interviews": 15790,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4447,
+     "children of the NLSY79 women": 2223
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 6517,
+    "interviews": 15231,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4405,
+     "children of the NLSY79 women": 2112
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 6125,
+    "interviews": 13858,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4325,
+     "children of the NLSY79 women": 1800
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 5785,
+    "interviews": 12465,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4281,
+     "children of the NLSY79 women": 1504
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 5605,
+    "interviews": 10424,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 4138,
+     "children of the NLSY79 women": 1467
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 5266,
+    "interviews": 8064,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3975,
+     "children of the NLSY79 women": 1291
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 3902,
+    "interviews": 5323,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3175,
+     "children of the NLSY79 women": 727
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 2836,
+    "interviews": 3442,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2286,
+     "children of the NLSY79 women": 550
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": true,
+    "people": 2239,
+    "interviews": 2281,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1460,
+     "children of the NLSY79 women": 779
+    },
+    "only": null,
+    "mostly": null
+   },
+   "34": {
+    "shown": true,
+    "people": 1421,
+    "interviews": 1434,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 693,
+     "children of the NLSY79 women": 728
+    },
+    "only": null,
+    "mostly": null
+   },
+   "35": {
+    "shown": true,
+    "people": 460,
+    "interviews": 472,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "36": {
+    "shown": true,
+    "people": 231,
+    "interviews": 249,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 231
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 271,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 265,
+    "interviews": 267,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 265
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "39": {
+    "shown": true,
+    "people": 135,
+    "interviews": 138,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 135
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "40": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "41": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "42": {
+    "shown": true,
+    "people": 936,
+    "interviews": 936,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "43": {
+    "shown": true,
+    "people": 2252,
+    "interviews": 2252,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "44": {
+    "shown": true,
+    "people": 2608,
+    "interviews": 2658,
+    "by_survey": {
+     "NLSY79": "all the others",
+     "NLSY97": "none",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": "NLSY79"
+   },
+   "45": {
+    "shown": true,
+    "people": 1909,
+    "interviews": 1981,
+    "by_survey": {
+     "NLSY79": 1909,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "46": {
+    "shown": true,
+    "people": 679,
+    "interviews": 712,
+    "by_survey": {
+     "NLSY79": 679,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "47": {
+    "shown": true,
+    "people": 194,
+    "interviews": 207,
+    "by_survey": {
+     "NLSY79": 194,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "48": {
+    "shown": true,
+    "people": 101,
+    "interviews": 109,
+    "by_survey": {
+     "NLSY79": 101,
+     "NLSY97": "none",
+     "children of the NLSY79 women": "none"
+    },
+    "only": "NLSY79",
+    "mostly": "NLSY79"
+   },
+   "49": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "50": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "51": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "52": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "53": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "54": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "55": {
+    "shown": false,
+    "people": "fewer than 60"
+   }
+  },
+  "happy": {
+   "16": {
+    "shown": true,
+    "people": 1789,
+    "interviews": 2438,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1789
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "17": {
+    "shown": true,
+    "people": 1934,
+    "interviews": 2315,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 1934
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "18": {
+    "shown": true,
+    "people": 1714,
+    "interviews": 1846,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "fewer than 60",
+     "children of the NLSY79 women": "all the others"
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "19": {
+    "shown": true,
+    "people": 1243,
+    "interviews": 1347,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 96,
+     "children of the NLSY79 women": 1147
+    },
+    "only": null,
+    "mostly": "children of the NLSY79 women"
+   },
+   "20": {
+    "shown": true,
+    "people": 1802,
+    "interviews": 1863,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 893,
+     "children of the NLSY79 women": 909
+    },
+    "only": null,
+    "mostly": null
+   },
+   "21": {
+    "shown": true,
+    "people": 2841,
+    "interviews": 3004,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1744,
+     "children of the NLSY79 women": 1097
+    },
+    "only": null,
+    "mostly": null
+   },
+   "22": {
+    "shown": true,
+    "people": 4173,
+    "interviews": 4468,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2538,
+     "children of the NLSY79 women": 1635
+    },
+    "only": null,
+    "mostly": null
+   },
+   "23": {
+    "shown": true,
+    "people": 4581,
+    "interviews": 5157,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2740,
+     "children of the NLSY79 women": 1841
+    },
+    "only": null,
+    "mostly": null
+   },
+   "24": {
+    "shown": true,
+    "people": 5150,
+    "interviews": 6112,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3291,
+     "children of the NLSY79 women": 1859
+    },
+    "only": null,
+    "mostly": null
+   },
+   "25": {
+    "shown": true,
+    "people": 5307,
+    "interviews": 6689,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3349,
+     "children of the NLSY79 women": 1958
+    },
+    "only": null,
+    "mostly": null
+   },
+   "26": {
+    "shown": true,
+    "people": 5070,
+    "interviews": 6785,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3359,
+     "children of the NLSY79 women": 1711
+    },
+    "only": null,
+    "mostly": null
+   },
+   "27": {
+    "shown": true,
+    "people": 4337,
+    "interviews": 6200,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3430,
+     "children of the NLSY79 women": 907
+    },
+    "only": null,
+    "mostly": null
+   },
+   "28": {
+    "shown": true,
+    "people": 3575,
+    "interviews": 5358,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 3216,
+     "children of the NLSY79 women": 359
+    },
+    "only": null,
+    "mostly": null
+   },
+   "29": {
+    "shown": true,
+    "people": 2688,
+    "interviews": 4210,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 2400,
+     "children of the NLSY79 women": 288
+    },
+    "only": null,
+    "mostly": null
+   },
+   "30": {
+    "shown": true,
+    "people": 1731,
+    "interviews": 2443,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 1552,
+     "children of the NLSY79 women": 179
+    },
+    "only": null,
+    "mostly": null
+   },
+   "31": {
+    "shown": true,
+    "people": 831,
+    "interviews": 924,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": 747,
+     "children of the NLSY79 women": 84
+    },
+    "only": null,
+    "mostly": null
+   },
+   "32": {
+    "shown": true,
+    "people": 127,
+    "interviews": 149,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "all the others",
+     "children of the NLSY79 women": "fewer than 60"
+    },
+    "only": null,
+    "mostly": null
+   },
+   "33": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "34": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "35": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "36": {
+    "shown": true,
+    "people": 175,
+    "interviews": 193,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 175
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "37": {
+    "shown": true,
+    "people": 263,
+    "interviews": 270,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 263
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "38": {
+    "shown": true,
+    "people": 262,
+    "interviews": 263,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 262
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "39": {
+    "shown": true,
+    "people": 127,
+    "interviews": 127,
+    "by_survey": {
+     "NLSY79": "none",
+     "NLSY97": "none",
+     "children of the NLSY79 women": 127
+    },
+    "only": "children of the NLSY79 women",
+    "mostly": "children of the NLSY79 women"
+   },
+   "40": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "41": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "42": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "43": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "44": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "45": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "46": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "47": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "48": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "49": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "50": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "51": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "52": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "53": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "54": {
+    "shown": false,
+    "people": "fewer than 60"
+   },
+   "55": {
+    "shown": false,
+    "people": "fewer than 60"
+   }
+  }
+ }
+}

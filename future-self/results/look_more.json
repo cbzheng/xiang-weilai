@@ -1,0 +1,456 @@
+{
+ "about": "Beside the look of item 76: sealed young adults, interviews of 2010 to 2014, answers four or six years on, through the page's own code (talk/futures.js), five years ahead. raise: 'earn more per hour than you do today, after inflation', as facts() counts it out of the hundred futures, among those with paid work; people with hourly pay at both interviews, 2024 dollars. less_error_pct: less squared error than always giving one share (minus: more), 95% interval from 1,000 draws of whole families. overall share: the share of everyone here for whom it happened, known only afterwards. earlier version: the model on the page until model_v7. Written by the keeper; group figures only, no cell under 60 people.",
+ "overall_share": 79.9,
+ "raise": {
+  "representative": {
+   "people": 568,
+   "interviews": 1001,
+   "happened": 81.5,
+   "model_v7": {
+    "given": 73.0,
+    "against_overall_share": {
+     "less_error_pct": 10.72,
+     "from": 3.01,
+     "to": 18.01
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 10.56,
+     "from": 2.38,
+     "to": 18.17
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.1,
+      "happened": 52.5,
+      "people": 109,
+      "interviews": 120
+     },
+     "50 to 70": {
+      "given": 60.7,
+      "happened": 68.7,
+      "people": 209,
+      "interviews": 249
+     },
+     "70 to 85": {
+      "given": 77.4,
+      "happened": 88.3,
+      "people": 253,
+      "interviews": 315
+     },
+     "85 to 100": {
+      "given": 92.6,
+      "happened": 95.9,
+      "people": 231,
+      "interviews": 317
+     }
+    }
+   },
+   "earlier version": {
+    "given": 71.0,
+    "against_overall_share": {
+     "less_error_pct": 7.05,
+     "from": -1.8,
+     "to": 15.45
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 6.88,
+     "from": -2.45,
+     "to": 15.64
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.5,
+      "happened": 52.9,
+      "people": 141,
+      "interviews": 157
+     },
+     "50 to 70": {
+      "given": 60.3,
+      "happened": 72.8,
+      "people": 210,
+      "interviews": 254
+     },
+     "70 to 85": {
+      "given": 77.1,
+      "happened": 89.4,
+      "people": 243,
+      "interviews": 292
+     },
+     "85 to 100": {
+      "given": 92.8,
+      "happened": 96.3,
+      "people": 220,
+      "interviews": 298
+     }
+    }
+   },
+   "model_v7_against_earlier_version": {
+    "less_error_pct": 3.95,
+    "from": 2.5,
+    "to": 5.37
+   }
+  },
+  "over-sampled": {
+   "people": 350,
+   "interviews": 593,
+   "happened": 77.1,
+   "model_v7": {
+    "given": 70.3,
+    "against_overall_share": {
+     "less_error_pct": 13.96,
+     "from": 5.09,
+     "to": 22.14
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 13.58,
+     "from": 5.19,
+     "to": 21.44
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.5,
+      "happened": 42.5,
+      "people": 74,
+      "interviews": 80
+     },
+     "50 to 70": {
+      "given": 60.6,
+      "happened": 72.6,
+      "people": 141,
+      "interviews": 179
+     },
+     "70 to 85": {
+      "given": 77.4,
+      "happened": 83.4,
+      "people": 159,
+      "interviews": 187
+     },
+     "85 to 100": {
+      "given": 92.1,
+      "happened": 93.2,
+      "people": 114,
+      "interviews": 147
+     }
+    }
+   },
+   "earlier version": {
+    "given": 68.0,
+    "against_overall_share": {
+     "less_error_pct": 11.16,
+     "from": 0.76,
+     "to": 20.86
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 10.77,
+     "from": 1.03,
+     "to": 19.77
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.5,
+      "happened": 46.3,
+      "people": 98,
+      "interviews": 108
+     },
+     "50 to 70": {
+      "given": 60.6,
+      "happened": 75.1,
+      "people": 149,
+      "interviews": 185
+     },
+     "70 to 85": {
+      "given": 77.4,
+      "happened": 86.5,
+      "people": 142,
+      "interviews": 163
+     },
+     "85 to 100": {
+      "given": 92.3,
+      "happened": 92.7,
+      "people": 106,
+      "interviews": 137
+     }
+    }
+   },
+   "model_v7_against_earlier_version": {
+    "less_error_pct": 3.15,
+    "from": 1.39,
+    "to": 5.11
+   }
+  },
+  "everyone": {
+   "people": 918,
+   "interviews": 1594,
+   "happened": 79.9,
+   "model_v7": {
+    "given": 72.0,
+    "against_overall_share": {
+     "less_error_pct": 12.05,
+     "from": 6.13,
+     "to": 17.65
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 12.05,
+     "from": 6.13,
+     "to": 17.65
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.3,
+      "happened": 48.5,
+      "people": 183,
+      "interviews": 200
+     },
+     "50 to 70": {
+      "given": 60.6,
+      "happened": 70.3,
+      "people": 350,
+      "interviews": 428
+     },
+     "70 to 85": {
+      "given": 77.4,
+      "happened": 86.5,
+      "people": 412,
+      "interviews": 502
+     },
+     "85 to 100": {
+      "given": 92.4,
+      "happened": 95.0,
+      "people": 345,
+      "interviews": 464
+     }
+    }
+   },
+   "earlier version": {
+    "given": 69.9,
+    "against_overall_share": {
+     "less_error_pct": 8.74,
+     "from": 1.9,
+     "to": 15.3
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 8.74,
+     "from": 1.9,
+     "to": 15.3
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.5,
+      "happened": 50.2,
+      "people": 239,
+      "interviews": 265
+     },
+     "50 to 70": {
+      "given": 60.4,
+      "happened": 73.8,
+      "people": 359,
+      "interviews": 439
+     },
+     "70 to 85": {
+      "given": 77.2,
+      "happened": 88.4,
+      "people": 385,
+      "interviews": 455
+     },
+     "85 to 100": {
+      "given": 92.7,
+      "happened": 95.2,
+      "people": 326,
+      "interviews": 435
+     }
+    }
+   },
+   "model_v7_against_earlier_version": {
+    "less_error_pct": 3.63,
+    "from": 2.4,
+    "to": 4.79
+   }
+  },
+  "born 1985 or later": {
+   "people": 560,
+   "interviews": 1018,
+   "happened": 83.4,
+   "model_v7": {
+    "given": 75.8,
+    "against_overall_share": {
+     "less_error_pct": 14.77,
+     "from": 6.93,
+     "to": 22.04
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 14.0,
+     "from": 5.12,
+     "to": 21.79
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 33.6,
+      "happened": 43.8,
+      "people": 84,
+      "interviews": 89
+     },
+     "50 to 70": {
+      "given": 60.6,
+      "happened": 71.2,
+      "people": 185,
+      "interviews": 226
+     },
+     "70 to 85": {
+      "given": 77.6,
+      "happened": 88.2,
+      "people": 252,
+      "interviews": 314
+     },
+     "85 to 100": {
+      "given": 92.9,
+      "happened": 95.6,
+      "people": 281,
+      "interviews": 389
+     }
+    }
+   },
+   "earlier version": {
+    "given": 74.3,
+    "against_overall_share": {
+     "less_error_pct": 11.87,
+     "from": 2.78,
+     "to": 19.84
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 11.08,
+     "from": 1.13,
+     "to": 19.84
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 35.8,
+      "happened": 48.4,
+      "people": 116,
+      "interviews": 126
+     },
+     "50 to 70": {
+      "given": 60.7,
+      "happened": 73.9,
+      "people": 189,
+      "interviews": 226
+     },
+     "70 to 85": {
+      "given": 77.4,
+      "happened": 89.9,
+      "people": 246,
+      "interviews": 296
+     },
+     "85 to 100": {
+      "given": 93.1,
+      "happened": 95.9,
+      "people": 270,
+      "interviews": 370
+     }
+    }
+   },
+   "model_v7_against_earlier_version": {
+    "less_error_pct": 3.28,
+    "from": 2.06,
+    "to": 4.72
+   }
+  },
+  "born 1985 or later, representative": {
+   "people": 378,
+   "interviews": 688,
+   "happened": 85.0,
+   "model_v7": {
+    "given": 76.2,
+    "against_overall_share": {
+     "less_error_pct": 12.4,
+     "from": 2.82,
+     "to": 21.64
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 10.57,
+     "from": -0.91,
+     "to": 21.47
+    },
+    "by_chance_given": {
+     "50 to 70": {
+      "given": 60.4,
+      "happened": 71.2,
+      "people": 123,
+      "interviews": 146
+     },
+     "70 to 85": {
+      "given": 77.5,
+      "happened": 89.5,
+      "people": 166,
+      "interviews": 210
+     },
+     "85 to 100": {
+      "given": 93.1,
+      "happened": 96.7,
+      "people": 192,
+      "interviews": 271
+     }
+    }
+   },
+   "earlier version": {
+    "given": 74.7,
+    "against_overall_share": {
+     "less_error_pct": 9.14,
+     "from": -1.58,
+     "to": 19.97
+    },
+    "against_the_groups_own_share": {
+     "less_error_pct": 7.24,
+     "from": -5.69,
+     "to": 19.56
+    },
+    "by_chance_given": {
+     "0 to 50": {
+      "given": 36.4,
+      "happened": 52.3,
+      "people": 78,
+      "interviews": 86
+     },
+     "50 to 70": {
+      "given": 60.6,
+      "happened": 74.8,
+      "people": 123,
+      "interviews": 143
+     },
+     "70 to 85": {
+      "given": 77.1,
+      "happened": 90.5,
+      "people": 164,
+      "interviews": 199
+     },
+     "85 to 100": {
+      "given": 93.4,
+      "happened": 97.3,
+      "people": 186,
+      "interviews": 260
+     }
+    }
+   },
+   "model_v7_against_earlier_version": {
+    "less_error_pct": 3.59,
+    "from": 1.9,
+    "to": 5.23
+   }
+  }
+ },
+ "given_and_happened_that_look_json_lacks": {
+  "born 1985 or later": {
+   "athome": {
+    "people": 896,
+    "interviews": 2224,
+    "given": 32.5,
+    "happened": 27.7
+   },
+   "happy": {
+    "people": 832,
+    "interviews": 1254,
+    "given": 71.9,
+    "happened": 70.2
+   }
+  }
+ }
+}

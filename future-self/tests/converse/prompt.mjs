@@ -18,10 +18,10 @@ const pageModel = JSON.parse(readFileSync(here('../../page/model.json'))), pageS
 export function build(form, guess = {}, model = pageModel, status = pageStatus) {
   const {inputs, you} = fill(status.fields, form), inp = {...model.fixed, ...inputs};
   if (inputs.age <= (model.guess_until ?? 0)) for (const k in guess) if (model.x.some(x => x.id === k)) inp[k] = guess[k] / 100;
-  const near = id => { const t = model.overall?.[id]; if (!t) return null; const k = Object.keys(t).map(Number).sort((a, b) => Math.abs(a - inputs.age) - Math.abs(b - inputs.age))[0]; return t[k]; };
+  const peers = id => model.overall?.[id]?.[Math.floor(inputs.age)] ?? null;      // as in page/app.js
   const people = hundred(model, forecast(model, inp), Math.round(inputs.age * 1000 + (inputs.hours ?? 0) * 7 + (inputs.pay ?? 0)));
   const F = makeFacts(model, people, {age: Math.round(inputs.age), year: 2026, you, raw: inp,
-    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, near(y.id)]).filter(([, v]) => v != null))});
+    overall: Object.fromEntries([...model.y, ...(model.derived || [])].map(y => [y.id, peers(y.id)]).filter(([, v]) => v != null))});
   guesses(model, F, guess, inputs);
   return F;
 }

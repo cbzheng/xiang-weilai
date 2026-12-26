@@ -12,7 +12,7 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-Two final tests are done, each on interviews nobody had looked at, by a rule written down first. The page's models passed both as the rules were written. The large model passed the first and not the second: its ranges were too wide for young adults. A reviewer tried to prove each result wrong; what they found is in the text below and in the log.
+Two final tests are done, each on interviews nobody had looked at, by a rule written down first. Two earlier versions of the page's model passed as the rules were written: one took both tests, the other the second. The large model passed the first and not the second: its ranges were too wide for young adults. **The model on the page now was fitted again afterwards and has had no such test.** A reviewer tried to prove each result wrong, and the refit too; what they found is in the text below and in the log.
 
 ### The test on young adults in the US, 26 December 2026
 
@@ -28,8 +28,8 @@ The project's participants are young adults in the US, so this is the test that 
 Both meet all four parts of the rule. What has to be said with it:
 
 - **It is level with XGBoost, not ahead of it.** The rule's XGBoost for the new version turned out weak, probably because it was told the year of birth. One that learned from the same interviews without it is exactly level with the new version (0.0% difference, from 0.2% more to 0.2% less error; `results/young_further.json`).
-- **The large model did not pass.** It reads a person's full history and was run on the same interviews afterwards. It made less error than their own forecast (63%), "same as today" (49%) and XGBoost (0.8%, 0.6 to 1.1). But its ranges held 82.4% over the seven amounts counted and 86.7% over the three the rule names, where 78 to 82% was allowed. They had been widened by 15%, by hand, for a generation nobody had been followed in yet. The page does not use this model. It made 2.8% less error than the page's earlier version (`results/young_large.json`, `results/young_large_extra.json`).
-- **The new version did no better than the earlier one overall.** Outcome by outcome its chances were off by 3.3 points on average, those of the earlier one by 2.8. It was closer on marriage and household income, further off on work, being in school and pay.
+- **The large model did not pass.** It reads a person's full history and was run on the same interviews afterwards. It made less error than their own forecast (63%), "same as today" (49%) and XGBoost (0.8%, 0.6 to 1.1). But its ranges held 82.4% over the seven amounts counted and 86.7% over the three the rule names, where 78 to 82% was allowed. They had been widened by 15%, by hand, for a generation nobody had been followed in yet; without that they would have held 79.9% and 82.6%. The page does not use this model. It made 2.8% less error than the page's earlier version and 2.7% less than the new one, without having learned from this generation, so a full history is worth something (`results/young_large.json`, `results/young_large_extra.json`).
+- **The new version did no better than the earlier one overall.** Outcome by outcome its chances were off by 3.3 points on average, those of the earlier one by 2.8. It was closer on marriage and household income, further off on work, being in school and pay. It had taken the last three years as normal, which were slump years, and was told the year of birth, which made it too gloomy for people like the country (`results/nation_exam.json`, `results/born_exam.json`).
 - **Whom the odds fit.** The surveys took in more Black, Hispanic and poor families than the country has, on purpose. In the part that mirrors the country the new version's chances were too gloomy and off by 4.7 points on average, those of the earlier one by 2.7. In the rest they were off by 3.4 and 4.5 (`results/young_parts.json`). In the representative part, 40.9% of women and 33.7% of men aged 25 to 34 were married in 2018, close to the Census (43 and 34% in 2022).
 - A quarter of the forecasts are of families that were locked away completely. The earlier interviews of the others had helped to choose the new version.
 - All are children of women who lived in the US in 1978. Children of later immigrants are missing, and the older ones among them were born to young mothers.
@@ -40,9 +40,9 @@ Figures: `results/young_exam.json`, `results/young_extra.json`.
 
 ### The model on the page now
 
-It is the version for young adults, fitted once more after that test (log items 67 and 70 to 76). It has learned from 9,966 people of the NLSY79 (interviews to 2016), 6,996 of the NLSY97 (to 2017) and 6,522 children of the NLSY79 women (to 2020), 361,369 interviews in all. Two things changed, each by a rule written before it was tried: it takes the average of the last ten years as normal instead of three (two for a new child and for health), and it is no longer told the year of birth. The surveys' own weights were tried and not taken.
+It is the version for young adults, fitted once more after that test (log items 67 and 70 to 78). It has learned from 9,966 people of the NLSY79 (interviews to 2016), 6,996 of the NLSY97 (to 2017) and 6,522 children of the NLSY79 women (to 2020), 361,369 interviews in all. Four things changed. The children's interviews after 2014 are in. It takes the average of the last ten years as normal instead of three (two for a new child and for health). It is no longer told the year of birth. And one more year of school counts wherever it is certain. The surveys' own weights were tried and not taken. The rules for these choices were written before they were tried.
 
-This fit cannot be tested on later years, because this generation has not been interviewed since 2020. It took the page because it did better than the earlier version on young adults kept out of both, which was the condition set beforehand:
+**It has not been tested on later years**, because this generation has not been interviewed since 2020. It took the page because it did better than the earlier version on young adults kept out of every fit, which was the condition set beforehand:
 
 | 1,491 young adults kept out of every fit | Like the country (886) | The over-sampled rest (605) |
 |---|---|---|
@@ -50,7 +50,16 @@ This fit cannot be tested on later years, because this generation has not been i
 | Chances off by, outcome by outcome (earlier version) | 2.9 points (3.3) | 2.5 points (3.2) |
 | 80% ranges held | 79.7% | 80.6% |
 
-It assumes average years. The years these people were asked in were better ones, so work (76% given, 81% happened) and hourly pay (12% too low) came out higher than it said for those like the country. Figures: `results/look.json`, `results/page_model.json`.
+That says less than a test would:
+
+- It had learned from other people how these same years went, and the earlier version had not.
+- Most of the gain is in household income and schooling. On being in school it is a little worse, on work, a partner, marriage, a child and a home there is no clear gain for people like the country.
+- The choices had been made on interviews that include those of these 1,491 people. Made again without them, they come out the same (`results/choices_open.json`).
+- For those like the country born in 1985 or later, the closest to today's young adults, its chances are off by 3.6 points.
+- Work (76% given, 81% happened) and hourly pay (12% too low) came out higher than it said for people like the country, partly because it takes average years as normal and these were better ones. Partly it is the surveys' mix of people, which holds more poor families than the country does: for people like the country it leans low on household income (7%) and on owning a home (28 and 33%), for the rest high on both.
+- Living with a parent, being happy and earning more than today were not part of either test. What was given and what happened is on the page (`results/look_more.json`).
+
+Figures: `results/look.json`, `results/page_model.json`.
 
 ### The test on two older groups, 25 December 2026
 

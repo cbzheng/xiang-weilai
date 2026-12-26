@@ -16,8 +16,12 @@
   ],
   "notes": {
    "trust": {
-    "text": "in tests on people the model had never met, the ranges held what happened about eighty times in a hundred",
+    "text": "on people kept out of the fit, the ranges held what happened about eighty times in a hundred",
     "about": "how far to trust the ranges"
+   },
+   "sure": {
+    "text": "on people kept out of the fit, our odds were off by about three in a hundred, and work and pay came out better than we said",
+    "about": "how far to trust the odds"
    },
    "who": {
     "text": "we were worked out from Americans who were interviewed for decades: a group born between 1957 and 1964, the children of its women, and a group born between 1980 and 1984",

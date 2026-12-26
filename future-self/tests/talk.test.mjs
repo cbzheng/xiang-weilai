@@ -13,6 +13,7 @@ const facts = {now: {age: 24, year: 2026}, then: {age: 29, year: 2031},
     school: {n: 31, all: 18, yes: 'finished at least one more year of school', no: 'did not', topic: 'more school', words: ['school', 'degree']},
     even: {n: 52, yes: 'moved', no: 'stayed', topic: 'moving', words: ['move']}},
   spans: {pay: {lo: 13.2, mid: 21.7, hi: 39.9, unit: 'dollars_hour', topic: 'hourly pay', among: 'among those working', words: ['pay', 'money']}},
+  notes: {sure: {text: 'our odds were off by about three in a hundred', about: 'how far to trust the odds'}},
   unseen: ['love', 'health']};
 const why = (text, from = ['thought'], said = '') => check([{text, from}], facts, said).map(p => p.why);
 
@@ -42,6 +43,7 @@ const FINE = [
   ['You told us you worked most of the past year.', ['you']],
   ['Those who were mostly out of work, [[work.not]], would tell it differently.', ['work']],
   ['Pay moved less than you might think: the middle one of us is at [[pay.mid]].', ['pay']], ['Your pay went up over the last two years.', ['you']], ['We cannot see why pay went up for some of us.', ['limit']],
+  ['[[work]] worked for pay, and [[sure]].', ['work', 'sure']],        // a set phrase about the odds may stand by itself
 ];
 const WRONG = [
   ['88 of us are working.', ['work']], ['Eighty-eight of us are working.', ['work']], ['Most of us are working.', ['work']],

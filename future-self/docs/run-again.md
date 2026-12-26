@@ -25,8 +25,7 @@ cd -
 
 ```bash
 export SEAL_KEY=$(python -c "import json; print(json.load(open('results/seal_manifest.json'))['key'])")
-for s in 79 97 ya; do python -m lives.official codebook $s; done
-for s in 79 97 ya; do python -m lives.official seal $s --checked --again; done
+for s in 79 97 ya; do python -m lives.official codebook $s && python -m lives.official seal $s --checked --again; done
 ```
 
 **4. Make the rows.** The second line adds the interviews of the children's group up to 2020, which were opened for the second test, and marks who is kept out.
