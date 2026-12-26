@@ -74,8 +74,8 @@ def seen(E, at):
 
 def fit(E, T, member):
     tr, te, n5 = rows(E, T)
-    if member == "small":                                                 # the version that learns also goes by recent levels (run_small.LEVEL)
-        new = dict(form=run_small.YOUNG, level=run_small.LEVEL) if 2. in E.fit_on else {}
+    if member == "small":                                                 # the version that learns is fitted as run_small.FOR_YOUNG says
+        new = run_small.FOR_YOUNG if 2. in E.fit_on else {}
         m, _, _, _, form, out = run_small.fit(E, E.rows(T, extra=after.PAGE_ROWS)[0], T, **new)
         return te, n5, *run_small.forecast(E, m, form, out, te)[:2]
     if member == "wide":

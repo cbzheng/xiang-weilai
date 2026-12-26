@@ -39,9 +39,10 @@ OUT = [dict(id="work", y="work", kind="odds"), dict(id="hours", y="hours", kind=
 
 
 # The version for young adults (PROTOCOL.md, item 60): it also knows in which year someone was born, and takes the coming years to be like the
-# last three instead of the last ten, because marriage and the rest keep changing.
+# last three instead of the last ten, because marriage and the rest keep changing. It is the average of ten fits instead of five.
 YOUNG = [*FORM[:-1], dict(id="born", col="born", flag=False), FORM[-1]]
 LEVEL = {y["id"]: 3 for y in OUT if y["kind"] == "odds"}
+FOR_YOUNG = dict(form=YOUNG, level=LEVEL, k=10)
 
 
 def tables(B, rows, form=None, out=None):
@@ -162,7 +163,7 @@ if __name__ == "__main__":
         if "young" in sys.argv[4:]:
             from .load import both
             people = both(children=True)[0]
-            how = dict(form=YOUNG, level=LEVEL, sample=people.pid[people["sample"] == 1].to_numpy())
+            how = dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
         R = release(B, rows, int(B.yb.max()), sys.argv[2], json.load(open(sys.argv[3])), **how)
         np.savez(f"{bench.KEEP}/small_export.npz", link=R)
         print("exported", len(rows), f"{time.time() - t0:.0f}s")
