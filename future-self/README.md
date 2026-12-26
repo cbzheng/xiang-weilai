@@ -12,7 +12,31 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-**The final test is done, and both models passed all four parts of the rule written beforehand** (25 December 2026; rule in `PROTOCOL.md`, log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling. The people were opened once, after the code was frozen; the later interviews of everyone else are still locked, for the next test. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part was settled again on the same people, by a rule written down first and with our forecasts left as they were (items 49, 50, 53 and 58): both models still make less error, by about half a percent.
+Two final tests are done, each on people nobody had looked at, by a rule written down first, and passed.
+
+### The test on young adults in the US, 26 December 2026
+
+The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 66). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
+
+| On young adults never seen | New version | Page's earlier version |
+|---|---|---|
+| Error against their own forecast of a child within five years | 62% less (61 to 64) | 62% less (61 to 64) |
+| Error against "same as today" | 49% less (48 to 50) | 49% less (48 to 50) |
+| Error against XGBoost with the same answers | 0.6% less (0.3 to 0.9) | 0.5% less (0.3 to 0.6) |
+| 80% ranges held, overall (at 16 to 24, at 25 to 35) | 80.9% (81.0, 80.9) | 80.7% (80.8, 80.7) |
+
+Both meet all four parts of the rule. What has to be said with it:
+
+- The rule's own XGBoost for the new version was also told the year of birth. It was a weak opponent (1.5% behind); the table shows the lead over the better one. Against the average of the two XGBoosts the lead is 0.2% (0.1 to 0.4).
+- The new version is not clearly better than the earlier one (0.2% less error, from 0.1% more to 0.4% less).
+- The young adults were asked for a forecast of one thing only, children. When each answer is replaced by how often it came true for others, the lead over it falls from 62% to 19%.
+- Outcome by outcome the chances were off by 3.3 points on average, and by 3.9 for those born in 1985 or later. Work: 73% given, 80% happened. More schooling: 38 and 33. Marriage is close: 28 and 30. Hourly pay came out about 12% higher than forecast. The likely reason is that the levels were taken from the slump up to 2014.
+
+Figures: `results/young_exam.json`, `results/young_extra.json`.
+
+### The test on two older groups, 25 December 2026
+
+Both models passed all four parts of the rule (log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling. The people were opened once, after the code was frozen; the later interviews of everyone else are still locked, for the next test. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part was settled again on the same people, by a rule written down first and with our forecasts left as they were (items 49, 50, 53 and 58): both models still make less error, by about half a percent.
 
 | On people never seen | Large model | Page's model |
 |---|---|---|
@@ -25,8 +49,6 @@ Error is squared error; brackets hold the 95% interval. The latest years are for
 
 The exam's own count for the large model's ranges was 79.4% (77.6 to 80.6%). It had counted 578 outcomes that met the end of a range exactly (nothing earned) as misses. Both counts pass.
 
-**On young Americans of a later generation** (practice on open answers, not a final test; `results/young_practice.json`). The children of the NLSY79 women taught the model nothing, so they show how it does for people closer to those who will use it. As of 2000, 2004 and 2008, on 4,683 of them aged 16 to 35, the page's model makes 46% less error than "same as today" (45 to 47) and 55% less than their own plain yes or no to a child within five years (18% less than the fairest reading of that answer). Its 80% ranges hold 81%, and it is level with XGBoost (0.1% less error, from 0.1% more to 0.4% less). But it expects too much marriage: for those born in 1985 or later it gave 25% and 17% were married. Its chances of a partner, a home and work were 3 to 5 points too high, those of being in school or in poor health 4 to 5 too low. A version that also learns from them is being built.
-
 Where it is weak:
 
 - Most of the lead over people's own forecasts is about how sure they were, not about knowing them better. On people kept for practice the large model made 42% less error than they did. When each answer was first replaced by how often such answers came true, that fell to 9% (7 to 11).
@@ -36,7 +58,7 @@ Where it is weak:
 - People were asked for their own chances only about marriage, children, school and work, at ages 15 to 36, six in ten of them before 23. The one about work is put together from three stated chances; without it the large model makes 43% less error than they do (41 to 46). For pay, health and later life there is no forecast of their own to compare with.
 - By mean absolute error, which rewards betting everything on the likelier side, "same as today" does better than the model on most yes/no outcomes. It does worse on every amount.
 
-Every figure is in `results/exam_report.json`, `results/part_c_again.json` (XGBoost with the same information) and `results/after_exam.json` (the recount); what the exam printed is in `results/exam_printed.txt`.
+Every figure of this test is in `results/exam_report.json`, `results/part_c_again.json` (XGBoost with the same information) and `results/after_exam.json` (the recount); what the exam printed is in `results/exam_printed.txt`.
 
 ## What is where
 
@@ -51,8 +73,9 @@ Every figure is in `results/exam_report.json`, `results/part_c_again.json` (XGBo
 | `lives/run_icl.py` | A third member that was tried and left out, because it added nothing |
 | `lives/run_xgb.py` | The tuned XGBoost it has to beat |
 | `lives/run_small.py` | The model behind the page |
-| `lives/own.py`, `lives/exam.py`, `lives/after.py` | The test against people's own forecasts; the sealed exam; what was run after it |
-| `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/official.py`, `lives/open_exam.py` | Loaders for the official files; the keeper's extraction and opening |
+| `lives/own.py`, `lives/exam.py`, `lives/after.py` | The test against people's own forecasts; the first exam; what was run after it |
+| `lives/young.py`, `lives/levels.py` | The second exam, on young adults; and which level to assume for the coming years |
+| `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/nlsya.py`, `lives/official.py`, `lives/open_exam.py` | Loaders for the official files; the keeper's extraction and opening |
 | `lives/model.py`, `lives/xgb.py`, `lives/small.py`, `lives/link.py` | The large model, the XGBoost it has to beat, the small in-page model, and how outcomes move together |
 | `lives/seal.py`, `results/seal_manifest.json` | The sealed fifth of families and the latest years |
 | `talk/` | The conversation, usable with any language model: `speak({facts, history, message, ask})` |
@@ -66,4 +89,4 @@ Every figure is in `results/exam_report.json`, `results/part_c_again.json` (XGBo
 
 ## Data
 
-No person's record is in this repository or in the page. Source: Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2022, and 1997 cohort, 1997-2023, produced and distributed by the Center for Human Resource Research (CHRR), The Ohio State University. The files come from the survey's own site. A first draft used the NLSY79 extract in the R package `yowie` (D. Amaliah, D. Cook, E. Tanaka, K. Hyde and N. Tierney); nothing on the page rests on it now.
+No person's record is in this repository or in the page. Source: Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2022, its Child and Young Adult survey, 1986-2020, and 1997 cohort, 1997-2023, produced and distributed by the Center for Human Resource Research (CHRR), The Ohio State University. The files come from the survey's own site. A first draft used the NLSY79 extract in the R package `yowie` (D. Amaliah, D. Cook, E. Tanaka, K. Hyde and N. Tierney); nothing on the page rests on it now.
