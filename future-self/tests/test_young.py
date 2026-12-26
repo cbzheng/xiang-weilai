@@ -1,5 +1,6 @@
 """The verdict of the second exam (lives/young.py), on made-up results."""
 import sys
+import numpy as np
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lives.young import verdict
@@ -30,3 +31,10 @@ def test_nothing_known_is_no_pass():
     r = result()
     del r["ranges"]["by_age"]["16-24"]                             # too few people in an age group
     assert not verdict(r)["d"]
+
+
+def test_levels_skip_years_without_interviews():
+    from lives import levels, small
+    shift, have = np.array([0., 1., 9., 2., 9., 3.]), np.array([1, 1, 0, 1, 0, 1], bool)
+    assert small.ahead(shift[have], levels.rule("last2")) == 2.5 and small.ahead(shift[have], levels.rule("last3")) == 2.
+    assert abs(small.ahead(np.arange(12.), levels.rule("trend0")) - 11.) < 1e-9

@@ -2,7 +2,8 @@
 
     python -m lives.run_small <T> [name]       practice: fit as of T, forecast the panel
     python -m lives.run_small export <file> page/words.json      fit on every open person and year, write the page's model.json
-    LIFE_BENCH=... python -m lives.run_small export <file> page/words.json young      the same for the version for young adults
+    LIFE_BENCH=... python -m lives.run_small export <file> page/words.json young      the same for the version for young adults. In an exam's folder the
+                                               sealed people are left out. A list of made-up people with their forecasts is written beside the model
     python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
@@ -153,20 +154,38 @@ def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=N
         extra["guesses"]["g_work"] = dict(fact="work", text="have paid work")
     meta = {**words["meta"], **extra, "link": dict(order=[y["id"] for y in m["ys"]], chol=np.linalg.cholesky(R).round(4).tolist()), "overall": overall, "derived": words["derived"], "fixed": {"gap": 5}}
     S.export(m, file, meta, digits=3)
+    made_up(m, form, out, file + ".check.json")
     return R
+
+
+def made_up(m, form, out, file, n=300):
+    """People who do not exist, with blanks here and there, and what this fit says about them: the page's own arithmetic must give the same."""
+    g = np.random.default_rng(3)
+    draw = dict(age=lambda: g.uniform(16, 54), school=lambda: g.integers(9, 21), hours=lambda: g.integers(5, 70), pay=lambda: g.uniform(8, 90), pay2=lambda: g.uniform(8, 90),
+                kids=lambda: g.integers(0, 5), youngest=lambda: g.integers(0, 18), health=lambda: g.integers(1, 6), income=lambda: g.uniform(0, 250000), born=lambda: g.integers(1960, 2009), gap=lambda: 5.)
+    X = np.array([[np.nan if f["flag"] and g.random() < .15 else float(draw.get(f["id"], lambda: g.integers(0, 2))()) for f in form] for _ in range(n)])
+    outs = S.raw(m, X)
+    says = {y["id"]: np.round(S.read(m, outs, y), 6).tolist() for y in m["ys"]}
+    json.dump(dict(x=[f["id"] for f in form], people=[[None if np.isnan(v) else round(v, 6) for v in r] for r in X.tolist()], says=says), open(file, "w"))
 
 
 if __name__ == "__main__":
     t0, B = time.time(), bench.load()
     if sys.argv[1] == "export":
+        T = int(B.yb.max())
         rows, how = np.where((B.five | (np.random.default_rng(0).random(len(B.a)) < .12)) & ~B.ask)[0], {}
-        if "young" in sys.argv[4:]:
+        if "young" in sys.argv[4:]:                              # the rows of the tested version (lives/young.py), as of the last year there is
             from .load import both
             people = both(children=True)[0]
-            how = dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
-        R = release(B, rows, int(B.yb.max()), sys.argv[2], json.load(open(sys.argv[3])), **how)
-        np.savez(f"{bench.KEEP}/small_export.npz", link=R)
-        print("exported", len(rows), f"{time.time() - t0:.0f}s")
+            rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
+        assert not B.exam or not np.isin(B.fam[rows], B.fam[B.panel]).any(), "a sealed family is in the fit"
+        R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, **how)
+        if not B.exam:
+            np.savez(f"{bench.KEEP}/small_export.npz", link=R)
+        pid, s_ = B.o["pid"].to_numpy(), own.survey_of(B.o["pid"].to_numpy())
+        used = {n: dict(people=int(len(np.unique(B.pid[rows][B.survey[rows] == s]))), interviews=int(((s_ == s) & np.isin(pid, B.pid[rows])).sum()), last=int(B.yb[rows][B.survey[rows] == s].max()))
+                for s, n in enumerate(("NLSY79", "NLSY97", "children of the NLSY79 women")) if (B.survey[rows] == s).any()}
+        print("exported", len(rows), "rows, as of", T, json.dumps(used), f"{time.time() - t0:.0f}s")
     elif sys.argv[1] == "asof":                                  # a page model that knows nothing later than T, without the panel: for testing the conversation
         T = int(sys.argv[2])
         release(B, B.rows(T, extra=120000)[0], T, sys.argv[3], json.load(open(sys.argv[4])), threads=1, guesses=False)
