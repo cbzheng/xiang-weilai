@@ -33,7 +33,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 SHARE = 0.2
-WORK = Path("/home/user/lifework")  # data lives here, outside the repository
+WORK = Path(os.environ.get("LIFE_HOME", "/home/user/lifework"))  # data lives here, outside the repository; as in where.py
 MANIFEST = Path(__file__).resolve().parents[1] / "results" / "seal_manifest.json"
 MAGIC = b"future-self sealed file v1\n"
 ABOUT = {

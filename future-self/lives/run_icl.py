@@ -26,9 +26,10 @@ import time
 import warnings
 import numpy as np
 from . import bench
+from .where import HOME
 
-WEIGHTS = os.environ.get("ICL_WEIGHTS", "/home/user/lifework/weights")
-BUILD = os.environ.get("ICL_BUILD", "/home/user/lifework/build/icl")
+WEIGHTS = os.environ.get("ICL_WEIGHTS", f"{HOME}/weights")
+BUILD = os.environ.get("ICL_BUILD", f"{HOME}/build/icl")
 FILES = {k: f"{WEIGHTS}/tabicl-{'classifier' if k == 'chance' else 'regressor'}-v2-20260212.ckpt" for k in ("chance", "amount")}
 AT = np.round(bench.LEVELS * 1000).astype(int) - 1              # where the 11 levels sit among the network's 999 quantiles
 # The bags take turns with these: how fast old pairs fade (years), how strictly the length of time must match, how many inputs.

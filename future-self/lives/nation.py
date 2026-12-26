@@ -14,8 +14,7 @@ import os
 import numpy as np
 import pandas as pd
 from . import own
-
-OPEN = f"{os.environ.get('LIFE_DATA', '/home/user/lifework/data')}/open"
+from .where import OPEN
 
 
 def table(folder=OPEN) -> pd.DataFrame:

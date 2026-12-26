@@ -46,8 +46,8 @@ import pyarrow.parquet as pq
 from . import nlsy79
 from .nlsy79 import date, flag, full_year, money, pick
 from .panel import check
+from .where import OPEN
 
-OPEN = "/home/user/lifework/data/open"
 ROUNDS = [*range(1994, 2021, 2)]
 PID, MOTHER = "C0000100", "C0000200"
 

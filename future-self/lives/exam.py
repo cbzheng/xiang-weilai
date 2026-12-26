@@ -18,8 +18,9 @@ import time
 import numpy as np
 from . import bench, blend, own
 from .score import AGES, compare, coverage, held, reliability
+from .where import HOME
 
-DIR = os.environ.get("EXAM_DIR", "/home/user/lifework/exam")
+DIR = os.environ.get("EXAM_DIR", f"{HOME}/exam")
 # A fit of year T forecasts from each survey's last interview in T-1 or T, so three fits cover the six latest rounds once each.
 TESTS = {"B": [2013, 2015, 2017], "C": [1984, 1989, 1994, 1998, 2004, 2008]}
 SCORED = sorted({T for v in TESTS.values() for T in v})

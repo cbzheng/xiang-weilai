@@ -1,0 +1,52 @@
+# Fitting it again
+
+No person's record is kept with this project. The survey files are free, and these steps lead from them to `page/model.json`. They are written for the shell, from the folder `future-self`. No graphics card is needed.
+
+**1. Set up.** `LIFE_HOME` is any folder outside the repository. The three lists say which of the surveys' questions are used.
+
+```bash
+pip install -r requirements.txt
+export LIFE_HOME=~/lifework
+mkdir -p $LIFE_HOME/sealed/raw $LIFE_HOME/data/open
+cp lives/columns/*.csv $LIFE_HOME/data/open/
+```
+
+**2. Download the three surveys** from the National Longitudinal Surveys, each with everything in it. Their fingerprints are in `results/seal_manifest.json`.
+
+```bash
+cd $LIFE_HOME/sealed/raw
+curl -O https://nlsinfo.org/cohort-data/nlsy79_all_1979-2022.zip
+curl -O https://nlsinfo.org/cohort-data/nlsy97_all_1997-2023.zip
+curl -O https://nlsinfo.org/cohort-data/nlscya_all_1979-2020.zip
+cd -
+```
+
+**3. Make the same split.** The key stands in `results/seal_manifest.json` once every test is over. With it the same fifth of families is kept out as on 25 December 2026, and the open files come out the same. The rest is written to a locked file.
+
+```bash
+export SEAL_KEY=$(python -c "import json; print(json.load(open('results/seal_manifest.json'))['key'])")
+for s in 79 97 ya; do python -m lives.official codebook $s; done
+for s in 79 97 ya; do python -m lives.official seal $s --checked --again; done
+```
+
+**4. Make the rows.** The second line adds the interviews of the children's group up to 2020, which were opened for the second test, and marks who is kept out.
+
+```bash
+LIFE_BENCH=$LIFE_HOME/data/bench3 python -m lives.bench build children
+python -m lives.open_exam --children
+```
+
+**5. Fit the page's model and write the page's figures.**
+
+```bash
+LIFE_BENCH=$LIFE_HOME/exam2 python -m lives.run_small export page/model.json page/words.json young ageonly
+python page/make_status.py
+python -m pytest tests && node --test tests/talk.test.mjs
+```
+
+## Before you change the model
+
+- The kept-out fifth of all three groups has been used for testing. A changed model needs people or years it has not met. What nobody has looked at: the interviews after 2016 of the open people in the NLSY79 and after 2017 in the NLSY97 (step 3 puts them in the locked files), and any round that comes out later.
+- Write down what counts as passing first, in `PROTOCOL.md`, and commit it before anything is opened. Items 57, 59 and 61 show how.
+- When the children's survey is held again, score the model on the page on the new round before fitting on it. It would be the first look at how the odds hold for this generation after 2020.
+- The settings of every XGBoost it was compared with are in `results/xgboost_settings.json`.

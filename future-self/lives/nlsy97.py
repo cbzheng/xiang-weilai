@@ -42,8 +42,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 from . import panel
 from .panel import to_2024, check
+from .where import OPEN
 
-OPEN = "/home/user/lifework/data/open"
 YEARS = [*range(1997, 2012), 2013, 2015, 2017, 2019, 2021, 2023]
 PID, FAM = "R0000100", "R1193000"
 SKIP = ["YEXP-1400", "YEXP-1900", "YEXP-1900A", "RNI", "YHEA-1900"]     # in the extract, but never read: dying, and a question few were asked

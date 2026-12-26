@@ -1,0 +1,10 @@
+# Python 3.13. The versions the model on the page was fitted with.
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==27.0.0
+scipy==1.18.1
+lightgbm==4.7.0
+torch==2.16.0
+xgboost==3.5.0
+cryptography==51.0.1
+pytest==9.2.0

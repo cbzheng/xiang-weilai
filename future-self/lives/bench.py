@@ -20,8 +20,9 @@ import pandas as pd
 from .pairs import origins, pairs, columns, outcomes
 from .model import folds
 from .score import compare, coverage, held
+from .where import DATA
 
-HOME = os.environ.get("LIFE_DATA", "/home/user/lifework/data")
+HOME = DATA
 KEEP = os.environ.get("LIFE_BENCH", f"{HOME}/bench")
 OUTCOMES = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth",
             "pay", "earnings", "income", "hoursyear", "health", "mood", "jobsat"]

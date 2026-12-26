@@ -2,9 +2,10 @@
 from __future__ import annotations
 import pandas as pd
 from .panel import check
+from .where import OPEN
 
 
-def both(folder: str = "/home/user/lifework/data/open", children=False):
+def both(folder: str = OPEN, children=False):
     """children: with the children of the NLSY79 women as a third survey. They carry their mother's family number, so that mother and
     child are never on two sides of a split."""
     from . import nlsy79, nlsy97

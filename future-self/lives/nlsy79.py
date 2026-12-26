@@ -40,8 +40,8 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 from .panel import to_2024, check
+from .where import OPEN
 
-OPEN = "/home/user/lifework/data/open"
 ROUNDS = [*range(1979, 1995), *range(1996, 2023, 2)]
 # In these rounds a few extreme answers pull the average that stands for the top 2% up to $2-3 million. The round before is used, in 2024 dollars.
 TOP_INCOME = {1989: 276_000, 1992: 384_000, 1996: 412_000}

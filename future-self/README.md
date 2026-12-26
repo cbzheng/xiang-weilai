@@ -100,7 +100,8 @@ Every figure of this test is in `results/exam_report.json`, `results/part_c_agai
 | `talk/` | The conversation, usable with any language model: `speak({facts, history, message, ask})` |
 | `page/` | The page. `make_status.py` writes everything below the conversation from `texts.json` and the files in `results/` |
 | `tests/` | `node --test tests/talk.test.mjs`, `pytest tests` |
-| `docs/` | Published markers, the questions in which people forecast their own lives, how to get SOEP |
+| `docs/` | Published markers, the questions in which people forecast their own lives, how to get SOEP, and how to fit it all again (`run-again.md`) |
+| `lives/columns/`, `results/xgboost_settings.json`, `requirements.txt` | What that takes: which survey questions are used, the settings of the XGBoost opponents, the package versions |
 
 ## Connecting it to the study platform later
 
