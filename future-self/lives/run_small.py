@@ -3,7 +3,8 @@
     python -m lives.run_small <T> [name]       practice: fit as of T, forecast the panel
     python -m lives.run_small export <file> page/words.json      fit on every open person and year, write the page's model.json
     LIFE_BENCH=... python -m lives.run_small export <file> page/words.json young      the same for the version for young adults. In an exam's folder the
-                                               sealed people are left out. A list of made-up people with their forecasts is written beside the model
+                                               sealed people are left out. A list of made-up people with their forecasts is written beside the model.
+                                               `young nation`: with the surveys' weights (lives/nation.py)
     python -m lives.run_small asof <T> <file> page/words.json    the same as of year T and without the panel, for testing the conversation
 
 Pay is forecast for those in work, hours too; whether they work is its own forecast. Blanks are allowed (see small.py).
@@ -72,20 +73,21 @@ def weigh(B, rows, T, half=12.):
     return (np.where(B.five[rows], 1., .5) * .5 ** ((T - B.yb[rows]) / half)).astype(np.float32)
 
 
-def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True, form=None, level=None):
+def fit(B, rows, T, k=5, epochs=9, threads=1, width=(128, 96), cycle=10, trees=True, form=None, level=None, nation=None):
     """form: the inputs, FORM unless given. level: see small.fit. Outcomes with a level of their own are adjusted with the shift of each row's year put back, or the adjustment
-    would pull them to the average of the last ten years again."""
+    would pull them to the average of the last ten years again. nation: how many people in the country each row stands for (lives/nation.py), so that the
+    odds are right on average for the country's mix."""
     X, Y, form, out = tables(B, rows, form)
     ys = [{k2: v for k2, v in y.items() if k2 in ("id", "kind", "f")} for y in out]
     m, oof = S.fit(X, Y, [{k2: v for k2, v in f.items() if k2 != "col"} for f in form], ys, folds(B.fam[rows], k, 5), k=k, width=width, epochs=epochs,
-                   weight=weigh(B, rows, T), threads=threads, year=B.yb[rows] if cycle else None, cycle=cycle, trees=trees, level=level)
+                   weight=weigh(B, rows, T) if nation is None else (weigh(B, rows, T) * nation).astype(np.float32), threads=threads, year=B.yb[rows] if cycle else None, cycle=cycle, trees=trees, level=level)
     late = B.five[rows] & (B.yb[rows] > T - 10)
     if level:
         for y in m["ys"]:
             if y["id"] in level:
                 c = slice(y["at"], y["at"] + (1 if y["kind"] == "odds" else 11))
                 oof[:, c] += m["moved"][:, c]
-    S.calibrate(m, oof[late], Y[late])
+    S.calibrate(m, oof[late], Y[late], None if nation is None else nation[late])
     return m, oof, X, Y, form, out
 
 
@@ -183,6 +185,10 @@ if __name__ == "__main__":
             people = both(children=True)[0]
             print("one more year of school made certain in", B.sure_of_school(), "pairs of interviews")
             rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_PAGE, sample=people.pid[people["sample"] == 1].to_numpy())
+        if "nation" in sys.argv[4:]:
+            from .nation import weights
+            how["nation"] = weights(B)[0][rows]
+            assert not np.isnan(how["nation"]).any(), "someone in the fit has no weight"
         assert not B.exam or not np.isin(B.fam[rows], B.fam[B.panel]).any(), "a sealed family is in the fit"
         R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, before=os.path.join(os.path.dirname(sys.argv[3]), "model.json") if B.exam else None, **how)
         if not B.exam:

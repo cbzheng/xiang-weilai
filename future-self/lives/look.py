@@ -1,9 +1,10 @@
-"""A look for mistakes in a finished page model: its file and the page's own arithmetic, on young adults it never learned from.
+"""The page's finished model beside the one it is to replace, on young adults that neither has learned from (PROTOCOL.md, items 67, 70 and 72).
 
-    YOUNG_DIR=<exam folder> python -m lives.look <model.json> <report.json> [the model now on the page]
+    YOUNG_DIR=<exam folder> python -m lives.look <model.json> <report.json> <the model now on the page>
 
-Not a test: the model has learned from other people in the same years. It should do at least as well here as the tested version did, its ranges should
-hold about 80 in 100, and its chances should be close. For the keeper; the forecasts stay in the exam's folder. Group figures only.
+Both files are run through the page's own arithmetic. Not a test of the future: the new model has learned from other people in the same years. It is a look
+for mistakes, and it decides whether the new model takes the page. The sealed young adults are split into the nationally representative part of the survey
+and the over-sampled rest. For the keeper; the forecasts stay in the exam's folder. Group figures only.
 """
 from __future__ import annotations
 import json
@@ -12,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import numpy as np
-from . import after, bench, run_small, young
+from . import after, bench, nation, run_small, young
 from .score import compare, held
 
 LEAST = 300                                                             # an outcome counts from this many people on
@@ -49,59 +50,50 @@ def forecasts(E, te, model):
     return M, Q
 
 
-def look(model, file, now=None):
+def look(model, file, now):
     E = young.ready("learns", 0)
     assert E.exam, "the exam's folder is needed"
-    E.sure_of_school()                                                      # the same truth for every model compared here
+    E.sure_of_school()                                                      # the same truth for both models
     kid = (E.survey == 2) & (E.age >= young.AGES[0]) & (E.age < young.AGES[1]) & E.sealed & E.five & np.isin(E.ya, young.rounds(E))
     te = np.where(kid)[0]
-    M, Q = forecasts(E, te, model)
-    before = forecasts(E, te, now) if now else None
-    tested = {k: np.full(len(te), np.nan) for k in M}                                           # the tested version, on the same rows
-    at = {r: i for i, r in enumerate(te)}
-    for T in young.rounds(E):
-        for f in range(young.K):
-            z = np.load(young.name_of(T, "learns", "small", f))
-            for k in tested:
-                for r, v in zip(z["te"][:int(z["n5"])], z[f"m|{k}"][:int(z["n5"])]):
-                    if r in at:
-                        tested[k][at[r]] = v
-    pooled = [k for k in M if k in bench.OUTCOMES]
-    against = lambda base: compare([dict(name=k, fam=E.fam[te][ok], model=(M[k][ok] - E.Y[k][te][ok]) ** 2, base=(base[k][ok] - E.Y[k][te][ok]) ** 2)
-                                    for k in pooled for ok in [~np.isnan(E.Y[k][te]) & ~np.isnan(base[k])] if ok.sum() >= LEAST], draws=500)
-    born = E.o["born"].to_numpy()[E.a[te]]
+    F, rep, born = {"new": forecasts(E, te, model), "now": forecasts(E, te, now)}, nation.weights(E)[1][te], E.o["born"].to_numpy()[E.a[te]]
+    assert not np.isnan(rep).any(), "for someone it is not known to which part they belong"
+    y = lambda k: E.Y[k][te].astype(float)
 
-    def amounts(M, Q):
-        inside, by = [], {}
+    def against(a, b, who):
+        rows = [dict(name=k, fam=E.fam[te][ok], model=(a[k][ok] - y(k)[ok]) ** 2, base=(b[k][ok] - y(k)[ok]) ** 2)
+                for k in a if k in bench.OUTCOMES for ok in [~np.isnan(y(k)) & ~np.isnan(b[k]) & who] if ok.sum() >= LEAST]
+        return compare(rows, draws=1000) if rows else None
+
+    def told(M, Q, who):
+        t = {k: dict(given=round(100 * float(M[k][ok].mean()), 1), happened=round(100 * float(y(k)[ok].mean()), 1), n=int(ok.sum()))
+             for k in M if k not in Q for ok in [~np.isnan(y(k)) & who] if ok.sum() >= LEAST}
+        inside, off = {}, {}
         for k, q in Q.items():
-            t = E.Y[k][te].astype(float)
-            ok = ~np.isnan(t)
-            inside.append(held(t[ok], q[ok, 1], q[ok, 9]))
-            by[k] = dict(inside_pct=round(100 * float(inside[-1].mean()), 1), off=round(float(np.mean(M[k][ok] - t[ok])) if k == "hours" else 100 * float(np.expm1(np.mean(M[k][ok] - t[ok]))), 1), n=int(ok.sum()))
-        return dict(inside_pct=round(100 * float(np.concatenate(inside).mean()), 1), by_outcome=by)
+            ok = ~np.isnan(y(k)) & who
+            if ok.sum() >= LEAST:
+                inside[k], d = held(y(k)[ok], q[ok, 1], q[ok, 9]), float(np.mean(M[k][ok] - y(k)[ok]))
+                off[k] = round(d if k == "hours" else 100 * float(np.expm1(d)), 1)
+        gaps = [abs(v["given"] - v["happened"]) for k, v in t.items() if k in bench.OUTCOMES]
+        return dict(chances=t, average_gap=round(float(np.mean(gaps)), 1) if gaps else None, off=off, ranges_hold=round(100 * float(np.concatenate(list(inside.values())).mean()), 1) if inside else None,
+                    ranges_by_outcome={k: round(100 * float(v.mean()), 1) for k, v in inside.items()})
 
-    odds = lambda who, M=M: {k: dict(given=round(100 * float(M[k][ok].mean()), 1), happened=round(100 * float(E.Y[k][te][ok].mean()), 1), n=int(ok.sum()))
-                             for k in M if k not in Q for ok in [~np.isnan(E.Y[k][te]) & who] if ok.sum() >= LEAST}
-    gap = lambda d: round(float(np.mean([abs(v["given"] - v["happened"]) for k, v in d.items() if k in bench.OUTCOMES])), 1)
-    everyone, later = odds(np.ones(len(te), bool)), odds(born >= young.NEW)
-    r = dict(about="A look for mistakes, not a test. Sealed young adults, interviews of 2010 to 2014, answers four or six years on; forecast by the page's own code from its model file, five years ahead. Written by lives/look.py. Group figures only.",
-             people=int(len(np.unique(E.pid[te]))), interviews=int(len(te)), against_tested_version=against(tested), against_today={**against({k: E.today[k][te] for k in M})},
-             ranges=amounts(M, Q), chances=dict(everyone=everyone, average_gap=gap(everyone)), born_1985_or_later=dict(chances=later, average_gap=gap(later)))
-    if before:
-        was = odds(np.ones(len(te), bool), before[0])
-        r["model_now_on_the_page"] = dict(refit_against_it=against(before[0]), ranges=amounts(*before), chances=dict(everyone=was, average_gap=gap(was)))
-    json.dump(r, open(file, "w"), indent=1)
-    print("sealed young adults:", r["people"], "people,", r["interviews"], "interviews")
-    print("  against the tested version:", after.line(r["against_tested_version"]), after.each(r["against_tested_version"]))
-    print("  against same as today:", after.line(r["against_today"]))
-    if before:
-        b = r["model_now_on_the_page"]
-        print("  against the model now on the page:", after.line(b["refit_against_it"]), after.each(b["refit_against_it"]))
-        print("    that one: ranges hold", b["ranges"], "| given, happened:", {k: (v["given"], v["happened"]) for k, v in b["chances"]["everyone"].items()}, "average gap", b["chances"]["average_gap"])
-    print("  80% ranges hold", r["ranges"])
-    print("  given, happened:", {k: (v["given"], v["happened"]) for k, v in everyone.items()}, "average gap", r["chances"]["average_gap"])
-    print("  born 1985 or later:", {k: (v["given"], v["happened"]) for k, v in later.items()}, "average gap", r["born_1985_or_later"]["average_gap"])
-    return r
+    out = dict(about="Not a test of the future. Sealed young adults, interviews of 2010 to 2014, answers four or six years on, forecast by the page's own code from two model files: new, and the one now on the page. Neither "
+                     "learned from these people or their families. representative: the part of the survey that mirrors the country; over-sampled: the rest, mostly Black, Hispanic and poor families. Written by lives/look.py. Group figures only.")
+    today = {k: E.today[k][te] for k in F["new"][0]}
+    for name, who in (("representative", rep == 1), ("over-sampled", rep == 0), ("everyone", np.ones(len(te), bool)), ("born 1985 or later, representative", (rep == 1) & (born >= young.NEW))):
+        out[name] = r = dict(people=int(len(np.unique(E.pid[te][who]))), interviews=int(who.sum()), new_against_now=against(F["new"][0], F["now"][0], who), new_against_today=against(F["new"][0], today, who),
+                             now_against_today=against(F["now"][0], today, who), **{n: told(*F[n], who) for n in F})
+        print(f"== {name}: {r['people']} people, {r['interviews']} interviews")
+        print("  new against the one now on the page:", after.line(r["new_against_now"]), "|", after.each(r["new_against_now"]) if r["new_against_now"] else "")
+        print("  against same as today: new", after.line(r["new_against_today"]), "| now", after.line(r["now_against_today"]))
+        for n in F:
+            print(f"  {n}: average gap {r[n]['average_gap']} | given/happened", " ".join(f"{k} {v['given']:.0f}/{v['happened']:.0f}" for k, v in r[n]["chances"].items()), "| off", r[n]["off"], "| ranges hold", r[n]["ranges_hold"])
+    c, h = out["representative"]["new_against_now"], out["representative"]["new"]["ranges_hold"]
+    out["takes_the_page"] = bool(c and c["pooled"]["from"] > 0 and h is not None and 76 <= h <= 84)
+    print("takes the page (items 70 and 72):", out["takes_the_page"])
+    json.dump(out, open(file, "w"), indent=1)
+    return out
 
 
 if __name__ == "__main__":
