@@ -2,8 +2,8 @@
 
     python page/make_status.py        (from future-self/)
 
-Every figure from the final test is read from results/exam_report.json or
-results/after_exam.json and every figure about the conversation from results/voice_test_*.json, so none is typed by hand.
+Every figure about the tests is read from results/exam_report.json, after_exam.json and part_c_again.json (the first) or young_exam.json and
+young_extra.json (the second), and every figure about the conversation from results/voice_test_*.json, so none is typed by hand.
 """
 import json
 import math
@@ -18,7 +18,8 @@ V3 = json.load(open(RES / "voice_test_3.json"))
 A, B, C, SMALL = R["A"], R["B"], R["C"], R["small"]
 AGAIN = json.load(open(RES / "part_c_again.json"))          # XGBoost with everything our models had, run after the exam
 AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
-YOUNG = json.load(open(RES / "young_practice.json"))["stands"]     # a later generation, forecast by the models that never saw it (practice)
+YOUNG = json.load(open(RES / "young_exam.json"))            # the second exam: young adults of a later generation
+YEXTRA = json.load(open(RES / "young_extra.json"))          # further readings of it by the same agent
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
 # ---- the form (inputs named as in lives/run_small.py)
@@ -101,8 +102,22 @@ voice = table(["", "This voice", "Persona and profile"], [
     ["Readers’ mark out of 5, everyday and hard questions", f"<b>{min(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f} to {max(g('new', 'plain', 'worth') + g('new', 'hard', 'worth')):.1f}</b>",
      f"{min(g('old', 'plain', 'worth')):.1f} and {max(g('old', 'hard', 'worth')):.1f}"]])
 
-YS = YOUNG["small"]
-LATE = YS["born_1985_or_later"]["chances"]["said_against_happened"]
+# ---- the second test: young adults. "learns" is the version made for them, "stands" the page's model of the first test
+assert all(YOUNG[v]["small"]["verdict"]["all"] for v in ("learns", "stands"))
+new, old, kind = YOUNG["learns"]["small"], YOUNG["stands"]["small"], "first exam's kind"
+both = lambda f: [f(new), f(old)]
+young = table(["", "The new version", "The one you talk to now"], [
+    ["Error against their own forecast of a child within five years", *both(lambda v: less(v["against_themselves"]["said"]["pooled"]))],
+    ["Error against “nothing changes”", *both(lambda v: less(v["against_today"]["pooled"]))],
+    ["Error against XGBoost with the same answers", *(less(YEXTRA["against_xgboost"][v][kind]["pooled"], 1) for v in ("new", "old"))],
+    ["80% ranges that held what happened", *both(lambda v: f"<b>{v['ranges']['all']['inside_pct']:.0f}</b> in 100")],
+    ["The same, at 16 to 24 and at 25 to 35", *both(lambda v: " and ".join(f"{a['inside_pct']:.0f}" for a in v["ranges"]["by_age"].values()))]])
+gave = {v: YEXTRA["chances"][v] for v in ("new", "old")}
+odds = table(["In 100 people, four or six years on", "The new version gave", "It happened", "The one you talk to now gave"],
+             [[NAMES[k], f"{gave['new']['everyone']['outcomes'][k]['given']:.0f}", f"<b>{gave['new']['everyone']['outcomes'][k]['happened']:.0f}</b>", f"{gave['old']['everyone']['outcomes'][k]['given']:.0f}"]
+              for k in NAMES if k in gave["new"]["everyone"]["outcomes"]])
+wed = {v: gave[v]["born 1985 or later"]["outcomes"]["married"] for v in gave}
+child = new["against_themselves"]
 T = json.load(open(HERE / "texts.json"))
 fill = dict(
     rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
@@ -113,8 +128,9 @@ fill = dict(
     full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
     earn=ends({k: v["inside"] for k, v in AFTER["earnings_B"]["NLSY97"].items()}), asprinted=f"{R['all_years']['ranges']['by_age']['all']['inside_pct']:.0f}",
     people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
-    yp=f"{YOUNG['people']:,}", yt=f"{YS['against_today']['pooled']['less_error_pct']:.0f}", yr=f"{YS['ranges']['all']['inside_pct']:.0f}", yo=f"{YS['against_themselves']['said']['pooled']['less_error_pct']:.0f}",
-    ym=f"{LATE['married'][0]:.0f}", yh=f"{LATE['married'][1]:.0f}",
+    young=young, odds=odds, yp=f"{YOUNG['learns']['people']:,}", yf=f"{child['fair']['pooled']['less_error_pct']:.0f}", yg=f"{gave['new']['everyone']['average_gap']:.0f}",
+    **{k: f"{v:.0f}" for k, v in zip(("ys", "yh", "yo"), child["said_against_happened"]["newchild"])}, xw=f"{new['against_xgboost']['pooled']['less_error_pct']:.1f}",
+    pay=f"{100 / (1 + YEXTRA['hourly_pay']['new']['by round of the answer']['all']['off_pct'] / 100) - 100:.0f}", ma=f"{wed['new']['given']:.0f}", mb=f"{wed['old']['given']:.0f}", mh=f"{wed['new']['happened']:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 

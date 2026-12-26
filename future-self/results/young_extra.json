@@ -1,0 +1,1148 @@
+{
+ "about": "Second exam: readings that decide nothing, by the keeper, from the saved forecasts. new: the version for young adults; old: the page's model of the first exam. less_error_pct: how much less squared error the first makes than the second, pooled over the ten outcomes, with the 95% interval of lives/young.py. Group figures only.",
+ "people": 6369,
+ "interviews": 13683,
+ "against_xgboost": {
+  "new": {
+   "of part (c)": {
+    "pooled": {
+     "less_error_pct": 1.46,
+     "from": 1.2,
+     "to": 1.71,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 2.3,
+      "from": 1.7,
+      "to": 2.88,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": 0.67,
+      "from": 0.07,
+      "to": 1.31,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": 1.27,
+      "from": 0.85,
+      "to": 1.71,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": 1.13,
+      "from": 0.77,
+      "to": 1.5,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 0.97,
+      "from": 0.66,
+      "to": 1.31,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": 0.28,
+      "from": -0.27,
+      "to": 0.8,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": 0.81,
+      "from": 0.42,
+      "to": 1.21,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": 0.08,
+      "from": -0.29,
+      "to": 0.43,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": 1.79,
+      "from": 1.16,
+      "to": 2.43,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": 5.16,
+      "from": 3.47,
+      "to": 6.99,
+      "n": 6119
+     }
+    }
+   },
+   "first exam's kind": {
+    "pooled": {
+     "less_error_pct": 0.62,
+     "from": 0.34,
+     "to": 0.91,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.35,
+      "from": -0.92,
+      "to": 0.21,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": 1.23,
+      "from": 0.64,
+      "to": 1.84,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": -2.65,
+      "from": -3.65,
+      "to": -1.74,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": 0.81,
+      "from": 0.04,
+      "to": 1.54,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 1.1,
+      "from": 0.5,
+      "to": 1.7,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": 0.33,
+      "from": -0.2,
+      "to": 0.84,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": -0.08,
+      "from": -0.73,
+      "to": 0.59,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": 1.74,
+      "from": 1.34,
+      "to": 2.14,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": -0.27,
+      "from": -1.0,
+      "to": 0.45,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": 4.19,
+      "from": 2.98,
+      "to": 5.6,
+      "n": 6119
+     }
+    }
+   },
+   "average of the two": {
+    "pooled": {
+     "less_error_pct": 0.24,
+     "from": 0.05,
+     "to": 0.43,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 0.36,
+      "from": -0.11,
+      "to": 0.83,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": 0.19,
+      "from": -0.27,
+      "to": 0.69,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": -1.61,
+      "from": -2.11,
+      "to": -1.12,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": 0.27,
+      "from": -0.14,
+      "to": 0.71,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 0.58,
+      "from": 0.19,
+      "to": 0.96,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": -0.25,
+      "from": -0.68,
+      "to": 0.15,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": -0.17,
+      "from": -0.56,
+      "to": 0.24,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": 0.67,
+      "from": 0.36,
+      "to": 0.98,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": 0.26,
+      "from": -0.33,
+      "to": 0.85,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": 2.04,
+      "from": 0.99,
+      "to": 3.2,
+      "n": 6119
+     }
+    }
+   }
+  },
+  "old": {
+   "of part (c)": {
+    "pooled": {
+     "less_error_pct": 1.29,
+     "from": 0.86,
+     "to": 1.72,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 4.6,
+      "from": 3.71,
+      "to": 5.49,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": -0.51,
+      "from": -1.37,
+      "to": 0.35,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": 3.79,
+      "from": 2.62,
+      "to": 5.01,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": -0.45,
+      "from": -1.6,
+      "to": 0.6,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 0.65,
+      "from": 0.09,
+      "to": 1.24,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": 0.15,
+      "from": -0.48,
+      "to": 0.77,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": 1.08,
+      "from": 0.39,
+      "to": 1.76,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": -1.01,
+      "from": -1.5,
+      "to": -0.5,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": 2.94,
+      "from": 2.15,
+      "to": 3.71,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": 1.47,
+      "from": -0.82,
+      "to": 3.86,
+      "n": 6119
+     }
+    }
+   },
+   "first exam's kind": {
+    "pooled": {
+     "less_error_pct": 0.45,
+     "from": 0.27,
+     "to": 0.62,
+     "passes": true
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 2.01,
+      "from": 1.49,
+      "to": 2.57,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": 0.05,
+      "from": -0.35,
+      "to": 0.48,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": -0.04,
+      "from": -0.41,
+      "to": 0.34,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": -0.77,
+      "from": -1.34,
+      "to": -0.22,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 0.77,
+      "from": 0.47,
+      "to": 1.08,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": 0.2,
+      "from": -0.25,
+      "to": 0.63,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": 0.19,
+      "from": -0.15,
+      "to": 0.53,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": 0.66,
+      "from": 0.33,
+      "to": 0.99,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": 0.9,
+      "from": 0.19,
+      "to": 1.58,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": 0.46,
+      "from": -0.37,
+      "to": 1.36,
+      "n": 6119
+     }
+    }
+   },
+   "average of the two": {
+    "pooled": {
+     "less_error_pct": 0.07,
+     "from": -0.19,
+     "to": 0.33,
+     "passes": false
+    },
+    "outcomes": {
+     "work": {
+      "less_error_pct": 2.71,
+      "from": 2.05,
+      "to": 3.38,
+      "n": 13683
+     },
+     "moreschool": {
+      "less_error_pct": -1.0,
+      "from": -1.52,
+      "to": -0.45,
+      "n": 12671
+     },
+     "student": {
+      "less_error_pct": 0.98,
+      "from": 0.32,
+      "to": 1.7,
+      "n": 13682
+     },
+     "married": {
+      "less_error_pct": -1.32,
+      "from": -2.15,
+      "to": -0.56,
+      "n": 13683
+     },
+     "partner": {
+      "less_error_pct": 0.25,
+      "from": -0.11,
+      "to": 0.61,
+      "n": 13683
+     },
+     "newchild": {
+      "less_error_pct": -0.38,
+      "from": -0.84,
+      "to": 0.05,
+      "n": 13683
+     },
+     "owner": {
+      "less_error_pct": 0.09,
+      "from": -0.33,
+      "to": 0.51,
+      "n": 13668
+     },
+     "poorhealth": {
+      "less_error_pct": -0.41,
+      "from": -0.75,
+      "to": -0.06,
+      "n": 13677
+     },
+     "pay": {
+      "less_error_pct": 1.43,
+      "from": 0.74,
+      "to": 2.09,
+      "n": 9959
+     },
+     "income": {
+      "less_error_pct": -1.77,
+      "from": -3.12,
+      "to": -0.38,
+      "n": 6119
+     }
+    }
+   }
+  }
+ },
+ "xgboost_of_part_c_against_first_kind": {
+  "pooled": {
+   "less_error_pct": -0.85,
+   "from": -1.24,
+   "to": -0.47,
+   "passes": false
+  },
+  "outcomes": {
+   "work": {
+    "less_error_pct": -2.71,
+    "from": -3.42,
+    "to": -1.99,
+    "n": 13683
+   },
+   "moreschool": {
+    "less_error_pct": 0.56,
+    "from": -0.24,
+    "to": 1.35,
+    "n": 12671
+   },
+   "student": {
+    "less_error_pct": -3.98,
+    "from": -5.22,
+    "to": -2.85,
+    "n": 13682
+   },
+   "married": {
+    "less_error_pct": -0.32,
+    "from": -1.16,
+    "to": 0.5,
+    "n": 13683
+   },
+   "partner": {
+    "less_error_pct": 0.12,
+    "from": -0.45,
+    "to": 0.71,
+    "n": 13683
+   },
+   "newchild": {
+    "less_error_pct": 0.05,
+    "from": -0.56,
+    "to": 0.69,
+    "n": 13683
+   },
+   "owner": {
+    "less_error_pct": -0.9,
+    "from": -1.6,
+    "to": -0.17,
+    "n": 13668
+   },
+   "poorhealth": {
+    "less_error_pct": 1.66,
+    "from": 1.18,
+    "to": 2.09,
+    "n": 13677
+   },
+   "pay": {
+    "less_error_pct": -2.1,
+    "from": -2.79,
+    "to": -1.4,
+    "n": 9959
+   },
+   "income": {
+    "less_error_pct": -1.02,
+    "from": -3.3,
+    "to": 1.12,
+    "n": 6119
+   }
+  }
+ },
+ "versions": {
+  "new against old": {
+   "pooled": {
+    "less_error_pct": 0.17,
+    "from": -0.11,
+    "to": 0.45,
+    "passes": false
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": -2.42,
+     "from": -2.95,
+     "to": -1.9,
+     "n": 13683
+    },
+    "moreschool": {
+     "less_error_pct": 1.18,
+     "from": 0.76,
+     "to": 1.6,
+     "n": 12671
+    },
+    "student": {
+     "less_error_pct": -2.61,
+     "from": -3.69,
+     "to": -1.61,
+     "n": 13682
+    },
+    "married": {
+     "less_error_pct": 1.57,
+     "from": 0.6,
+     "to": 2.59,
+     "n": 13683
+    },
+    "partner": {
+     "less_error_pct": 0.33,
+     "from": -0.21,
+     "to": 0.83,
+     "n": 13683
+    },
+    "newchild": {
+     "less_error_pct": 0.13,
+     "from": -0.15,
+     "to": 0.4,
+     "n": 13683
+    },
+    "owner": {
+     "less_error_pct": -0.27,
+     "from": -0.79,
+     "to": 0.28,
+     "n": 13668
+    },
+    "poorhealth": {
+     "less_error_pct": 1.08,
+     "from": 0.79,
+     "to": 1.35,
+     "n": 13677
+    },
+    "pay": {
+     "less_error_pct": -1.19,
+     "from": -1.56,
+     "to": -0.82,
+     "n": 9959
+    },
+    "income": {
+     "less_error_pct": 3.75,
+     "from": 2.8,
+     "to": 4.74,
+     "n": 6119
+    }
+   }
+  },
+  "average of both against new": {
+   "pooled": {
+    "less_error_pct": 0.26,
+    "from": 0.12,
+    "to": 0.4,
+    "passes": true
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": 1.42,
+     "from": 1.17,
+     "to": 1.68,
+     "n": 13683
+    },
+    "moreschool": {
+     "less_error_pct": -0.37,
+     "from": -0.59,
+     "to": -0.15,
+     "n": 12671
+    },
+    "student": {
+     "less_error_pct": 2.02,
+     "from": 1.51,
+     "to": 2.55,
+     "n": 13682
+    },
+    "married": {
+     "less_error_pct": 0.05,
+     "from": -0.46,
+     "to": 0.53,
+     "n": 13683
+    },
+    "partner": {
+     "less_error_pct": 0.12,
+     "from": -0.14,
+     "to": 0.38,
+     "n": 13683
+    },
+    "newchild": {
+     "less_error_pct": 0.05,
+     "from": -0.09,
+     "to": 0.19,
+     "n": 13683
+    },
+    "owner": {
+     "less_error_pct": 0.38,
+     "from": 0.12,
+     "to": 0.63,
+     "n": 13668
+    },
+    "poorhealth": {
+     "less_error_pct": -0.44,
+     "from": -0.58,
+     "to": -0.29,
+     "n": 13677
+    },
+    "pay": {
+     "less_error_pct": 0.69,
+     "from": 0.5,
+     "to": 0.87,
+     "n": 9959
+    },
+    "income": {
+     "less_error_pct": -1.34,
+     "from": -1.85,
+     "to": -0.85,
+     "n": 6119
+    }
+   }
+  },
+  "average of both against old": {
+   "pooled": {
+    "less_error_pct": 0.43,
+    "from": 0.29,
+    "to": 0.57,
+    "passes": true
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": -0.96,
+     "from": -1.22,
+     "to": -0.7,
+     "n": 13683
+    },
+    "moreschool": {
+     "less_error_pct": 0.81,
+     "from": 0.61,
+     "to": 1.02,
+     "n": 12671
+    },
+    "student": {
+     "less_error_pct": -0.55,
+     "from": -1.05,
+     "to": -0.07,
+     "n": 13682
+    },
+    "married": {
+     "less_error_pct": 1.62,
+     "from": 1.11,
+     "to": 2.15,
+     "n": 13683
+    },
+    "partner": {
+     "less_error_pct": 0.44,
+     "from": 0.18,
+     "to": 0.7,
+     "n": 13683
+    },
+    "newchild": {
+     "less_error_pct": 0.18,
+     "from": 0.04,
+     "to": 0.32,
+     "n": 13683
+    },
+    "owner": {
+     "less_error_pct": 0.12,
+     "from": -0.15,
+     "to": 0.39,
+     "n": 13668
+    },
+    "poorhealth": {
+     "less_error_pct": 0.64,
+     "from": 0.5,
+     "to": 0.78,
+     "n": 13677
+    },
+    "pay": {
+     "less_error_pct": -0.49,
+     "from": -0.67,
+     "to": -0.31,
+     "n": 9959
+    },
+    "income": {
+     "less_error_pct": 2.46,
+     "from": 1.97,
+     "to": 2.99,
+     "n": 6119
+    }
+   }
+  },
+  "average of both against first exam's kind of XGBoost": {
+   "pooled": {
+    "less_error_pct": 0.88,
+    "from": 0.69,
+    "to": 1.07,
+    "passes": true
+   },
+   "outcomes": {
+    "work": {
+     "less_error_pct": 1.08,
+     "from": 0.58,
+     "to": 1.59,
+     "n": 13683
+    },
+    "moreschool": {
+     "less_error_pct": 0.86,
+     "from": 0.4,
+     "to": 1.34,
+     "n": 12671
+    },
+    "student": {
+     "less_error_pct": -0.59,
+     "from": -1.07,
+     "to": -0.12,
+     "n": 13682
+    },
+    "married": {
+     "less_error_pct": 0.86,
+     "from": 0.42,
+     "to": 1.29,
+     "n": 13683
+    },
+    "partner": {
+     "less_error_pct": 1.21,
+     "from": 0.82,
+     "to": 1.62,
+     "n": 13683
+    },
+    "newchild": {
+     "less_error_pct": 0.38,
+     "from": -0.1,
+     "to": 0.84,
+     "n": 13683
+    },
+    "owner": {
+     "less_error_pct": 0.31,
+     "from": -0.14,
+     "to": 0.75,
+     "n": 13668
+    },
+    "poorhealth": {
+     "less_error_pct": 1.3,
+     "from": 0.97,
+     "to": 1.63,
+     "n": 13677
+    },
+    "pay": {
+     "less_error_pct": 0.42,
+     "from": -0.25,
+     "to": 1.08,
+     "n": 9959
+    },
+    "income": {
+     "less_error_pct": 2.91,
+     "from": 1.99,
+     "to": 4.0,
+     "n": 6119
+    }
+   }
+  }
+ },
+ "chances": {
+  "new": {
+   "everyone": {
+    "outcomes": {
+     "work": {
+      "given": 73.0,
+      "happened": 79.5,
+      "n": 13683
+     },
+     "moreschool": {
+      "given": 37.9,
+      "happened": 32.8,
+      "n": 12671
+     },
+     "student": {
+      "given": 15.1,
+      "happened": 10.8,
+      "n": 13682
+     },
+     "married": {
+      "given": 28.2,
+      "happened": 29.7,
+      "n": 13683
+     },
+     "partner": {
+      "given": 46.6,
+      "happened": 48.3,
+      "n": 13683
+     },
+     "newchild": {
+      "given": 31.4,
+      "happened": 28.5,
+      "n": 13683
+     },
+     "owner": {
+      "given": 25.8,
+      "happened": 28.1,
+      "n": 13668
+     },
+     "poorhealth": {
+      "given": 14.4,
+      "happened": 16.7,
+      "n": 13677
+     }
+    },
+    "average_gap": 3.3
+   },
+   "born 1985 or later": {
+    "outcomes": {
+     "work": {
+      "given": 73.7,
+      "happened": 80.3,
+      "n": 10030
+     },
+     "moreschool": {
+      "given": 46.4,
+      "happened": 40.7,
+      "n": 9292
+     },
+     "student": {
+      "given": 17.3,
+      "happened": 12.2,
+      "n": 10029
+     },
+     "married": {
+      "given": 23.9,
+      "happened": 25.7,
+      "n": 10030
+     },
+     "partner": {
+      "given": 42.9,
+      "happened": 45.0,
+      "n": 10030
+     },
+     "newchild": {
+      "given": 32.1,
+      "happened": 28.0,
+      "n": 10030
+     },
+     "owner": {
+      "given": 21.6,
+      "happened": 24.7,
+      "n": 10019
+     },
+     "poorhealth": {
+      "given": 13.0,
+      "happened": 15.2,
+      "n": 10028
+     }
+    },
+    "average_gap": 3.9
+   }
+  },
+  "old": {
+   "everyone": {
+    "outcomes": {
+     "work": {
+      "given": 75.8,
+      "happened": 79.5,
+      "n": 13683
+     },
+     "moreschool": {
+      "given": 37.1,
+      "happened": 32.8,
+      "n": 12671
+     },
+     "student": {
+      "given": 10.7,
+      "happened": 10.8,
+      "n": 13682
+     },
+     "married": {
+      "given": 34.2,
+      "happened": 29.7,
+      "n": 13683
+     },
+     "partner": {
+      "given": 50.4,
+      "happened": 48.3,
+      "n": 13683
+     },
+     "newchild": {
+      "given": 31.2,
+      "happened": 28.5,
+      "n": 13683
+     },
+     "owner": {
+      "given": 28.9,
+      "happened": 28.1,
+      "n": 13668
+     },
+     "poorhealth": {
+      "given": 12.9,
+      "happened": 16.7,
+      "n": 13677
+     }
+    },
+    "average_gap": 2.8
+   },
+   "born 1985 or later": {
+    "outcomes": {
+     "work": {
+      "given": 76.5,
+      "happened": 80.3,
+      "n": 10030
+     },
+     "moreschool": {
+      "given": 45.9,
+      "happened": 40.7,
+      "n": 9292
+     },
+     "student": {
+      "given": 12.4,
+      "happened": 12.2,
+      "n": 10029
+     },
+     "married": {
+      "given": 30.9,
+      "happened": 25.7,
+      "n": 10030
+     },
+     "partner": {
+      "given": 47.5,
+      "happened": 45.0,
+      "n": 10030
+     },
+     "newchild": {
+      "given": 32.3,
+      "happened": 28.0,
+      "n": 10030
+     },
+     "owner": {
+      "given": 24.6,
+      "happened": 24.7,
+      "n": 10019
+     },
+     "poorhealth": {
+      "given": 11.3,
+      "happened": 15.2,
+      "n": 10028
+     }
+    },
+    "average_gap": 3.2
+   }
+  },
+  "average of both": {
+   "everyone": {
+    "outcomes": {
+     "work": {
+      "given": 74.4,
+      "happened": 79.5,
+      "n": 13683
+     },
+     "moreschool": {
+      "given": 37.5,
+      "happened": 32.8,
+      "n": 12671
+     },
+     "student": {
+      "given": 12.9,
+      "happened": 10.8,
+      "n": 13682
+     },
+     "married": {
+      "given": 31.2,
+      "happened": 29.7,
+      "n": 13683
+     },
+     "partner": {
+      "given": 48.5,
+      "happened": 48.3,
+      "n": 13683
+     },
+     "newchild": {
+      "given": 31.3,
+      "happened": 28.5,
+      "n": 13683
+     },
+     "owner": {
+      "given": 27.3,
+      "happened": 28.1,
+      "n": 13668
+     },
+     "poorhealth": {
+      "given": 13.6,
+      "happened": 16.7,
+      "n": 13677
+     }
+    },
+    "average_gap": 2.5
+   },
+   "born 1985 or later": {
+    "outcomes": {
+     "work": {
+      "given": 75.1,
+      "happened": 80.3,
+      "n": 10030
+     },
+     "moreschool": {
+      "given": 46.2,
+      "happened": 40.7,
+      "n": 9292
+     },
+     "student": {
+      "given": 14.8,
+      "happened": 12.2,
+      "n": 10029
+     },
+     "married": {
+      "given": 27.4,
+      "happened": 25.7,
+      "n": 10030
+     },
+     "partner": {
+      "given": 45.2,
+      "happened": 45.0,
+      "n": 10030
+     },
+     "newchild": {
+      "given": 32.2,
+      "happened": 28.0,
+      "n": 10030
+     },
+     "owner": {
+      "given": 23.1,
+      "happened": 24.7,
+      "n": 10019
+     },
+     "poorhealth": {
+      "given": 12.1,
+      "happened": 15.2,
+      "n": 10028
+     }
+    },
+    "average_gap": 3.0
+   }
+  }
+ },
+ "hourly_pay": {
+  "about": "How far the forecast was from what was earned, on average on the log scale, in percent; minus: too low.",
+  "new": {
+   "by round of the forecast": {
+    "2010": {
+     "off_pct": -4.0,
+     "n": 2778
+    },
+    "2012": {
+     "off_pct": -10.9,
+     "n": 3732
+    },
+    "2014": {
+     "off_pct": -15.4,
+     "n": 3449
+    },
+    "all": {
+     "off_pct": -10.6,
+     "n": 9959
+    }
+   },
+   "by round of the answer": {
+    "2014": {
+     "off_pct": -1.4,
+     "n": 260
+    },
+    "2016": {
+     "off_pct": -6.0,
+     "n": 3940
+    },
+    "2018": {
+     "off_pct": -12.3,
+     "n": 3894
+    },
+    "2020": {
+     "off_pct": -17.7,
+     "n": 1865
+    },
+    "all": {
+     "off_pct": -10.6,
+     "n": 9959
+    }
+   }
+  },
+  "old": {
+   "by round of the forecast": {
+    "2010": {
+     "off_pct": -3.5,
+     "n": 2778
+    },
+    "2012": {
+     "off_pct": -9.9,
+     "n": 3732
+    },
+    "2014": {
+     "off_pct": -14.5,
+     "n": 3449
+    },
+    "all": {
+     "off_pct": -9.8,
+     "n": 9959
+    }
+   },
+   "by round of the answer": {
+    "2014": {
+     "off_pct": -1.8,
+     "n": 260
+    },
+    "2016": {
+     "off_pct": -5.5,
+     "n": 3940
+    },
+    "2018": {
+     "off_pct": -11.5,
+     "n": 3894
+    },
+    "2020": {
+     "off_pct": -15.9,
+     "n": 1865
+    },
+    "all": {
+     "off_pct": -9.8,
+     "n": 9959
+    }
+   }
+  }
+ }
+}
