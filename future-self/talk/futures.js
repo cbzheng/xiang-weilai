@@ -64,7 +64,7 @@ const MEAN = [.075, .075, .1, .1, .1, .1, .1, .1, .1, .075, .075];   // the mean
 
 // One forecast per outcome: {odds: {id: chance}, spans: {id: [quantile at each level]}}
 export function forecast(model, raw) {
-  const x = inputs(model, raw), outs = model.nets.map(n => net(n, x)), res = {odds: {}, spans: {}}, typed = model.x.map(f => raw[f.id]);
+  const x = inputs(model, raw), outs = model.nets.map(n => net(n, x)), res = {odds: {}, spans: {}}, typed = model.x.map(f => f.f === 'shift' && raw[f.id] != null ? Math.max(raw[f.id], .001) : raw[f.id]);      // no income at all stood as a hair above zero when the trees were fitted
   for (const [j, y] of model.y.entries()) {
     const trees = model.trees?.[j]?.length ? climb(model.trees[j], typed) : null;
     if (y.kind === 'odds') {

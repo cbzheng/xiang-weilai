@@ -22,6 +22,9 @@ YOUNG = json.load(open(RES / "young_exam.json"))            # the second exam: y
 YEXTRA = json.load(open(RES / "young_extra.json"))          # further readings of it by the same agent
 FURTHER = json.load(open(RES / "young_further.json"))       # against a third XGBoost, run after it
 PARTS = json.load(open(RES / "young_parts.json"))           # in the representative part of the survey and in the rest
+FIT = json.load(open(RES / "page_model.json"))["learned_from"]      # whom the page's model has learned from
+LOOK = json.load(open(RES / "look.json"))                   # the page's model against the earlier version, on young adults kept out of both
+BORN = [x["hi"] for x in json.load(open(HERE / "model.json"))["x"] if x["id"] == "born"]      # later years of birth count as this one
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
 # ---- the form (inputs named as in lives/run_small.py)
@@ -77,8 +80,8 @@ own = bars([("Their own forecast", 100, False),
             ("If nothing changed", against_own(E, "today", seen), False),
             ("The average for their age and sex", against_own(E, "group", seen), False),
             ("Their own forecast, with the usual optimism taken out", against_own(E, "leanless", seen), False),
-            ("The model you talk to", against_own(E, "small", seen), True)])
-rules = table(["", "The model you talk to", "The large model"], [
+            ("The page’s model", against_own(E, "small", seen), True)])
+rules = table(["", "The page’s model", "The large model"], [
     ["Error against people’s own five-year forecasts", less(A["small"]["said"]["pooled"]), less(A["all"]["said"]["pooled"])],
     ["Error against “nothing changes”, latest years", less(SMALL["latest_against_today"]["pooled"]), less(B["against_today"]["pooled"])],
     ["Error against XGBoost with the same information, latest years", less(AGAIN["page_latest"]["promised"]["pooled"], 1), less(AGAIN["large_latest"]["promised"]["pooled"], 1)],
@@ -108,21 +111,27 @@ voice = table(["", "This voice", "Persona and profile"], [
 assert all(YOUNG[v]["small"]["verdict"]["all"] for v in ("learns", "stands"))
 new, old, kind = YOUNG["learns"]["small"], YOUNG["stands"]["small"], "first exam's kind"
 both = lambda f: [f(new), f(old)]
-young = table(["", "The new version", "The one you talk to now"], [
+young = table(["", "The version for young adults", "The earlier version"], [
     ["Error against their own forecast of a child within five years", *both(lambda v: less(v["against_themselves"]["said"]["pooled"]))],
     ["Error against “nothing changes”", *both(lambda v: less(v["against_today"]["pooled"]))],
     ["Error against XGBoost, as the rule set it up", *both(lambda v: less(v["against_xgboost"]["pooled"], 1))],
     ["80% ranges that held what happened", *both(lambda v: f"<b>{v['ranges']['all']['inside_pct']:.0f}</b> in 100")],
     ["The same, at 16 to 24 and at 25 to 35", *both(lambda v: " and ".join(f"{a['inside_pct']:.0f}" for a in v["ranges"]["by_age"].values()))]])
 gave = {v: YEXTRA["chances"][v] for v in ("new", "old")}
-odds = table(["In 100 people, four or six years on", "The new version gave", "It happened", "The one you talk to now gave"],
-             [[NAMES[k], f"{gave['new']['everyone']['outcomes'][k]['given']:.0f}", f"<b>{gave['new']['everyone']['outcomes'][k]['happened']:.0f}</b>", f"{gave['old']['everyone']['outcomes'][k]['given']:.0f}"]
-              for k in NAMES if k in gave["new"]["everyone"]["outcomes"]])
+# ---- the model people talk to: the refit beside the earlier version, on young adults kept out of both
+mirror, rest = LOOK["representative"], LOOK["over-sampled"]
+assert LOOK["takes_the_page"]
+cell = lambda part, k: [f"{part['new']['chances'][k]['given']:.0f}", f"<b>{part['new']['chances'][k]['happened']:.0f}</b>"]
+odds = table(["In 100 young adults", "Like the country: it gave", "happened", "The rest: it gave", "happened"],
+             [[NAMES[k], *cell(mirror, k), *cell(rest, k)] for k in NAMES if k in mirror["new"]["chances"] and k in rest["new"]["chances"]]
+             + [["80% ranges that held", f"{mirror['new']['ranges_hold']:.0f}", "", f"{rest['new']['ranges_hold']:.0f}", ""]])
 third = FURTHER["new against third"]["all"]["pooled"]
-wed = {v: gave[v]["born 1985 or later"]["outcomes"]["married"] for v in gave}
 child = new["against_themselves"]
 T = json.load(open(HERE / "texts.json"))
+kids, better = FIT["children of the NLSY79 women"], mirror["new_against_now"]["pooled"]
 fill = dict(
+    n79=f"{FIT['NLSY79']['people']:,}", n97=f"{FIT['NLSY97']['people']:,}", nya=f"{kids['people']:,}", b0=kids["born"][0], b1=kids["born"][1], bl=int(BORN[0]) if BORN else "",
+    allint=f"{sum(v['interviews'] for v in FIT.values()):,}", lg=f"{mirror['new']['average_gap']:.1f}", lo=f"{rest['new']['average_gap']:.1f}", pv=f"{100 / (1 + mirror['new']['off']['pay'] / 100) - 100:.0f}", ln=f"{LOOK['everyone']['people']:,}", lr=f"{mirror['people']:,}", lb=f"{better['less_error_pct']:.1f}", lc=f"{better['from']:.1f} to {better['to']:.1f}",
     xt=f"{abs(third['less_error_pct']):.1f}% difference, from {-third['from']:.1f}% more to {third['to']:.1f}% less error",
     **{k: f"{PARTS[v][part]['average_gap']:.1f}" for k, v, part in (("gr", "new", "representative"), ("hr", "old", "representative"), ("go", "new", "over-sampled"), ("ho", "old", "over-sampled"))},
     rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
@@ -135,7 +144,7 @@ fill = dict(
     people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
     young=young, odds=odds, yp=f"{YOUNG['learns']['people']:,}", yf=f"{child['fair']['pooled']['less_error_pct']:.0f}", yg=f"{gave['new']['everyone']['average_gap']:.1f}", yq=f"{gave['old']['everyone']['average_gap']:.1f}", yn=f"{YOUNG['learns']['forecast_rows']:,}",
     **{k: f"{v:.0f}" for k, v in zip(("ys", "yh", "yo"), child["said_against_happened"]["newchild"])}, xf=f"{YEXTRA['against_xgboost']['new'][kind]['pooled']['less_error_pct']:.1f}",
-    pay=f"{100 / (1 + YEXTRA['hourly_pay']['new']['by round of the answer']['all']['off_pct'] / 100) - 100:.0f}", ma=f"{wed['new']['given']:.0f}", mb=f"{wed['old']['given']:.0f}", mh=f"{wed['new']['happened']:.0f}",
+    pay=f"{100 / (1 + YEXTRA['hourly_pay']['new']['by round of the answer']['all']['off_pct'] / 100) - 100:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 

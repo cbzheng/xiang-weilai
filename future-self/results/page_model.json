@@ -1,0 +1,33 @@
+{
+ "about": "Whom the page's model has learned from: the version for young adults, fitted again on 26 December 2026 on every open person, the children of the NLSY79 women up to 2020, without the year of birth (PROTOCOL.md, items 67, 71 to 76). born: years of birth with at least ten people. Written by lives/run_small.py export.",
+ "sha256": "a3e6365d7d6056f5fac3802fd2ce5da86b7c088003265816b2e0130e8b6cc46f",
+ "learned_from": {
+  "NLSY79": {
+   "people": 9966,
+   "interviews": 203996,
+   "last": 2016,
+   "born": [
+    1957,
+    1964
+   ]
+  },
+  "NLSY97": {
+   "people": 6996,
+   "interviews": 109854,
+   "last": 2017,
+   "born": [
+    1980,
+    1984
+   ]
+  },
+  "children of the NLSY79 women": {
+   "people": 6522,
+   "interviews": 47519,
+   "last": 2020,
+   "born": [
+    1973,
+    2004
+   ]
+  }
+ }
+}

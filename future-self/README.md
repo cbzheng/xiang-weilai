@@ -16,7 +16,7 @@ Two final tests are done, each on interviews nobody had looked at, by a rule wri
 
 ### The test on young adults in the US, 26 December 2026
 
-The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 73). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
+The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 69). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
 
 | On these interviews | New version | Page's earlier version |
 |---|---|---|
@@ -36,6 +36,20 @@ Both meet all four parts of the rule. What has to be said with it:
 - Both versions were too gloomy about work (73% and 76% given, 80% happened), and hourly pay came out about 12% higher than forecast. The questions about pay changed in 2016, but pay worked out from a year's earnings and hours rose too.
 
 Figures: `results/young_exam.json`, `results/young_extra.json`.
+
+### The model on the page now
+
+It is the version for young adults, fitted once more after that test (log items 67 and 70 to 76). It has learned from 9,966 people of the NLSY79 (interviews to 2016), 6,996 of the NLSY97 (to 2017) and 6,522 children of the NLSY79 women (to 2020), 361,369 interviews in all. Two things changed, each by a rule written before it was tried: it takes the average of the last ten years as normal instead of three (two for a new child and for health), and it is no longer told the year of birth. The surveys' own weights were tried and not taken.
+
+This fit cannot be tested on later years, because this generation has not been interviewed since 2020. It took the page because it did better than the earlier version on young adults kept out of both, which was the condition set beforehand:
+
+| 1,491 young adults kept out of every fit | Like the country (886) | The over-sampled rest (605) |
+|---|---|---|
+| Error against the earlier version | 1.5% less (1.0 to 2.0) | 1.2% less (0.8 to 1.8) |
+| Chances off by, outcome by outcome (earlier version) | 2.9 points (3.3) | 2.5 points (3.2) |
+| 80% ranges held | 79.7% | 80.6% |
+
+It assumes average years. The years these people were asked in were better ones, so work (76% given, 81% happened) and hourly pay (12% too low) came out higher than it said for those like the country. Figures: `results/look.json`, `results/page_model.json`.
 
 ### The test on two older groups, 25 December 2026
 
