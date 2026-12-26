@@ -20,6 +20,8 @@ AGAIN = json.load(open(RES / "part_c_again.json"))          # XGBoost with every
 AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
 YOUNG = json.load(open(RES / "young_exam.json"))            # the second exam: young adults of a later generation
 YEXTRA = json.load(open(RES / "young_extra.json"))          # further readings of it by the same agent
+FURTHER = json.load(open(RES / "young_further.json"))       # against a third XGBoost, run after it
+PARTS = json.load(open(RES / "young_parts.json"))           # in the representative part of the survey and in the rest
 RANGES, WRONG = AFTER["ranges_counted_right"], AFTER["called_wrong_pct"]["B"]["average"]
 
 # ---- the form (inputs named as in lives/run_small.py)
@@ -116,10 +118,13 @@ gave = {v: YEXTRA["chances"][v] for v in ("new", "old")}
 odds = table(["In 100 people, four or six years on", "The new version gave", "It happened", "The one you talk to now gave"],
              [[NAMES[k], f"{gave['new']['everyone']['outcomes'][k]['given']:.0f}", f"<b>{gave['new']['everyone']['outcomes'][k]['happened']:.0f}</b>", f"{gave['old']['everyone']['outcomes'][k]['given']:.0f}"]
               for k in NAMES if k in gave["new"]["everyone"]["outcomes"]])
+third = FURTHER["new against third"]["all"]["pooled"]
 wed = {v: gave[v]["born 1985 or later"]["outcomes"]["married"] for v in gave}
 child = new["against_themselves"]
 T = json.load(open(HERE / "texts.json"))
 fill = dict(
+    xt=f"{abs(third['less_error_pct']):.1f}% difference, from {-third['from']:.1f}% more to {third['to']:.1f}% less error",
+    **{k: f"{PARTS[v][part]['average_gap']:.1f}" for k, v, part in (("gr", "new", "representative"), ("hr", "old", "representative"), ("go", "new", "over-sampled"), ("ho", "old", "over-sampled"))},
     rules=rules, own=own, lean=lean, nothing=nothing, voice=voice, n3=n3,
     sealed=f"{R['exam_people']:,}", forecasts=f"{sum(A['all']['people'].values()):,}",
     head=f"{A['small']['said']['pooled']['less_error_pct']:.0f}",
