@@ -121,6 +121,15 @@ class Bench:
         self._pick = np.array([self.o._i[n] for n in m["names"]])
         self.p = None
 
+    def sure_of_school(self):
+        """Since 2014 the children of the NLSY79 women name a step of schooling, not a year, and whoever may or may not have gained a year since the round
+        before counts as unknown (nlsya.schooling). Where the years known by then had already grown since the forecast, one more year is certain all the
+        same. For building only: the second exam was scored without this, which makes 'one more year of school' look rarer than it was."""
+        y, known = self.Y["moreschool"], self.o["school_last"].to_numpy(float)
+        sure = np.isnan(y) & (self.survey == 2) & (self.yb >= 2014) & (known[self.b] - known[self.a] >= 1)
+        self.Y["moreschool"] = np.where(sure, 1, y).astype(y.dtype)
+        return int(sure.sum())
+
     def X(self, rows, cols=None):
         """Inputs for these rows; cols picks some of B.names by number."""
         a, cols = self.a[rows], np.arange(len(self.names)) if cols is None else np.asarray(cols)

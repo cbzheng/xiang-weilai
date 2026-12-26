@@ -161,3 +161,45 @@ with year of birth last3   +0.03 (-0.22 to +0.30) mean gap 1.1 | work 78/75 (-1.
 with year of birth last2   +0.10 (-0.14 to +0.37) mean gap 1.1 | work 78/75 (-1.2) moreschool 24/23 (-0.1) student 11/9 (-2.2) partner 55/55 (-0.7) married 44/44 (+1.0) newchild 19/18 (-0.5) owner 52/50 (+1.3) poorhealth 12/12 (+3.3)
 with year of birth trend0  -0.02 (-0.26 to +0.25) mean gap 1.1 | work 78/75 (-1.5) moreschool 24/23 (-0.1) student 11/9 (-2.4) partner 55/55 (-0.9) married 44/44 (+0.9) newchild 19/18 (-0.6) owner 52/50 (+1.1) poorhealth 12/12 (+3.2)
 with year of birth trend3  -0.00 (-0.26 to +0.28) mean gap 1.0 | work 78/75 (-1.5) moreschool 24/23 (-0.2) student 11/9 (-2.3) partner 55/55 (-1.0) married 44/44 (+0.9) newchild 19/18 (-0.6) owner 52/50 (+1.4) poorhealth 12/12 (+3.2)
+
+
+Added on 26 December 2026, after the second exam, because item 60 named these trials without showing them.
+
+Settings of the tree half (as of 2004 and 2008, three of five parts each): kind of trees | share of the forecast that comes from the networks. 'v now' is the error against the setting that was kept, 'as now|0.5'.
+['2004_0.npz', '2004_1.npz', '2004_2.npz', '2008_0.npz', '2008_1.npz', '2008_2.npz']
+
+== young adults
+five-year pairs more|0.7     v now +0.05 (-0.05 to +0.14) | v XGBoost +0.25 (-0.04 to +0.51) work -0.3 pay -0.5 income +0.3 moreschool +0.9 student +0.3 partner +1.1 married +0.8 newchild -0.1 owner +0.4 poorhealth -0.3
+stops by itself|0.7          v now +0.04 (-0.05 to +0.13) | v XGBoost +0.24 (-0.04 to +0.49) work -0.4 pay -0.7 income +0.0 moreschool +0.9 student +0.4 partner +0.8 married +0.6 newchild +0.3 owner +0.5 poorhealth -0.2
+five-year pairs more|0.5     v now +0.03 (-0.00 to +0.07) | v XGBoost +0.23 (-0.07 to +0.48) work -0.4 pay -0.5 income -0.6 moreschool +1.1 student +0.4 partner +1.4 married +0.9 newchild -0.1 owner +0.6 poorhealth -0.4
+stops by itself|0.5          v now -0.00 (-0.08 to +0.05) | v XGBoost +0.19 (-0.11 to +0.45) work -0.4 pay -0.7 income -0.8 moreschool +1.1 student +0.4 partner +1.2 married +0.7 newchild +0.1 owner +0.6 poorhealth -0.3
+as now|0.7                   v now +0.00 (-0.09 to +0.10) | v XGBoost +0.20 (-0.08 to +0.48) work -0.5 pay -0.4 income +0.3 moreschool +0.8 student +0.2 partner +0.9 married +0.6 newchild -0.1 owner +0.3 poorhealth -0.2
+as now|0.5                   v now +0.00 (+0.00 to +0.00) | v XGBoost +0.20 (-0.09 to +0.45) work -0.5 pay -0.5 income -0.6 moreschool +1.0 student +0.3 partner +1.3 married +0.8 newchild -0.1 owner +0.6 poorhealth -0.3
+200 rounds|0.7               v now -0.02 (-0.10 to +0.07) | v XGBoost +0.18 (-0.10 to +0.44) work -0.6 pay -0.7 income +0.3 moreschool +0.8 student +0.5 partner +0.9 married +0.4 newchild +0.1 owner +0.4 poorhealth -0.4
+stops by itself|0.85         v now -0.03 (-0.15 to +0.12) | v XGBoost +0.17 (-0.11 to +0.45) work -0.4 pay -0.7 income +0.4 moreschool +0.7 student +0.4 partner +0.5 married +0.4 newchild +0.3 owner +0.3 poorhealth -0.1
+five-year pairs more|0.85    v now -0.05 (-0.22 to +0.10) | v XGBoost +0.14 (-0.13 to +0.44) work -0.3 pay -0.6 income +0.8 moreschool +0.7 student +0.1 partner +0.7 married +0.6 newchild -0.3 owner +0.1 poorhealth -0.3
+200 rounds|0.5               v now -0.05 (-0.12 to +0.02) | v XGBoost +0.15 (-0.14 to +0.41) work -0.6 pay -0.8 income -0.6 moreschool +1.0 student +0.4 partner +1.2 married +0.6 newchild +0.0 owner +0.6 poorhealth -0.4
+200 rounds|0.85              v now -0.10 (-0.22 to +0.04) | v XGBoost +0.10 (-0.17 to +0.36) work -0.6 pay -0.8 income +0.7 moreschool +0.6 student +0.4 partner +0.5 married +0.2 newchild +0.1 owner +0.3 poorhealth -0.4
+as now|0.85                  v now -0.11 (-0.26 to +0.05) | v XGBoost +0.09 (-0.20 to +0.40) work -0.5 pay -0.5 income +0.8 moreschool +0.6 student +0.1 partner +0.5 married +0.4 newchild -0.2 owner +0.1 poorhealth -0.2
+
+== first two surveys
+stops by itself|0.5          v now +0.24 (+0.20 to +0.28)
+200 rounds|0.5               v now +0.19 (+0.16 to +0.23)
+stops by itself|0.7          v now +0.13 (+0.07 to +0.19)
+200 rounds|0.7               v now +0.07 (+0.01 to +0.12)
+five-year pairs more|0.5     v now +0.02 (-0.01 to +0.04)
+as now|0.5                   v now +0.00 (+0.00 to +0.00)
+stops by itself|0.85         v now -0.07 (-0.16 to +0.02)
+200 rounds|0.85              v now -0.15 (-0.23 to -0.06)
+five-year pairs more|0.7     v now -0.23 (-0.29 to -0.17)
+as now|0.7                   v now -0.26 (-0.32 to -0.21)
+five-year pairs more|0.85    v now -0.56 (-0.66 to -0.47)
+as now|0.85                  v now -0.60 (-0.71 to -0.51)
+
+A stronger focus on people under 40 ('age30', 'age10': people of 40 and over count 0.3 or 0.1), and ten fits instead of five ('nets10', which was taken). Same rows. 'chosen' is the version before that choice.
+age10   6 fits, young adults  v chosen +0.02 (-0.01 to +0.06) | v XGBoost +0.23 (-0.05 to +0.54) (chosen: +0.21 (-0.06 to +0.52)) work -0.0 moreschool +0.0 student -0.1 married +0.1 partner +0.0 newchild +0.1 owner +0.0 poorhealth +0.0 pay +0.2 income -0.2
+age10   6 fits, born 1985+    v chosen +0.05 (-0.00 to +0.10) | v XGBoost +0.56 (+0.11 to +1.04) (chosen: +0.51 (+0.06 to +0.98)) work +0.0 moreschool +0.1 student -0.1 married +0.1 partner -0.0 newchild +0.1 owner +0.1 poorhealth +0.1 pay -0.0 income +0.1
+age30   6 fits, young adults  v chosen +0.04 (+0.01 to +0.07) | v XGBoost +0.25 (-0.03 to +0.56) (chosen: +0.21 (-0.06 to +0.52)) work -0.0 moreschool +0.1 student -0.0 married +0.0 partner +0.1 newchild +0.1 owner +0.0 poorhealth -0.0 pay +0.1 income -0.0
+age30   6 fits, born 1985+    v chosen +0.07 (+0.02 to +0.11) | v XGBoost +0.58 (+0.12 to +1.05) (chosen: +0.51 (+0.06 to +0.98)) work -0.0 moreschool +0.1 student -0.1 married +0.1 partner -0.0 newchild +0.2 owner +0.0 poorhealth -0.0 pay -0.2 income +0.4
+nets10  6 fits, young adults  v chosen +0.10 (+0.06 to +0.14) | v XGBoost +0.31 (+0.03 to +0.61) (chosen: +0.21 (-0.06 to +0.52)) work +0.1 moreschool +0.1 student +0.1 married +0.2 partner +0.1 newchild +0.2 owner +0.1 poorhealth -0.0 pay -0.0 income +0.2
+nets10  6 fits, born 1985+    v chosen +0.04 (-0.02 to +0.10) | v XGBoost +0.55 (+0.11 to +1.00) (chosen: +0.51 (+0.06 to +0.98)) work +0.1 moreschool +0.1 student -0.0 married +0.1 partner +0.1 newchild +0.1 owner +0.1 poorhealth -0.0 pay -0.3 income +0.2

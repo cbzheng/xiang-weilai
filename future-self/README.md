@@ -12,25 +12,27 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-Two final tests are done, each on people nobody had looked at, by a rule written down first, and passed.
+Two final tests are done, each on interviews nobody had looked at, by a rule written down first. Both were passed as the rules were written. A reviewer then tried to prove each result wrong; what they found is in the text below and in the log.
 
 ### The test on young adults in the US, 26 December 2026
 
 The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 66). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
 
-| On young adults never seen | New version | Page's earlier version |
+| On these interviews | New version | Page's earlier version |
 |---|---|---|
 | Error against their own forecast of a child within five years | 62% less (61 to 64) | 62% less (61 to 64) |
 | Error against "same as today" | 49% less (48 to 50) | 49% less (48 to 50) |
-| Error against XGBoost with the same answers | 0.6% less (0.3 to 0.9) | 0.5% less (0.3 to 0.6) |
+| Error against XGBoost, as the rule set it up | 1.5% less (1.2 to 1.7) | 0.5% less (0.3 to 0.6) |
 | 80% ranges held, overall (at 16 to 24, at 25 to 35) | 80.9% (81.0, 80.9) | 80.7% (80.8, 80.7) |
 
 Both meet all four parts of the rule. What has to be said with it:
 
-- The rule's own XGBoost for the new version was also told the year of birth. It was a weak opponent (1.5% behind); the table shows the lead over the better one. Against the average of the two XGBoosts the lead is 0.2% (0.1 to 0.4).
-- The new version is not clearly better than the earlier one (0.2% less error, from 0.1% more to 0.4% less).
+- **It is about level with XGBoost, not ahead of it.** The rule's XGBoost for the new version turned out weak. Against the earlier version's XGBoost, which had less to go on, the lead is 0.6%, and most of that is household income alone. In practice, an XGBoost that learned from the same interviews without being told the year of birth did as well as the new version. It is being run on these interviews too (log item 69).
+- **The new version did no better than the earlier one overall.** Outcome by outcome its chances were off by 3.3 points on average, those of the earlier one by 2.8. It was closer on marriage and household income, further off on work, being in school and pay.
+- A quarter of the forecasts are of families that were locked away completely. The earlier interviews of the others had helped to choose the new version.
+- All are children of women who lived in the US in 1978. Children of later immigrants are missing, and the older ones among them were born to young mothers.
 - The young adults were asked for a forecast of one thing only, children. When each answer is replaced by how often it came true for others, the lead over it falls from 62% to 19%.
-- Outcome by outcome the chances were off by 3.3 points on average, and by 3.9 for those born in 1985 or later. Work: 73% given, 80% happened. More schooling: 38 and 33. Marriage is close: 28 and 30. Hourly pay came out about 12% higher than forecast. The likely reason is that the levels were taken from the slump up to 2014.
+- Both versions were too gloomy about work (73% and 76% given, 80% happened), and hourly pay came out about 12% higher than forecast. The questions about pay changed in 2016, but pay worked out from a year's earnings and hours rose too.
 
 Figures: `results/young_exam.json`, `results/young_extra.json`.
 

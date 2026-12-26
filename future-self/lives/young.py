@@ -3,11 +3,12 @@
     python -m lives.young part <T> <version> <member> [fold]    fit one member as of T, forecast the children interviewed in round T
     python -m lives.young all <version,...> <member,...> [jobs]  many parts, several side by side; finished ones are not redone
     python -m lives.young report <file> [version ...]            blend, score, print, and write the group figures to a file
+    python -m lives.young further <file>                         after the exam: the page's models against every XGBoost there is on these rows
 
 version   stands   fitted on the first two surveys alone, as for the first exam: this generation is new to it
           learns   fitted on all three surveys; every child is forecast by a fit that left its whole family out, mother included
 member    trees, seq (together the large model), small (the page's model), wide and form (XGBoost with what the large and the page's model
-          get, on the same rows)
+          get, on the same rows); third (added after the exam: XGBoost on the rows of the version that learns, without the year of birth)
 
 YOUNG_DIR is the folder with the children in it. With open people alone it is practice: rounds whose outcomes were known by 2014.
 With the sealed people in it, it is the exam: outcomes of 2016, 2018 and 2020, which nobody has seen.
@@ -27,7 +28,7 @@ PRACTICE = os.environ.get("LIFE_BENCH3", f"{bench.HOME}/bench3")       # open pe
 DIR = os.environ.get("YOUNG_DIR", PRACTICE)
 OLD = f"{bench.HOME}/bench"                                             # the same for the first two surveys alone
 AGES, K = (16, 36), 5
-LARGE, MEMBERS = ("trees", "seq"), ("trees", "seq", "small", "wide", "form")
+LARGE, MEMBERS = ("trees", "seq"), ("trees", "seq", "small", "wide", "form", "third")
 GROUPS = ((16, 25, "16-24"), (25, 36, "25-35"))
 NEW = 1985                                                              # born from then on: younger than anyone in the first two surveys
 SEEN = 2014                                                             # what practice has seen of open children, up to this round, does not count in the exam
@@ -81,6 +82,8 @@ def fit(E, T, member):
     if member == "wide":
         F = exam.only_these(E, bench.OUTCOMES)
         return te, n5, run_xgb.as_of(run_xgb.wide(F), T, tr, te, keep=False, folder="xgbwide"), {}
+    if member == "third":
+        return te, n5, run_xgb.as_of(run_xgb.short_form(E), T, E.rows(T, extra=after.PAGE_ROWS)[0], te, keep=False, folder="xgbform", home=OLD), {}
     if member == "form" and 2. in E.fit_on:                               # the same answers as the page's model, the year of birth included
         return te, n5, run_xgb.as_of(run_xgb.young_form(E), T, E.rows(T, extra=after.PAGE_ROWS)[0], te, keep=False, folder="xgbyoung", home=PRACTICE), {}
     if member == "form":
@@ -309,6 +312,41 @@ def report(file, versions=("stands", "learns")):
     return out
 
 
+def further(file):
+    """After the exam (PROTOCOL.md, item 69), deciding nothing: the page's models against the rule's XGBoost, the first exam's kind (which learned from the
+    first two surveys alone), a third one that learned from the same interviews as the new version but is not told the year of birth, and the average of all
+    three."""
+    E, learns = gathered("learns")
+    _, stands = gathered("stands")
+    F = {}
+    for name, got, who in (("new", learns, "small"), ("old", stands, "small"), ("rule", learns, "form"), ("first", stands, "form"), ("third", learns, "third")):
+        for k in bench.OUTCOMES:
+            at, v = each(got, who, k)
+            if len(at):
+                F.setdefault(k, {})[name] = (np.sort(at), v[np.argsort(at)])
+    F = {k: d for k, d in F.items() if len(d) == 5}
+    for d in F.values():
+        assert all((d[n][0] == d["new"][0]).all() for n in d)
+        d["average of the three"] = (d["new"][0], np.mean([d[n][1] for n in ("rule", "first", "third")], 0))
+
+    def against(a, b, only=None, skip=()):
+        out = []
+        for k, d in F.items():
+            at, y = d["new"][0], E.Y[k][d["new"][0]]
+            ok = ~np.isnan(y + d[a][1] + d[b][1]) & (True if only is None else only[at])
+            if ok.sum() >= 300 and k not in skip:
+                out.append(dict(name=k, fam=E.fam[at][ok], model=(d[a][1][ok] - y[ok]) ** 2, base=(d[b][1][ok] - y[ok]) ** 2))
+        return compare(out) if out else None
+
+    out = {"about": "After the second exam, deciding nothing (PROTOCOL.md, item 69). new: the version for young adults; old: the page's model of the first exam; rule: the XGBoost of part (c); first: the first "
+                    "exam's kind, from the first two surveys alone; third: from the same interviews as the new version, without the year of birth. Written by lives/young.py further. Group figures only."}
+    for a, b in [(a, b) for a in ("new", "old") for b in ("rule", "first", "third", "average of the three")] + [("third", "rule"), ("third", "first"), ("new", "old")]:
+        out[f"{a} against {b}"] = r = dict(all=against(a, b), without_income=against(a, b, skip=("income",)), sealed=against(a, b, only=E.sealed) if E.exam else None)
+        print(f"{a:5s} against {b:20s}", after.line(r["all"]), "| without income", after.line(r["without_income"]), "| sealed alone", after.line(r["sealed"]), "|", after.each(r["all"]))
+    json.dump(out, open(file, "w"), indent=1, default=float)
+    return out
+
+
 def show(out):
     print("exam" if out.get("exam") else "practice, open people only", "| rounds", out.get("rounds"), "| no outcome later, %:", {k: v["no_outcome_pct"] for k, v in out.get("lost", {}).items()})
     for v in ("stands", "learns"):
@@ -343,6 +381,8 @@ if __name__ == "__main__":
     step, *more = sys.argv[1:]
     if step == "part":
         part(int(more[0]), more[1], more[2], int(more[3]) if len(more) > 3 else 0)
+    elif step == "further":
+        further(more[0])
     elif step == "all":
         everything(more[0].split(","), more[1].split(","), int(more[2]) if len(more) > 2 else 2)
     else:

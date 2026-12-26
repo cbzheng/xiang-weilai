@@ -178,6 +178,7 @@ if __name__ == "__main__":
         if "young" in sys.argv[4:]:                              # the rows of the tested version (lives/young.py), as of the last year there is
             from .load import both
             people = both(children=True)[0]
+            print("one more year of school made certain in", B.sure_of_school(), "pairs of interviews")
             rows, how = B.rows(T, extra=120000, panel=B.exam)[0], dict(FOR_YOUNG, sample=people.pid[people["sample"] == 1].to_numpy())
         assert not B.exam or not np.isin(B.fam[rows], B.fam[B.panel]).any(), "a sealed family is in the fit"
         R = release(B, rows, T, sys.argv[2], json.load(open(sys.argv[3])), guesses=not B.exam, before=os.path.join(os.path.dirname(sys.argv[3]), "model.json") if B.exam else None, **how)
