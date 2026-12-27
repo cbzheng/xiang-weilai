@@ -24,7 +24,7 @@ from scipy.optimize import least_squares
 from . import bench, run_small as R, small as S
 from .model import folds
 from .score import compare, held
-from .where import DATA, OPEN
+from .where import DATA, HOME, OPEN
 
 OLD = os.environ.get("LIFE_OLD", f"{DATA}/bench3o")                      # open people of the three older surveys, the children's interviews up to 2020 included
 NOW = os.environ.get("LIFE_NOW", f"{DATA}/bench4")                       # open people of SIPP
@@ -552,7 +552,12 @@ def board(file, ways, Ts=(2018, 2021), ages=AGES, moved=True):
     json.dump(dict(about="PRACTICE on open people of SIPP: the fourth interview forecast from the first, as of the years " + ", ".join(map(str, Ts)) + ". Written by lives/today.py. Group figures only.", ways=out), open(file, "w"), indent=1)
 
 
-# ---- the exam: the sealed people of SIPP, for the keeper
+# ---- the exam, for the keeper (PROTOCOL.md, item 86)
+EXAM = os.environ.get("TODAY_DIR", f"{HOME}/exam3")
+SEVEN = ["work", "student", "partner", "married", "newchild", "owner", "athome"]                    # what the CPS can judge
+AHEAD = ((2019, 2025), (2020, 2025), (2021, 2026), (2022, 2026))
+
+
 class Locked:
     """The locked file, column by column, in the way sipp.File reads the open one (both have the same columns). Nothing readable is written but the rows
     of the exam."""
@@ -564,15 +569,12 @@ class Locked:
         self.schema_arrow = types.SimpleNamespace(names=pq.read_schema(like).names)
 
 
-def by_page(model, B, te, gap=None):
-    """What the page's own code says about these rows, from a finished model file, in the bench's outcomes and scales. gap: the years ahead of each row."""
+def by_page(model, X, form, out, where):
+    """What the page's own code says about these answers, from a finished model file, in the bench's outcomes and scales."""
     from .look import page
     ids = {x["id"] for x in json.load(open(model))["x"]}
-    form, out = [f for f in [*R.YOUNG[:-1], *TOLD[-2:]] if f["id"] in ids], R.OUT
-    X = tables(B, te, form, out)[0]
-    if gap is not None:
-        X[:, [f["id"] for f in form].index("gap")] = gap
-    told, M, Q = page(model, form, X, B.keep), {}, {}
+    use = [j for j, f in enumerate(form) if f["id"] in ids]
+    told, M, Q = page(model, [form[j] for j in use], X[:, use], where), {}, {}
     for y in out:
         if y["kind"] == "odds":
             p = np.array([r["odds"][y["id"]] for r in told])
@@ -586,28 +588,30 @@ def by_page(model, B, te, gap=None):
 
 def average(C, k, E, te, age=2.5):
     """What became of open people of the same sex and about the same age, three years on."""
-    s, w = C.judged & ~np.isnan(C.Y[k]), C.o["woman"].to_numpy()[C.a]
+    s, w = np.where(C.judged & ~np.isnan(C.Y[k]))[0], C.o["woman"].to_numpy()[C.a]
+    v = movers(C, s)
     out, mine = np.full(len(te), np.nan), E.o["woman"].to_numpy()[E.a][te]
     for sex in (0., 1.):
-        a, y = C.age[s & (w == sex)], C.Y[k][s & (w == sex)].astype(float)
+        q, r = w[s] == sex, mine == sex
+        a, y, c = C.age[s][q], C.Y[k][s][q].astype(float), v[q]
         o = np.argsort(a)
-        a, c, r = a[o], np.r_[0, np.cumsum(y[o])], mine == sex
+        a, top, low = a[o], np.r_[0, np.cumsum((y * c)[o])], np.r_[0, np.cumsum(c[o])]
         lo, hi = np.searchsorted(a, E.age[te][r] - age), np.searchsorted(a, E.age[te][r] + age)
-        out[r] = (c[hi] - c[lo]) / np.maximum(hi - lo, 1)
+        out[r] = (top[hi] - top[lo]) / np.maximum(low[hi] - low[lo], 1e-9)
     return out
 
 
 def with_odds(C, k, E, te, width=3.):
     """"Same as today" with odds: how often open people of about that age with that answer still gave it three years on; for amounts a straight line."""
-    s = C.judged & ~np.isnan(C.Y[k]) & ~np.isnan(C.today[k])
-    age, now_, y = C.age[s], C.today[k][s].astype(float), C.Y[k][s].astype(float)
+    s = np.where(C.judged & ~np.isnan(C.Y[k]) & ~np.isnan(C.today[k]))[0]
+    age, now_, y, v = C.age[s], C.today[k][s].astype(float), C.Y[k][s].astype(float), movers(C, s)
     mine, t, out = np.round(E.age[te]), E.today[k][te].astype(float), np.full(len(te), np.nan)
     for a in np.unique(mine):
-        w, r = np.exp(-.5 * ((age - a) / width) ** 2) + 1e-12, mine == a
+        w, r = v * np.exp(-.5 * ((age - a) / width) ** 2) + 1e-12, mine == a
         if C.kinds[k] == "chance":
-            for v in (0., 1.):
-                if (now_ == v).any():
-                    out[r & (t == v)] = np.average(y[now_ == v], weights=w[now_ == v])
+            for q in (0., 1.):
+                if (now_ == q).any():
+                    out[r & (t == q)] = np.average(y[now_ == q], weights=w[now_ == q])
         else:
             mx, my = np.average(now_, weights=w), np.average(y, weights=w)
             out[r] = my + (w * (now_ - mx) * (y - my)).sum() / (w * (now_ - mx) ** 2).sum() * (t[r] - mx)
@@ -615,91 +619,127 @@ def with_odds(C, k, E, te, width=3.):
 
 
 def judge(E, te, M, Q, bases, weight, groups):
-    """Everything there is to say about one forecaster. bases: {name: {outcome: values}}. weight: what each pair counts, so that together they stand for the
-    country (movers.py)."""
-    y = {k: E.Y[k][te].astype(float) for k in TEN + ALSO + ["happy"] if k in E.Y}
+    """How well single people are forecast. bases: {name: {outcome: values}}. weight: what each pair counts, so that together they stand for the country."""
+    y = {k: E.Y[k][te].astype(float) for k in TEN + ALSO if k in E.Y}
 
-    def against(b, who=True, ks=TEN):
-        rows = [dict(name=k, fam=E.fam[te][ok], model=(M[k][ok] - y[k][ok]) ** 2, base=(b[k][ok] - y[k][ok]) ** 2)
-                for k in ks if k in M and k in b for ok in [~np.isnan(y[k] + M[k] + b[k]) & who] if ok.sum() >= 300]
+    def against(b, who=True, w=weight, ks=TEN):
+        rows = [dict(name=k, fam=E.fam[te][ok], model=w[ok] * (M[k][ok] - y[k][ok]) ** 2, base=w[ok] * (b[k][ok] - y[k][ok]) ** 2)
+                for k in ks if k in M and k in b for ok in [~np.isnan(y[k] + M[k] + b[k]) & who] if ok.sum() >= 200]
         return compare(rows) if rows else None
 
-    def told(who=True, w=None):
-        out = {}
-        for k in TEN + ALSO:
-            if E.kinds.get(k) == "chance":
-                ok = ~np.isnan(y[k]) & who
-                if ok.sum() >= 300:
-                    v = np.ones(len(te)) if w is None else np.nan_to_num(w)
-                    out[k] = dict(given=round(100 * float(np.average(M[k][ok], weights=v[ok])), 1), happened=round(100 * float(np.average(y[k][ok], weights=v[ok])), 1), n=int(ok.sum()))
+    def told(who=True, w=weight):
+        out = {k: dict(given=round(100 * float(np.average(M[k][ok], weights=w[ok])), 1), happened=round(100 * float(np.average(y[k][ok], weights=w[ok])), 1), n=int(ok.sum()))
+               for k in TEN + ALSO if E.kinds.get(k) == "chance" for ok in [~np.isnan(y[k]) & who] if ok.sum() >= 200}
         gaps = [abs(v["given"] - v["happened"]) for k, v in out.items() if k in TEN]
         return dict(outcomes=out, average_gap=round(float(np.mean(gaps)), 2) if gaps else None)
 
-    def ranges(who=True):
-        got = {k: held(y[k][ok], Q[k][ok, 1], Q[k][ok, 9]) for k in ("pay", "hours", "income") if k in Q for ok in [~np.isnan(y[k]) & who] if ok.sum() >= 100}
-        return dict(all=round(100 * float(np.concatenate(list(got.values())).mean()), 1), n=int(sum(map(len, got.values()))), **{k: round(100 * float(v.mean()), 1) for k, v in got.items()}) if got else None
+    def ranges(who=True, w=weight):
+        got = {k: (held(y[k][ok], Q[k][ok, 1], Q[k][ok, 9]), w[ok]) for k in ("pay", "hours", "income") if k in Q for ok in [~np.isnan(y[k]) & who] if ok.sum() >= 100}
+        if not got:
+            return None
+        v, u = (np.concatenate([x[i] for x in got.values()]) for i in (0, 1))
+        return dict(all=round(100 * float(np.average(v, weights=u)), 1), n=len(v), **{k: round(100 * float(np.average(a, weights=b)), 1) for k, (a, b) in got.items()})
 
+    even = np.ones(len(te))
     out = {f"against_{n}": against(b) for n, b in bases.items()}
-    out["absolute_error"] = {k: dict(ours=round(float(np.abs(M[k][ok] - y[k][ok]).mean()), 4), today=round(float(np.abs(E.today[k][te][ok] - y[k][ok]).mean()), 4))
+    out["as_sampled"] = {n: against(b, w=even) for n, b in bases.items()} | dict(ranges=ranges(w=even), chances=told(w=even))
+    out["absolute_error"] = {k: dict(ours=round(float(np.average(np.abs(M[k][ok] - y[k][ok]), weights=weight[ok])), 4), today=round(float(np.average(np.abs(E.today[k][te][ok] - y[k][ok]), weights=weight[ok])), 4))
                              for k in TEN for ok in [~np.isnan(y[k] + M[k] + E.today[k][te])]}
     out["ranges"] = dict(everyone=ranges(), **{n: ranges(g) for n, g in groups.items()})
-    out["chances"] = dict(for_the_country=told(w=weight), as_sampled=told(), **{n: told(g) for n, g in groups.items()})
-    out["amounts_off_pct"] = {k: round(100 * float(np.expm1(np.average(M[k][ok] - y[k][ok], weights=np.nan_to_num(weight)[ok]))), 1) for k in ("pay", "income") for ok in [~np.isnan(y[k])]}
+    out["chances"] = dict(everyone=told(), **{n: told(g) for n, g in groups.items()})
+    out["amounts_off_pct"] = {k: round(100 * float(np.expm1(np.average(M[k][ok] - y[k][ok], weights=weight[ok]))), 1) for k in ("pay", "income") for ok in [~np.isnan(y[k])]}
     out["against_today_by_group"] = {n: against(bases["today"], g) for n, g in groups.items()}
     return out
 
 
-def verdict(r, foe):
-    """The parts of the rule, for one forecaster (PROTOCOL.md)."""
+def verdict(single, crowd, foe):
+    """The four parts of the rule for one model: single people forecast with less error than (a) "same as today" and (b) XGBoost taught by the same rows, each
+    interval clear of zero; (c) 80% ranges that hold 78 to 82% of the time, and 76 to 84% in both age groups; (d) odds that are off by 3 points or less on
+    average, over seven outcomes and four pairs of Marches, four to six years ahead."""
     clear = lambda c: bool(c and c["pooled"]["passes"])
-    g = [r["ranges"].get(n) for _, _, n in GROUPS]
-    out = {"a": clear(r["against_today"]), "b": clear(r[f"against_{foe}"]),
-           "c": bool(r["ranges"]["everyone"]) and 78 <= r["ranges"]["everyone"]["all"] <= 82 and all(v is not None and 76 <= v["all"] <= 84 for v in g),
-           "d": r["chances"]["for_the_country"]["average_gap"] is not None and r["chances"]["for_the_country"]["average_gap"] <= 3}
+    g = [single["ranges"].get(n) for _, _, n in GROUPS]
+    out = {"a": clear(single["against_today"]), "b": clear(single[f"against_{foe}"]),
+           "c": bool(single["ranges"]["everyone"]) and 78 <= single["ranges"]["everyone"]["all"] <= 82 and all(v is not None and 76 <= v["all"] <= 84 for v in g),
+           "d": bool(crowd) and float(np.mean([v["average_gap"] for v in crowd.values()])) <= 3}
     return {**out, "all": all(out.values())}
 
 
-def exam(folder, models, file):
-    """models: {name: (model file, its XGBoost)}. folder: the bench of the people to be judged, made by open_sealed()."""
+def singles(folder, models):
+    """First and fourth interviews of people nobody has learned from. models: {name: (model file, its XGBoost)}."""
     import pandas as pd
     E, C = now(folder), now()
     te = np.where(E.judged & (E.age >= AGES[0]) & (E.age < AGES[1]))[0]
     assert not np.isin(E.pid[te], C.pid).any() and not np.isin(E.fam[te], C.fam).any(), "someone to be judged is among the open people"
     who = pd.read_parquet(f"{folder}/people.parquet").set_index("pid").reindex(E.pid[te])
-    X, proxy = tables(E, te, R.FORM, R.OUT)[0], E.o["event_proxy"].to_numpy()
+    X, proxy, weight = tables(E, te, TOLD, R.OUT)[0], E.o["event_proxy"].to_numpy(), movers(E, te)
     groups = {**{n: (E.age[te] >= a) & (E.age[te] < b) for a, b, n in GROUPS}, **{f"first interview in {y}": E.ya[te] == y for y in np.unique(E.ya[te])},
               "answered for themselves both times": (proxy[E.a[te]] == 0) & (proxy[E.b[te]] == 0), "women": E.o["woman"].to_numpy()[E.a[te]] == 1, "men": E.o["woman"].to_numpy()[E.a[te]] == 0,
               "born outside the US": who.abroad.to_numpy() == 1}
-    yard = {k: E.today[k][te].astype(float) for k in TEN}, {k: with_odds(C, k, E, te) for k in TEN}, {k: average(C, k, E, te) for k in TEN}
-    bases = dict(zip(("today", "today_with_odds", "average_for_age_and_sex"), yard))
+    bases = dict(today={k: E.today[k][te].astype(float) for k in TEN}, today_with_odds={k: with_odds(C, k, E, te) for k in TEN}, average_for_age_and_sex={k: average(C, k, E, te) for k in TEN})
     for way in ("xgbold", "xgb"):
         bases[way], bases[f"{way}_six"] = rival(way, X), rival(way, X, 6)
-    out = dict(about="The fourth interview of sealed SIPP people who were 16 to 35 at their first, three years ahead. Group figures only. Written by lives/today.py.",
-               people=int(len(np.unique(E.pid[te]))), units=int(len(np.unique(E.fam[te]))), groups={n: int(g.sum()) for n, g in groups.items()})
-    said_ = {n: by_page(m, E, te, gap=E.gap[te]) for n, (m, _) in models.items()}
-    for n, (m, foe) in models.items():
-        others = {f"{o}'s forecast": said_[o][0] for o in models if o != n}
-        out[n] = judge(E, te, *said_[n], {**bases, **others}, who.weight4.to_numpy(float), groups)
-        out[n]["verdict"] = verdict(out[n], foe)
-    json.dump(out, open(file, "w"), indent=1, default=float)
-    show(out, models)
+    out = dict(people=int(len(np.unique(E.pid[te]))), units=int(len(np.unique(E.fam[te]))), worth_of_the_pairs_pct=round(100 * float(weight.sum() ** 2 / (weight ** 2).sum() / len(te))), groups={n: int(g.sum()) for n, g in groups.items()})
+    says = {n: by_page(m, X, TOLD, R.OUT, folder) for n, (m, _) in models.items()}
+    for n in models:
+        out[n] = judge(E, te, *says[n], {**bases, **{f"the {o} model": says[o][0] for o in models if o != n}}, weight, groups)
     return out
 
 
-def show(out, models):
+def crowds(table, models, ahead=AHEAD, judge="cps", ks=SEVEN, most=12000, where=None):
+    """Average odds for everybody of 16 to 35 in one March, beside people of the same birth years four to six Marches later."""
+    out = {n: {} for n in models}
+    for a, b in ahead:
+        p = Pair(table, a, b, judge, most)
+        X = form_of(p.base, TOLD, float(p.gap))
+        for n, (m, _) in models.items():
+            M = by_page(m, X, TOLD, R.OUT, where)[0]
+            out[n].update(averages(lambda q, g: M, [p], ks))
+    return out
+
+
+def exam(folder, models, table, file, ahead=AHEAD, fresh=None):
+    """Everything at once. table: the March CPS of all years needed; fresh: first interviews of SIPP, for health and to show them beside the CPS."""
+    single, crowd = singles(folder, models), crowds(table, models, ahead, where=folder)
+    out = dict(about="Young adults of 16 to 35. single: the fourth interview of sealed SIPP people forecast from the first, three years ahead, weighted to stand for the country. crowd: average odds for everybody "
+                     "in one March of the CPS beside people of the same birth years four to six Marches later. Group figures only. Written by lives/today.py (PROTOCOL.md, item 86).",
+               single={k: v for k, v in single.items() if k not in models}, models={})
+    for n, (_, foe) in models.items():
+        out["models"][n] = dict(single=single[n], crowd=crowd[n], crowd_off=round(float(np.mean([v["average_gap"] for v in crowd[n].values()])), 2),
+                                crowd_off_by_age={a: round(float(np.mean([v["average_gap_by_age"][a] for v in crowd[n].values()])), 2) for a in BANDS}, verdict=verdict(single[n], crowd[n], foe))
+    if fresh is not None:
+        beside = crowds(fresh, models, ((2018, 2023), (2020, 2025)), "sipp", STATES, where=folder)
+        for n in models:
+            out["models"][n]["fresh_sipp_samples"] = beside[n]
+    if {"now", "new"} <= set(models):                                     # which of the two the page gets
+        v, d = out["models"]["new"]["verdict"], single["new"]["against_the now model"]["pooled"]
+        ahead_, behind = single["new"]["against_xgb"]["pooled"], out["models"]
+        out["the_new_model_takes_the_page"] = bool(v["a"] and v["c"] and v["d"] and d["from"] > 0 and ahead_["to"] >= 0 and behind["new"]["crowd_off"] <= behind["now"]["crowd_off"])
+    json.dump(out, open(file, "w"), indent=1, default=float)
+    show(out)
+    return out
+
+
+def show(out):
     line = lambda c: "nothing to compare" if not c else f"{c['pooled']['less_error_pct']:+.2f}% less error ({c['pooled']['from']:+.2f} to {c['pooled']['to']:+.2f})"
     each = lambda c: ", ".join(f"{k} {v['less_error_pct']:+.1f}" for k, v in c["outcomes"].items()) if c else ""
-    print(out["people"], "people in", out["units"], "sample units |", out["groups"])
-    for n in models:
-        r = out[n]
-        print(f"\n== {n}\n  the parts:", ", ".join(f"({k}) {'MET' if v else 'NOT MET'}" for k, v in r["verdict"].items() if k != "all"), "->", "PASSES" if r["verdict"]["all"] else "DOES NOT PASS")
+    s = out["single"]
+    print(s["people"], "people in", s["units"], "sample units, worth", s["worth_of_the_pairs_pct"], "% of their number |", s["groups"])
+    for n, m in out["models"].items():
+        r = m["single"]
+        print(f"\n== {n}\n  the parts:", ", ".join(f"({k}) {'MET' if v else 'NOT MET'}" for k, v in m["verdict"].items() if k != "all"), "->", "PASSES" if m["verdict"]["all"] else "DOES NOT PASS")
         for k, c in r.items():
             if k.startswith("against_") and k != "against_today_by_group":
-                print(f"  {k:42s}", line(c), "|", each(c))
-        print("  80% ranges hold", {k: v and v["all"] for k, v in r["ranges"].items()}, "| by amount", {k: v for k, v in (r["ranges"]["everyone"] or {}).items() if k in ("pay", "hours", "income")})
+                print(f"  {k:36s}", line(c), "|", each(c), "| as sampled", line(r["as_sampled"].get(k[8:])))
+        print("  80% ranges hold", {k: v and v["all"] for k, v in r["ranges"].items()}, "| by amount", {k: v for k, v in (r["ranges"]["everyone"] or {}).items() if k in ("pay", "hours", "income")}, "| as sampled", r["as_sampled"]["ranges"])
         for k, c in r["chances"].items():
             print(f"  given/happened, {k}: off by {c['average_gap']} |", " ".join(f"{o} {v['given']:.0f}/{v['happened']:.0f}" for o, v in c["outcomes"].items()))
         print("  amounts off, %:", r["amounts_off_pct"], "| against today by group:", {k: c and c["pooled"]["less_error_pct"] for k, c in r["against_today_by_group"].items()})
+        for name in ("crowd", "fresh_sipp_samples"):
+            for y, v in m.get(name, {}).items():
+                print(f"  {'the country' if name == 'crowd' else 'fresh SIPP samples'}, {y}, {v['years']} years: off by {v['average_gap']}, by age {v['average_gap_by_age']} |", " ".join(f"{k} {x['given']:.0f}/{x['happened']:.0f}" for k, x in v["outcomes"].items()))
+        print("  the country, all pairs: off by", m["crowd_off"], "| by age", m["crowd_off_by_age"])
+    if "the_new_model_takes_the_page" in out:
+        print("\nthe new model takes the page:", out["the_new_model_takes_the_page"])
 
 
 if __name__ == "__main__":

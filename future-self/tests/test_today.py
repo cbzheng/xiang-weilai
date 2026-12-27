@@ -57,31 +57,53 @@ def test_every_way_runs(made):
     assert set(b["learns"]["against_stands"]["outcomes"]) == set(today.TEN) and "all" in b["learns"]["ranges"]
 
 
+def people_met(year, seed=0, n=3000, first=2018):
+    """Made-up people as a survey meets them in one year, in the columns both cps.march() and today.first_met() give."""
+    import pandas as pd
+    g = np.random.default_rng(seed + year)
+    d = pd.DataFrame(dict(pid=np.arange(n), fam=np.arange(n) // 2, year=year, age=g.uniform(16, 41, n), woman=g.integers(0, 2, n) * 1., weight=g.uniform(1, 3, n), weight_pay=g.uniform(1, 3, n), arrived=np.nan, abroad=0., event_proxy=0.,
+                          work=(g.random(n) < .9) * 1., student=(g.random(n) < .1) * 1., partner=(g.random(n) < .6) * 1., owner=(g.random(n) < .5) * 1., athome=(g.random(n) < .2) * 1., health=4., poorhealth=(g.random(n) < .1) * 1.,
+                          kids=(g.random(n) < .5) * 1., youngest=2., hours=40., pay=20., pay_form=20., income=5e4, school=12.))
+    return d.assign(married=d.partner * (g.random(n) < .7))
+
+
 def test_the_exam_runs_and_judges_only_strangers(made):
+    import pandas as pd
     page = str(Path(__file__).resolve().parents[1] / "page" / "model.json")
     today.rivals(seeds=2)
-    keep, today.rival.__defaults__ = today.rival.__defaults__, (1,)
+    real, today.rival = today.rival, lambda way, X, seeds=1: real(way, X, min(seeds, 2))
+    table = pd.concat([people_met(y) for y in range(2018, 2027)], ignore_index=True)
     try:
-        real = today.rival
-        today.rival = lambda way, X, seeds=1: real(way, X, min(seeds, 2))
-        r = today.exam(str(made / "shut"), {"stands": (page, "xgbold"), "learns": (page, "xgb")}, str(made / "exam.json"))
+        models = {"now": (page, "xgbold"), "new": (page, "xgb")}
+        r = today.exam(str(made / "shut"), models, table, str(made / "exam.json"), fresh=table)
         with pytest.raises(AssertionError, match="among the open people"):
-            today.exam(str(made / "now"), {"stands": (page, "xgbold")}, str(made / "no.json"))
+            today.singles(str(made / "now"), models)
     finally:
-        today.rival, real.__defaults__ = real, keep
-    assert r["people"] > 1000 and set(r["stands"]["verdict"]) == set("abcd") | {"all"}
-    assert r["learns"]["against_stands's forecast"]["pooled"]["less_error_pct"] == 0              # the same file twice
-    assert {"16-24", "25-35", "born outside the US"} <= set(r["stands"]["ranges"])
+        today.rival = real
+    assert r["single"]["people"] > 1000 and set(r["models"]["now"]["verdict"]) == set("abcd") | {"all"}
+    assert r["models"]["new"]["single"]["against_the now model"]["pooled"]["less_error_pct"] == 0 and not r["the_new_model_takes_the_page"]      # the same file twice
+    assert {"16-24", "25-35", "born outside the US"} <= set(r["models"]["now"]["single"]["ranges"])
+    assert set(r["models"]["now"]["crowd"]) == {"2019 to 2025", "2020 to 2025", "2021 to 2026", "2022 to 2026"}
+    assert set(r["models"]["now"]["crowd"]["2019 to 2025"]["outcomes"]) == set(today.SEVEN) and "poorhealth" in r["models"]["now"]["fresh_sipp_samples"]["2018 to 2023"]["outcomes"]
 
 
 def test_the_verdict_needs_all_four_parts():
     ok = lambda v: {"pooled": {"passes": v}}
-    r = lambda a=True, b=True, all=80., young=79., old=81., gap=2.: dict(against_today=ok(a), against_xgb=ok(b), chances=dict(for_the_country=dict(average_gap=gap)),
-                                                                       ranges={"everyone": dict(all=all), "16-24": dict(all=young), "25-35": dict(all=old)})
-    assert today.verdict(r(), "xgb")["all"]
-    for part, bad in (("a", r(a=False)), ("b", r(b=False)), ("c", r(all=82.1)), ("c", r(young=75.9)), ("c", r(old=84.1)), ("d", r(gap=3.01))):
-        v = today.verdict(bad, "xgb")
+    r = lambda a=True, b=True, all=80., young=79., old=81.: dict(against_today=ok(a), against_xgb=ok(b), ranges={"everyone": dict(all=all), "16-24": dict(all=young), "25-35": dict(all=old)})
+    crowd = lambda *gaps: {str(i): dict(average_gap=g) for i, g in enumerate(gaps)}
+    assert today.verdict(r(), crowd(2., 4., 3., 3.), "xgb")["all"]
+    for part, single, gaps in (("a", r(a=False), (1.,)), ("b", r(b=False), (1.,)), ("c", r(all=82.1), (1.,)), ("c", r(young=75.9), (1.,)), ("c", r(old=84.1), (1.,)), ("d", r(), (3.1, 3.))):
+        v = today.verdict(single, crowd(*gaps), "xgb")
         assert not v[part] and not v["all"] and sum(v[k] for k in "abcd") == 3
+
+
+def test_the_cps_judges_births_by_women_and_home_from_22_on():
+    import pandas as pd
+    p = today.Pair(pd.concat([people_met(2019), people_met(2024)]), 2019, 2024, "cps")
+    assert (p.base.woman[p.counts(p.base, "newchild", False)] == 1).all() and p.late.age[p.counts(p.late, "athome", True)].min() >= 22
+    assert not p.counts(p.late, "poorhealth", True).any() and (p.late.age - 5).between(16, 36).all()
+    women = p.late[p.late.woman == 1]
+    assert abs(p.share("newchild")[0] - np.average(women.kids > 0, weights=women.weight) / today.FOUND) < 1e-9
 
 
 def test_lining_up_repairs_a_wrong_level(made):
