@@ -67,7 +67,8 @@ def world(tmp_path_factory):
         cols = [c for c in KIND if c != "EOLD" or f.startswith("pu2014")]
         kind = {**KIND, "EMIX": "float" if f == "pu2021" else "integer"}                                      # one file calls it a decimal number
         written = [c.lower() if f.startswith("pu2014") and c in ("SPANEL", "SWAVE") else c for c in cols]
-        lines = ["|".join(written)] + ["|".join(cell(v, kind[c]) for v, c in zip(r, cols)) for r in d.sample(frac=1, random_state=2)[cols].itertuples(index=False)]
+        d = d.sort_values(["SSUID", "PNUM", "MONTHCODE"])                                                        # as the survey sorts them: the panels in a file are mixed
+        lines = ["|".join(written)] + ["|".join(cell(v, kind[c]) for v, c in zip(r, cols)) for r in d[cols].itertuples(index=False)]
         with zipfile.ZipFile(raw / f"{f}_csv.zip", "w") as z:
             z.writestr(f"{f}.csv", "\n".join(lines) + "\n")
         (raw / f"{f}_schema.json").write_text(json.dumps([dict(name=w, dtype=kind[c]) for w, c in zip(written, cols)]))
@@ -117,7 +118,7 @@ def test_every_row_is_on_its_side_with_its_raw_codes(done):
     share = k[k.SPANEL.isin([2018, 2020, 2021])].drop_duplicates(["SPANEL", "SSUID"]).shut.mean()
     assert .15 < share < .55
     o, s = pd.read_parquet(M.OPEN / "sipp_open.parquet"), M.unlock(M.LOCKED / "sipp_sealed.enc", KEY)
-    assert list(o) == list(s) == ["pid", "fam", "linked", "weight4", "SPANEL", "SWAVE", "PNUM", "MONTHCODE", "TAGE", "ESEX", "TPAY", "EJOB", "EOLD", "EMIX"]
+    assert list(o) == list(s) == ["pid", "fam", "linked", "weight4", "SPANEL", "SWAVE", "PNUM", "MONTHCODE", "TAGE", "ESEX", "TPAY", "EJOB", "EOLD", "EMIX", "SSUID"]
     for got, want in ((o, k[~k.shut]), (s, k[k.shut])):
         order = ["pid", "SWAVE", "MONTHCODE"]
         got, want = got.sort_values(order, ignore_index=True), want.sort_values(order, ignore_index=True)
@@ -125,6 +126,7 @@ def test_every_row_is_on_its_side_with_its_raw_codes(done):
         for c in [*order, "fam", "SPANEL", "PNUM", "TAGE", "ESEX", "TPAY", "EJOB", "EMIX"]:
             np.testing.assert_array_equal(got[c].to_numpy(float), want[c].to_numpy(float), err_msg=c)
         np.testing.assert_array_equal(got.EOLD.to_numpy(float), np.where(want.SPANEL == 2014, want.EOLD, np.nan))
+        assert (got.SSUID.to_numpy(str) == want.SSUID.to_numpy(str)).all()
         np.testing.assert_array_equal(got.weight4.to_numpy(float), [done["weight"].get(i, np.nan) for i in zip(want.SPANEL, want.SSUID, want.PNUM)])
     assert set(o.SPANEL) == {2014, 2018, 2020, 2021} and set(s.SPANEL) == {2018, 2020, 2021, 2022} and not set(o.fam) & set(s.fam)
 

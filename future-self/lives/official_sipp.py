@@ -215,8 +215,7 @@ def listed() -> tuple[list, dict]:
     """The columns wanted, each once, and for each file which of them it should have. wantsipp.csv: name, role, files, level."""
     t = pd.read_csv(LIST, dtype=str, keep_default_na=False)
     t["name"] = t.name.str.strip().str.upper()
-    cols = list(dict.fromkeys([*ALWAYS, *t.name]))
-    return [c for c in cols if c != "SSUID"], t
+    return list(dict.fromkeys([*ALWAYS, *t.name])), t
 
 
 def kind_of(cols: list) -> dict:
@@ -240,26 +239,38 @@ def look() -> tuple[pd.DataFrame, dict]:
     return t, {c: [f for f in FILES if not t.loc[c, f]] for c in cols if not t.loc[c].all()}
 
 
-def whole(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None) -> pa.Table:
-    """One file: the panels kept, all listed columns in their final types, and who each row is. Sorted by person and month within a panel."""
-    have = names(name)
-    here = [c for c in cols if c in have]
-    need = list(dict.fromkeys(["SSUID", *here]))
-    parts = []
+def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None, most: int = 100_000):
+    """One file in portions: the panels kept, all listed columns in their final types, and who each row is. The files come sorted by sample unit, person
+    and month, and must; within a portion the rows are put in the order of pid and month."""
+    have, last = names(name), {}
+    need = list(dict.fromkeys(["SPANEL", "SSUID", "PNUM", "MONTHCODE", *(c for c in cols if c in have)]))
+    add = {"pid": who.pid.to_numpy(), "fam": who.fam.to_numpy(), "linked": who.linked.to_numpy(), "weight4": who.weight4.to_numpy()}
+    people = pd.MultiIndex.from_frame(who[["panel", "ssuid", "pnum"]])
+
+    def finish(parts):
+        t = pa.Table.from_batches(parts)
+        row = people.get_indexer(pd.MultiIndex.from_arrays([t[c].to_pandas() for c in ("SPANEL", "SSUID", "PNUM")]))
+        S.must((row >= 0).all(), f"{name}: a row of nobody")
+        out = [pa.array(add[f.name][row], f.type, from_pandas=True) if f.name in add else t[f.name].cast(f.type) if f.name in have else pa.nulls(len(t), f.type) for f in schema]
+        t = pa.table(out, schema=schema)
+        order = np.lexsort((t["MONTHCODE"].to_numpy(), t["pid"].to_numpy()))
+        t = t.take(pa.array(order))
+        at = pd.DataFrame(dict(panel=t["SPANEL"].to_numpy(), key=t["pid"].to_numpy().astype(np.int64) * 100 + t["MONTHCODE"].to_numpy())).groupby("panel").key.agg(["min", "max"])
+        S.must(all(lo > last.get(q, 0) for q, lo in at["min"].items()), f"{name}: not sorted by sample unit, person and month")
+        last.update(at["max"])
+        return t
+
+    parts, n = [], 0
     for b in batches(name, need):
         if count is not None:
             count.add(b)
         parts.append(b.filter(pc.is_in(b["SPANEL"], value_set=pa.array(list(WAVES), pa.int32()))))
-    t = pa.Table.from_batches(parts)
-    del parts
-    at = pd.MultiIndex.from_arrays([t[c].to_pandas() for c in ("SPANEL", "SSUID", "PNUM")])
-    row = pd.MultiIndex.from_frame(who[["panel", "ssuid", "pnum"]]).get_indexer(at)
-    S.must((row >= 0).all(), f"{name}: a row of nobody")
-    add = {"pid": who.pid, "fam": who.fam, "linked": who.linked, "weight4": who.weight4}
-    out = [pa.array(add[f.name].to_numpy()[row], f.type, from_pandas=True) if f.name in add else t[f.name].cast(f.type) if f.name in have else pa.nulls(len(t), f.type) for f in schema]
-    t = pa.table(out, schema=schema)
-    order = np.lexsort((t["MONTHCODE"].to_numpy(), t["pid"].to_numpy()))
-    return t if (np.diff(order) == 1).all() else t.take(pa.array(order))
+        n += parts[-1].num_rows
+        if n >= most:
+            yield finish(parts)
+            parts, n = [], 0
+    if n:
+        yield finish(parts)
 
 
 # ---- the locked file: every column encrypted by itself ----
@@ -291,7 +302,7 @@ class Locker:
         for c in t.schema.names:
             if t[c].null_count < len(t):
                 buf = io.BytesIO()
-                pq.write_table(t.select([c]), buf, compression="zstd")
+                pq.write_table(t.select([c]), buf, compression="zstd", store_schema=False)
                 self.pieces.append([c, len(self.rows), *self.put(buf.getvalue(), f"{c}|{len(self.rows)}")])
         self.rows.append(len(t))
 
@@ -323,7 +334,7 @@ def unlock(path, key: bytes, columns: list | None = None, table: bool = False):
                 if (c, k) in where:
                     i, a, m = where[c, k]
                     h.seek(a)
-                    parts.append(pq.read_table(io.BytesIO(box.decrypt((i + 1).to_bytes(12, "big"), h.read(m), MAGIC + salt + f"{c}|{k}".encode())))[c].combine_chunks())
+                    parts.append(pq.read_table(io.BytesIO(box.decrypt((i + 1).to_bytes(12, "big"), h.read(m), MAGIC + salt + f"{c}|{k}".encode())))[c].combine_chunks().cast(types[c]))
                 else:
                     parts.append(pa.nulls(rows, types[c]))
             out[c] = pa.chunked_array(parts, types[c])
@@ -351,27 +362,37 @@ def seal(key: bytes, again: bool = False) -> dict:
     OPEN.mkdir(parents=True, exist_ok=True)
     shown, hidden = OPEN / "sipp_open.parquet", LOCKED / "sipp_sealed.enc"
     drafts = [p.with_name(p.name + ".part") for p in (shown, hidden)]
-    writer, locker, marks, compared = pq.ParquetWriter(drafts[0], schema, compression="zstd"), Locker(drafts[1], schema, key), {"open": [], "sealed": []}, {}
-    shut = set(who.pid[who.sealed])
+    writer, locker = pq.ParquetWriter(drafts[0], schema, compression="zstd"), Locker(drafts[1], schema, key)
+    marks, waiting, shut = {"open": [], "sealed": []}, {"open": [], "sealed": []}, who.pid[who.sealed].to_numpy()
+
+    def put(side, t=None, least=100_000):
+        """Rows wait until there are enough for a piece."""
+        waiting[side] += [t] if t is not None else []
+        n = sum(map(len, waiting[side]))
+        if n >= max(least, 1):
+            t = pa.concat_tables(waiting[side]).combine_chunks()
+            waiting[side] = []
+            marks[side].append((n, {c: mark(t[c]) for c in schema.names}))
+            writer.write_table(t, row_group_size=n) if side == "open" else locker.add(t)
+
     for f in FILES:
         count = Count()
-        t = whole(f, cols, who, schema, count)
-        compared[f] = count.against(f)
-        S.must(not compared[f][1], f"{f}: other counts than the survey's check file in {compared[f][1][:20]}")
-        side = np.isin(t["pid"].to_numpy(), who.pid[who.sealed])
-        for p in sorted(set(t["SPANEL"].to_pylist())):
-            here = t["SPANEL"].to_numpy() == p
-            for name, q in (("open", here & ~side), ("sealed", here & side)):
+        for t in portions(f, cols, who, schema, count):
+            hidden_row = np.isin(t["pid"].to_numpy(), shut)
+            for side, q in (("open", ~hidden_row), ("sealed", hidden_row)):
                 if q.any():
-                    s = t.filter(pa.array(q))
-                    marks[name].append((len(s), {c: mark(s[c]) for c in schema.names}))
-                    writer.write_table(s, row_group_size=100_000) if name == "open" else locker.add(s)
-        print(f, "done;", compared[f][0], "columns agree with the survey's check file", flush=True)
+                    put(side, t.filter(pa.array(q)))
+        compared, bad = count.against(f)
+        S.must(not bad, f"{f}: other counts than the survey's check file in {len(bad)} columns: {bad[:20]}")
+        print(f, "done;", compared, "columns agree with the survey's check file", flush=True)
+    for side in marks:
+        put(side, least=0)
     writer.close()
     locker.close()
 
     # Read both files again, column by column: the same contents, nobody on the wrong side
-    for name, get in (("open", lambda c: pq.read_table(drafts[0], columns=[c])[c]), ("sealed", lambda c: unlock(drafts[1], key, [c], table=True)[c])):
+    book_of = pq.ParquetFile(drafts[0])
+    for name, get in (("open", lambda c: book_of.read(columns=[c])[c]), ("sealed", lambda c: unlock(drafts[1], key, [c], table=True)[c])):
         for c in schema.names:
             v, at = get(c), 0
             for n, m in marks[name]:
@@ -380,7 +401,7 @@ def seal(key: bytes, again: bool = False) -> dict:
             S.must(at == len(v), f"{name}: another number of rows")
     o = pq.read_table(drafts[0], columns=["pid", "fam", "SPANEL", "SWAVE"]).to_pandas()
     s = unlock(drafts[1], key, ["pid", "fam", "SPANEL", "SWAVE"])
-    S.must(not set(o.pid) & shut and set(s.pid) == shut and set(o.pid) == set(who.pid) - shut, "a person is on the wrong side")
+    S.must(not set(o.pid) & set(shut) and set(s.pid) == set(shut) and set(o.pid) == set(who.pid) - set(shut), "a person is on the wrong side")
     S.must(not set(o.fam) & set(s.fam), "a sample unit is on both sides")
     S.must(not o.SPANEL.isin(WHOLE).any() and not any(WAVES[p][w - 1] == "pu2025" for p, w in o[["SPANEL", "SWAVE"]].drop_duplicates().itertuples(index=False)),
            "something of 2022's panel or of 2025 is open")
