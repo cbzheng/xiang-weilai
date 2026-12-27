@@ -49,11 +49,11 @@ def test_every_way_runs(made):
     for way in ("stands", "learns", "alone"):
         today.practice(2021, way, 0, k=2, epochs=1, width=(16, 8))
     today.practice(2021, "learns", 0, "told", k=2, epochs=1, width=(16, 8), form=today.TOLD, count=2.)
-    today.practice(2021, "larger", 0, form=today.TOLD, seeds=1, most=30)
+    today.practice(2021, "learns", 0, "three", k=2, epochs=1, width=(16, 8), form=today.TOLD, share=.5, seeds=2)
     today.practice(2021, "xgb", 0)
-    today.board(str(made / "board.json"), ["stands", "learns", "learnstold", "alone", "larger", "xgb"], Ts=(2021,))
+    today.board(str(made / "board.json"), ["stands", "learns", "learnstold", "alone", "learnsthree", "xgb"], Ts=(2021,))
     b = json.load(open(made / "board.json"))["ways"]
-    assert set(b) == {"stands", "learns", "learnstold", "alone", "larger", "xgb"} and all("against_today" in v for v in b.values())
+    assert set(b) == {"stands", "learns", "learnstold", "alone", "learnsthree", "xgb"} and all("against_today" in v for v in b.values())
     assert set(b["learns"]["against_stands"]["outcomes"]) == set(today.TEN) and "all" in b["learns"]["ranges"]
 
 
@@ -142,3 +142,23 @@ def test_the_page_lines_up_by_age_as_the_fit_does(tmp_path):
     got = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
     from lives.small import tens
     assert np.allclose(got, .4 * tens([10, 16, 26, 31, 36, 50]), atol=1e-6)
+
+
+def test_the_page_adds_the_third_member_as_the_fit_does(made, tmp_path):
+    """From a fit with all three members to a file, and through the page's own code: the same chances and ranges."""
+    from lives import run_small as R, small as S
+    from lives.look import page
+    D = today.Rows(2021, 1, 1, form=today.TOLD)
+    m = today.fit(D, k=2, epochs=1, width=(16, 8), share=.4, seeds=2)
+    for y, o in zip(m["ys"], R.OUT):
+        y.update({q: o[q] for q in ("given", "lo", "hi") if q in o}, move=.05, by_age=.1)
+    S.export(m, str(tmp_path / "m.json"), dict(fixed={"gap": 5, "sipp": 1}), digits=5)
+    X = D.X[D.sipp][:40]
+    X = X[~np.isnan(X).all(1)]
+    told, outs = page(str(tmp_path / "m.json"), today.TOLD, X, str(tmp_path)), S.raw(m, X)
+    for y, o in zip(m["ys"], R.OUT):
+        v = S.read(m, outs, y, X[:, 0])
+        if y["kind"] == "odds":
+            assert np.abs(v - [r["odds"][y["id"]] for r in told]).max() < 2e-3, y["id"]
+        else:
+            assert np.abs(np.clip(R.back(o, v), o["lo"], o["hi"]) / np.maximum([r["spans"][y["id"]] for r in told], 1) - 1).max() < 2e-2, y["id"]

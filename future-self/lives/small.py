@@ -306,6 +306,8 @@ def raw(model, X):
     outs = [o.numpy() for o in outs]
     if model.get("trees"):
         outs = join(outs, model["ys"], np.stack([climb(m, X) for m in model["trees"]], 1))
+    if model.get("larger"):                                               # a third member, see today.larger()
+        outs = join(outs, model["ys"], np.stack([climb(m, X) for m in model["larger"]], 1), model["share"])
     return outs
 
 
@@ -375,6 +377,9 @@ def export(model, path, meta, digits=4):
     d = {**meta, "levels": LEVELS, "x": model["spec"], "y": [keep(y) for y in model["ys"]],
          "nets": [{"layers": [{"w": r(w.T), "b": r(b)} for w, b in n]} for n in model["nets"]]}
     if model.get("trees"):                                      # one row of numbers per tree: splits are 4 long, leaves 1 (see talk/futures.js)
-        d["trees"] = [[{"base": round(m["base"], 4), "t": [[v for n in t for v in (n if len(n) == 4 else [-1, n[0]])] for t in m["trees"]]} for m in made] for made in model["trees"]]
+        plain = lambda all_: [[{"base": round(m["base"], 4), "t": [[v for n in t for v in (n if len(n) == 4 else [-1, n[0]])] for t in m["trees"]]} for m in made] for made in all_]
+        d["trees"] = plain(model["trees"])
+        if model.get("larger"):
+            d["larger"], d["share"] = plain(model["larger"]), model["share"]
     json.dump(d, open(path, "w"), separators=(",", ":"))
     return d

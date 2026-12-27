@@ -33,7 +33,7 @@ AGES, GROUPS = (16, 36), ((16, 25, "16-24"), (25, 36, "25-35"))
 TEN = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth", "pay", "income"]        # what counts, as in item 61
 ALSO = ["athome", "hours"]                                               # on the page as well; reported beside them
 AWAY, K = 100, 3                                                         # SIPP's years stand apart; open units are split in three for practice
-WAYS = {"stands": (1, 0), "learns": (1, 1), "alone": (0, 1), "larger": (1, 1), "xgbold": (1, 0), "xgb": (1, 1), "xgbalone": (0, 1)}            # which surveys teach: older, SIPP
+WAYS = {"stands": (1, 0), "learns": (1, 1), "alone": (0, 1), "xgbold": (1, 0), "xgb": (1, 1), "xgbalone": (0, 1)}            # which surveys teach: older, SIPP
 
 
 def build(folder=OPEN, keep=NOW, opening=False):
@@ -121,9 +121,9 @@ class Rows:
             setattr(self, k, np.concatenate(getattr(self, k)))
 
 
-def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None):
+def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None, share=0., seeds=2):
     """The recipe of the model on the page. With SIPP in it, chances and ranges are lined up with SIPP's own answers of the last ten years, on families left
-    out of the fit, for every outcome that SIPP asks."""
+    out of the fit, for every outcome that SIPP asks. share: how much the larger trees count, if they are to be a third member."""
     ys = [{q: v for q, v in y.items() if q in ("id", "kind", "f")} for y in D.out]
     level = {q: v for q, v in (R.FOR_PAGE["level"] if level is None else level).items() if q != "happy" or not D.sipp.any()}
     m, oof = S.fit(D.X, D.Y, [{q: v for q, v in f.items() if q != "col"} for f in D.form], ys, folds(D.fam, k, 5), k=k, width=width, epochs=epochs, weight=D.w, threads=threads, year=D.code,
@@ -133,6 +133,11 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None):
             c = slice(y["at"], y["at"] + (1 if y["kind"] == "odds" else 11))
             oof[:, c] += m["moved"][:, c]
     late = D.main & (D.year > D.T - 10)
+    if share:
+        m["larger"], left = larger(D, m["ys"], seeds)
+        m["share"] = share
+        late &= ~np.isnan(left).any(1)                                    # lined up on the families that taught neither
+        oof[late] = S.join([oof[late]], m["ys"], left[late], share)[0]
     for rows in (late & ~D.sipp, late & D.sipp):                          # SIPP last, so that its word stands where it has one
         use = [j for j in range(len(ys)) if (~np.isnan(D.Y[rows, j])).sum() >= 1000]
         if use:
@@ -223,43 +228,32 @@ def rival(way, X, seeds=1):
 
 
 # ---- a third member for the page: larger trees on complete answers, taught by all surveys together
-LARGE = dict(learning_rate=.05, num_leaves=31, min_data_in_leaf=120, feature_fraction=.6, bagging_fraction=.75, bagging_freq=1, lambda_l2=10., max_bin=127, verbosity=-1, num_threads=1, force_col_wise=True)
+LARGE = dict(learning_rate=.05, min_data_in_leaf=120, feature_fraction=.6, bagging_fraction=.75, bagging_freq=1, lambda_l2=10., max_bin=127, verbosity=-1, num_threads=1, force_col_wise=True)
+LEAVES = (31, 15, 63, 31)                                                 # one kind after another: trees that differ add more to each other
 
 
-def larger(D, seeds=2, most=900, **more):
-    """For each outcome of the page boosted trees in the page's own shape: {id: [{base, trees}]}. Unlike the small trees (small.grow) they see every answer, so
-    they are a little sharper for people who fill in the whole form. Their number is chosen on a quarter of the families, on SIPP's first and fourth interviews.
-    Chances are added up on the logit scale, amounts on the outcome's own standardised scale, as in small.grow."""
+def larger(D, ys, seeds=2, most=900, **more):
+    """For each outcome of the page boosted trees in the page's own shape. Unlike the small trees (small.grow) they see every answer, so they are a little
+    sharper for people who fill in the whole form. Their number is chosen on a quarter of the families, on SIPP's first and fourth interviews. On the scale of the
+    networks: logits, and amounts as standardised in `ys`. Returns the trees, and for that quarter what trees say that were not taught by it (else NaN)."""
     import lightgbm as lgb
-    out, hold, how = {}, folds(D.fam, 4, 3) == 0, dict(LARGE, **more)
-    for j, y in enumerate(D.out):
-        v, odds = D.Y[:, j], y["kind"] == "odds"
-        ok = ~np.isnan(v)
-        judged = ok & hold & D.main & (D.sipp if (ok & D.sipp).sum() > 3000 else D.year > D.T - 6)
-        m, s = (0., 1.) if odds else (float(v[ok].mean()), float(v[ok].std()))
-        t, form = (v - m) / s, dict(max_bin=how["max_bin"], verbosity=-1)
-        obj = dict(how, objective="binary" if odds else "regression", metric="binary_logloss" if odds else "l2")
-        a = ok & ~hold
-        d = lgb.Dataset(D.X[a], t[a], weight=D.w[a], params=form)
-        b = lgb.train(obj, d, most, valid_sets=[lgb.Dataset(D.X[judged], t[judged], weight=D.moved[judged], reference=d)], callbacks=[lgb.early_stopping(40, verbose=False)])
-        rounds, made = max(30, int(b.best_iteration * 1.1)), []
+    out, hold, how, left = [], folds(D.fam, 4, 3) == 0, dict(LARGE, **more), np.full((len(D.X), len(ys)), np.nan)
+    form = dict(max_bin=how["max_bin"], verbosity=-1)
+    for j, y in enumerate(ys):
+        odds = y["kind"] == "odds"
+        t = D.Y[:, j] if odds else (D.Y[:, j] - y["m"]) / y["s"]
+        ok = ~np.isnan(t)
+        judged, a = ok & hold & D.main & (D.sipp if (ok & D.sipp & D.main).sum() > 3000 else D.year > D.T - 6), ok & ~hold
+        made = []
         for i in range(seeds):
-            b = lgb.train(dict(obj, seed=i, bagging_seed=i, feature_fraction_seed=i), lgb.Dataset(D.X[ok], t[ok], weight=D.w[ok], params=form), rounds)
+            obj = dict(how, num_leaves=LEAVES[i % len(LEAVES)], objective="binary" if odds else "regression", metric="binary_logloss" if odds else "l2", seed=i, bagging_seed=i, feature_fraction_seed=i)
+            d = lgb.Dataset(D.X[a], t[a], weight=D.w[a], params=form)
+            b = lgb.train(obj, d, most, valid_sets=[lgb.Dataset(D.X[judged], t[judged], weight=D.moved[judged], reference=d)], callbacks=[lgb.early_stopping(40, verbose=False)])
+            left[hold, j] = np.nan_to_num(left[hold, j]) + b.predict(D.X[hold], raw_score=True) / seeds
+            b = lgb.train(obj, lgb.Dataset(D.X[ok], t[ok], weight=D.w[ok], params=form), max(30, int(b.best_iteration * 1.1)))
             made.append(dict(base=0., trees=S.flat(b)))                   # lightgbm puts the starting value into the first tree
-        out[y["id"]] = dict(fits=made, m=m, s=s, rounds=rounds)
-    return out
-
-
-def wood_says(wood, X, out):
-    """Expected values from the larger trees alone, in the bench's outcomes and scales."""
-    raw, M = {k: S.climb(w["fits"], X) for k, w in wood.items()}, {}
-    p = {y["id"]: 1 / (1 + np.exp(-raw[y["id"]])) for y in out if y["kind"] == "odds"}
-    for y in out:
-        if y["kind"] == "odds":
-            M[y["y"]] = (1 - p[y["id"]] if y.get("flip") else p[y["id"]]) * (p["partner"] if y.get("given") == "partner" else 1)
-        else:
-            M[y["y"]] = raw[y["id"]] * wood[y["id"]]["s"] + wood[y["id"]]["m"]
-    return M
+        out.append(made)
+    return out, left
 
 
 def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
@@ -498,7 +492,7 @@ def practice(T, way, part=0, tag="", **how):
     D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
     te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
     X = tables(C, te, D.form, D.out)[0]
-    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else (wood_says(larger(D, **how), X, D.out), {}) if way == "larger" else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
+    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
     os.makedirs(RUNS, exist_ok=True)
     for p in todo:
         w = C.part[te] == p

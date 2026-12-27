@@ -68,10 +68,12 @@ export function forecast(model, raw) {
   const tens = (Math.min(36, Math.max(16, raw.age ?? 26)) - 26) / 10;           // some forecasts were lined up by age, between 16 and 36
   for (const [j, y] of model.y.entries()) {
     const trees = model.trees?.[j]?.length ? climb(model.trees[j], typed) : null;
+    const larger = model.larger?.[j]?.length ? climb(model.larger[j], typed) : null, share = model.share ?? 0;        // a third member in some models
     if (y.kind === 'odds') {
       let z = 0;
       for (const o of outs) z += o[y.at] / outs.length;
       if (trees != null) z = (z + trees) / 2;
+      if (larger != null) z = (1 - share) * z + share * larger;
       res.odds[y.id] = sig((y.a ?? 1) * z + (y.b ?? 0) + (y.by_age ?? 0) * tens);
     } else {
       const L = model.levels.length, q = new Array(L).fill(0);
@@ -82,7 +84,8 @@ export function forecast(model, raw) {
         for (let k = mid - 1; k >= 0; k--) v[k] = v[k + 1] - softplus(o[y.at + k]);
         for (let k = 0; k < L; k++) q[k] += v[k] / outs.length;
       }
-      if (trees != null) { const move = (trees - q.reduce((s, v, k) => s + v * MEAN[k], 0)) / 2; for (let k = 0; k < L; k++) q[k] += move; }
+      for (const [more, part] of [[trees, .5], [larger, share]])
+        if (more != null) { const move = (more - q.reduce((s, v, k) => s + v * MEAN[k], 0)) * part; for (let k = 0; k < L; k++) q[k] += move; }
       // calibration found on people held out of the fit: stretch each side around the middle
       const m = q[(L - 1) / 2];
       res.spans[y.id] = q.map((v, k) => back(y, m + (v - m) * (y.stretch ? (k < (L - 1) / 2 ? y.stretch[0] : y.stretch[1]) : 1), (y.move ?? 0) + (y.by_age ?? 0) * tens));
