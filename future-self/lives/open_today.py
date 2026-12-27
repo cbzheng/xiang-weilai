@@ -4,6 +4,7 @@
     python -m lives.open_today freeze <new model.json>    fingerprints of everything that decides the outcome, into results/today_frozen.json
     python -m lives.open_today look <new model.json>      single people five years ahead, which SIPP cannot show, into results/today_look.json
     SEAL_KEY=... python -m lives.open_today open <new model.json>
+    SEAL_KEY=... python -m lives.open_today repeat        the exam of 27 December 2026 once more, for anybody, now that the key is published
 
 In this order. `freeze` wants the code committed and gone through `try` as it is; `look` wants the two model files as frozen, and is taken once; `open` wants
 all of it committed and pushed. It stops before anything is downloaded or unlocked if the key, a locked file, the code, the rule, a model or a rival is not
@@ -37,7 +38,7 @@ from .seal import MANIFEST, must, read_key                                # noqa
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN, RESULT, SEALED = ROOT / "results" / "today_frozen.json", ROOT / "results" / "today.json", Path(HOME) / "sealed"
 YEARS, BESIDE = (2019, 2020, 2021, 2022, 2024, 2025, 2026), ((2018, 2023), (2020, 2025))      # 2024: the last March open to all, the yardstick
-NOW_ON_PAGE = ROOT / "page" / "model.json"
+NOW_ON_PAGE, TESTED = ROOT / "page" / "model.json", "f56f945"             # the commit from which the exam was held, with the file then on the page
 OPENED, LOOKED, TRIED, ROOM = ROOT / "results" / "today_opened.json", ROOT / "results" / "today_look.json", EXAM / "tried.json", 5e9
 
 
@@ -261,6 +262,36 @@ def opening(new, again=""):
     print("with the look at five years ahead, the new model takes the page:", out["the_new_model_takes_the_page"], "| the figures are in", RESULT)
 
 
+def far(was, is_, path="") -> dict:
+    """{where: (was, is)} for every number that is not the same."""
+    if isinstance(was, dict):
+        return {k2: v for k in was for k2, v in far(was[k], is_.get(k) if isinstance(is_, dict) else None, f"{path}/{k}").items()}
+    if isinstance(was, list):
+        return {k2: v for i, w in enumerate(was) for k2, v in far(w, is_[i] if isinstance(is_, list) and i < len(is_) else None, f"{path}[{i}]").items()}
+    return {} if was == is_ or not isinstance(was, (int, float)) else {path: (was, is_)}
+
+
+def repeat(new=NOW_ON_PAGE):
+    """The same people, Marches and models, with the rows and XGBoosts that stand on this machine (docs/run-again.md, step 6). Nothing is frozen, and nothing
+    is decided: it says where the figures differ from results/today.json. The file on the page has the numbers of the one that was tested; `now` comes from
+    the history of the repository. What has one row per person stays in the folder TODAY_DIR."""
+    key = read_key()
+    del os.environ["SEAL_KEY"]
+    must(hashlib.sha256(key).hexdigest() == json.load(open(MANIFEST))["key_sha256"], "this is not the key")
+    own(EXAM)
+    link_open_years(EXAM / "cps")
+    for y in (2025, 2026):
+        if Path(OPEN_CPS, str(y)).exists() and not (EXAM / "cps" / str(y)).exists():
+            (EXAM / "cps" / str(y)).symlink_to(Path(OPEN_CPS, str(y)))
+        cps.fetch(y, str(EXAM / "cps"), opening=True)
+    (EXAM / "now.json").write_text(subprocess.run(["git", "show", f"{TESTED}:./page/model.json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    held(today.Locked(SEALED / "sipp_sealed.enc", key), today.Locked(SEALED / "sipp_fresh_sealed.enc", key, today.FRESH), {"now": (str(EXAM / "now.json"), "xgbold"), "new": (str(new), "xgb")},
+         EXAM, YEARS, today.AHEAD, BESIDE, EXAM / "today.json")
+    was = {k: v for k, v in json.load(open(RESULT)).items() if k != "five_years_ahead"}      # that part is lives/look.py's
+    other = far(was, json.load(open(EXAM / "today.json")))
+    print("numbers that are not those of results/today.json:", len(other), *([] if not other else ["the first ones:", dict(list(other.items())[:9])]))
+
+
 def the_same_rows(whole, part) -> int:
     """The way through the lock changes nothing, and the open rows are those that this very code makes. whole, part: benches as they were written (bench.load;
     today.now() adds to them); every pair of `part` is in `whole`."""
@@ -317,4 +348,4 @@ def attempt(new, folder, panel=2021):
 
 if __name__ == "__main__":
     what, *more = sys.argv[1:]
-    dict(freeze=freeze, look=look_ahead, open=opening, **{"try": lambda new=NOW_ON_PAGE, folder=EXAM / "try": attempt(new, folder)})[what](*more)
+    dict(freeze=freeze, look=look_ahead, open=opening, repeat=repeat, **{"try": lambda new=NOW_ON_PAGE, folder=EXAM / "try": attempt(new, folder)})[what](*more)

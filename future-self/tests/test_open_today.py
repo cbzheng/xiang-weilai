@@ -234,6 +234,26 @@ def test_after_a_stop_only_code_may_change(place):
     stops("held already", open_today.opening, place.new, "again")
 
 
+def test_anybody_with_the_key_can_repeat_the_exam(place, monkeypatch, capsys):
+    ready(place)
+    monkeypatch.setattr(open_today, "TESTED", open_today.git("rev-parse", "HEAD"))
+    open_today.opening(place.new)
+    (place.r / "page" / "model.json").write_text('{"another": 1}')       # the page has moved on since; nothing is committed or frozen for this
+    place.key("00" * 32)
+    stops("not the key", open_today.repeat)
+    place.key()
+    before = open_today.RESULT.read_text()
+    open_today.repeat(open_today.NOW_ON_PAGE)
+    models = place.seen["held"][1]["models"]
+    assert Path(models["now"][0]).read_text() == "{}" and models["new"] == (str(open_today.NOW_ON_PAGE), "xgb")
+    assert "numbers that are not those of results/today.json: 0" in capsys.readouterr().out and open_today.RESULT.read_text() == before and "SEAL_KEY" not in os.environ
+
+
+def test_what_differs_is_named():
+    was = dict(a=1., b=dict(c=[2, 3.5], d="text"), e=None)
+    assert open_today.far(was, was) == {} and open_today.far(was, dict(a=1., b=dict(c=[2, 3.6], d="other"))) == {"/b/c[1]": (3.5, 3.6)} and open_today.far(was, dict(b=dict(c=[2]))) == {"/a": (1., None), "/b/c[1]": (3.5, None)}
+
+
 def test_files_of_another_month_stop_the_run(place):
     ready(place)
     place.seen["off"] = 1

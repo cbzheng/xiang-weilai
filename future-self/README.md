@@ -52,7 +52,7 @@ Judged were 3,195 locked people of SIPP aged 16 to 35, three years ahead, 1,272 
 - It learned with answers hidden at random, because people skip questions. With one in five left out it keeps its lead over the version before.
 - Being happy most of the time is on the page and was in none of the three tests.
 
-Figures: `results/today.json`, recomputed with separate code in `results/today_recount.json`.
+Figures: `results/today.json`, recomputed with separate code in `results/today_recount.json`. Anybody can work this test out again: the key to the locked files is published (`docs/run-again.md`).
 
 ### The test on young adults in the US, 26 December 2026
 

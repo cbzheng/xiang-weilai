@@ -1,0 +1,98 @@
+{
+ "about": "What was locked away and never opened, or opened and never looked at, when the key was published on 27 December 2026. Counts only. Written by keeper/never_opened.py.",
+ "interviews_of_the_open_families_after_the_cut": {
+  "NLSY79": {
+   "open_families": 6981,
+   "people": 10084,
+   "interviews_after_the_cut": {
+    "2018": 5438,
+    "2020": 5175,
+    "2022": 5095
+   },
+   "never_opened": true
+  },
+  "NLSY97": {
+   "open_families": 5439,
+   "people": 7193,
+   "interviews_after_the_cut": {
+    "2019": 5546,
+    "2021": 5376,
+    "2023": 5260
+   },
+   "never_opened": true
+  },
+  "children of the NLSY79 women": {
+   "open_families": 3312,
+   "people": 9012,
+   "interviews_after_the_cut": {
+    "2016": 4134,
+    "2018": 3876,
+    "2020": 3362
+   },
+   "never_opened": false
+  }
+ },
+ "yowie": {
+  "never_opened": true,
+  "sealed_people": 2602,
+  "note": "An older extract of the NLSY79 (1979 to 2018), retired on the first day. The official file holds the same people."
+ },
+ "SIPP, panels of 2018, 2020, 2021 (a third) and 2022 (all)": {
+  "people": 61118,
+  "people_in_a_figure": 6220,
+  "people_in_no_figure": 54898,
+  "of_these_by_age_at_the_first_interview": {
+   "36 and older": 32506,
+   "under 16": 10318,
+   "16 to 35": 7811,
+   "without a first interview": 4263
+  },
+  "interviews": {
+   "1": {
+    "locked": 56588,
+    "in_a_figure": 5669,
+    "in_no_figure": 50919
+   },
+   "2": {
+    "locked": 32644,
+    "in_a_figure": 5068,
+    "in_no_figure": 27576
+   },
+   "3": {
+    "locked": 28120,
+    "in_a_figure": 551,
+    "in_no_figure": 27569
+   },
+   "4": {
+    "locked": 24742,
+    "in_a_figure": 3429,
+    "in_no_figure": 21313
+   }
+  },
+  "starting_points_and_outcomes": {
+   "one year ahead": {
+    "interview 1 to 2": 4751,
+    "interview 2 to 3": 317,
+    "interview 3 to 4": 234
+   },
+   "three years ahead": {
+    "interview 1 to 4": 3195
+   }
+  },
+  "columns": {
+   "locked": 1098
+  }
+ },
+ "SIPP, first interviews of 2023 and 2025": {
+  "2023": {
+   "locked": 12857,
+   "in_a_figure": 2445,
+   "in_no_figure": 10412
+  },
+  "2025": {
+   "locked": 9490,
+   "in_a_figure": 1817,
+   "in_no_figure": 7673
+  }
+ }
+}

@@ -14,6 +14,15 @@ as python keeper/<name>.py, with LIFE_HOME set as in docs/run-again.md. They rea
     today_recount.py, then today_after.py and today_groups.py              results/today_recount.json, today_after.json and today_groups.json: need the
                                  third exam's folder (exam3), and Node; the last one the raw files of SIPP too
 
+    today_margins.py             prints where the margins of lives/open_today.py come from: needs the rows of step 6
+    never_opened.py              results/never_opened.json: the same folder, the locked files of SIPP and the key
+
+The folders come from docs/run-again.md: exam2 from step 4, exam3 from `python -m lives.open_today repeat`. The first exam's is made by `python -m lives.open_exam`.
+The forecasts of the first two exams are made again by lives/exam.py, after.py, young.py and levels.py, in about 38 hours on one core. The large
+model is weighed with the practice forecasts under data/bench/runs (lives/run_trees.py, run_seq.py), and the XGBoosts take their settings from data/bench/xgb*
+(results/xgboost_settings.json). On 27 December 2026 one fit of each kind was made once more, with one thread on the same machine: every number came out the
+same. The page's first model, the member `small` of lives/exam.py, and that exam's ranges need the code of that day, commit f6dd22a.
+
 young_recount.py, data.py, score.py and earnings.py are imported by the others: the keeper's own reading and scoring, written without the project's code.
 Four scripts take an earlier page/model.json from the history of this repository (commits 1ca9955 and 5cc62e8, and f56f945 for the third exam)."""
 import os

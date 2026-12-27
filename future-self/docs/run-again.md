@@ -62,9 +62,13 @@ python page/make_status.py
 python -m pytest tests && node --test tests/talk.test.mjs
 ```
 
-`python -m lives.open_today try $LIFE_HOME/new/model.json` goes through the third exam with open people whose rows are locked with a made-up key; `open` is the exam itself and needs the real one.
+`python -m lives.open_today try $LIFE_HOME/new/model.json` goes through the third exam with open people whose rows are locked with a made-up key. `open` was the exam itself and runs only once. With the key in `SEAL_KEY`, as in step 3, the next line works the exam out again and says which numbers differ from `results/today.json`. It downloads the Marches of 2025 and 2026 too and takes about half an hour.
 
-SAME
+```bash
+python -m lives.open_today repeat
+```
+
+The same rows give the same file. The model on the page was fitted a second time from them on 27 December 2026 and came out the same, byte for byte, and `repeat` gave every number of the third exam again. (The model of step 5 was fitted with two threads, before this was known to matter, so a new fit differs from it a little.)
 
 ## Before you change the model
 
