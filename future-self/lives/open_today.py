@@ -36,7 +36,7 @@ from .seal import MANIFEST, must, read_key                                # noqa
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN, RESULT, SEALED = ROOT / "results" / "today_frozen.json", ROOT / "results" / "today.json", Path(HOME) / "sealed"
-YEARS, BESIDE = (2019, 2020, 2021, 2022, 2025, 2026), ((2018, 2023), (2020, 2025))
+YEARS, BESIDE = (2019, 2020, 2021, 2022, 2024, 2025, 2026), ((2018, 2023), (2020, 2025))      # 2024: the last March open to all, the yardstick
 NOW_ON_PAGE = ROOT / "page" / "model.json"
 OPENED, LOOKED, TRIED, ROOM = ROOT / "results" / "today_opened.json", ROOT / "results" / "today_look.json", EXAM / "tried.json", 5e9
 

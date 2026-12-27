@@ -156,6 +156,10 @@ def test_the_last_march_read_by_age_is_what_anybody_can_look_up():
     assert (M["work"][a == 25] == 1).all() and (M["work"][a == 20] == 0).all() and set(M) == set(today.SEVEN)
     r = today.averages(lambda q, g: M, [p], today.SEVEN)["2019 to 2024"]
     assert r["average_gap"] < 3                                            # the same March judges and is read here
+    with pytest.raises(AssertionError, match="not in the table"):
+        today.read_by_age(t, 2023, p, today.SEVEN)
+    from lives import open_today
+    assert {y for pair in today.AHEAD for y in pair} | {today.exam.__defaults__[-1]} <= set(open_today.YEARS)             # every March the exam needs is loaded
 
 
 def test_income_ranges_are_widened_once_and_levels_depend_on_the_years_ahead(made):

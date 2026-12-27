@@ -828,6 +828,7 @@ def read_by_age(table, last, p, ks):
     """What anybody can look up: the share at the age people will have then, in the last March that is open, and nothing else. As chances for p.base."""
     q = copy.copy(p)
     w = table[table.year == last]
+    assert len(w), f"the March of {last} is not in the table"
     q.late = w[(w.age - p.gap >= AGES[0] - 1) & (w.age - p.gap < AGES[1] + 1) & ~((w.abroad == 1) & (w.arrived > last - p.gap))].reset_index(drop=True)
     x, a, kg, out = p.base.age.to_numpy(float) + p.gap, q.late.age.to_numpy(float), q.late.weight.to_numpy(float), {}
     for k in ks:
