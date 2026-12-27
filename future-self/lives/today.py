@@ -196,19 +196,20 @@ def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
 
 # ---- practice: open people only
 def practice(T, way, part=0, tag="", **how):
-    """People of a third of the units, forecast from their first interview by a fit as of T that has none of their unit in it. Judged: fourth interviews after T."""
+    """People of a third of the units, forecast from their first interview by a fit as of T that has none of their unit in it. Judged: fourth interviews
+    after T. A way that learns nothing from SIPP needs one fit for all three thirds."""
     t0, C = time.time(), now()
-    te = np.where(C.judged & (C.part == part) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
-    if way.startswith("xgb"):
-        D = Rows(T, *WAYS[way], shut=lambda B: B.part == part)
-        M, Q = boosted(D, tables(C, te, D.form, D.out)[0], **how), {}
-    else:
-        D = Rows(T, *WAYS[way], shut=lambda B: B.part == part, **{q: how.pop(q) for q in ("count", "form") if q in how})
-        m = fit(D, **how)
-        M, Q = said(m, tables(C, te, D.form, D.out)[0], D.out)
+    todo = [part] if WAYS[way][1] else list(range(K))
+    rest = {q: how.pop(q) for q in ("count", "form") if q in how}
+    D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
+    te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
+    X = tables(C, te, D.form, D.out)[0]
+    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how), X, D.out)
     os.makedirs(RUNS, exist_ok=True)
-    np.savez_compressed(f"{RUNS}/{T}_{way}{tag}_{part}.npz", te=te, **{f"m|{k}": v for k, v in M.items()}, **{f"q|{k}": v for k, v in Q.items()})
-    print("done", T, way + tag, part, "taught by", len(D.X), "rows,", int(D.sipp.sum()), "of SIPP; forecast", len(te), f"{time.time() - t0:.0f}s", flush=True)
+    for p in todo:
+        w = C.part[te] == p
+        np.savez_compressed(f"{RUNS}/{T}_{way}{tag}_{p}.npz", te=te[w], **{f"m|{k}": v[w] for k, v in M.items()}, **{f"q|{k}": v[w] for k, v in Q.items()})
+    print("done", T, way + tag, *todo, "taught by", len(D.X), "rows,", int(D.sipp.sum()), "of SIPP; forecast", len(te), f"{time.time() - t0:.0f}s", flush=True)
 
 
 def gather(way, Ts, parts=range(K)):
@@ -220,10 +221,14 @@ def gather(way, Ts, parts=range(K)):
                 z = np.load(f)
                 for q in z.files:
                     got.setdefault(q, []).append(z[q])
-    return {q: np.concatenate(v) for q, v in got.items()} if got else None
+    if not got:
+        return None
+    got = {q: np.concatenate(v) for q, v in got.items()}
+    s = np.argsort(got["te"])
+    return {q: v[s] for q, v in got.items()}
 
 
-def board(file, ways, Ts=(2017, 2020, 2021), ages=AGES):
+def board(file, ways, Ts=(2018, 2021), ages=AGES):
     """Every way against "same as today" and against the first one named; odds and ranges beside it."""
     C, first, out = now(), None, {}
     for way in ways:
@@ -240,8 +245,9 @@ def board(file, ways, Ts=(2017, 2020, 2021), ages=AGES):
         if first is None:
             first = (way, at, E)
         else:
-            assert (first[1] == at).all(), "the ways forecast different rows"
-            row[f"against_{first[0]}"] = both(first[2])
+            i = np.minimum(np.searchsorted(first[1], at), len(first[1]) - 1)
+            assert (first[1][i] == at).all(), "the ways forecast different rows"
+            row[f"against_{first[0]}"] = both({k: v[i] for k, v in first[2].items()})
         row["chances"] = {k: [round(100 * float(G[f"m|{k}"][ok].mean()), 1), round(100 * float(y[k][ok].mean()), 1)] for k in y if f"m|{k}" in G and f"q|{k}" not in G and k not in KIND for ok in [young & ~np.isnan(y[k])] if ok.sum() >= 300}
         gaps = [abs(a - b) for k, (a, b) in row["chances"].items() if k in TEN]
         row["average_gap"] = round(float(np.mean(gaps)), 2) if gaps else None

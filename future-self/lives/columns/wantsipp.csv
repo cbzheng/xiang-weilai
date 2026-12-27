@@ -1,0 +1,1099 @@
+name,role,files,level
+SSUID,fam pid: sample unit; 12 digits in 2014 and 14 later; to be read as text,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+PNUM,pid: number within the sample unit; the same in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+SPANEL,pid year: panel,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+SWAVE,year: wave 1 to 4; the interview year is SPANEL + SWAVE - 1,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+MONTHCODE,when: month of the year before the interview; the month of the interview is not published,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+SHHADID,household at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+EHRESIDENCID,household at the interview: number of the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHRESIDENCID,flag of EHRESIDENCID; household at the interview: number of the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ERESIDENCEID,household in each month: number of the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARESIDENCEID,flag of ERESIDENCEID; household in each month: number of the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+THHLDSTATUS,met: 1 and 2 = in the household at the interview; 3 = left it since (all reasons in one); 4 to 6 = not there,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RIN_UNIV,met: month counts for the survey's population,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EINTTYPE,met event_proxy: 1 = answered; 2 = someone else in the household answered; 3 = type Z; nobody did and the survey made up the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINTTYPE,flag of EINTTYPE; met event_proxy: 1 = answered; 2 = someone else in the household answered; 3 = type Z; nobody did and the survey made up the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EINTMODE,met: by phone or in person,2020 2021 2022 2023 2024 2025,household
+RENTERREASON,met: why someone is new in the household,2014w2 2014w3 2014w4 2019 2020 2021 2022 2023 2024 2025,person
+WPFINWGT,weight: month by month; December's stands for the year; all panels of a file together,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+GHLFSAM,spare: weight; for the survey's own margins of error,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+GVARSTR,spare: weight; for the survey's own margins of error,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TAGE,age: at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AAGE,flag of TAGE; age: at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TAGE_EHC,age: in each month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDOB_BYEAR,born: year and month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ADOB_BYEAR,flag of TDOB_BYEAR; born: year and month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EDOB_BMONTH,born: year and month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ADOB_BMONTH,flag of EDOB_BMONTH; born: year and month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ESEX,woman,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ASEX,flag of ESEX; woman,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EBORNUS,abroad: only to report who is covered; the year of arrival is in bands,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ABORNUS,flag of EBORNUS; abroad: only to report who is covered; the year of arrival is in bands,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TYRENTRY,abroad: only to report who is covered; the year of arrival is in bands,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AYRENTRY,flag of TYRENTRY; abroad: only to report who is covered; the year of arrival is in bands,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EMS,married: at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AMS,flag of EMS; married: at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPNSPOUSE,partner: at the interview; number of the spouse,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APNSPOUSE,flag of EPNSPOUSE; partner: at the interview; number of the spouse,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPNCOHAB,partner: at the interview; number of the unmarried partner; has no flag,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EMS_EHC,married: in each month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMS_EHC,flag of EMS_EHC; married: in each month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EPNSPOUS_EHC,partner: in each month; number of the spouse,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APNSPOUS_EHC,flag of EPNSPOUS_EHC; partner: in each month; number of the spouse,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EPNCOHAB_EHC,partner: in each month; number of the unmarried partner; since 2024 filled in for couples who never married,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APNCOHAB_EHC,flag of EPNCOHAB_EHC; partner: in each month; number of the unmarried partner; since 2024 filled in for couples who never married,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EREGDOMPART,spare: partner; registered partnership; until 2019,2014w1 2014w2 2014w3 2014w4 2018 2019,person-month
+ERELRPE,partner athome: relation to the householder at the interview; to check the numbers above,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ARELRP,flag of ERELRPE; partner athome: relation to the householder at the interview; to check the numbers above,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EXMAR,x_marriages event_everwed: times married,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AXMAR,flag of EXMAR; x_marriages event_everwed: times married,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EVERDIV,x_ever_div,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AEVERDIV,flag of EVERDIV; x_ever_div,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TYRCURRMARR,x_years_wed: year of the present and of the first marriage; until 2020; TMAR1_YR to TMAR3_YR since,2014w1 2014w2 2014w3 2014w4 2018 2019 2020,person
+AYRCURRMARR,flag of TYRCURRMARR; x_years_wed: year of the present and of the first marriage; until 2020; TMAR1_YR to TMAR3_YR since,2014w1 2014w2 2014w3 2014w4 2018 2019 2020,person
+TYRFIRSTMARR,x_years_wed: year of the present and of the first marriage; until 2020; TMAR1_YR to TMAR3_YR since,2014w1 2014w2 2014w3 2014w4 2018 2019 2020,person
+AYRFIRSTMARR,flag of TYRFIRSTMARR; x_years_wed: year of the present and of the first marriage; until 2020; TMAR1_YR to TMAR3_YR since,2014w1 2014w2 2014w3 2014w4 2018 2019 2020,person
+TMAR1_YR,x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+AMAR1_YR,flag of TMAR1_YR; x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+TMAR2_YR,x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+AMAR2_YR,flag of TMAR2_YR; x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+TMAR3_YR,x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+AMAR3_YR,flag of TMAR3_YR; x_years_wed: years of the first and second and last marriage; since 2021; TYRCURRMARR and TYRFIRSTMARR before,2021 2022 2023 2024 2025,person
+EPNPAR1,athome mother_school father_school: numbers of the parents in the household at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APNPAR1,flag of EPNPAR1; athome mother_school father_school: numbers of the parents in the household at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPNPAR2,athome mother_school father_school: numbers of the parents in the household at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APNPAR2,flag of EPNPAR2; athome mother_school father_school: numbers of the parents in the household at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPAR1TYP,athome: own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APAR1TYP,flag of EPAR1TYP; athome: own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPAR2TYP,athome: own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APAR2TYP,flag of EPAR2TYP; athome: own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNPAR1_EHC,athome: in each month; numbers of the parents; no flag,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RPNPAR2_EHC,athome: in each month; numbers of the parents; no flag,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RPAR1TYP_EHC,athome: in each month; own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APAR1TYP_EHC,flag of RPAR1TYP_EHC; athome: in each month; own or step or adoptive parent,2014w1,person-month
+RPAR2TYP_EHC,athome: in each month; own or step or adoptive parent,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APAR2TYP_EHC,flag of RPAR2TYP_EHC; athome: in each month; own or step or adoptive parent,2014w1,person-month
+RHNUMPER,household: people and those under 18,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHNUMPER,flag of RHNUMPER; household: people and those under 18,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RHNUMU18,household: people and those under 18,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHNUMU18,flag of RHNUMU18; household: people and those under 18,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFAMNUM,income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFAMNUM,flag of RFAMNUM; income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFAMKIND,income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFAMKIND,flag of RFAMKIND; income: who belongs to the family,2019 2020 2021 2022 2023 2024 2025,person-month
+RFAMREF,income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFPERSONS,income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFPERSONS,flag of RFPERSONS; income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFRELU18,income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFRELU18,flag of RFRELU18; income: who belongs to the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TCEB,kids: children ever had; asked of men and women; the highest numbers are cut (at 6 since 2018),2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACEB,flag of TCEB; kids: children ever had; asked of men and women; the highest numbers are cut (at 6 since 2018),2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EPAR_SCRNR,kids: is a parent; also of a step or adopted child,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+APAR_SCRNR,flag of EPAR_SCRNR; kids: is a parent; also of a step or adopted child,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_1,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_1,flag of TCBYR_1; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_2,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_2,flag of TCBYR_2; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_3,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_3,flag of TCBYR_3; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_4,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_4,flag of TCBYR_4; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_5,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_5,flag of TCBYR_5; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_6,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_6,flag of TCBYR_6; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TCBYR_7,youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ACBYR_7,flag of TCBYR_7; youngest: birth years of the children; first to last,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TYEAR_FB,youngest: year of the first birth,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AYEAR_FB,flag of TYEAR_FB; youngest: year of the first birth,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD1,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD2,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD3,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD4,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD5,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD6,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD7,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD8,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD9,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD10,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RPNCHILD11,spare: kids; children in the household at the interview; also those born since December who have no row of their own yet,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EEDUC,school degree: highest level by December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AEDUC,flag of EEDUC; school degree: highest level by December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RGED,degree: diploma or GED,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AGED,flag of RGED; degree: diploma or GED,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RENROLL,student: enrolled in this month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AENROLL,flag of RENROLL; student: enrolled in this month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EED_SCRNR,student: enrolled at any time in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AED_SCRNR,flag of EED_SCRNR; student: enrolled at any time in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EEDENROLL,spare: student; enrolled at any time in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EEDGRADE,student school: grade; 20 = trade school,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEDGRADE,flag of EEDGRADE; student school: grade; 20 = trade school,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDFTPT,student: full or part time,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEDFTPT,flag of EEDFTPT; student: full or part time,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDCRED,student: degree worked for,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEDCRED,flag of EEDCRED; student: degree worked for,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDBMONTH,student: first and last month and number of the spell,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEDMONTH,flag of EEDBMONTH; student: first and last month and number of the spell,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDEMONTH,student: first and last month and number of the spell,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDPRDNUM,student: first and last month and number of the spell,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+RED_CONTFLG,student: whether December's enrolment went on until the interview; until 2017 and with other codes; RED_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AED_CONTFLG,flag of RED_CONTFLG; student: whether December's enrolment went on until the interview; until 2017 and with other codes; RED_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RED_CFLG,student: whether December's enrolment went on until the interview (3 = yes); since 2018; RED_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AED_CFLG,flag of RED_CFLG; student: whether December's enrolment went on until the interview (3 = yes); since 2018; RED_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+EEDTYPE,spare: school; kind of school,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EPROCERT,spare: school; certificate or licence,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ECERT,spare: school; certificate or licence,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RMESR,work: 1 to 3 = with a job all month; 4 and 5 = part of it; 6 to 8 = without,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMESR,flag of RMESR; work: 1 to 3 = with a job all month; 4 and 5 = part of it; 6 to 8 = without,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RMWKWJB,work weeks: weeks with a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMWKWJB,flag of RMWKWJB; work weeks: weeks with a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RMWKSAB,work: weeks away from the job without pay,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMWKSAB,flag of RMWKSAB; work: weeks away from the job without pay,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RMWKLKG,looking: weeks looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMWKLKG,flag of RMWKLKG; looking: weeks looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKSPERM,weeks: weeks in the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKESR1,work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKESR1,flag of RWKESR1; work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKESR2,work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKESR2,flag of RWKESR2; work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKESR3,work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKESR3,flag of RWKESR3; work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKESR4,work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKESR4,flag of RWKESR4; work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RWKESR5,work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKESR5,flag of RWKESR5; work looking: week by week; 1 to 3 = with a job; 4 = looking or laid off,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWKHRS1,hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKHRS1,flag of TWKHRS1; hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWKHRS2,hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKHRS2,flag of TWKHRS2; hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWKHRS3,hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKHRS3,flag of TWKHRS3; hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWKHRS4,hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKHRS4,flag of TWKHRS4; hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWKHRS5,hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWKHRS5,flag of TWKHRS5; hours hoursyear: hours of all jobs week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TMWKHRS,hours hoursyear: average hours a week of all jobs,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMWKHRS,flag of TMWKHRS; hours hoursyear: average hours a week of all jobs,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RMNUMJOBS,jobs: how many in the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AMNUMJOBS,flag of RMNUMJOBS; jobs: how many in the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPEARN,earnings: from all jobs and businesses,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APEARN,flag of TPEARN; earnings: from all jobs and businesses,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPEARN_ALT,earnings: the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APEARN_ALT,flag of TPEARN_ALT; earnings: the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EMAIN_JOB,pay: number of December's main job; asked since 2021,2021 2022 2023 2024 2025,person
+AMAIN_JOB,flag of EMAIN_JOB; pay: number of December's main job; asked since 2021,2021 2022 2023 2024 2025,person
+EAFNOW,work: on active duty,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AAFNOW,flag of EAFNOW; work: on active duty,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ENJFLAG,looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ANJFLAG,flag of ENJFLAG; looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ENJ_BMONTH,looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ANJ_BMONTH,flag of ENJ_BMONTH; looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ENJ_EMONTH,looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ANJ_EMONTH,flag of ENJ_EMONTH; looking: time without a job in the month; first and last month of it,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ENJ_LKWRK,looking: looked for work or was laid off while without a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ANJ_LKWRK,flag of ENJ_LKWRK; looking: looked for work or was laid off while without a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_LAYOFF,looking: looked for work or was laid off while without a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ANJ_LAYOFF,flag of ENJ_LAYOFF; looking: looked for work or was laid off while without a job,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK1,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK2,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK3,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK4,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK5,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK6,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK7,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK8,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK9,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK10,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK11,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_NOWRK12,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ANJ_NOWRK,spare: work; why without a job; the fifth is pregnancy or childbirth and the nearest there is to x_expecting,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ENJ_UPDWKYN,spare: work; unpaid work in a family business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_BMONTH,work: job 1; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_BMONTH,flag of EJB1_BMONTH; work: job 1; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_EMONTH,work: job 1; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_EMONTH,flag of EJB1_EMONTH; work: job 1; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_BMONTH,work: job 2; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_BMONTH,flag of EJB2_BMONTH; work: job 2; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_EMONTH,work: job 2; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_EMONTH,flag of EJB2_EMONTH; work: job 2; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_BMONTH,work: job 3; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_BMONTH,flag of EJB3_BMONTH; work: job 3; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_EMONTH,work: job 3; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_EMONTH,flag of EJB3_EMONTH; work: job 3; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_BMONTH,work: job 4; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_BMONTH,flag of EJB4_BMONTH; work: job 4; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_EMONTH,work: job 4; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_EMONTH,flag of EJB4_EMONTH; work: job 4; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_BMONTH,work: job 5; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_BMONTH,flag of EJB5_BMONTH; work: job 5; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_EMONTH,work: job 5; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_EMONTH,flag of EJB5_EMONTH; work: job 5; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_BMONTH,work: job 6; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_BMONTH,flag of EJB6_BMONTH; work: job 6; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_EMONTH,work: job 6; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_EMONTH,flag of EJB6_EMONTH; work: job 6; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_BMONTH,work: job 7; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_BMONTH,flag of EJB7_BMONTH; work: job 7; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_EMONTH,work: job 7; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_EMONTH,flag of EJB7_EMONTH; work: job 7; first and last month in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_STARTWK,work: job 1; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_STARTWK,flag of EJB1_STARTWK; work: job 1; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_ENDWK,work: job 1; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_ENDWK,flag of EJB1_ENDWK; work: job 1; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_STARTWK,work: job 2; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_STARTWK,flag of EJB2_STARTWK; work: job 2; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_ENDWK,work: job 2; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_ENDWK,flag of EJB2_ENDWK; work: job 2; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_STARTWK,work: job 3; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_STARTWK,flag of EJB3_STARTWK; work: job 3; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_ENDWK,work: job 3; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_ENDWK,flag of EJB3_ENDWK; work: job 3; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_STARTWK,work: job 4; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_STARTWK,flag of EJB4_STARTWK; work: job 4; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_ENDWK,work: job 4; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_ENDWK,flag of EJB4_ENDWK; work: job 4; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_STARTWK,work: job 5; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_STARTWK,flag of EJB5_STARTWK; work: job 5; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_ENDWK,work: job 5; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_ENDWK,flag of EJB5_ENDWK; work: job 5; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_STARTWK,work: job 6; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_STARTWK,flag of EJB6_STARTWK; work: job 6; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_ENDWK,work: job 6; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_ENDWK,flag of EJB6_ENDWK; work: job 6; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_STARTWK,work: job 7; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_STARTWK,flag of EJB7_STARTWK; work: job 7; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_ENDWK,work: job 7; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_ENDWK,flag of EJB7_ENDWK; work: job 7; first and last week in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB1_CONTFLG,work: job 1; 1 = went on after December; until 2017; RJB1_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB1_CONTFLG,flag of RJB1_CONTFLG; work: job 1; 1 = went on after December; until 2017; RJB1_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB2_CONTFLG,work: job 2; 1 = went on after December; until 2017; RJB2_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB2_CONTFLG,flag of RJB2_CONTFLG; work: job 2; 1 = went on after December; until 2017; RJB2_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB3_CONTFLG,work: job 3; 1 = went on after December; until 2017; RJB3_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB3_CONTFLG,flag of RJB3_CONTFLG; work: job 3; 1 = went on after December; until 2017; RJB3_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB4_CONTFLG,work: job 4; 1 = went on after December; until 2017; RJB4_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB4_CONTFLG,flag of RJB4_CONTFLG; work: job 4; 1 = went on after December; until 2017; RJB4_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB5_CONTFLG,work: job 5; 1 = went on after December; until 2017; RJB5_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB5_CONTFLG,flag of RJB5_CONTFLG; work: job 5; 1 = went on after December; until 2017; RJB5_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB6_CONTFLG,work: job 6; 1 = went on after December; until 2017; RJB6_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB6_CONTFLG,flag of RJB6_CONTFLG; work: job 6; 1 = went on after December; until 2017; RJB6_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB7_CONTFLG,work: job 7; 1 = went on after December; until 2017; RJB7_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+AJB7_CONTFLG,flag of RJB7_CONTFLG; work: job 7; 1 = went on after December; until 2017; RJB7_CFLG since,2014w1 2014w2 2014w3 2014w4,spell
+RJB1_CFLG,work: job 1; 1 = went on after December; since 2018; RJB1_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_CFLG,flag of RJB1_CFLG; work: job 1; 1 = went on after December; since 2018; RJB1_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB2_CFLG,work: job 2; 1 = went on after December; since 2018; RJB2_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_CFLG,flag of RJB2_CFLG; work: job 2; 1 = went on after December; since 2018; RJB2_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB3_CFLG,work: job 3; 1 = went on after December; since 2018; RJB3_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_CFLG,flag of RJB3_CFLG; work: job 3; 1 = went on after December; since 2018; RJB3_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB4_CFLG,work: job 4; 1 = went on after December; since 2018; RJB4_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_CFLG,flag of RJB4_CFLG; work: job 4; 1 = went on after December; since 2018; RJB4_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB5_CFLG,work: job 5; 1 = went on after December; since 2018; RJB5_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_CFLG,flag of RJB5_CFLG; work: job 5; 1 = went on after December; since 2018; RJB5_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB6_CFLG,work: job 6; 1 = went on after December; since 2018; RJB6_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_CFLG,flag of RJB6_CFLG; work: job 6; 1 = went on after December; since 2018; RJB6_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+RJB7_CFLG,work: job 7; 1 = went on after December; since 2018; RJB7_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_CFLG,flag of RJB7_CFLG; work: job 7; 1 = went on after December; since 2018; RJB7_CONTFLG before,2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_JOBID,jobs tenure: job 1; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_JOBID,flag of EJB1_JOBID; jobs tenure: job 1; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_JOBID,jobs tenure: job 2; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_JOBID,flag of EJB2_JOBID; jobs tenure: job 2; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_JOBID,jobs tenure: job 3; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_JOBID,flag of EJB3_JOBID; jobs tenure: job 3; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_JOBID,jobs tenure: job 4; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_JOBID,flag of EJB4_JOBID; jobs tenure: job 4; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_JOBID,jobs tenure: job 5; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_JOBID,flag of EJB5_JOBID; jobs tenure: job 5; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_JOBID,jobs tenure: job 6; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_JOBID,flag of EJB6_JOBID; jobs tenure: job 6; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_JOBID,jobs tenure: job 7; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_JOBID,flag of EJB7_JOBID; jobs tenure: job 7; its number in all waves,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_JBORSE,work x_selfemp: job 1; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_JBORSE,flag of EJB1_JBORSE; work x_selfemp: job 1; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_JBORSE,work x_selfemp: job 2; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_JBORSE,flag of EJB2_JBORSE; work x_selfemp: job 2; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_JBORSE,work x_selfemp: job 3; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_JBORSE,flag of EJB3_JBORSE; work x_selfemp: job 3; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_JBORSE,work x_selfemp: job 4; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_JBORSE,flag of EJB4_JBORSE; work x_selfemp: job 4; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_JBORSE,work x_selfemp: job 5; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_JBORSE,flag of EJB5_JBORSE; work x_selfemp: job 5; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_JBORSE,work x_selfemp: job 6; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_JBORSE,flag of EJB6_JBORSE; work x_selfemp: job 6; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_JBORSE,work x_selfemp: job 7; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_JBORSE,flag of EJB7_JBORSE; work x_selfemp: job 7; 1 = employer; 2 = own business; 3 = other,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_CLWRK,work x_selfemp: job 1; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_CLWRK,flag of EJB1_CLWRK; work x_selfemp: job 1; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CLWRK,work x_selfemp: job 2; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_CLWRK,flag of EJB2_CLWRK; work x_selfemp: job 2; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CLWRK,work x_selfemp: job 3; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_CLWRK,flag of EJB3_CLWRK; work x_selfemp: job 3; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_CLWRK,work x_selfemp: job 4; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_CLWRK,flag of EJB4_CLWRK; work x_selfemp: job 4; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_CLWRK,work x_selfemp: job 5; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_CLWRK,flag of EJB5_CLWRK; work x_selfemp: job 5; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_CLWRK,work x_selfemp: job 6; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_CLWRK,flag of EJB6_CLWRK; work x_selfemp: job 6; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_CLWRK,work x_selfemp: job 7; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_CLWRK,flag of EJB7_CLWRK; work x_selfemp: job 7; class of worker; 2 = soldier; 7 and 8 = own business,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_JOBHRS1,hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_JOBHRS1,flag of TJB1_JOBHRS1; hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_JOBHRS2,hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_JOBHRS2,flag of TJB1_JOBHRS2; hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_JOBHRS3,hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_JOBHRS3,flag of TJB1_JOBHRS3; hours pay: job 1; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_JOBHRS1,hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_JOBHRS1,flag of TJB2_JOBHRS1; hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_JOBHRS2,hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_JOBHRS2,flag of TJB2_JOBHRS2; hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_JOBHRS3,hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_JOBHRS3,flag of TJB2_JOBHRS3; hours pay: job 2; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_JOBHRS1,hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_JOBHRS1,flag of TJB3_JOBHRS1; hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_JOBHRS2,hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_JOBHRS2,flag of TJB3_JOBHRS2; hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_JOBHRS3,hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_JOBHRS3,flag of TJB3_JOBHRS3; hours pay: job 3; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_JOBHRS1,hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_JOBHRS1,flag of TJB4_JOBHRS1; hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_JOBHRS2,hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_JOBHRS2,flag of TJB4_JOBHRS2; hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_JOBHRS3,hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_JOBHRS3,flag of TJB4_JOBHRS3; hours pay: job 4; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB5_JOBHRS1,hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_JOBHRS1,flag of TJB5_JOBHRS1; hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB5_JOBHRS2,hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_JOBHRS2,flag of TJB5_JOBHRS2; hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB5_JOBHRS3,hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_JOBHRS3,flag of TJB5_JOBHRS3; hours pay: job 5; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB6_JOBHRS1,hours pay: job 6; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_JOBHRS1,flag of TJB6_JOBHRS1; hours pay: job 6; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB6_JOBHRS2,hours pay: job 6; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_JOBHRS2,flag of TJB6_JOBHRS2; hours pay: job 6; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB7_JOBHRS1,hours pay: job 7; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_JOBHRS1,flag of TJB7_JOBHRS1; hours pay: job 7; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB7_JOBHRS2,hours pay: job 7; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_JOBHRS2,flag of TJB7_JOBHRS2; hours pay: job 7; usual hours with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_MWKHRS,hours pay: job 1; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_MWKHRS,flag of TJB1_MWKHRS; hours pay: job 1; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_MWKHRS,hours pay: job 2; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_MWKHRS,flag of TJB2_MWKHRS; hours pay: job 2; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_MWKHRS,hours pay: job 3; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_MWKHRS,flag of TJB3_MWKHRS; hours pay: job 3; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_MWKHRS,hours pay: job 4; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_MWKHRS,flag of TJB4_MWKHRS; hours pay: job 4; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_MWKHRS,hours pay: job 5; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_MWKHRS,flag of TJB5_MWKHRS; hours pay: job 5; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_MWKHRS,hours pay: job 6; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_MWKHRS,flag of TJB6_MWKHRS; hours pay: job 6; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_MWKHRS,hours pay: job 7; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_MWKHRS,flag of TJB7_MWKHRS; hours pay: job 7; average hours a week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKHRS1,hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKHRS1,flag of TJB1_WKHRS1; hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKHRS2,hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKHRS2,flag of TJB1_WKHRS2; hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKHRS3,hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKHRS3,flag of TJB1_WKHRS3; hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKHRS4,hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKHRS4,flag of TJB1_WKHRS4; hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKHRS5,hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKHRS5,flag of TJB1_WKHRS5; hours pay: job 1; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKHRS1,hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKHRS1,flag of TJB2_WKHRS1; hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKHRS2,hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKHRS2,flag of TJB2_WKHRS2; hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKHRS3,hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKHRS3,flag of TJB2_WKHRS3; hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKHRS4,hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKHRS4,flag of TJB2_WKHRS4; hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKHRS5,hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKHRS5,flag of TJB2_WKHRS5; hours pay: job 2; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKHRS1,hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKHRS1,flag of TJB3_WKHRS1; hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKHRS2,hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKHRS2,flag of TJB3_WKHRS2; hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKHRS3,hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKHRS3,flag of TJB3_WKHRS3; hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKHRS4,hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKHRS4,flag of TJB3_WKHRS4; hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKHRS5,hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKHRS5,flag of TJB3_WKHRS5; hours pay: job 3; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKHRS1,hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKHRS1,flag of TJB4_WKHRS1; hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKHRS2,hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKHRS2,flag of TJB4_WKHRS2; hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKHRS3,hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKHRS3,flag of TJB4_WKHRS3; hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKHRS4,hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKHRS4,flag of TJB4_WKHRS4; hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKHRS5,hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKHRS5,flag of TJB4_WKHRS5; hours pay: job 4; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKHRS1,hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKHRS1,flag of TJB5_WKHRS1; hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKHRS2,hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKHRS2,flag of TJB5_WKHRS2; hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKHRS3,hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKHRS3,flag of TJB5_WKHRS3; hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKHRS4,hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKHRS4,flag of TJB5_WKHRS4; hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKHRS5,hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKHRS5,flag of TJB5_WKHRS5; hours pay: job 5; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKHRS1,hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKHRS1,flag of TJB6_WKHRS1; hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKHRS2,hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKHRS2,flag of TJB6_WKHRS2; hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKHRS3,hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKHRS3,flag of TJB6_WKHRS3; hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKHRS4,hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKHRS4,flag of TJB6_WKHRS4; hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKHRS5,hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKHRS5,flag of TJB6_WKHRS5; hours pay: job 6; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKHRS1,hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKHRS1,flag of TJB7_WKHRS1; hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKHRS2,hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKHRS2,flag of TJB7_WKHRS2; hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKHRS3,hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKHRS3,flag of TJB7_WKHRS3; hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKHRS4,hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKHRS4,flag of TJB7_WKHRS4; hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKHRS5,hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKHRS5,flag of TJB7_WKHRS5; hours pay: job 7; hours week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKSUM1,pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKSUM1,flag of TJB1_WKSUM1; pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKSUM2,pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKSUM2,flag of TJB1_WKSUM2; pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKSUM3,pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKSUM3,flag of TJB1_WKSUM3; pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKSUM4,pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKSUM4,flag of TJB1_WKSUM4; pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_WKSUM5,pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_WKSUM5,flag of TJB1_WKSUM5; pay: job 1; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKSUM1,pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKSUM1,flag of TJB2_WKSUM1; pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKSUM2,pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKSUM2,flag of TJB2_WKSUM2; pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKSUM3,pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKSUM3,flag of TJB2_WKSUM3; pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKSUM4,pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKSUM4,flag of TJB2_WKSUM4; pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_WKSUM5,pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_WKSUM5,flag of TJB2_WKSUM5; pay: job 2; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKSUM1,pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKSUM1,flag of TJB3_WKSUM1; pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKSUM2,pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKSUM2,flag of TJB3_WKSUM2; pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKSUM3,pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKSUM3,flag of TJB3_WKSUM3; pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKSUM4,pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKSUM4,flag of TJB3_WKSUM4; pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_WKSUM5,pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_WKSUM5,flag of TJB3_WKSUM5; pay: job 3; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKSUM1,pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKSUM1,flag of TJB4_WKSUM1; pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKSUM2,pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKSUM2,flag of TJB4_WKSUM2; pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKSUM3,pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKSUM3,flag of TJB4_WKSUM3; pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKSUM4,pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKSUM4,flag of TJB4_WKSUM4; pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_WKSUM5,pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_WKSUM5,flag of TJB4_WKSUM5; pay: job 4; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKSUM1,pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKSUM1,flag of TJB5_WKSUM1; pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKSUM2,pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKSUM2,flag of TJB5_WKSUM2; pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKSUM3,pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKSUM3,flag of TJB5_WKSUM3; pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKSUM4,pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKSUM4,flag of TJB5_WKSUM4; pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_WKSUM5,pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_WKSUM5,flag of TJB5_WKSUM5; pay: job 5; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKSUM1,pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKSUM1,flag of TJB6_WKSUM1; pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKSUM2,pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKSUM2,flag of TJB6_WKSUM2; pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKSUM3,pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKSUM3,flag of TJB6_WKSUM3; pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKSUM4,pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKSUM4,flag of TJB6_WKSUM4; pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_WKSUM5,pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_WKSUM5,flag of TJB6_WKSUM5; pay: job 6; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKSUM1,pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKSUM1,flag of TJB7_WKSUM1; pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKSUM2,pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKSUM2,flag of TJB7_WKSUM2; pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKSUM3,pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKSUM3,flag of TJB7_WKSUM3; pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKSUM4,pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKSUM4,flag of TJB7_WKSUM4; pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_WKSUM5,pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_WKSUM5,flag of TJB7_WKSUM5; pay: job 7; wage or salary week by week,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_MSUM,pay earnings: job 1; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_MSUM,flag of TJB1_MSUM; pay earnings: job 1; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_MSUM,pay earnings: job 2; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_MSUM,flag of TJB2_MSUM; pay earnings: job 2; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_MSUM,pay earnings: job 3; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_MSUM,flag of TJB3_MSUM; pay earnings: job 3; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_MSUM,pay earnings: job 4; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_MSUM,flag of TJB4_MSUM; pay earnings: job 4; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_MSUM,pay earnings: job 5; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_MSUM,flag of TJB5_MSUM; pay earnings: job 5; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_MSUM,pay earnings: job 6; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_MSUM,flag of TJB6_MSUM; pay earnings: job 6; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_MSUM,pay earnings: job 7; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_MSUM,flag of TJB7_MSUM; pay earnings: job 7; all earnings of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_MSUMALT,pay earnings: job 1; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_MSUMALT,flag of TJB1_MSUMALT; pay earnings: job 1; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_MSUMALT,pay earnings: job 2; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_MSUMALT,flag of TJB2_MSUMALT; pay earnings: job 2; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_MSUMALT,pay earnings: job 3; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_MSUMALT,flag of TJB3_MSUMALT; pay earnings: job 3; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB4_MSUMALT,pay earnings: job 4; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB4_MSUMALT,flag of TJB4_MSUMALT; pay earnings: job 4; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB5_MSUMALT,pay earnings: job 5; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB5_MSUMALT,flag of TJB5_MSUMALT; pay earnings: job 5; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB6_MSUMALT,pay earnings: job 6; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB6_MSUMALT,flag of TJB6_MSUMALT; pay earnings: job 6; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB7_MSUMALT,pay earnings: job 7; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB7_MSUMALT,flag of TJB7_MSUMALT; pay earnings: job 7; the same but not moved by the length of the month; since 2018,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EJB1_PAYHR1,pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_PAYHR1,flag of EJB1_PAYHR1; pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_PAYHR2,pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_PAYHR2,flag of EJB1_PAYHR2; pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_PAYHR3,pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_PAYHR3,flag of EJB1_PAYHR3; pay: job 1; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_PAYHR1,pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_PAYHR1,flag of EJB2_PAYHR1; pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_PAYHR2,pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_PAYHR2,flag of EJB2_PAYHR2; pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_PAYHR3,pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_PAYHR3,flag of EJB2_PAYHR3; pay: job 2; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_PAYHR1,pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_PAYHR1,flag of EJB3_PAYHR1; pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_PAYHR2,pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_PAYHR2,flag of EJB3_PAYHR2; pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_PAYHR3,pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_PAYHR3,flag of EJB3_PAYHR3; pay: job 3; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_PAYHR1,pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_PAYHR1,flag of EJB4_PAYHR1; pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_PAYHR2,pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_PAYHR2,flag of EJB4_PAYHR2; pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB4_PAYHR3,pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_PAYHR3,flag of EJB4_PAYHR3; pay: job 4; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_PAYHR1,pay: job 5; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_PAYHR1,flag of EJB5_PAYHR1; pay: job 5; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB5_PAYHR2,pay: job 5; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_PAYHR2,flag of EJB5_PAYHR2; pay: job 5; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_PAYHR1,pay: job 6; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_PAYHR1,flag of EJB6_PAYHR1; pay: job 6; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB6_PAYHR2,pay: job 6; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_PAYHR2,flag of EJB6_PAYHR2; pay: job 6; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB7_PAYHR1,pay: job 7; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB7_PAYHR1,flag of EJB7_PAYHR1; pay: job 7; how it is paid (2 = by the hour) with up to two changes in the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_HOURLY1,pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_HOURLY1,flag of TJB1_HOURLY1; pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_HOURLY2,pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_HOURLY2,flag of TJB1_HOURLY2; pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_HOURLY3,pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_HOURLY3,flag of TJB1_HOURLY3; pay: job 1; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_HOURLY1,pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_HOURLY1,flag of TJB2_HOURLY1; pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_HOURLY2,pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_HOURLY2,flag of TJB2_HOURLY2; pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_HOURLY3,pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_HOURLY3,flag of TJB2_HOURLY3; pay: job 2; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_HOURLY1,pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_HOURLY1,flag of TJB3_HOURLY1; pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_HOURLY2,pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_HOURLY2,flag of TJB3_HOURLY2; pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_HOURLY3,pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_HOURLY3,flag of TJB3_HOURLY3; pay: job 3; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_HOURLY1,pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_HOURLY1,flag of TJB4_HOURLY1; pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_HOURLY2,pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_HOURLY2,flag of TJB4_HOURLY2; pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB4_HOURLY3,pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB4_HOURLY3,flag of TJB4_HOURLY3; pay: job 4; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB5_HOURLY1,pay: job 5; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_HOURLY1,flag of TJB5_HOURLY1; pay: job 5; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB5_HOURLY2,pay: job 5; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB5_HOURLY2,flag of TJB5_HOURLY2; pay: job 5; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB6_HOURLY1,pay: job 6; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_HOURLY1,flag of TJB6_HOURLY1; pay: job 6; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB6_HOURLY2,pay: job 6; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB6_HOURLY2,flag of TJB6_HOURLY2; pay: job 6; rate by the hour,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_ANNSAL1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_ANNSAL1,flag of TJB1_ANNSAL1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_ANNSAL2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_ANNSAL2,flag of TJB1_ANNSAL2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_ANNSAL3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_ANNSAL3,flag of TJB1_ANNSAL3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_WKLY1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_WKLY1,flag of TJB1_WKLY1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_WKLY2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_WKLY2,flag of TJB1_WKLY2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_WKLY3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_WKLY3,flag of TJB1_WKLY3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_BWKLY1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_BWKLY1,flag of TJB1_BWKLY1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_BWKLY2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_BWKLY2,flag of TJB1_BWKLY2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_BWKLY3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_BWKLY3,flag of TJB1_BWKLY3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_MTHLY1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_MTHLY1,flag of TJB1_MTHLY1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_MTHLY2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_MTHLY2,flag of TJB1_MTHLY2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_MTHLY3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_MTHLY3,flag of TJB1_MTHLY3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_SMTHLY1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_SMTHLY1,flag of TJB1_SMTHLY1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_SMTHLY2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_SMTHLY2,flag of TJB1_SMTHLY2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_SMTHLY3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_SMTHLY3,flag of TJB1_SMTHLY3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_OTHER1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_OTHER1,flag of TJB1_OTHER1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_OTHER2,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_OTHER2,flag of TJB1_OTHER2; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_OTHER3,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_OTHER3,flag of TJB1_OTHER3; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_GAMT1,pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_GAMT1,flag of TJB1_GAMT1; pay: job 1; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_ANNSAL1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_ANNSAL1,flag of TJB2_ANNSAL1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_ANNSAL2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_ANNSAL2,flag of TJB2_ANNSAL2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_ANNSAL3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_ANNSAL3,flag of TJB2_ANNSAL3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_WKLY1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_WKLY1,flag of TJB2_WKLY1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_WKLY2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_WKLY2,flag of TJB2_WKLY2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_WKLY3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_WKLY3,flag of TJB2_WKLY3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_BWKLY1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_BWKLY1,flag of TJB2_BWKLY1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_BWKLY2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_BWKLY2,flag of TJB2_BWKLY2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_BWKLY3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_BWKLY3,flag of TJB2_BWKLY3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_MTHLY1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_MTHLY1,flag of TJB2_MTHLY1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_MTHLY2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_MTHLY2,flag of TJB2_MTHLY2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_MTHLY3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_MTHLY3,flag of TJB2_MTHLY3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_SMTHLY1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_SMTHLY1,flag of TJB2_SMTHLY1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_SMTHLY2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_SMTHLY2,flag of TJB2_SMTHLY2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_SMTHLY3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_SMTHLY3,flag of TJB2_SMTHLY3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_OTHER1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_OTHER1,flag of TJB2_OTHER1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_OTHER2,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_OTHER2,flag of TJB2_OTHER2; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_OTHER3,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_OTHER3,flag of TJB2_OTHER3; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_GAMT1,pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_GAMT1,flag of TJB2_GAMT1; pay: job 2; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_ANNSAL1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_ANNSAL1,flag of TJB3_ANNSAL1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_ANNSAL2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_ANNSAL2,flag of TJB3_ANNSAL2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_ANNSAL3,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_ANNSAL3,flag of TJB3_ANNSAL3; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_WKLY1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_WKLY1,flag of TJB3_WKLY1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_WKLY2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_WKLY2,flag of TJB3_WKLY2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_WKLY3,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_WKLY3,flag of TJB3_WKLY3; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_BWKLY1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_BWKLY1,flag of TJB3_BWKLY1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_BWKLY2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_BWKLY2,flag of TJB3_BWKLY2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_BWKLY3,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_BWKLY3,flag of TJB3_BWKLY3; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_MTHLY1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_MTHLY1,flag of TJB3_MTHLY1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_MTHLY2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_MTHLY2,flag of TJB3_MTHLY2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_SMTHLY1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_SMTHLY1,flag of TJB3_SMTHLY1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_SMTHLY2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_SMTHLY2,flag of TJB3_SMTHLY2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_OTHER1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_OTHER1,flag of TJB3_OTHER1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_OTHER2,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_OTHER2,flag of TJB3_OTHER2; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_GAMT1,pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_GAMT1,flag of TJB3_GAMT1; pay: job 3; rate by the year or week or two weeks or month or half month or other; to check the weekly sums,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_NETGRO1,pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_NETGRO1,flag of EJB1_NETGRO1; pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_NETGRO2,pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_NETGRO2,flag of EJB1_NETGRO2; pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_NETGRO3,pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_NETGRO3,flag of EJB1_NETGRO3; pay: job 1; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_NETGRO1,pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_NETGRO1,flag of EJB2_NETGRO1; pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_NETGRO2,pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_NETGRO2,flag of EJB2_NETGRO2; pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_NETGRO3,pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_NETGRO3,flag of EJB2_NETGRO3; pay: job 2; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_NETGRO1,pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_NETGRO1,flag of EJB3_NETGRO1; pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_NETGRO2,pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_NETGRO2,flag of EJB3_NETGRO2; pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_NETGRO3,pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_NETGRO3,flag of EJB3_NETGRO3; pay: job 3; 1 = told after taxes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_CXAMT,pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_CXAMT,flag of TJB1_CXAMT; pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_TXAMT,pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_TXAMT,flag of TJB1_TXAMT; pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_OXAMT,pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_OXAMT,flag of TJB1_OXAMT; pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB1_BXAMT,pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB1_BXAMT,flag of TJB1_BXAMT; pay: job 1; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_CXAMT,pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_CXAMT,flag of TJB2_CXAMT; pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_TXAMT,pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_TXAMT,flag of TJB2_TXAMT; pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_OXAMT,pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_OXAMT,flag of TJB2_OXAMT; pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB2_BXAMT,pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB2_BXAMT,flag of TJB2_BXAMT; pay: job 2; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_CXAMT,pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_CXAMT,flag of TJB3_CXAMT; pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_TXAMT,pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_TXAMT,flag of TJB3_TXAMT; pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_OXAMT,pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_OXAMT,flag of TJB3_OXAMT; pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TJB3_BXAMT,pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AJB3_BXAMT,flag of TJB3_BXAMT; pay: job 3; commission and tips and overtime and bonus of the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EJB1_CHERMN1,spare: pay hours; job 1; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_CHERMN2,spare: pay hours; job 1; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_CHHOMN1,spare: pay hours; job 1; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_CHHOMN2,spare: pay hours; job 1; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CHERMN1,spare: pay hours; job 2; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CHERMN2,spare: pay hours; job 2; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CHHOMN1,spare: pay hours; job 2; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CHHOMN2,spare: pay hours; job 2; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CHERMN1,spare: pay hours; job 3; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CHERMN2,spare: pay hours; job 3; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CHHOMN1,spare: pay hours; job 3; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CHHOMN2,spare: pay hours; job 3; months of the changes,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_STRTJAN,tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_STRTJAN,flag of EJB1_STRTJAN; tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_STRTYR,tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_STRTYR,flag of TJB1_STRTYR; tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_STRTMON,tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_STRTMON,flag of EJB1_STRTMON; tenure: job 1; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_STRTJAN,tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_STRTJAN,flag of EJB2_STRTJAN; tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_STRTYR,tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_STRTYR,flag of TJB2_STRTYR; tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_STRTMON,tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_STRTMON,flag of EJB2_STRTMON; tenure: job 2; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_STRTJAN,tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_STRTJAN,flag of EJB3_STRTJAN; tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_STRTYR,tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_STRTYR,flag of TJB3_STRTYR; tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_STRTMON,tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_STRTMON,flag of EJB3_STRTMON; tenure: job 3; year and month in which it began if before the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_PRFTB,earnings: job 1; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_PRFTB,flag of TJB1_PRFTB; earnings: job 1; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_PRFTB,earnings: job 2; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_PRFTB,flag of TJB2_PRFTB; earnings: job 2; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_PRFTB,earnings: job 3; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_PRFTB,flag of TJB3_PRFTB; earnings: job 3; own business; profit or loss,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_OCC,x_occ_pay: job 1; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_OCC,flag of TJB1_OCC; x_occ_pay: job 1; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB1_IND,x_occ_pay: job 1; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_IND,flag of TJB1_IND; x_occ_pay: job 1; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_OCC,x_occ_pay: job 2; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_OCC,flag of TJB2_OCC; x_occ_pay: job 2; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB2_IND,x_occ_pay: job 2; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_IND,flag of TJB2_IND; x_occ_pay: job 2; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_OCC,x_occ_pay: job 3; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_OCC,flag of TJB3_OCC; x_occ_pay: job 3; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TJB3_IND,x_occ_pay: job 3; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_IND,flag of TJB3_IND; x_occ_pay: job 3; occupation and industry; other codes since 2018,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_UNION,x_union: job 1; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_UNION,flag of EJB1_UNION; x_union: job 1; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_CNTRC,x_union: job 1; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB1_CNTRC,flag of EJB1_CNTRC; x_union: job 1; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_UNION,x_union: job 2; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_UNION,flag of EJB2_UNION; x_union: job 2; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_CNTRC,x_union: job 2; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB2_CNTRC,flag of EJB2_CNTRC; x_union: job 2; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_UNION,x_union: job 3; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_UNION,flag of EJB3_UNION; x_union: job 3; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_CNTRC,x_union: job 3; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AJB3_CNTRC,flag of EJB3_CNTRC; x_union: job 3; member or covered,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB1_RSEND,spare: work; job 1; why it ended,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB2_RSEND,spare: work; job 2; why it ended,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+EJB3_RSEND,spare: work; job 3; why it ended,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+THOURLY_MEAN,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TANNUAL_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TWKLY_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TBWKLY_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TMTHLY_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TSMTHLY_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TOTHER_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TGAMT_MED,topcode: filled only where a rate of pay was cut; the middle or average of the cut ones,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+THTOTINC,income: of the household; to be summed over the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHTOTINC,flag of THTOTINC; income: of the household; to be summed over the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+THTOTINCT2,income: the same with people who left before the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHTOTINCT2,flag of THTOTINCT2; income: the same with people who left before the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TFTOTINC,income: of the family; to be summed over the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFTOTINC,flag of TFTOTINC; income: of the family; to be summed over the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TFTOTINCT2,income: of the family with people who left before the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFTOTINCT2,flag of TFTOTINCT2; income: of the family with people who left before the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPTOTINC,income x_spouse_earn: of the person; = TPEARN + TPPRPINC + TPTRNINC + TPSCININC + TPOTHINC (TPEARN_ALT since 2018),2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APTOTINC,flag of TPTOTINC; income x_spouse_earn: of the person; = TPEARN + TPPRPINC + TPTRNINC + TPSCININC + TPOTHINC (TPEARN_ALT since 2018),2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPPRPINC,income: property in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APPRPINC,flag of TPPRPINC; income: property in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TINC_BANK,income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINC_BANK,flag of TINC_BANK; income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TINC_BOND,income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINC_BOND,flag of TINC_BOND; income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TINC_STMF,income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINC_STMF,flag of TINC_STMF; income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TINC_RENT,income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINC_RENT,flag of TINC_RENT; income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TINC_OTH,income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AINC_OTH,flag of TINC_OTH; income: part of TPPRPINC; bank and bonds and shares and rent and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSCHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSCHKINC,flag of TJSCHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOCHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOCHKINC,flag of TJOCHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+TOCHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+AOCHKINC,flag of TOCHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSICHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+AJSICHKINC,flag of TJSICHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+TJOICHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+AJOICHKINC,flag of TJOICHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+TOICHKINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+AOICHKINC,flag of TOICHKINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4,person
+TJSSAVINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSSAVINC,flag of TJSSAVINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOSAVINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOSAVINC,flag of TJOSAVINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOSAVINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOSAVINC,flag of TOSAVINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSMMINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSMMINC,flag of TJSMMINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOMMINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOMMINC,flag of TJOMMINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOMMINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOMMINC,flag of TOMMINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSCDINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSCDINC,flag of TJSCDINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOCDINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOCDINC,flag of TJOCDINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOCDINC,income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOCDINC,flag of TOCDINC; income: part of TINC_BANK; interest; joint with the spouse and joint with others and own; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSGOVSINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSGOVSINC,flag of TJSGOVSINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOGOVSINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOGOVSINC,flag of TJOGOVSINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOGOVSINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOGOVSINC,flag of TOGOVSINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSMCBDINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSMCBDINC,flag of TJSMCBDINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOMCBDINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOMCBDINC,flag of TJOMCBDINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOMCBDINC,income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOMCBDINC,flag of TOMCBDINC; income: part of TINC_BOND; interest; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSMFINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSMFINC,flag of TJSMFINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOMFINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOMFINC,flag of TJOMFINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOMFINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOMFINC,flag of TOMFINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSSTINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSSTINC,flag of TJSSTINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJOSTINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJOSTINC,flag of TJOSTINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOSTINC,income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOSTINC,flag of TOSTINC; income: part of TINC_STMF; dividends; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJSRPNETINC,income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJSRPNETINC,flag of TJSRPNETINC; income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TJORPNETINC,income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AJORPNETINC,flag of TJORPNETINC; income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TORPNETINC,income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AORPNETINC,flag of TORPNETINC; income: part of TINC_RENT; rent less costs; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TANNINC,income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AANNINC,flag of TANNINC; income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TTRINC,income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ATRINC,flag of TTRINC; income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TOINVINC,income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AOINVINC,flag of TOINVINC; income: part of TINC_OTH; annuities and trusts and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TPTRNINC,income: aid in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APTRNINC,flag of TPTRNINC; income: aid in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TTANF_AMT,income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ATANF_AMT,flag of TTANF_AMT; income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TSSI_AMT,income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ASSI_AMT,flag of TSSI_AMT; income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TGA_AMT,income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AGA_AMT,flag of TGA_AMT; income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TVA2AMT,income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AVA2AMT,flag of TVA2AMT; income x_welfare: part of TPTRNINC; cash welfare and SSI and general assistance and veterans' pension,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPSCININC,income: social insurance in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APSCININC,flag of TPSCININC; income: social insurance in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TSSSAMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ASSSAMT,flag of TSSSAMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TSSCAMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ASSCAMT,flag of TSSCAMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TUC1AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AUC1AMT,flag of TUC1AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TUC2AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AUC2AMT,flag of TUC2AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TUC3AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AUC3AMT,flag of TUC3AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TWCAMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AWCAMT,flag of TWCAMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TVA1AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AVA1AMT,flag of TVA1AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TVA3AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AVA3AMT,flag of TVA3AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TVA4AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AVA4AMT,flag of TVA4AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TVA5AMT,income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AVA5AMT,flag of TVA5AMT; income: part of TPSCININC; Social Security for oneself and for a child; unemployment pay; workers' compensation; veterans' benefits,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TPOTHINC,income: other in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+APOTHINC,flag of TPOTHINC; income: other in all,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET1AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET1AMT,flag of TRET1AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET2AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET2AMT,flag of TRET2AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET3AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET3AMT,flag of TRET3AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET4AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET4AMT,flag of TRET4AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET5AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET5AMT,flag of TRET5AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET6AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET6AMT,flag of TRET6AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET7AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET7AMT,flag of TRET7AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRET8AMT,income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ARET8AMT,flag of TRET8AMT; income: part of TPOTHINC; pensions by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TRETINCAMT,income: pensions and retirement accounts together; a sum of other columns and not to be added again; since 2021,2021 2022 2023 2024 2025,person-month
+ARETINCAMT,flag of TRETINCAMT; income: pensions and retirement accounts together; a sum of other columns and not to be added again; since 2021,2021 2022 2023 2024 2025,person-month
+TIRA_INC_AMT,income: money taken from retirement accounts; of the year; in TPOTHINC since 2022 by the guides,2021 2022 2023 2024 2025,person
+AIRA_INC_AMT,flag of TIRA_INC_AMT; income: money taken from retirement accounts; of the year; in TPOTHINC since 2022 by the guides,2021 2022 2023 2024 2025,person
+TTHR_INC_AMT,income: money taken from retirement accounts; of the year; in TPOTHINC since 2022 by the guides,2021 2022 2023 2024 2025,person
+ATHR_INC_AMT,flag of TTHR_INC_AMT; income: money taken from retirement accounts; of the year; in TPOTHINC since 2022 by the guides,2021 2022 2023 2024 2025,person
+TDRAW_AMT,income: money taken from retirement accounts; of the year; 2019 and 2020 only; not in TPOTHINC by the guides,2019 2020,person
+ADRAW_AMT,flag of TDRAW_AMT; income: money taken from retirement accounts; of the year; 2019 and 2020 only; not in TPOTHINC by the guides,2019 2020,person
+TPENLUMPAMT,income: part of TPOTHINC; pension paid out in one sum; of the year; since 2024,2024 2025,person
+APENLUMPAMT,flag of TPENLUMPAMT; income: part of TPOTHINC; pension paid out in one sum; of the year; since 2024,2024 2025,person
+TDIS1AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS1AMT,flag of TDIS1AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS2AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS2AMT,flag of TDIS2AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS3AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS3AMT,flag of TDIS3AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS4AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS4AMT,flag of TDIS4AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS5AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS5AMT,flag of TDIS5AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS6AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS6AMT,flag of TDIS6AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS7AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS7AMT,flag of TDIS7AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS8AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS8AMT,flag of TDIS8AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS9AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS9AMT,flag of TDIS9AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TDIS10AMT,income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ADIS10AMT,flag of TDIS10AMT; income: part of TPOTHINC; disability pay by source,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TCSAMT,income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ACSAMT,flag of TCSAMT; income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TALIAMT,income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AALIAMT,flag of TALIAMT; income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TFCCAMT,income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFCCAMT,flag of TFCCAMT; income: part of TPOTHINC; child support and alimony and foster care,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TLMPAMT,income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ALMPAMT,flag of TLMPAMT; income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TDEFERAMT,income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023,person
+ADEFERAMT,flag of TDEFERAMT; income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023,person
+TMINC_AMT,income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AMINC_AMT,flag of TMINC_AMT; income: part of TPOTHINC; single payments and last pay and other; of the year,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+THCYINCPOV,x_poor: income of the year over the poverty line; household and family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AHCYINCPOV,flag of THCYINCPOV; x_poor: income of the year over the poverty line; household and family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TFCYINCPOV,x_poor: income of the year over the poverty line; household and family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AFCYINCPOV,flag of TFCYINCPOV; x_poor: income of the year over the poverty line; household and family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RHPOV,x_poor: poverty line of the household and of the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHPOV,flag of RHPOV; x_poor: poverty line of the household and of the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFPOV,x_poor: poverty line of the household and of the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AFPOV,flag of RFPOV; x_poor: poverty line of the household and of the family,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TFS_AMT,income: food stamps; not in the income above; until 2017; TSNAP_AMT since,2014w1 2014w2 2014w3 2014w4,person-month
+AFS_AMT,flag of TFS_AMT; income: food stamps; not in the income above; until 2017; TSNAP_AMT since,2014w1 2014w2 2014w3 2014w4,person-month
+TSNAP_AMT,income: food stamps; not in the income above; since 2018; TFS_AMT before,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ASNAP_AMT,flag of TSNAP_AMT; income: food stamps; not in the income above; since 2018; TFS_AMT before,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+RFSCOV,x_welfare: food stamps in the year; until 2017; RSNAP_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+AFSCOV,flag of RFSCOV; x_welfare: food stamps in the year; until 2017; RSNAP_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+RSNAP_YRYN,x_welfare: food stamps in the year; since 2018; RFSCOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+ASNAP_YRYN,flag of RSNAP_YRYN; x_welfare: food stamps in the year; since 2018; RFSCOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+RTANFCOV,x_welfare: cash welfare in the year; until 2017; RTANF_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+ATANFCOV,flag of RTANFCOV; x_welfare: cash welfare in the year; until 2017; RTANF_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+RTANF_YRYN,x_welfare: cash welfare in the year; since 2018; RTANFCOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+ATANF_YRYN,flag of RTANF_YRYN; x_welfare: cash welfare in the year; since 2018; RTANFCOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+RGACOV,x_welfare: general assistance in the year; until 2017; RGA_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+AGACOV,flag of RGACOV; x_welfare: general assistance in the year; until 2017; RGA_YRYN since,2014w1 2014w2 2014w3 2014w4,person
+RGA_YRYN,x_welfare: general assistance in the year; since 2018; RGACOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+AGA_YRYN,flag of RGA_YRYN; x_welfare: general assistance in the year; since 2018; RGACOV before,2018 2019 2020 2021 2022 2023 2024 2025,person
+RFSYN,x_welfare: food stamps in the month; until 2017; RSNAP_MNYN since,2014w1 2014w2 2014w3 2014w4,person-month
+AFSYN,flag of RFSYN; x_welfare: food stamps in the month; until 2017; RSNAP_MNYN since,2014w1 2014w2 2014w3 2014w4,person-month
+RSNAP_MNYN,x_welfare: food stamps in the month; since 2018; RFSYN before,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+ASNAP_MNYN,flag of RSNAP_MNYN; x_welfare: food stamps in the month; since 2018; RFSYN before,2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TCVD_AMT,spare: income; stimulus payments of 2020 and 2021; not in the income above,2021 2022,person-month
+ECVDMNYN,spare: income; stimulus payments of 2020 and 2021; not in the income above,2021 2022,person-month
+TCTC_AMT,spare: income; child tax credit paid ahead in 2021; not in the income above,2022,person-month
+ETENURE,owner: at the interview; 1 = someone in the household owns the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+ATENURE,flag of ETENURE; owner: at the interview; 1 = someone in the household owns the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+EEHC_TEN,owner: in each month; 1 = someone in the household owns the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEHC_TEN,flag of EEHC_TEN; owner: in each month; 1 = someone in the household owns the home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TVAL_HOME,owner: value of the home in December shared among those who own it; above 0 only for them,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AVAL_HOME,flag of TVAL_HOME; owner: value of the home in December shared among those who own it; above 0 only for them,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TDEBT_HOME,owner: debt on the home and value less debt; shared in the same way,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ADEBT_HOME,flag of TDEBT_HOME; owner: debt on the home and value less debt; shared in the same way,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TEQ_HOME,owner: debt on the home and value less debt; shared in the same way,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AEQ_HOME,flag of TEQ_HOME; owner: debt on the home and value less debt; shared in the same way,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+THVAL_HOME,owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+AHVAL_HOME,flag of THVAL_HOME; owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TPRVAL,owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+APRVAL,flag of TPRVAL; owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TMHVAL,owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+AMHVAL,flag of TMHVAL; owner: value of the home of the whole household; house or mobile home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TLIVQTR,owner: kind of home at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+ALIVQTR,flag of TLIVQTR; owner: kind of home at the interview,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TPRVLVQRT,owner: kind of home in each month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+APRVLVQRT,flag of TPRVLVQRT; owner: kind of home in each month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+RMOVER,x_moved: into another home this month; 2014w1 only; TMOVER since,2014w1,person-month
+AMOVER,flag of RMOVER; x_moved: into another home this month; 2014w1 only; TMOVER since,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+TMOVER,x_moved: into another home this month; since 2014w2; RMOVER before,2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+EEHC_WHY,x_moved: why and how long in this home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+AEHC_WHY,flag of EEHC_WHY; x_moved: why and how long in this home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+TRESDUR,x_moved: why and how long in this home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+ARESDUR,flag of TRESDUR; x_moved: why and how long in this home,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,spell
+RREGION_INTV,region,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+AREGION_INTV,flag of RREGION_INTV; region,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TMETRO_INTV,urban: 1 = metropolitan; 2 = not; 0 or 3 = not told,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+AMETRO_INTV,flag of TMETRO_INTV; urban: 1 = metropolitan; 2 = not; 0 or 3 = not told,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+THNETWORTH,wealth: of the household in December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+AHNETWORTH,flag of THNETWORTH; wealth: of the household in December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,household
+TNETWORTH,wealth: of the person in December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ANETWORTH,flag of TNETWORTH; wealth: of the person in December,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+TDEBT_ED,spare: x_debt; student debt,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EHLTSTAT,health: 1 = excellent to 5 = poor; to be turned round,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+AHLTSTAT,flag of EHLTSTAT; health: 1 = excellent to 5 = poor; to be turned round,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EDISABL,limits: health limits the kind or amount of work,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+ADISABL,flag of EDISABL; limits: health limits the kind or amount of work,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EFINDJOB,spare: limits; trouble finding or keeping a job; cannot work; any disability,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+EJOBCANT,spare: limits; trouble finding or keeping a job; cannot work; any disability,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RDIS,spare: limits; trouble finding or keeping a job; cannot work; any disability,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person
+RHLTHMTH,x_insured: in the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month
+AHLTHMTH,flag of RHLTHMTH; x_insured: in the month,2014w1 2014w2 2014w3 2014w4 2018 2019 2020 2021 2022 2023 2024 2025,person-month

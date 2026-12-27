@@ -122,8 +122,8 @@ class Count:
         for c, (n, miss, lo, hi, total) in self.of.items():
             if c in want:
                 w = want[c]
-                near = lambda a, b: abs(a - b) <= 1e-6 * max(1., abs(b))
-                if (n, miss) != (w[0], w[1]) or n and not (near(lo, w[2]) and near(total / n, w[3]) and near(hi, w[4])):
+                near = lambda a, b, by=1e-9: abs(a - b) <= by * max(1., abs(b))
+                if (n, miss) != (w[0], w[1]) or n and not (near(lo, w[2]) and near(total / n, w[3], 1e-4) and near(hi, w[4])):      # the mean of large amounts is printed to a few digits
                     bad.append(c)
         return len(set(want) & set(self.of)), bad
 
