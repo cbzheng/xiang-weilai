@@ -3,6 +3,7 @@ open and a sealed part (PROTOCOL.md, item 80).
 
 Only the keeper opens these files, because they hold every person and every year. From the folder future-self, with SEAL_KEY set (see seal.py):
 
+    python -m lives.official_sipp fetch            downloads the files named in the manifest, 1.6 GB, into sealed/raw/sipp; no key needed
     python -m lives.official_sipp look             is every listed column where the list says; do the numbers of people agree with the users' guide; does a
                                                    person's number mean the same person in every wave. Writes nothing
     python -m lives.official_sipp seal [--again] [counts.json]     takes the columns of lives/columns/wantsipp.csv, splits them, locks the sealed part and
@@ -38,7 +39,9 @@ import hmac
 import io
 import json
 import os
+import re
 import secrets
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -378,6 +381,23 @@ def unlock(path, key: bytes, columns: list | None = None, table: bool = False):
     return t if table else t.to_pandas()
 
 
+def addresses() -> dict:
+    """Where the files of the manifest are: the check files and the lists of columns lie beside the data."""
+    source = json.loads(S.MANIFEST.read_text())["datasets"]["sipp"]["source"]
+    stem = lambda n: re.sub(r"^validate_|_csv\.zip$|_schema\.json$|_validate\.xlsx$|\.zip$|\.xls$", "", n)
+    folder = {stem(u.rsplit("/", 1)[1]): u.rsplit("/", 1)[0] for u in source["from"]}
+    return {n: f"{folder[stem(n)]}/{n}" for n in source["sha256"] if n != LIST.name}
+
+
+def fetch() -> None:
+    RAW.mkdir(parents=True, exist_ok=True)
+    for n, u in addresses().items():
+        if not (RAW / n).exists():
+            subprocess.run(["curl", "-sSf", "-o", f"{RAW / n}.part", u], check=True)
+            os.replace(f"{RAW / n}.part", RAW / n)
+            print("got", n, flush=True)
+
+
 # ---- doing it ----
 
 def write(who: pd.DataFrame, cols: list, schema: pa.Schema, key: bytes, shown: Path, hidden: Path, fresh: bool = False) -> tuple:
@@ -551,6 +571,8 @@ def sha256_of(path: Path) -> str:
 if __name__ == "__main__":
     pa.set_cpu_count(1)
     step, *more = sys.argv[1:]
+    if step == "fetch":
+        fetch()
     if step == "look":
         t, lacking = look()
         print(len(t), "columns; not in every file:", json.dumps(lacking))

@@ -423,3 +423,23 @@ def test_a_question_read_wrongly_stands_out(wrong, tmp_path, capsys):
     else:
         outcome = {"health": "health", "births": "newchild", "a": "owner" if "owners" in wrong else "work", "pay": "pay"}[wrong.split()[0]]
         assert (outcome, 2, 2018) in [m[:3] for m in marked] and all(y >= 2018 for _, _, y, _ in marked + look)
+
+
+def test_an_exam_without_its_sealed_people_is_a_bench_of_its_own(tmp_path):
+    """What the third round learns from (python -m lives.bench open): the rows drawn from it are those drawn from the exam's folder, and nobody sealed is left."""
+    exam, folder = str(tmp_path / "exam"), str(tmp_path / "open")
+    people, waves = fake_lives.both(700)
+    bench.build(people, waves, [c for c in waves if c.startswith(("x_", "own_"))], keep=exam)
+    shut = people.pid[people.fam % 5 == 0].to_numpy()
+    np.save(f"{exam}/sealed_people.npy", shut)
+    bench.without_sealed(exam, folder)
+    E, N = bench.load(exam), bench.load(folder)
+    assert E.exam and not N.exam and not np.isin(N.o["pid"], shut).any() and len(N.o["pid"]) == (~np.isin(E.o["pid"], shut)).sum()
+    e, n = E.rows(2012, extra=2000, extra97=2000)[0], N.rows(2012, extra=2000, extra97=2000, panel=False)[0]      # fewer than there are, so that some are drawn
+    assert len(e) == len(n) < (~E.panel & (E.yb <= 2012) & ~E.ask).sum() and (E.pid[e] == N.pid[n]).all() and (E.ya[e] == N.ya[n]).all() and (E.yb[e] == N.yb[n]).all()
+    for c in E.names[:-1]:
+        np.testing.assert_array_equal(E.o[c].to_numpy()[E.b[e]], N.o[c].to_numpy()[N.b[n]])
+    assert all(np.array_equal(E.Y[k][e], N.Y[k][n], equal_nan=True) for k in E.kinds)
+    assert not (tmp_path / "open" / "truth.parquet").exists()
+    with pytest.raises(AssertionError, match="has rows already"):
+        bench.without_sealed(exam, folder)

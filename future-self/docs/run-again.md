@@ -43,6 +43,21 @@ python page/make_status.py
 python -m pytest tests && node --test tests/talk.test.mjs
 ```
 
+**6. The third round: young adults of today** (`PROTOCOL.md`, items 80 to 87). SIPP is the Census Bureau's survey, the CPS its monthly survey of 60,000 households; both are free. The files are 1.6 and 1.5 GB, what is read from them needs 4 GB more, and the steps take about two hours.
+
+```bash
+python -m lives.official_sipp fetch
+python -m lives.official_sipp seal --again && python -m lives.official_sipp fresh --again
+python -m lives.cps 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024
+python -m lives.bench open $LIFE_HOME/exam2 $LIFE_HOME/data/bench3o
+python -m lives.today build
+python -m lives.today tune work moreschool student married partner newchild owner poorhealth pay income
+python -m lives.today rivals
+python -m lives.today new $LIFE_HOME/new/model.json
+```
+
+The last line writes the version that also learned from SIPP, as a file for the page. `python -m lives.open_today try` goes through the exam with open people whose rows are locked with a made-up key; `open` is the exam itself and needs the real one.
+
 The same rows now always give the same file. The fit on the page was made with two threads, before this was known to matter, so a new one differs from it a little: on 300 made-up people a chance by 0.4 points at most, hourly pay by 1% and household income by 1.5%.
 
 ## Before you change the model

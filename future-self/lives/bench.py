@@ -2,6 +2,7 @@
 
     python -m lives.bench build                 make the rows from the loaded surveys (run once after the loaders)
     LIFE_BENCH=... python -m lives.bench build children      the same with the children of the NLSY79 women, in a folder of its own
+    python -m lives.bench open <exam> <folder>  the rows of an exam's folder without the sealed people, as a bench of their own
     B = bench.load()
     tr, te = B.rows(T)                          rows to fit on as of year T, and panel rows to forecast (origins of round T)
     X = B.X(rows); B.names                      inputs
@@ -30,6 +31,29 @@ ALSO = ["firstwed", "work20", "hours", "athome", "happy"]                       
 YEARS = [1984, 1989, 1994, 1998, 2001, 2006, 2010]
 QUICK = [1994, 2001, 2010]
 LEVELS = np.array([.05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95])
+
+
+def without_sealed(exam, folder):
+    """The rows of an exam's folder but for its sealed people, as a bench of their own: with the second exam's these are the open people of the three older
+    surveys, the children's interviews up to 2020 included, whom the third round learns from. Interviews and pairs keep their order, so rows() draws the same
+    ones here (with panel=False) as there. Nothing about the sealed is written, nor anybody's dated records (truth.parquet)."""
+    import shutil
+    assert not os.path.exists(f"{folder}/m.npy"), f"{folder} has rows already"
+    z, p, y, m = np.load(f"{exam}/id.npz"), pd.read_parquet(f"{exam}/p.parquet"), np.load(f"{exam}/y.npz"), np.load(f"{exam}/m.npy", mmap_mode="r")
+    stay = ~np.isin(z["pid"], np.load(f"{exam}/sealed_people.npy"))
+    a, b, at = p.a.to_numpy(), p.b.to_numpy(), np.cumsum(stay) - 1
+    assert not np.isin(z["fam"][stay], z["fam"][~stay]).any() and (z["pid"][a] == z["pid"][b]).all(), "a family is on both sides, or a pair is of two people"
+    keep = stay[a]
+    os.makedirs(folder, exist_ok=True)
+    np.savez(f"{folder}/id.npz", **{k: z[k][stay] for k in z.files})
+    np.savez(f"{folder}/y.npz", **{k: y[k][keep] for k in y.files})
+    out = np.lib.format.open_memmap(f"{folder}/m.npy", mode="w+", dtype=m.dtype, shape=(len(m), int(stay.sum())))
+    for i in range(len(m)):
+        out[i] = m[i][stay]
+    out.flush()
+    p[keep].assign(a=at[a[keep]], b=at[b[keep]]).reset_index(drop=True).astype(p.dtypes.to_dict()).to_parquet(f"{folder}/p.parquet", index=False)
+    shutil.copy(f"{exam}/meta.json", f"{folder}/meta.json")
+    print(len(np.unique(z["pid"][stay])), "people", int(stay.sum()), "interviews", int(keep.sum()), "pairs; left out", len(np.unique(z["pid"][~stay])), "sealed people")
 
 
 def build(people, waves, extra=(), keep=None):
@@ -257,5 +281,7 @@ if __name__ == "__main__":
             os.rename(KEEP, KEEP + "_old")
         os.rename(new, KEEP)
         print(len(people), "people", len(o), "interviews", len(p), "pairs", {k: int((~np.isnan(v["y"]) & p.five.to_numpy()).sum()) for k, v in y.items()})
+    elif sys.argv[1] == "open":
+        without_sealed(*sys.argv[2:4])
     else:
         board(sys.argv[2:] or sorted(os.listdir(f"{KEEP}/runs")))

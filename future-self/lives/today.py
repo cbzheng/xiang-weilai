@@ -214,11 +214,25 @@ def boosted(D, new=None, ks=TEN, folder="xgbtoday", seeds=1, keep=None):
     return out
 
 
-def rivals(T=2024, seeds=6):
+def as_it_comes(D, keep):
+    """XGBoost with none of its settings touched, 100 trees, every row counting the same: what somebody gets who does not tune. Shown, decides nothing."""
+    import xgboost as xgb
+    Z = answers(D)
+    os.makedirs(keep, exist_ok=True)
+    for k in TEN:
+        y = target(D, k) if k != "married" else np.where(target(D, "partner") == 0, 0., target(D, "married"))
+        ok = ~np.isnan(y)
+        xgb.train(dict(objective="reg:squarederror" if k in KIND else "binary:logistic", nthread=1), xgb.DMatrix(Z[ok], y[ok], nthread=1), 100).save_model(f"{keep}/{k}_0.json")
+
+
+def rivals(T=2024, seeds=6, ways=("xgbold", "xgb", "xgbplain")):
     """XGBoost on every open row, for the exam: fitted and kept before anything is opened. Fit 0 is the opponent, the average of all six is shown beside it."""
-    for way in ("xgbold", "xgb"):
-        t0, D = time.time(), Rows(T, *WAYS[way])
-        boosted(D, seeds=seeds, keep=f"{NOW}/rivals/{way}")
+    for way in ways:
+        t0, D = time.time(), Rows(T, *WAYS.get(way, (1, 1)))
+        if way == "xgbplain":
+            as_it_comes(D, f"{NOW}/rivals/{way}")
+        else:
+            boosted(D, seeds=seeds, keep=f"{NOW}/rivals/{way}")
         print("kept", way, "taught by", len(D.X), "rows,", int(D.sipp.sum()), "of SIPP", f"{time.time() - t0:.0f}s", flush=True)
 
 
@@ -699,7 +713,7 @@ def judge(E, te, M, Q, bases, weight, groups):
 
     def against(b, who=True, w=weight, ks=TEN):
         rows = [dict(name=k, fam=E.fam[te][ok], model=w[ok] * (M[k][ok] - y[k][ok]) ** 2, base=w[ok] * (b[k][ok] - y[k][ok]) ** 2)
-                for k in ks if k in M and k in b for ok in [~np.isnan(y[k] + M[k] + b[k]) & who] if ok.sum() >= 200]
+                for k in ks if k in M and k in b for ok in [~np.isnan(y[k] + M[k] + b[k]) & who] if ok.sum() >= 300]
         return compare(rows) if rows else None
 
     def told(who=True, w=weight):
@@ -755,6 +769,7 @@ def singles(folder, models):
     bases = dict(today={k: E.today[k][te].astype(float) for k in TEN}, today_with_odds={k: with_odds(C, k, E, te) for k in TEN}, average_for_age_and_sex={k: average(C, k, E, te) for k in TEN})
     for way in ("xgbold", "xgb"):
         bases[way], bases[f"{way}_six"] = rival(way, X), rival(way, X, 6)
+    bases["xgbplain"] = rival("xgbplain", X)
     out = dict(people=int(len(np.unique(E.pid[te]))), units=int(len(np.unique(E.fam[te]))), worth_of_the_pairs_pct=round(100 * float(weight.sum() ** 2 / (weight ** 2).sum() / len(te))), groups={n: int(g.sum()) for n, g in groups.items()})
     says = {n: by_page(m, X, TOLD, R.OUT, folder) for n, (m, _) in models.items()}
     for n in models:
@@ -831,7 +846,7 @@ if __name__ == "__main__":
     elif what == "tune":
         tune(more)
     elif what == "rivals":
-        rivals()
+        rivals(ways=more or ("xgbold", "xgb", "xgbplain"))
     elif what == "new":
         new_model(more[0])
     elif what == "practice":
