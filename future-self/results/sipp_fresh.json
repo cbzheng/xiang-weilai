@@ -1,0 +1,71 @@
+{
+ "about": "First interviews of four more SIPP panels, split by the keeper (PROTOCOL.md, item 83). Counts only. Written by lives/official_sipp.py.",
+ "sealed_on": "2026-12-27",
+ "what": "first interviews (wave 1) of four more panels and nothing else of them, for judging averages (PROTOCOL.md, item 83); the same raw files and columns as above",
+ "panels": {
+  "open": [
+   2019,
+   2024
+  ],
+  "sealed": [
+   2023,
+   2025
+  ]
+ },
+ "units": {
+  "2019": 6217,
+  "2023": 5516,
+  "2024": 5033,
+  "2025": 4116
+ },
+ "people": {
+  "2019": 14285,
+  "2023": 12857,
+  "2024": 11632,
+  "2025": 9490
+ },
+ "interviews": {
+  "2019": 14285,
+  "2023": 12857,
+  "2024": 11632,
+  "2025": 9490
+ },
+ "numbers": "people from 3214080 on and sample units from 3080259 on, in the order of panel, sample unit and person number",
+ "sha256": {
+  "sipp_fresh_open.parquet": "569af16b1e97e20dffb41492f8d29eb3f19dbdd0f563d66c0eb536c695be8ea9",
+  "sipp_fresh_sealed.enc": "0aba641da24f82e00cc5673775089037938594ca8a7a37c99020e1e231b22f20"
+ },
+ "months": {
+  "2019": 170744,
+  "2023": 153674,
+  "2024": 139044,
+  "2025": 113431
+ },
+ "aged_16_to_40": {
+  "what": "first interviews of people of 16 to 40; real: not made up as a whole by the survey (EINTTYPE 3); themselves: of these, answered by the person",
+  "2019": {
+   "side": "open",
+   "interviews": 4001,
+   "real": 3616,
+   "themselves": 2227
+  },
+  "2023": {
+   "side": "sealed",
+   "interviews": 3825,
+   "real": 3100,
+   "themselves": 1952
+  },
+  "2024": {
+   "side": "open",
+   "interviews": 3512,
+   "real": 2743,
+   "themselves": 1709
+  },
+  "2025": {
+   "side": "sealed",
+   "interviews": 2797,
+   "real": 2276,
+   "themselves": 1390
+  }
+ }
+}
