@@ -321,7 +321,10 @@ def read(model, outs, y, age=None, calibrated=True):
     if calibrated and "stretch" in y:
         m = q[:, MID:MID + 1]
         q = np.where(np.arange(11) < MID, m + (q - m) * y["stretch"][0], m + (q - m) * y["stretch"][1])
-    return q * y["s"] + y["m"]
+    q = q * y["s"] + y["m"]
+    if calibrated and (y.get("move") or y.get("by_age")):                 # the level, lined up like the chances
+        q = q + y.get("move", 0.) + (y["by_age"] * tens(age)[:, None] if y.get("by_age") else 0.)
+    return q
 
 
 def tens(age):

@@ -65,13 +65,13 @@ const MEAN = [.075, .075, .1, .1, .1, .1, .1, .1, .1, .075, .075];   // the mean
 // One forecast per outcome: {odds: {id: chance}, spans: {id: [quantile at each level]}}
 export function forecast(model, raw) {
   const x = inputs(model, raw), outs = model.nets.map(n => net(n, x)), res = {odds: {}, spans: {}}, typed = model.x.map(f => f.f === 'shift' && raw[f.id] != null ? Math.max(raw[f.id], .001) : raw[f.id]);      // no income at all stood as a hair above zero when the trees were fitted
+  const tens = (Math.min(36, Math.max(16, raw.age ?? 26)) - 26) / 10;           // some forecasts were lined up by age, between 16 and 36
   for (const [j, y] of model.y.entries()) {
     const trees = model.trees?.[j]?.length ? climb(model.trees[j], typed) : null;
     if (y.kind === 'odds') {
       let z = 0;
       for (const o of outs) z += o[y.at] / outs.length;
       if (trees != null) z = (z + trees) / 2;
-      const tens = (Math.min(36, Math.max(16, raw.age ?? 26)) - 26) / 10;       // some chances were lined up by age, between 16 and 36
       res.odds[y.id] = sig((y.a ?? 1) * z + (y.b ?? 0) + (y.by_age ?? 0) * tens);
     } else {
       const L = model.levels.length, q = new Array(L).fill(0);
@@ -85,13 +85,13 @@ export function forecast(model, raw) {
       if (trees != null) { const move = (trees - q.reduce((s, v, k) => s + v * MEAN[k], 0)) / 2; for (let k = 0; k < L; k++) q[k] += move; }
       // calibration found on people held out of the fit: stretch each side around the middle
       const m = q[(L - 1) / 2];
-      res.spans[y.id] = q.map((v, k) => back(y, m + (v - m) * (y.stretch ? (k < (L - 1) / 2 ? y.stretch[0] : y.stretch[1]) : 1)));
+      res.spans[y.id] = q.map((v, k) => back(y, m + (v - m) * (y.stretch ? (k < (L - 1) / 2 ? y.stretch[0] : y.stretch[1]) : 1), (y.move ?? 0) + (y.by_age ?? 0) * tens));
     }
   }
   return res;
 }
-const back = (y, v) => {
-  v = v * (y.s ?? 1) + (y.m ?? 0);
+const back = (y, v, move = 0) => {
+  v = v * (y.s ?? 1) + (y.m ?? 0) + move;
   if (y.f === 'log') v = Math.exp(v);
   if (y.f === 'shift') v = Math.exp(v) - 2000;           // yearly money, which can be zero
   return Math.min(y.hi ?? Infinity, Math.max(y.lo ?? -Infinity, v));

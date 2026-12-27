@@ -318,6 +318,43 @@ def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
     return m
 
 
+AMOUNTS = {"pay": lambda v: np.log(np.maximum(v, 1.)), "income": lambda v: np.log(np.maximum(v, 0.) + 2000), "hours": lambda v: v}
+
+
+def middles(p, k, q, chance, us=(.1, .5, .9)):
+    """Low, middle and high amount of the people of a pair by band of age: as forecast for all of them together, and as it was. q: quantiles by person;
+    chance: of being in work, for pay and hours."""
+    grid, out = np.linspace(.005, .995, 100), []
+    v = np.stack([np.interp(grid, S.LEVELS, r, left=np.nan, right=np.nan) for r in q]) if len(q) else np.zeros((0, 100))
+    lo, hi = grid < S.LEVELS[0], grid > S.LEVELS[-1]                      # beyond the outer quantiles: straight on
+    v[:, lo] = q[:, :1] - (q[:, 1:2] - q[:, :1]) * (S.LEVELS[0] - grid[lo]) / .05
+    v[:, hi] = q[:, -1:] + (q[:, -1:] - q[:, -2:-1]) * (grid[hi] - S.LEVELS[-1]) / .05
+    w0, y = p.base.weight.to_numpy(float) * chance, AMOUNTS[k](p.late[k].to_numpy(float))
+    ok = ~np.isnan(y) & ((p.late.work.to_numpy(float) == 1) if k != "income" else True)
+    for b in range(4):
+        r, s = p.bands(p.base, False) == b, ok & (p.bands(p.late, True) == b)
+        out.append([[S.share(v[r].ravel(), u, np.repeat(w0[r], 100)) for u in us], [S.share(y[s], u, p.late.weight.to_numpy(float)[s]) for u in us], int(s.sum())])
+    return out
+
+
+def line_up_amounts(m, out, pairs, hold=.2, outs=None):
+    """Moves pay, hours and income so that the middle of all forecasts is the middle of the fresh sample, with one more shift by age. The width stays."""
+    of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
+    outs = outs or [S.raw(m, form_of(p.base, R.FORM, float(p.gap))) for p in pairs]
+    for k, unit in (("pay", 1.), ("income", 1.), ("hours", 40.)):         # shifts in logs; hours in shares of a full week
+        A, b = [[1 / hold, 0.], [0., 1 / hold]], [0., 0.]
+        for p, o in zip(pairs, outs):
+            age = p.base.age.to_numpy(float)
+            q, c = S.read(m, o, of[k], age), S.read(m, o, of["work"], age) if k != "income" else 1.
+            for tens, (f, y, n) in zip((-.75, -.25, .25, .75), middles(p, k, q, c, (.5,))):      # the middles of the bands of age, as small.tens()
+                se = np.hypot(1.25 / np.sqrt(max(n, 1)), .02)             # roughly
+                A.append([1 / se, tens / se])
+                b.append((y[0] - f[0]) / unit / se)
+        d = unit * np.linalg.lstsq(np.array(A), np.array(b), rcond=None)[0]
+        of[k]["move"], of[k]["by_age"] = of[k].get("move", 0.) + d[0], of[k].get("by_age", 0.) + d[1]
+    return m
+
+
 def averages(say, pairs, ks=STATES):
     """Average forecast against what a fresh sample says, in percent. say(first interviews, years ahead) -> {outcome: chances}."""
     out = {}

@@ -100,6 +100,30 @@ def test_lining_up_repairs_a_wrong_level(made):
     today.line_up(m, R.OUT, pairs, ks, hold=5.)
     new = today.averages(say, pairs, ks)["2018 to 2023"]
     assert was > 5 and new["average_gap"] < 1 and max(new["average_gap_by_age"].values()) < 4
+    # and pay: the made-up fresh sample earns $20 an hour, whoever they are
+    def middle():
+        p = pairs[0]
+        X = today.form_of(p.base, R.FORM, 5.)
+        M, Q = today.said(m, X, R.OUT)
+        return np.array([f[0] for f, _, _ in today.middles(p, "pay", Q["pay"], M["work"], (.5,))])
+    before = middle()
+    today.line_up_amounts(m, R.OUT, pairs, hold=5.)
+    assert np.abs(middle() - np.log(20)).max() < .06 < np.abs(before - np.log(20)).max()
+
+
+def test_the_page_moves_amounts_as_the_fit_does(tmp_path):
+    import subprocess
+    page = Path(__file__).resolve().parents[1]
+    m = json.load(open(page / "page" / "model.json"))
+    for y in m["y"]:
+        if y["id"] == "pay":
+            y["move"], y["by_age"], y["lo"], y["hi"] = .1, .2, 0, 1e9
+    json.dump(m, open(tmp_path / "m.json", "w"))
+    code = f"""import {{readFileSync}} from 'node:fs'; import {{forecast}} from '{page}/talk/futures.js';
+    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{page}/page/model.json'));
+    console.log(JSON.stringify([16, 26, 36, 50].map(age => Math.log(forecast(m, {{age, gap: 5, work: 1, pay: 20}}).spans.pay[5] / forecast(was, {{age, gap: 5, work: 1, pay: 20}}).spans.pay[5]))));"""
+    got = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
+    assert np.allclose(got, [-.1, .1, .3, .3], atol=1e-6)
 
 
 def test_the_page_lines_up_by_age_as_the_fit_does(tmp_path):
