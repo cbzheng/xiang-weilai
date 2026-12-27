@@ -91,7 +91,7 @@ def test_lining_up_repairs_a_wrong_level(made):
     g, n = np.random.default_rng(0), 6000
     D = today.Rows(2021, 0, 1)
     m = today.fit(D, k=2, epochs=1, width=(8, 8))
-    w = lambda year: pd.DataFrame(dict(pid=np.arange(n), fam=np.arange(n) // 2, year=year, age=g.uniform(16, 36, n) + year - 2018, woman=g.integers(0, 2, n) * 1., weight=g.uniform(1, 3, n), arrived=np.nan, abroad=0.,
+    w = lambda year: pd.DataFrame(dict(pid=np.arange(n), fam=np.arange(n) // 2, year=year, age=g.uniform(16, 36, n) + year - 2018, woman=g.integers(0, 2, n) * 1., weight=g.uniform(1, 3, n), arrived=np.nan, abroad=0., event_proxy=0.,
                                        work=(g.random(n) < .9) * 1., student=(g.random(n) < .1) * 1., partner=(g.random(n) < .6) * 1., owner=(g.random(n) < .5) * 1., athome=(g.random(n) < .2) * 1., health=4., poorhealth=(g.random(n) < .1) * 1.,
                                        kids=(g.random(n) < .5) * 1., youngest=2., hours=40., pay=20., income=5e4, school=12.)).assign(married=lambda d: d.partner * (g.random(n) < .7))
     both = pd.concat([w(2018), w(2023)], ignore_index=True)
