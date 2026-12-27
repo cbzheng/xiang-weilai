@@ -1,6 +1,6 @@
 # Fitting it again
 
-No person's record is kept with this project. The survey files are free, and these steps lead from them to `page/model.json`. They are written for the shell, from the folder `future-self`. They need Python 3.13, Node 22 for the page's own checks, 9 GB of disk (6 of them for the Python packages) and 8 GB of memory, and take about half an hour without the downloads. No graphics card is needed. They were tried out from the raw files on 26 December 2026: the open files and the rows came out the same, byte for byte.
+No person's record is kept with this project. The survey files are free, and these steps lead from them to `page/model.json`. They are written for the shell, from the folder `future-self`. They need Python 3.13, Node 22 for the page's own checks, 18 GB of disk (6 of them for the Python packages) and 16 GB of memory, and take about four hours without the downloads. No graphics card is needed. Steps 1 to 5 were tried out from the raw files on 26 December 2026: the open files and the rows came out the same, byte for byte.
 
 **1. Set up.** `LIFE_HOME` is any folder outside the repository. The three lists say which of the surveys' questions are used.
 
@@ -35,15 +35,13 @@ LIFE_BENCH=$LIFE_HOME/data/bench3 python -m lives.bench build children
 python -m lives.open_exam --children
 ```
 
-**5. Fit the page's model and write the page's figures.**
+**5. The model that stood on the page until 27 December 2026**, if you want it. It is `now` in the third exam and learned from the three older surveys alone.
 
 ```bash
-LIFE_BENCH=$LIFE_HOME/exam2 python -m lives.run_small export page/model.json page/words.json young ageonly
-python page/make_status.py
-python -m pytest tests && node --test tests/talk.test.mjs
+LIFE_BENCH=$LIFE_HOME/exam2 python -m lives.run_small export $LIFE_HOME/before.json page/words.json young ageonly
 ```
 
-**6. The third round: young adults of today** (`PROTOCOL.md`, items 80 to 87). SIPP is the Census Bureau's survey, the CPS its monthly survey of 60,000 households; both are free. The files are 1.6 and 1.5 GB, what is read from them needs 4 GB more, and the steps take about two hours.
+**6. The model on the page**, which also learned from young adults of today (`PROTOCOL.md`, items 80 to 90). SIPP is the Census Bureau's survey, the CPS its monthly survey of 60,000 households; both are free. The files are 1.6 and 1.2 GB, what is read from them needs 4 GB more. The XGBoosts are needed for the exam only; `tune` takes the longest.
 
 ```bash
 python -m lives.official_sipp fetch
@@ -56,13 +54,22 @@ python -m lives.today rivals
 python -m lives.today new $LIFE_HOME/new/model.json
 ```
 
-The last line writes the version that also learned from SIPP, as a file for the page. `python -m lives.open_today try` goes through the exam with open people whose rows are locked with a made-up key; `open` is the exam itself and needs the real one.
+The last line writes the file. It takes from the present `page/model.json` how outcomes move together, how people who gave a guess fared, and the averages from 36 on. Then put it on the page, write the page's figures and run the checks:
 
-The same rows now always give the same file. The fit on the page was made with two threads, before this was known to matter, so a new one differs from it a little: on 300 made-up people a chance by 0.4 points at most, hourly pay by 1% and household income by 1.5%.
+```bash
+cp $LIFE_HOME/new/model.json page/model.json
+python page/make_status.py
+python -m pytest tests && node --test tests/talk.test.mjs
+```
+
+`python -m lives.open_today try $LIFE_HOME/new/model.json` goes through the third exam with open people whose rows are locked with a made-up key; `open` is the exam itself and needs the real one.
+
+SAME
 
 ## Before you change the model
 
-- The kept-out fifth of all three groups has been used for testing. A changed model needs people or years it has not met. What nobody has looked at: the interviews after 2016 of the open people in the NLSY79 and after 2017 in the NLSY97 (step 3 puts them in the locked files), and any round that comes out later.
-- Write down what counts as passing first, in `PROTOCOL.md`, and commit it before anything is opened. Items 57, 59 and 61 show how.
-- When the children's survey is held again, score the model on the page on the new round before fitting on it. It would be the first look at how the odds hold for this generation after 2020.
+- The kept-out people of all four surveys and the Marches up to 2026 have been used for testing. A changed model needs people or years it has not met. What nobody has looked at: the interviews after 2016 of the open people in the NLSY79 and after 2017 in the NLSY97 (step 3 puts them in the locked files), and whatever comes out later. SIPP adds a year of interviews each year: people first met in 2023 are asked a fourth time in 2026.
+- Write down what counts as passing first, in `PROTOCOL.md`, and commit it before anything is opened. Items 57, 59, 61 and 87 show how.
+- When SIPP's interviews of 2026 or a new round of the children's survey come out, score the model on the page on them before fitting on them.
+- XGBoost with the same rows did as well as the model on the page in the third exam. A new model should be set against it from the start, taught by the same rows with the same weights.
 - The settings of every XGBoost it was compared with are in `results/xgboost_settings.json`. The scripts behind the figures that were worked out after the exams are in `keeper/`; `keeper/paths.py` says which need what.

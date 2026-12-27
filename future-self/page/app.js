@@ -31,7 +31,7 @@ const fit = () => { const {inputs} = fill(status.fields, typed());
   for (const s of $('today').querySelectorAll('[data-if]')) s.hidden = !(inputs[s.dataset.if] > 0); };
 $('today').addEventListener('input', fit); fit();
 
-const peers = (age, id) => model.overall?.[id]?.[Math.floor(age)] ?? null;      // people that age overall, from the survey itself; no figure where it has too few of them
+const peers = (age, id) => model.overall?.[id]?.[Math.floor(age)] ?? null;      // everyone that age, on average: up to 35 the average of these odds over the country, from 36 on what happened to the older groups
 
 function build() {
   if (!model) return false;
@@ -58,7 +58,7 @@ function build() {
   $('yours').innerHTML = G.length ? '<h3>Your guess and theirs</h3>' + G.map(g => `<div class="fact"><b>${g.said}</b> you said would ${esc(g.text)}. <b>${g.counted}</b> of the hundred do.` +
     (g.others ? `<span class="note">In the survey, of ${esc(g.others.who)} and put it at about ${g.others.said} in 100, it came true for ${g.others.happened} in 100.</span>` : '') + '</div>').join('') : '';
   $('list').innerHTML = [...Object.entries(F.odds).map(([id, o]) =>
-    `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For people that age overall: ${o.all} in 100.</span>` : ''}</div>`),
+    `<div class="fact"><b>${esc(spell(F, id))}</b> ${esc(o.yes)}${o.all != null ? `<span class="note">For everyone that age, on average: ${o.all} in 100.</span>` : ''}</div>`),
   ...(F.held || []).map(id => `<div class="fact">${esc(F.notes[id].text[0].toUpperCase() + F.notes[id].text.slice(1))}.</div>`),
   ...Object.entries(F.spans).map(([id, s]) =>
     `<div class="fact"><b>${esc(spell(F, id))}</b><br>${esc(s.topic)}${s.among ? ', ' + esc(s.among) : ''}<span class="note">Eighty of every hundred are in this range. The middle one: ${esc(spell(F, id, 'mid'))}.</span></div>`)].join('') +

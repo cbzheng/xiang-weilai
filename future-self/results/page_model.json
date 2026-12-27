@@ -1,6 +1,6 @@
 {
- "about": "Whom the page's model has learned from: the version for young adults, fitted again on 26 December 2026 on every open person, the children of the NLSY79 women up to 2020, without the year of birth (PROTOCOL.md, items 67, 71 to 76). born: years of birth with at least ten people. Written by lives/run_small.py export.",
- "sha256": "a3e6365d7d6056f5fac3802fd2ce5da86b7c088003265816b2e0130e8b6cc46f",
+ "about": "Whom the page's model has learned from: the version that took part in the third exam as `new`, fitted on 27 December 2026 on every open person of the three older surveys and of SIPP (PROTOCOL.md, items 86 to 89). born: years of birth with at least ten people; interviews: all of those people up to `last`. The first three as counted by lives/run_small.py export, SIPP by lives/today.py who.",
+ "sha256": "b6baf588015a4ff392f47076271c4e9e503cfed4c1b4ac171efece56dba02838",
  "learned_from": {
   "NLSY79": {
    "people": 9966,
@@ -28,6 +28,17 @@
     1973,
     2004
    ]
+  },
+  "SIPP": {
+   "people": 45817,
+   "interviews": 137386,
+   "last": 2024,
+   "born": [
+    1958,
+    2007
+   ],
+   "met at 16 to 35": 22137
   }
- }
+ },
+ "sha256_as_tested": "79163beeaf992debf70a82e3ead4e9e9baa4ca12cb96dfcf316e741eaa862aeb"
 }

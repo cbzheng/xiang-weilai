@@ -1,5 +1,5 @@
 {
- "about": "The settings of the XGBoost opponents, one set for each outcome, each the best of 40 tried on open people as of 2006, with every digit, as the fits read them (rounds: number of trees; rows: which pairs of interviews it learned from). Put together by the keeper. Settings only.",
+ "about": "The settings of the XGBoost opponents, one set for each outcome, each the best of 40 tried on open people as of 2006 (those of the third exam as of 2021), with every digit, as the fits read them (rounds: number of trees; rows: which pairs of interviews it learned from). Put together by the keeper. Settings only.",
  "xgb": {
   "folder": "data/bench/xgb",
   "what": "all columns, as in the first exam",
@@ -648,6 +648,122 @@
     "gamma": 0.0,
     "rows": "all",
     "rounds": 46
+   }
+  }
+ },
+ "xgbtoday": {
+  "folder": "data/bench4/xgbtoday",
+  "what": "short form without the year of birth, with the survey as one more input, for both XGBoosts of the third exam (item 87). The best of 40 tried as of 2021 on the three older surveys and SIPP together, judged on SIPP's fourth interviews of a quarter of the families. The number of rounds here is only a start: each fit chooses its own",
+  "best": {
+   "income": {
+    "max_depth": 4,
+    "eta": 0.06569516587685395,
+    "min_child_weight": 302.4769477983082,
+    "subsample": 0.6768960063611231,
+    "colsample_bytree": 0.7677819193891545,
+    "reg_lambda": 1.4572693261140932,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 346
+   },
+   "married": {
+    "max_depth": 8,
+    "eta": 0.051324247442778755,
+    "min_child_weight": 36.40449540254376,
+    "subsample": 0.6610816548901126,
+    "colsample_bytree": 0.813493689891196,
+    "reg_lambda": 0.5714112148505206,
+    "gamma": 2.0,
+    "rows": "all",
+    "rounds": 178
+   },
+   "moreschool": {
+    "max_depth": 6,
+    "eta": 0.04,
+    "min_child_weight": 5.357095126074499,
+    "subsample": 0.744524062357409,
+    "colsample_bytree": 0.5152638111622866,
+    "reg_lambda": 0.8324031934299254,
+    "gamma": 2.0,
+    "rows": "all",
+    "rounds": 295
+   },
+   "newchild": {
+    "max_depth": 6,
+    "eta": 0.08458560100824276,
+    "min_child_weight": 10.83691812728391,
+    "subsample": 0.6409018112867205,
+    "colsample_bytree": 0.9185240652869824,
+    "reg_lambda": 12.082241576049416,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 111
+   },
+   "owner": {
+    "max_depth": 8,
+    "eta": 0.06089765943552181,
+    "min_child_weight": 70.50375265752871,
+    "subsample": 0.595556390451369,
+    "colsample_bytree": 0.9927753104229519,
+    "reg_lambda": 26.09730473651968,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 96
+   },
+   "partner": {
+    "max_depth": 4,
+    "eta": 0.06349378950497438,
+    "min_child_weight": 12.120954455377575,
+    "subsample": 0.6357623099043926,
+    "colsample_bytree": 0.9640296180306417,
+    "reg_lambda": 5.2689939166183635,
+    "gamma": 2.0,
+    "rows": "five",
+    "rounds": 248
+   },
+   "pay": {
+    "max_depth": 8,
+    "eta": 0.04,
+    "min_child_weight": 18.00370866496349,
+    "subsample": 0.8565775937818025,
+    "colsample_bytree": 0.8035769469283313,
+    "reg_lambda": 5.459384933866994,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 201
+   },
+   "poorhealth": {
+    "max_depth": 5,
+    "eta": 0.06779520594508999,
+    "min_child_weight": 11.722817988272055,
+    "subsample": 0.8393243867540714,
+    "colsample_bytree": 0.36581880284567053,
+    "reg_lambda": 1.8780665026783798,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 175
+   },
+   "student": {
+    "max_depth": 8,
+    "eta": 0.04,
+    "min_child_weight": 5.544907053131613,
+    "subsample": 0.9639528423722622,
+    "colsample_bytree": 0.6642448657504478,
+    "reg_lambda": 1.301447696490132,
+    "gamma": 0.5,
+    "rows": "five",
+    "rounds": 136
+   },
+   "work": {
+    "max_depth": 7,
+    "eta": 0.11907065706171381,
+    "min_child_weight": 29.908528743181414,
+    "subsample": 0.9716442633631558,
+    "colsample_bytree": 0.8285936332884847,
+    "reg_lambda": 96.67427529240288,
+    "gamma": 0.0,
+    "rows": "all",
+    "rounds": 151
    }
   }
  }

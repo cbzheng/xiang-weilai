@@ -6,6 +6,7 @@
     python -m lives.today board <file> [way ...]         every way tried in practice, side by side
     python -m lives.today rivals                         the XGBoosts of the exam, on every open row
     python -m lives.today new <file.json>                the version that also learned from SIPP, as the page's file; the exam is in open_today.py
+    python -m lives.today who                            how many people of SIPP it learned from
 
 way   stands   the recipe of the model on the page, fitted on the older surveys alone, as of T
       learns   the same recipe, fitted on the older surveys and on SIPP together
@@ -537,6 +538,17 @@ def new_model(file, T=2024, **how):
     print("written", file, f"{time.time() - t0:.0f}s", flush=True)
 
 
+def who(T=2024):
+    """Whom of SIPP the new version learned from, as run_small.py counts it for the older surveys."""
+    C = now()
+    r, pid = np.where((C.yb <= T) & ~C.ask & (C.age >= 15.5) & (C.age < 56))[0], C.o["pid"].to_numpy()
+    first = dict(zip(pid[::-1], C.o["born"].to_numpy()[::-1]))
+    y, c = np.unique(np.floor([first[p] for p in np.unique(C.pid[r])]), return_counts=True)
+    young = (C.age[r] >= AGES[0]) & (C.age[r] < AGES[1])
+    return {"people": len(np.unique(C.pid[r])), "interviews": int(np.isin(pid, C.pid[r]).sum()), "last": int(C.yb[r].max()), "born": [int(y[c >= 10].min()), int(y[c >= 10].max())],
+            "met at 16 to 35": len(np.unique(C.pid[r][young]))}
+
+
 BANDS = ("16-20", "21-25", "26-30", "31-35")
 
 
@@ -928,6 +940,8 @@ if __name__ == "__main__":
         rivals(ways=more or ("xgbold", "xgb", "xgbplain"))
     elif what == "new":
         new_model(more[0])
+    elif what == "who":
+        print(json.dumps(who()))
     elif what == "practice":
         practice(int(more[0]), more[1], *(int(p) for p in more[2:3]))      # variations: call practice() with count, form (TOLD) or moved
     elif what == "board":

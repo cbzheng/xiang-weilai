@@ -12,11 +12,39 @@ A future self people can talk to, backed by a model fitted to people who were fo
 
 ## Where it stands
 
-Two final tests are done, each on interviews nobody had looked at, by a rule written down first. Two earlier versions of the page's model passed as the rules were written: one took both tests, the other the second. The large model passed the first and not the second: its ranges were too wide for young adults. **The model on the page now was fitted again afterwards and has had no such test.** A reviewer tried to prove each result wrong, and the refit too; what they found is in the text below and in the log.
+**The goal is reached in three of its four parts.** On people it had never met, the model on the page makes 40% less error than "same as today", and what happened lies inside its 80% ranges 82 times in 100. Earlier versions made 41% less error than people's own forecasts of marriage, children and school. But against a tuned XGBoost with the same answers it has no lead: on today's young adults it does as well at best, and probably a little worse. In practice every strong method we tried ended within half a percent of the others, so that seems to be about as far as a short form goes.
+
+Three final tests have been held, each once, on interviews nobody had looked at, by a rule written down first. After each, a second agent recomputed the main figures or tried to prove the result wrong; before the third, one read the rule and the code and found six things to repair. What they found is in the log (`PROTOCOL.md`).
+
+### The test on young adults of today, 27 December 2026
+
+The model on the page is exactly the file that was tested (log items 80 to 90). Two versions took part: the one that stood on the page until then, which had learned from three older surveys, and a new one that also learned from the Census Bureau's Survey of Income and Program Participation (SIPP, 45,817 people interviewed up to four times between 2014 and 2024) and whose levels were set by the Current Population Survey (CPS) of March 2022 to 2024.
+
+Judged were 3,195 locked people of SIPP aged 16 to 35, three years ahead, 1,272 of them last met in 2025; and, on average, everybody of that age in the CPS of March 2019 to 2022, forecast for March 2025 and 2026.
+
+| | New version, now on the page | The one before |
+|---|---|---|
+| Error against "same as today" | 39.6% less (38.0 to 41.3) | 38.5% less (37.0 to 40.1) |
+| The same, people last met in 2025 | 38.5% less (35.7 to 41.3) | 37.1% less (34.4 to 39.6) |
+| Error against XGBoost with the same answers and interviews | **0.4% more** (0.8 more to 0.0) | 0.4% less (0.1 more to 0.9 less) |
+| 80% ranges held; at 16 to 24, at 25 to 35, people last met in 2025 | 81.8%; 84.0, 80.3, 82.8 | 79.2%; 80.7, 78.2, 79.9 |
+| Average odds for the country off by | 1.6 points | 1.8 points |
+
+**Neither passes all four parts: both miss the one about XGBoost.** The new version took the page by the rule, because it makes 2.0% less error than the one before (1.4 to 2.6). What has to be said with it:
+
+- **It was close.** At 16 to 24 its ranges are at the limit of 84%. Had it been any further behind its XGBoost, the old version would have stayed; with other random draws one in ten would have said so (`results/today_after.json`).
+- **For averages a plain table does better.** How many people of an age had a partner or a home in March 2024 tells what 2025 and 2026 brought to 1.0 point, the new version to 1.6. It gives a few too many partners, children and homes, because fewer people had them after 2022 to 2024, the years its levels come from.
+- **For whom the odds fit less well.** In a check on 605 young adults of an older survey from mostly Black, Hispanic and poor families, five years ahead, it gave 50 in 100 a partner, 31 a marriage and 28 a home of their own; 42, 24 and 20 had one. The version before was closer for them (45, 27 and 22). Among today's young adults with the lowest incomes this does not show. Race and ethnicity are left out of everything used here, so for Black and Hispanic families it has not been checked on today's data. For people born outside the US, XGBoost is clearly better (1.9% less error).
+- **Three years, not five.** SIPP follows nobody for longer. Five years ahead the new version was compared with the one before on 886 young adults of the older survey who mirror the country and are in neither fit: 1.1% less error (0.5 to 1.7; `results/today_look.json`).
+- **Nobody in these surveys was asked for a forecast of their own.** That comparison rests on the two earlier tests and on earlier versions.
+- **Its odds hold level by level.** Over ten steps from 4 to 95 in 100 the largest miss was 4 points (25 said, 21 happened). Earning more an hour than three years before: 70 said, 71 happened. Two in three people leave SIPP before the fourth interview; one year ahead they were as easy to forecast as those who stayed.
+- It learned with answers hidden at random, because people skip questions. With one in five left out it keeps its lead over the version before.
+
+Figures: `results/today.json`, recomputed with separate code in `results/today_recount.json`.
 
 ### The test on young adults in the US, 26 December 2026
 
-The project's participants are young adults in the US, so this is the test that counts most (`PROTOCOL.md`, log items 54 to 77). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
+Until 27 December this was the closest test to the project's participants (`PROTOCOL.md`, log items 54 to 77). The children of the NLSY79 women were interviewed as young adults up to 2020. One family in five was locked away, and for everyone else every interview after 2014. They were opened once, after the code was frozen: 6,369 people aged 16 to 35, 13,683 forecasts from 2010, 2012 and 2014, two in three of them six years ahead and the rest four. The new version had also learned from the open part of this generation; the page's earlier version had not.
 
 | On these interviews | New version | Page's earlier version |
 |---|---|---|
@@ -38,32 +66,13 @@ Both meet all four parts of the rule. What has to be said with it:
 
 Figures: `results/young_exam.json`, `results/young_extra.json`.
 
-### The model on the page now
+### The version that stood on the page until 27 December
 
-It is the version for young adults, fitted once more after that test (log items 67 and 70 to 78). It has learned from 9,966 people of the NLSY79 (interviews to 2016), 6,996 of the NLSY97 (to 2017) and 6,522 children of the NLSY79 women (to 2020), 361,369 interviews in all. Four things changed. The children's interviews after 2014 are in. It takes the average of the last ten years as normal instead of three (two for a new child and for health). It is no longer told the year of birth. And one more year of school counts wherever it is certain. The surveys' own weights were tried and not taken. The rules for these choices were written before they were tried.
-
-**It has not been tested on later years**, because this generation has not been interviewed since 2020. It took the page because it did better than the earlier version on young adults kept out of every fit, which was the condition set beforehand:
-
-| 1,491 young adults kept out of every fit | Like the country (886) | The over-sampled rest (605) |
-|---|---|---|
-| Error against the earlier version | 1.5% less (1.0 to 2.0) | 1.2% less (0.8 to 1.8) |
-| Chances off by, outcome by outcome (earlier version) | 2.9 points (3.3) | 2.5 points (3.2) |
-| 80% ranges held | 79.7% | 80.6% |
-
-That says less than a test would:
-
-- It had learned from other people how these same years went, and the earlier version had not.
-- Most of the gain is in household income and schooling. On being in school it is a little worse, on work, a partner, marriage, a child and a home there is no clear gain for people like the country.
-- The choices had been made on interviews that include those of these 1,491 people. Made again without them, they come out the same (`results/choices_open.json`).
-- For those like the country born in 1985 or later, the closest to today's young adults, its chances are off by 3.6 points.
-- Work (76% given, 81% happened) and hourly pay (12% too low) came out higher than it said for people like the country, partly because it takes average years as normal and these were better ones. Partly it is the surveys' mix of people, which holds more poor families than the country does: for people like the country it leans low on household income (7%) and on owning a home (28 and 33%), for the rest high on both.
-- Living with a parent, being happy and earning more than today were not part of either test. What was given and what happened is on the page (`results/look_more.json`).
-
-Figures: `results/look.json`, `results/page_model.json`.
+After the second test the version for young adults was fitted once more: on this generation's interviews up to 2020, with the last ten years as normal instead of three, and without the year of birth (log items 67 and 70 to 78). It took the page on 26 December because it did better than its predecessor on 1,491 young adults kept out of every fit (`results/look.json`), which is less than a test: it had learned from other people how these same years went. It is "the one before" in the third test, where it held up: three of the four parts met.
 
 ### The test on two older groups, 25 December 2026
 
-Both models passed all four parts of the rule (log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling. The people were opened once, after the code was frozen; the later interviews of everyone else are still locked, for the next test. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part was settled again on the same people, by a rule written down first and with our forecasts left as they were (items 49, 50, 53 and 58): both models still make less error, by about half a percent.
+Both models passed all four parts of the rule (log item 40). One family in five, 4,393 people, and every interview after 2016 (NLSY79) or 2017 (NLSY97) were set aside before any modelling. The people were opened once, after the code was frozen; the later interviews of everyone else have never been opened. The agent who kept the locked-away people has recomputed every main figure with their own code, and it agrees. A second reviewer tried to prove the result wrong and found no leak. But they found that XGBoost had not been given everything our models had, as the rules promise. That part was settled again on the same people, by a rule written down first and with our forecasts left as they were (items 49, 50, 53 and 58): both models still make less error, by about half a percent.
 
 | On people never seen | Large model | Page's model |
 |---|---|---|
@@ -102,7 +111,9 @@ Every figure of this test is in `results/exam_report.json`, `results/part_c_agai
 | `lives/run_small.py` | The model behind the page |
 | `lives/own.py`, `lives/exam.py`, `lives/after.py` | The test against people's own forecasts; the first exam; what was run after it |
 | `lives/young.py` | The second exam, on young adults, and what was run after it |
-| `lives/levels.py`, `lives/nation.py`, `lives/look.py` | Building the page's model after that exam: which level to assume for the coming years, odds that fit the country's mix, and the look that decides whether it takes the page |
+| `lives/levels.py`, `lives/nation.py`, `lives/look.py` | Building the model that followed: which level to assume for the coming years, odds that fit the country's mix, and the look at young adults kept out of every fit |
+| `lives/today.py`, `lives/open_today.py` | The third round: the model now on the page, its XGBoost, and the exam on young adults of today |
+| `lives/sipp.py`, `lives/movers.py`, `lives/cps.py`, `lives/official_sipp.py` | SIPP and the CPS: loaders, weights that make up for the people a survey loses when they move, the keeper's extraction |
 | `lives/nlsy79.py`, `lives/nlsy97.py`, `lives/nlsya.py`, `lives/official.py`, `lives/open_exam.py` | Loaders for the official files; the keeper's extraction and opening |
 | `lives/model.py`, `lives/xgb.py`, `lives/small.py`, `lives/link.py` | The large model, the XGBoost it has to beat, the small in-page model, and how outcomes move together |
 | `lives/seal.py`, `results/seal_manifest.json` | The sealed fifth of families and the latest years |
@@ -119,4 +130,4 @@ Every figure of this test is in `results/exam_report.json`, `results/part_c_agai
 
 ## Data
 
-No person's record is in this repository or in the page. Source: Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2022, its Child and Young Adult survey, 1986-2020, and 1997 cohort, 1997-2023, produced and distributed by the Center for Human Resource Research (CHRR), The Ohio State University. The files come from the survey's own site. A first draft used the NLSY79 extract in the R package `yowie` (D. Amaliah, D. Cook, E. Tanaka, K. Hyde and N. Tierney); nothing on the page rests on it now.
+No person's record is in this repository or in the page. Sources: U.S. Census Bureau, Survey of Income and Program Participation, panels of 2014 to 2025, and Current Population Survey, Annual Social and Economic Supplement and monthly files of March 2014 to 2026. Bureau of Labor Statistics, U.S. Department of Labor, National Longitudinal Survey of Youth 1979 cohort, 1979-2022, its Child and Young Adult survey, 1986-2020, and 1997 cohort, 1997-2023, produced and distributed by the Center for Human Resource Research (CHRR), The Ohio State University. The files come from the surveys' own sites. A first draft used the NLSY79 extract in the R package `yowie` (D. Amaliah, D. Cook, E. Tanaka, K. Hyde and N. Tierney); nothing on the page rests on it now.
