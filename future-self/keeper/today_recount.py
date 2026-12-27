@@ -9,11 +9,11 @@ Written before the results of the exam were known, and tried on the rehearsal wi
 import json, os, subprocess, sys, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd
-from paths import DATA, HOME, REPO
+from paths import DATA, HOME, REPO, page_at
 from lives import cps
 
 F, NEW, REPORT, MINE = sys.argv[1].rstrip("/"), sys.argv[2], sys.argv[3], sys.argv[4]
-MODELS, RIVALS = {"now": f"{REPO}/page/model.json", "new": NEW}, os.environ.get("LIFE_NOW", f"{DATA}/bench4") + "/rivals"
+MODELS, RIVALS = {"now": page_at("f56f945", f"{F}/page_model_before.json"), "new": NEW}, os.environ.get("LIFE_NOW", f"{DATA}/bench4") + "/rivals"
 YESNO, AMOUNTS = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth"], ["pay", "income"]
 SEVEN, PAIRS = ["work", "student", "partner", "married", "newchild", "owner", "athome"], [(2019, 2025), (2020, 2025), (2021, 2026), (2022, 2026)]
 ASKED = ["age", "woman", "school", "student", "work", "hours", "pay", "partner", "married", "kids", "youngest", "owner", "athome", "health", "work2", "pay2", "partner2", "income", "expecting",

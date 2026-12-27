@@ -11,11 +11,13 @@ as python keeper/<name>.py, with LIFE_HOME set as in docs/run-again.md. They rea
                                  forecasts of the second exam (exam2/young, from lives/young.py)
     after_exam.py                results/after_exam.json: needs the first exam's folder with its forecasts (exam/out)
 
-    today_recount.py, then today_after.py         results/today_recount.json and today_after.json: need the third exam's folder (exam3), and Node
+    today_recount.py, then today_after.py and today_groups.py              results/today_recount.json, today_after.json and today_groups.json: need the
+                                 third exam's folder (exam3), and Node; the last one the raw files of SIPP too
 
 young_recount.py, data.py, score.py and earnings.py are imported by the others: the keeper's own reading and scoring, written without the project's code.
-Two scripts take an earlier page/model.json from the history of this repository (commits 1ca9955 and 5cc62e8)."""
+Four scripts take an earlier page/model.json from the history of this repository (commits 1ca9955 and 5cc62e8, and f56f945 for the third exam)."""
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,3 +30,11 @@ EXAM, EXAM2, RAW, OPEN = f"{HOME}/exam", f"{HOME}/exam2", f"{HOME}/sealed/raw", 
 RESULTS = f"{REPO}/results"                                  # what the tests printed; read, never written
 OUT = os.environ.get("KEEPER_OUT", f"{HOME}/exam_log")       # what these scripts write
 os.makedirs(OUT, exist_ok=True)
+
+
+def page_at(commit, file):
+    """page/model.json as it was at an earlier commit, written to `file`. Returns the file's name."""
+    old = subprocess.run(["git", "-C", REPO, "show", f"{commit}:future-self/page/model.json"], check=True, capture_output=True, text=True).stdout
+    with open(file, "w") as f:
+        f.write(old)
+    return file

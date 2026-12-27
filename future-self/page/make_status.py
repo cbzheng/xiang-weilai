@@ -132,7 +132,8 @@ here, there = ("new", "now") if TODAY["the_new_model_takes_the_page"] else ("now
 one = {n: m["single"] for n, m in TODAY["models"].items()}
 foe = {"now": "xgbold", "new": "xgb"}
 two = lambda f: [f(here), f(there)]
-hold3 = lambda n, *who: " and ".join(f"{one[n]['ranges'][w]['all']:.0f}" for w in who)
+whole = lambda v: str(math.floor(v + .5))                                   # halves up, as people round
+hold3 = lambda n, *who: " and ".join(whole(one[n]["ranges"][w]["all"]) for w in who)
 LATE = one[here]["latest_panel"]["who"]                                     # "first interview in 2022": last met in 2025
 points = lambda v: f"<b>{v:.1f}</b> points"
 met = lambda n: sum(TODAY["models"][n]["verdict"][k] for k in "abcd")
@@ -149,14 +150,18 @@ SEEN = dict(work="Having paid work", student="Being in school", partner="Living 
 crowd, look_up = TODAY["models"][here]["crowd"], TODAY["yardstick_for_the_country"]
 mean = lambda c, k, w: sum(v["outcomes"][k][w] for v in c.values()) / len(c)
 c3 = table(["In 100 people, four to six years on", "This page gave", "It happened", "March 2024, read by age"],
-           [[name, f"{mean(crowd, k, 'given'):.0f}", f"<b>{mean(crowd, k, 'happened'):.0f}</b>", f"{mean(look_up['crowd'], k, 'given'):.0f}"] for k, name in SEEN.items()])
+           [[name, whole(mean(crowd, k, "given")), f"<b>{whole(mean(crowd, k, 'happened'))}</b>", whole(mean(look_up["crowd"], k, "given"))] for k, name in SEEN.items()])
 steps = one[here]["odds_level_by_level"]
-l3 = table(["When it said, on average", *(f"{v['said']:.0f}" for v in steps)], [["it happened, in 100", *(f"<b>{v['happened']:.0f}</b>" for v in steps)]])
+l3 = table(["When it said, on average", *(whole(v["said"]) for v in steps)], [["it happened, in 100", *(f"<b>{whole(v['happened'])}</b>" for v in steps)]])
 # ---- the figures in the text about it
 LOOKED = json.load(open(RES / "today_look.json"))[-1]                       # both files five years ahead, on young adults of the older surveys kept out of both fits
 each = LOOKED["representative"]["new_against_now"]["pooled"], one["new"]["against_the now model"]["pooled"], one["new"]["latest_panel"]["against_the now model"]["pooled"]
 assert here == "new" and [TODAY["models"][n]["verdict"][k] for n in (here, there) for k in "abcd"] == [True, False, True, True] * 2 and all(v["passes"] for v in each)      # as the text says
-rest_, chance = LOOKED["over-sampled"], lambda n, k: f"{LOOKED['over-sampled'][n]['chances'][k]['given']:.0f}"
+rest_, chance = LOOKED["over-sampled"], lambda n, k: whole(LOOKED["over-sampled"][n]["chances"][k]["given"])
+young_, plain = lambda k, i: whole(sum(v["outcomes"][k]["16-20"][i] for v in crowd.values()) / len(crowd)), one[here]["as_sampled"]["chances"]["outcomes"]["partner"]
+beside = lambda n: " and ".join(f"{v['average_gap']:.1f}" for v in TODAY["models"][n]["fresh_sipp_samples"].values())
+odds_too, worse = one[here]["against_today_with_odds"]["pooled"], rest_["new_against_now"]["pooled"]
+assert worse["clearly_worse"] and TODAY["models"]["now"]["crowd_off_by_age"]["16-20"] < TODAY["models"]["new"]["crowd_off_by_age"]["16-20"]          # as the text says
 apart = one[here][f"against_{foe[here]}"]["pooled"]
 more_or_less = lambda v: f"{abs(v):.1f}% {'less' if v > 0 else 'more'}"
 span_ = lambda v: f"{v['from']:.1f} to {v['to']:.1f}"
@@ -166,10 +171,12 @@ today_fill = dict(
     l5=f"{each[0]['less_error_pct']:.1f}", l5c=span_(each[0]), l2=f"{each[1]['less_error_pct']:.1f}", l2c=span_(each[1]), l22=f"{each[2]['less_error_pct']:.1f}", l22c=span_(each[2]),
     xd=f"{more_or_less(apart['less_error_pct'])} error ({more_or_less(apart['from'])} to {more_or_less(apart['to'])})", hy=hold3(here, "16-24"),
     yy=f"{look_up['crowd_off']:.1f}", d3=f"{TODAY['models'][here]['crowd_off']:.1f}", b16=f"{TODAY['models'][here]['crowd_off_by_age']['16-20']:.0f}",
-    r1=f"{one[here]['earning_more']['given']:.0f}", r2=f"{one[here]['earning_more']['happened']:.0f}", ln3=f"{LOOKED['representative']['people']:,}", on=f"{rest_['people']:,}",
-    bo=f"{abroad['given']:.0f}", boh=f"{abroad['happened']:.0f}", **{f"o{a}": chance("new", k) for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))},
-    **{f"o{a}n": chance("now", k) for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))}, **{f"o{a}h": f"{rest_['new']['chances'][k]['happened']:.0f}" for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))},
-    nsipp=f"{FIT['SIPP']['people']:,}", nsy=f"{FIT['SIPP']['met at 16 to 35']:,}", allm=f"{round(sum(v['interviews'] for v in FIT.values()), -4):,}")
+    r1=whole(one[here]["earning_more"]["given"]), r2=whole(one[here]["earning_more"]["happened"]), ln3=f"{LOOKED['representative']['people']:,}", on=f"{rest_['people']:,}", l5a=f"{LOOKED['everyone']['people']:,}",
+    wo=f"{odds_too['less_error_pct']:.0f}", woc=f"{odds_too['from']:.0f} to {odds_too['to']:.0f}", l5r=f"{-worse['less_error_pct']:.1f}", l5rc=f"{-worse['to']:.1f} to {-worse['from']:.1f}", fn=beside("new"), fo=beside("now"),
+    yp1=young_("partner", 0), yp2=young_("partner", 1), ya1=young_("athome", 0), ya2=young_("athome", 1), up1=whole(plain["given"]), up2=whole(plain["happened"]),
+    bo=whole(abroad["given"]), boh=whole(abroad["happened"]), **{f"o{a}": chance("new", k) for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))},
+    **{f"o{a}n": chance("now", k) for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))}, **{f"o{a}h": whole(rest_["new"]["chances"][k]["happened"]) for a, k in (("p", "partner"), ("m", "married"), ("o", "owner"))},
+    nsipp=f"{FIT['SIPP']['people']:,}", nsy=f"{FIT['SIPP']['first met at 16 to 35']:,}", allm=f"{round(sum(v['interviews'] for v in FIT.values()), -4):,}")
 
 # ---- the version before that: the refit of 26 December beside the earlier one, on young adults kept out of both
 mirror, rest = LOOK["representative"], LOOK["over-sampled"]

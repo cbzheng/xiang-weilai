@@ -1,6 +1,6 @@
 {
  "about": "Whom the page's model has learned from: the version that took part in the third exam as `new`, fitted on 27 December 2026 on every open person of the three older surveys and of SIPP (PROTOCOL.md, items 86 to 89). born: years of birth with at least ten people; interviews: all of those people up to `last`. The first three as counted by lives/run_small.py export, SIPP by lives/today.py who.",
- "sha256": "b6baf588015a4ff392f47076271c4e9e503cfed4c1b4ac171efece56dba02838",
+ "sha256": "5a1abeda17eb3e050bcdebeee25fa8bbb01a961b99ce931fc501e1026449f7ea",
  "learned_from": {
   "NLSY79": {
    "people": 9966,
@@ -37,7 +37,7 @@
     1958,
     2007
    ],
-   "met at 16 to 35": 22137
+   "first met at 16 to 35": 21075
   }
  },
  "sha256_as_tested": "79163beeaf992debf70a82e3ead4e9e9baa4ca12cb96dfcf316e741eaa862aeb"

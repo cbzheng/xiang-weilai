@@ -544,9 +544,9 @@ def who(T=2024):
     r, pid = np.where((C.yb <= T) & ~C.ask & (C.age >= 15.5) & (C.age < 56))[0], C.o["pid"].to_numpy()
     first = dict(zip(pid[::-1], C.o["born"].to_numpy()[::-1]))
     y, c = np.unique(np.floor([first[p] for p in np.unique(C.pid[r])]), return_counts=True)
-    young = (C.age[r] >= AGES[0]) & (C.age[r] < AGES[1])
+    age, start = C.o["age"].to_numpy(float), (C.o["seen"].to_numpy() == 0) & np.isin(pid, C.pid[r])
     return {"people": len(np.unique(C.pid[r])), "interviews": int(np.isin(pid, C.pid[r]).sum()), "last": int(C.yb[r].max()), "born": [int(y[c >= 10].min()), int(y[c >= 10].max())],
-            "met at 16 to 35": len(np.unique(C.pid[r][young]))}
+            "first met at 16 to 35": len(np.unique(pid[start & (age >= AGES[0]) & (age < AGES[1])]))}
 
 
 BANDS = ("16-20", "21-25", "26-30", "31-35")

@@ -21,7 +21,7 @@ curl -O https://nlsinfo.org/cohort-data/nlscya_all_1979-2020.zip
 cd -
 ```
 
-**3. Make the same split.** The key stands in `results/seal_manifest.json` once every test is over. With it the same fifth of families is kept out as on 25 December 2026, and the open files come out the same. The rest is written to a locked file. This also writes new entries into `results/seal_manifest.json`; leave them there until step 4 is done, then take the old file back with git.
+**3. Make the same split.** The key stands under `key` in `results/seal_manifest.json`, now that every test is over. With it the same fifth of families is kept out as on 25 December 2026, and the open files come out the same. The rest is written to a locked file. This also writes new entries into `results/seal_manifest.json`; leave them there until step 4 is done, then take the old file back with git.
 
 ```bash
 export SEAL_KEY=$(python -c "import json; print(json.load(open('results/seal_manifest.json'))['key'])")
