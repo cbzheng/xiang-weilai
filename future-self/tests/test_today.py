@@ -11,14 +11,14 @@ from lives import bench, today
 
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
-    d, was = tmp_path_factory.mktemp("today"), (today.OLD, today.NOW, today.RUNS)
+    d, was = tmp_path_factory.mktemp("today"), (today.OLD, today.NOW, today.RUNS, today.ENOUGH)
     people, waves = fake_lives.both(900)
     bench.build(people, waves, [c for c in waves if c.startswith(("x_", "own_"))], keep=f"{d}/old")
     for name, first, seed in (("now", 3_000_001, 5), ("shut", 3_500_001, 6)):                     # open people, and others for the exam
         people, waves = fake_lives.sipp(2500, seed, first)
         bench.build(people, waves, [], keep=f"{d}/{name}")
         people[["pid", "weight4", "abroad"]].to_parquet(f"{d}/{name}/people.parquet")
-    today.OLD, today.NOW, today.RUNS = f"{d}/old", f"{d}/now", f"{d}/now/runs"
+    today.OLD, today.NOW, today.RUNS, today.ENOUGH = f"{d}/old", f"{d}/now", f"{d}/now/runs", 20
     (d / "now" / "xgbtoday").mkdir()
     for k in today.TEN:
         s = dict(max_depth=3, eta=.2, min_child_weight=20., subsample=.8, colsample_bytree=.8, reg_lambda=1., gamma=0., rows="five", rounds=20)
@@ -26,7 +26,7 @@ def made(tmp_path_factory):
     keep = today.now.__defaults__
     today.now.__defaults__ = (today.NOW,)
     yield d
-    today.OLD, today.NOW, today.RUNS = was
+    today.OLD, today.NOW, today.RUNS, today.ENOUGH = was
     today.now.__defaults__ = keep
 
 
@@ -57,6 +57,9 @@ def test_every_way_runs(made):
     assert set(b["learns"]["against_stands"]["outcomes"]) == set(today.TEN) and "all" in b["learns"]["ranges"]
 
 
+from lives.run_small import OUT as R_OUT
+
+
 def people_met(year, seed=0, n=3000, first=2018):
     """Made-up people as a survey meets them in one year, in the columns both cps.march() and today.first_met() give."""
     import pandas as pd
@@ -85,6 +88,45 @@ def test_the_exam_runs_and_judges_only_strangers(made):
     assert {"16-24", "25-35", "born outside the US"} <= set(r["models"]["now"]["single"]["ranges"])
     assert set(r["models"]["now"]["crowd"]) == {"2019 to 2025", "2020 to 2025", "2021 to 2026", "2022 to 2026"}
     assert set(r["models"]["now"]["crowd"]["2019 to 2025"]["outcomes"]) == set(today.SEVEN) and "poorhealth" in r["models"]["now"]["fresh_sipp_samples"]["2018 to 2023"]["outcomes"]
+
+
+def test_the_kept_rivals_say_what_the_fit_says(made):
+    """The answers must reach XGBoost in the columns it was taught with: years ahead as years ahead, the survey as the survey."""
+    today.rivals(seeds=1)
+    C = today.now()
+    te = np.where(C.judged)[0][:300]
+    for way in ("xgbold", "xgb"):
+        D = today.Rows(2024, *today.WAYS[way])
+        fresh = today.boosted(D, today.tables(C, te, D.form, D.out)[0], ks=["work", "pay"])
+        kept = today.rival(way, today.tables(C, te, today.TOLD, D.out)[0])
+        assert all(np.abs(fresh[k] - kept[k]).max() < 1e-5 for k in fresh), way
+        assert all(np.abs(kept[k] - today.rival(way, today.tables(C, te, D.form, D.out)[0], form=D.form)[k]).max() < 1e-6 for k in kept)
+    with pytest.raises(AssertionError, match="another form"):
+        today.rival("xgb", today.tables(C, te, D.form, D.out)[0])
+    few, today.ENOUGH = today.ENOUGH, 10 ** 6
+    try:
+        with pytest.raises(AssertionError, match="to choose the number of trees"):       # an empty yardstick would leave XGBoost with twenty trees
+            today.boosted(today.Rows(2024, 1, 0), ks=["work"])
+    finally:
+        today.ENOUGH = few
+
+
+def test_the_page_file_of_a_settled_model(made, tmp_path):
+    """Written with the page's wording, averages by age from the model itself; the page's code reads it and says what Python says."""
+    import pandas as pd
+    from lives import small as S
+    table = pd.concat([people_met(y) for y in range(2014, 2025)], ignore_index=True)
+    m = today.fit(today.Rows(2024, 1, 1, form=today.TOLD), k=2, epochs=1, width=(16, 8), share=.4, seeds=2)
+    today.settle(m, 2024, table, table[table.year > 2017], most=1500)
+    today.release(m, str(tmp_path / "m.json"), table, (2022, 2023, 2024))
+    f, p = json.load(open(tmp_path / "m.json")), today.Pair(table, 2019, 2024, "cps", 400)
+    assert f["fixed"] == {"gap": 5, "sipp": 1} and set(f["overall"]) == {y["id"] for y in f["y"]} and {"16", "35"} <= set(f["overall"]["work"]) and f["larger"] and f["share"] == .4
+    assert f["overall"]["partner"]["40"] == json.load(open(Path(today.__file__).parents[1] / "page" / "model.json"))["overall"]["partner"]["40"]
+    X = today.form_of(p.base, today.TOLD, 5.)
+    here, there = today.said(m, X, R_OUT), today.by_page(str(tmp_path / "m.json"), X, today.TOLD, R_OUT, str(tmp_path))
+    assert all(np.abs(here[0][k] - there[0][k]).max() < 2e-2 for k in today.SEVEN)
+    r = today.averages(lambda q, g: today.said(m, today.form_of(q, today.TOLD, float(g)), R_OUT)[0], [p], today.SEVEN)
+    assert r["2019 to 2024"]["average_gap"] < 6
 
 
 def test_the_verdict_needs_all_four_parts():
