@@ -66,8 +66,8 @@ def now(keep=NOW):
     return C
 
 
-# The form with one more line that nobody fills in: whether an answer was given to SIPP. The page sets it to 1 (`fixed`), so that it speaks of people as SIPP
-# meets them, the whole country today.
+# The form with one more line that nobody fills in: whether an answer was given to SIPP. Tried as an input and not taken up (PROTOCOL.md, item 86): SIPP teaches
+# only one to three years ahead, and the page speaks of five. XGBoost is still told. The columns of the exam's answers are these.
 TOLD = [*R.FORM[:-1], dict(id="sipp", col="sipp", flag=False), R.FORM[-1]]
 MOVED = (2., 1.4, 2.)      # left home, lost the partner, found one: what such people count in pairs that movers.py gives no weight of their own
 
@@ -527,7 +527,7 @@ def release(m, file, table, years, page=None):
 def new_model(file, T=2024, **how):
     """The version that also learned from SIPP, from every open row to the page's file. how: for a quick try."""
     t0, table = time.time(), marches(*range(2014, T + 1))
-    D = Rows(T, 1, 1, form=TOLD)
+    D = Rows(T, 1, 1)
     print("taught by", len(D.X), "rows,", int(D.sipp.sum()), "of SIPP", f"{time.time() - t0:.0f}s", flush=True)
     m = fit(D, **dict(dict(k=10, share=.5, seeds=3), **how))
     keep(m, f"{NOW}/final/as_fitted.pkl")
