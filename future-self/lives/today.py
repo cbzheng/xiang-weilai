@@ -307,6 +307,7 @@ def form_of(w, form, gap):
     X = np.full((len(w), len(form)), np.nan)
     for j, f in enumerate(form):
         c = None if f["col"] is None else f["col"].removesuffix("_last")
+        c = "pay_form" if c == "pay" and "pay_form" in w else c
         X[:, j] = gap if c is None else 1. if c == "sipp" else w[c].to_numpy(float) if c in w else np.nan
     return X
 
@@ -317,15 +318,34 @@ def form_in(m):
     return [next(f for f in TOLD if f["id"] == i) for i in ids]
 
 
+FOUND = .83                                                             # of the births on record the CPS finds this share as own children in the household
+
+
+def marches(*years, opening=False):
+    """People of 15 to 45 in the March CPS of these years (cps.py). Hourly pay is asked of a sixth of them; for the others last year's wages by the hour stand in
+    as an input (`pay_form`), never as an outcome."""
+    import pandas as pd
+    from . import cps
+    w = pd.concat([cps.march(y, opening=opening) for y in years], ignore_index=True)
+    w["poorhealth"] = np.where(w.health.isna(), np.nan, w.health <= 2)
+    w["pay_form"] = np.where(w.work == 1, w.pay.fillna(w.pay_year), np.nan)
+    return w
+
+
 class Pair:
-    """People of 16 to 35 whom a panel met first in year `a`, and people of the same birth years whom another one met first in year `b`."""
-    def __init__(self, w, a, b, here=None):
-        self.a, self.b, self.gap = a, b, b - a
-        old = lambda q: (q.age >= AGES[0]) & (q.age < AGES[1])
-        self.base = w[(w.year == a) & old(w)].reset_index(drop=True)
-        late = w[w.year == b]
-        late = late[old(late.assign(age=late.age - self.gap))]
-        self.late = (late if here is None else late[here(late, a)]).reset_index(drop=True)      # here: leaves out who was not in the country yet
+    """People of 16 to 35 whom a survey met in year `a`, and people of the same birth years whom it met in year `b`; those who came to the country in between are
+    left out. judge: "cps" or "sipp". The CPS can say how many women had a child (a sixth of the births are missing from its households, FOUND), and who lives
+    with a parent only from 22 on, because it counts students in dormitories at home."""
+    def __init__(self, w, a, b, judge="sipp", most=None):
+        """most: so many of the earlier people, drawn at random, are enough for an average."""
+        self.a, self.b, self.gap, self.judge = a, b, b - a, judge
+        young = lambda q: (q >= AGES[0]) & (q < AGES[1])
+        self.base = w[(w.year == a) & young(w.age)]
+        if most and len(self.base) > most:
+            self.base = self.base.sample(most, random_state=a)
+        self.base = self.base.reset_index(drop=True)
+        late = w[(w.year == b) & young(w.age - self.gap)]
+        self.late = late[~((late.abroad == 1) & (late.arrived > a))].reset_index(drop=True)
 
     def happened(self, k):
         w = self.late
@@ -333,16 +353,27 @@ class Pair:
             return np.where(w.kids.isna(), np.nan, (w.kids > 0) & (w.youngest < self.gap)).astype(float)
         return w[k].to_numpy(float)
 
+    def counts(self, w, k, late):
+        """Whom an outcome can be judged on."""
+        if self.judge == "cps" and k == "newchild":
+            return w.woman.to_numpy() == 1
+        if self.judge == "cps" and k == "athome":
+            return w.age.to_numpy() + (0 if late else self.gap) >= 22
+        return np.ones(len(w), bool)
+
     def bands(self, w, late, cut=(16, 21, 26, 31, 36)):
         return np.digitize(w.age - (self.gap if late else 0), cut[1:-1])
 
     def share(self, k, band=None):
-        """What happened, on average for the country, and how sure that is (standard error over sample units)."""
+        """What happened, on average for the country, and how sure that is (standard error over households)."""
         y, w = self.happened(k), self.late.weight.to_numpy(float)
-        ok = ~np.isnan(y) & (True if band is None else self.bands(self.late, True) == band)
+        ok = ~np.isnan(y) & self.counts(self.late, k, True) & (True if band is None else self.bands(self.late, True) == band)
+        if ok.sum() < 60:
+            return np.nan, np.nan
         m = np.average(y[ok], weights=w[ok])
         r = np.bincount(np.unique(self.late.fam[ok], return_inverse=True)[1], w[ok] * (y[ok] - m))
-        return float(m), float(np.sqrt((r ** 2).sum()) / w[ok].sum())
+        found = FOUND if self.judge == "cps" and k == "newchild" else 1.
+        return float(m) / found, float(np.sqrt((r ** 2).sum()) / w[ok].sum()) / found
 
 
 def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
@@ -359,8 +390,10 @@ def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
             z = np.log((c := np.clip(S.read(m, o, y, age), 1e-6, 1 - 1e-6)) / (1 - c))
             with_ = S.read(m, o, of["partner"], age) if k == "married" else 1.
             for b in range(4):
-                r = p.bands(p.base, False) == b
+                r = (p.bands(p.base, False) == b) & p.counts(p.base, k, False)
                 m_, se = p.share(k, b)
+                if np.isnan(m_) or not r.any():
+                    continue
                 seen.append((z[r], (with_[r] if k == "married" else np.ones(r.sum())), p.base.weight.to_numpy(float)[r], (p.base.age.to_numpy()[r] - 26) / 10))
                 want.append((1 - m_ if flip[k] else m_, np.hypot(se, .01)))
         miss = lambda d: np.array([(np.average(f / (1 + np.exp(-(z + d[0] + d[1] * a))), weights=w) - v) / se for (z, f, w, a), (v, se) in zip(seen, want)] + [d[0] / hold, d[1] / hold])
@@ -380,11 +413,12 @@ def middles(p, k, q, chance, us=(.1, .5, .9)):
     lo, hi = grid < S.LEVELS[0], grid > S.LEVELS[-1]                      # beyond the outer quantiles: straight on
     v[:, lo] = q[:, :1] - (q[:, 1:2] - q[:, :1]) * (S.LEVELS[0] - grid[lo]) / .05
     v[:, hi] = q[:, -1:] + (q[:, -1:] - q[:, -2:-1]) * (grid[hi] - S.LEVELS[-1]) / .05
+    of_pay = "weight_pay" if k == "pay" and "weight_pay" in p.late else "weight"
     w0, y = p.base.weight.to_numpy(float) * chance, AMOUNTS[k](p.late[k].to_numpy(float))
     ok = ~np.isnan(y) & ((p.late.work.to_numpy(float) == 1) if k != "income" else True)
     for b in range(4):
         r, s = p.bands(p.base, False) == b, ok & (p.bands(p.late, True) == b)
-        out.append([[S.share(v[r].ravel(), u, np.repeat(w0[r], 100)) for u in us], [S.share(y[s], u, p.late.weight.to_numpy(float)[s]) for u in us], int(s.sum())])
+        out.append([[S.share(v[r].ravel(), u, np.repeat(w0[r], 100)) for u in us], [S.share(y[s], u, p.late[of_pay].to_numpy(float)[s]) for u in us], int(s.sum())])
     return out
 
 
@@ -406,19 +440,28 @@ def line_up_amounts(m, out, pairs, hold=.2, outs=None):
     return m
 
 
+BANDS = ("16-20", "21-25", "26-30", "31-35")
+
+
 def averages(say, pairs, ks=STATES):
-    """Average forecast against what a fresh sample says, in percent. say(first interviews, years ahead) -> {outcome: chances}."""
+    """Average forecast against what happened to people of the same birth years, in percent. say(people, years ahead) -> {outcome: chances}."""
     out = {}
     for p in pairs:
-        M, w = say(p.base, p.gap), p.base.weight.to_numpy(float)
-        rows = {k: dict(before=None if k == "newchild" else round(100 * float(np.average(p.base[k].to_numpy(float)[(ok := ~np.isnan(p.base[k].to_numpy(float)))], weights=w[ok])), 1), given=round(100 * float(np.average(M[k], weights=w)), 1),
-                        happened=round(100 * p.share(k)[0], 1), se=round(100 * p.share(k)[1], 1)) for k in ks}
-        for b, n in enumerate(("16-20", "21-25", "26-30", "31-35")):
-            r = p.bands(p.base, False) == b
-            for k in ks:
-                rows[k][n] = [round(100 * float(np.average(M[k][r], weights=w[r])), 1), round(100 * p.share(k, b)[0], 1)]
+        M, w, rows = say(p.base, p.gap), p.base.weight.to_numpy(float), {}
+        for k in ks:
+            c, (h, se) = p.counts(p.base, k, False), p.share(k)
+            row = dict(given=round(100 * float(np.average(M[k][c], weights=w[c])), 1), happened=round(100 * h, 1), se=round(100 * se, 1))
+            if k != "newchild":
+                v = p.base[k].to_numpy(float)
+                row["before"] = round(100 * float(np.average(v[ok], weights=w[ok])), 1) if (ok := c & ~np.isnan(v)).any() else None
+            for b, n in enumerate(BANDS):
+                r, (h, _) = c & (p.bands(p.base, False) == b), p.share(k, b)
+                if r.any() and not np.isnan(h):
+                    row[n] = [round(100 * float(np.average(M[k][r], weights=w[r])), 1), round(100 * h, 1)]
+            rows[k] = row
+        off = lambda n: round(float(np.mean([abs(v[n][0] - v[n][1]) for v in rows.values() if n in v])), 2)
         out[f"{p.a} to {p.b}"] = dict(years=p.gap, people=[len(p.base), len(p.late)], outcomes=rows, average_gap=round(float(np.mean([abs(v["given"] - v["happened"]) for v in rows.values()])), 2),
-                                      average_gap_by_age={n: round(float(np.mean([abs(v[n][0] - v[n][1]) for v in rows.values()])), 2) for n in ("16-20", "21-25", "26-30", "31-35")})
+                                      average_gap_by_age={n: off(n) for n in BANDS})
     return out
 
 
