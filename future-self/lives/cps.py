@@ -16,16 +16,22 @@ hours       usual hours of the main job alone, and blank for those whose hours v
 pay         weekly pay before taxes, with tips, commissions and overtime, over usual hours. Only employees in their fourth or eighth month in the survey are
             asked, a sixth of those in the table; averages of it need weight_pay. It is read from the monthly file of the same March, because the supplement
             of 2024 has lost half of it. Weekly pay above 2,885 dollars is written down as 2,885
-pay_year    wages of the year before over weeks and hours worked in that year, for everybody who had some: for when `pay` was not asked
+pay_year    wages of the year before over weeks and hours worked in that year, for everybody who had some. For those who told both, the median is that of `pay`
+            within 2% (correlation of the logs 0.77): good for where `pay` was not asked
 school      from the highest level; the grade someone is in is not asked. Some college without a degree is 13 years, for those still in school 12 to 14 by age
-student     high school, college or university in the week before; asked up to 54. Students in dormitories count at their parents' home, with `athome` = 1
+student     high school, college or university in the week before; asked up to 54. Students in dormitories count at their parents' home, with athome = 1
 kids        own biological children of any age in the household, `youngest` the youngest of them. Children who live elsewhere are not known: see newchild
 owner       the home is owned, and this person or their spouse or partner is the one in whose name it is. sipp.py knows all names on the deed
 income      of the family as it is in March. income_household: of everybody in the household
 
 What counts as an answer: as in sipp.py only what somebody in the household has said; answers that the Bureau filled in are blank. made_up = 1: the whole
-supplement was filled in, a fifth of the young: health, income and the year before are blank then, work, school and family were asked. The weights are made
-for all answers together: to compare with published figures, use march(year, told=False).
+supplement was filled in, for a fifth to a quarter of the young: health, income and the year before are blank then, work, school and family were asked. The
+weights are made for all answers together: to compare with published figures, use march(year, told=False).
+
+What changed between the years: not the questions. 2014: three eighths of the sample were asked about income in a new way, since 2015 everybody. 2019: new
+processing. Only since then can an amount from a range that was told be known from a guess, so that up to 2018 fewer incomes count; and the health that is
+filled in is worse than before, so that poor health rises by a point with told=False but not with told=True. 2020: visits stopped in the middle of March,
+fewer households answered, and they were better off: the incomes of that file are too high, above all at 16 to 24.
 """
 from __future__ import annotations
 import gzip
@@ -196,7 +202,12 @@ def people(year: int, p: pd.DataFrame, families: pd.DataFrame, houses: pd.DataFr
 
 
 def newchild(t: pd.DataFrame, years: float) -> pd.Series:
-    """1 if a child of theirs born within so many years lives in the household."""
+    """1 if a biological child born within so many years lives with them. That is not the same as having had one.
+
+    Of the children born in the last five years 95% live with their mothers (90% if she is 20 to 24), but with men of 20 to 24 only 65% of those they tell of,
+    of 25 to 29 79%, from 30 on 89% (first interviews of SIPP). And the CPS misses small children, babies most of all: women of 20 to 35 have 90% of the
+    children that the official birth rates of the last five years add up to in 2014, and 82 to 85% since 2019. So the share of women has to be divided by
+    about .83 before it is set beside a forecast of births. For men it tells who lives with a small child, and cannot judge a forecast of births."""
     return (t.youngest < years).astype(float).where(t.kids.notna())
 
 
