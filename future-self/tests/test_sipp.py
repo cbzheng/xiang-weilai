@@ -118,7 +118,8 @@ def write(folder):
                     r[f"TWKHRS{k}"] = sum(hours) if hours else None
                 rows.append(r)
     t = pd.DataFrame(rows).reindex(columns=["pid", "fam", "linked", "weight4", *cols])
-    text = {"SSUID", *(c for c in cols if c.endswith(("_OCC", "_IND")))}
+    text = {"SSUID", "SHHADID", "ERESIDENCEID", "EHRESIDENCID", *(c for c in cols if c.endswith(("_OCC", "_IND")))}
+    t = t.assign(**{c: t[c].map(lambda v: str(int(v)), na_action="ignore") for c in ("SHHADID", "ERESIDENCEID")})
     t = t.astype({c: "string" if c in text else "float64" for c in t}).astype({"pid": "int32", "fam": "int32", "linked": "int8", "PNUM": "int32", "SPANEL": "int32", "SWAVE": "int32", "MONTHCODE": "int32"})
     t.sample(frac=1, random_state=1).to_parquet(folder / "sipp_open.parquet", index=False)                       # in any order
 
@@ -181,11 +182,11 @@ def test_income(made):
 def test_tom(made):
     a, b, d = (one(made[2], TOM, y) for y in (2018, 2019, 2021))
     assert a.hours == 45 and a.pay == in_2024(20, 2017)                            # two jobs; the pay is that of the one with more hours
-    assert (b.work, b.looking, b.hours) == (0, 1, 0) and np.isnan(b.pay) and b.x_selfemp == 0
+    assert (b.work, b.looking, b.hours) == (0, 1, 0) and np.isnan(b.pay)
     assert d.work == 1 and np.isnan(d.hours) and np.isnan(d.pay) and np.isnan(d.earnings)      # there is a job, but its hours and pay were filled in
     assert a.school == b.school == d.school == 10 and a.degree == 1 and a.partner == 0 and a.household == 2
     bob = one(made[2], BOB, 2015)
-    assert bob.x_selfemp == 1 and np.isnan(bob.pay) and bob.hours == 50
+    assert np.isnan(bob.pay) and bob.hours == 50 and bob.work == 1                 # his own business: a profit, no wage
 
 
 def test_gia(made):

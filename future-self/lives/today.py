@@ -47,6 +47,9 @@ def now(keep=NOW):
     C.rounds = C.yb - C.ya
     C.judged = (C.o["seen"].to_numpy()[C.a] == 0) & (C.rounds == 3)
     C.part = folds(C.o["fam"].to_numpy(), K, seed=80)[C.a]
+    # Where the level at the later interview leaves the years open, but an interview in between had already shown one more: that year is certain.
+    y, known = C.Y["moreschool"], C.o["school_last"].to_numpy(float)
+    C.Y["moreschool"] = np.where(np.isnan(y) & (known[C.b] - known[C.a] >= 1), 1, y).astype(y.dtype)
     return C
 
 
@@ -195,6 +198,17 @@ def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
 
 
 # ---- practice: open people only
+def without_sipp(T, **how):
+    """The recipe on the older surveys alone, as of T. Kept, because nothing about SIPP can change it."""
+    import pickle
+    f = f"{OLD}/fits/{T}_{'_'.join(f'{k}{v}' for k, v in sorted(how.items())) or 'as_is'}.pkl"
+    if not os.path.exists(f):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        m = fit(Rows(T, 1, 0), **how)
+        pickle.dump({k: m[k] for k in ("spec", "ys", "nets", "inputs", "trees")}, open(f, "wb"))
+    return pickle.load(open(f, "rb"))
+
+
 def practice(T, way, part=0, tag="", **how):
     """People of a third of the units, forecast from their first interview by a fit as of T that has none of their unit in it. Judged: fourth interviews
     after T. A way that learns nothing from SIPP needs one fit for all three thirds."""
@@ -204,7 +218,7 @@ def practice(T, way, part=0, tag="", **how):
     D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
     te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
     X = tables(C, te, D.form, D.out)[0]
-    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how), X, D.out)
+    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
     os.makedirs(RUNS, exist_ok=True)
     for p in todo:
         w = C.part[te] == p
@@ -261,6 +275,38 @@ def board(file, ways, Ts=(2018, 2021), ages=AGES):
               "| odds off", row["average_gap"], "| ranges", row.get("ranges"), "| amounts off", row["amounts_off_pct"])
         print(" " * 23 + " ".join(f"{k} {a:.0f}/{b:.0f}" for k, (a, b) in row["chances"].items()))
     json.dump(dict(about="PRACTICE on open people of SIPP: the fourth interview forecast from the first, as of the years " + ", ".join(map(str, Ts)) + ". Written by lives/today.py. Group figures only.", ways=out), open(file, "w"), indent=1)
+
+
+# ---- the exam: the sealed people of SIPP, for the keeper
+class Locked:
+    """The locked file, column by column, in the way sipp.File reads the open one (both have the same columns). Nothing readable is written but the rows
+    of the exam."""
+    def __init__(self, path, key, like=f"{OPEN}/sipp_open.parquet"):
+        import types
+        import pyarrow.parquet as pq
+        from .official_sipp import unlock
+        self.read = lambda columns, use_threads=False: unlock(path, key, columns, table=True)
+        self.schema_arrow = types.SimpleNamespace(names=pq.read_schema(like).names)
+
+
+def by_page(model, B, te, gap=None):
+    """What the page's own code says about these rows, from a finished model file, in the bench's outcomes and scales. gap: the years ahead of each row."""
+    from .look import page
+    ids = {x["id"] for x in json.load(open(model))["x"]}
+    form, out = [f for f in R.YOUNG if f["id"] in ids], R.OUT
+    X = tables(B, te, form, out)[0]
+    if gap is not None:
+        X[:, [f["id"] for f in form].index("gap")] = gap
+    told, M, Q = page(model, form, X, B.keep), {}, {}
+    for y in out:
+        if y["kind"] == "odds":
+            p = np.array([r["odds"][y["id"]] for r in told])
+            M[y["y"]] = (1 - p if y.get("flip") else p) * (np.array([r["odds"]["partner"] for r in told]) if y.get("given") == "partner" else 1)
+        else:
+            q = np.array([r["spans"][y["id"]] for r in told], float)
+            Q[y["y"]] = np.log(np.maximum(q, 1e-9)) if y.get("f") == "log" else np.log(np.maximum(q, 0) + 2000) if y.get("f") == "shift" else q
+            M[y["y"]] = R.mean_of(Q[y["y"]])
+    return M, Q
 
 
 if __name__ == "__main__":
