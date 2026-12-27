@@ -26,7 +26,7 @@ PEOPLE = [  # house, family, line, and what is not as above. Amounts are of the 
     (5, 1, 1, dict(A_AGE=28, A_SEX=1, A_EXPRRP=2, PENATVTY=303, PEINUSYR=27, AXLFSR=4, PXMARITL=43, I_HEA=1)),
     (5, 2, 2, dict(A_AGE=29, A_EXPRRP=14, PENATVTY=303, PEINUSYR=28, AXAGE=4)),                      # the age is a guess: nobody we know
 ]
-HOUSES = [(1, 1, 2, 5, 80_500), (2, 2, 1, 2, 9_000), (3, 1, 3, 1, 70_000), (4, 1, 4, 3, 80_000), (5, 2, 4, 2, 0)]      # number, tenure, region, people, income
+HOUSES = [(1, 1, 2, 5, 80_500, 2), (2, 2, 1, 2, 9_000, 1), (3, 1, 3, 1, 70_000, 1), (4, 1, 4, 3, 80_000, 1), (5, 2, 4, 2, 0, 0)]      # number, tenure, region, people, income, who answered
 FAMILIES = [(1, 1, 80_500), (2, 1, 9_000), (2, 2, 0), (3, 1, 70_000), (4, 1, 80_000), (5, 1, 0), (5, 2, 0)]
 PAY = {ANN: (100_000, 40, 0), BEN: (50_000, 20, 1), FAY: (0, -4, 0)}      # week in cents, usual hours, filled in; Fay's hours vary, she gets 15 an hour
 
@@ -50,7 +50,7 @@ def monthly(path):
 @pytest.fixture(scope="module")
 def folder(tmp_path_factory):
     to = tmp_path_factory.mktemp("cps")
-    houses, families = pd.DataFrame(HOUSES, columns=cps.HOUSE[:1] + cps.HOUSE[1:]), pd.DataFrame(FAMILIES, columns=cps.FAMILY)
+    houses, families = pd.DataFrame(HOUSES, columns=cps.HOUSE), pd.DataFrame(FAMILIES, columns=cps.FAMILY)
     (to / "2023").mkdir(), (to / "2018").mkdir()
     with zipfile.ZipFile(to / "2023" / "asecpub23csv.zip", "w") as z:
         for name, t in (("pppub23.csv", persons()), ("ffpub23.csv", families), ("hhpub23.csv", houses)):
@@ -87,6 +87,7 @@ def test_who_is_in(march):
     assert len(told) == 8 and len(all_) == 9                             # nobody under 15 or over 45; one age is a guess
     assert told.pid.is_unique and told.fam.nunique() == 5 and set(told.year) == {year} and set(told.weight) == {1500.}
     ann = one(told, ANN)
+    assert (ann.event_proxy, one(told, BEN).event_proxy, one(told, FAY).event_proxy) == (1, 0, 0) and np.isnan(one(told, LEO).event_proxy)
     assert ann.woman == 1 and ann.age == 41.5 and ann.age == pytest.approx(ann.when - ann.born) and ann.region == 2 and ann.household == 5
 
 

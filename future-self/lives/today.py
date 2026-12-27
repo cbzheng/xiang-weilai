@@ -318,7 +318,7 @@ def form_in(m):
     return [next(f for f in TOLD if f["id"] == i) for i in ids]
 
 
-FOUND = .83                                                             # of the births on record the CPS finds this share as own children in the household
+FOUND = .91              # of the women who had a child within four to six years, the CPS finds it with this share (against SIPP's birth years; standard error .013)
 
 
 def marches(*years, opening=False):
@@ -334,8 +334,9 @@ def marches(*years, opening=False):
 
 class Pair:
     """People of 16 to 35 whom a survey met in year `a`, and people of the same birth years whom it met in year `b`; those who came to the country in between are
-    left out. judge: "cps" or "sipp". The CPS can say how many women had a child (a sixth of the births are missing from its households, FOUND), and who lives
-    with a parent only from 22 on, because it counts students in dormitories at home."""
+    left out. judge: "cps" or "sipp". The CPS can say how many women had a child (it misses a few of them, FOUND), and who lives with a parent only from 22 on,
+    because it counts students in dormitories at home. It cannot say how people rate their own health: its answers are better than SIPP's whoever gives them.
+    There SIPP is the judge, with those who answered for themselves."""
     def __init__(self, w, a, b, judge="sipp", most=None):
         """most: so many of the earlier people, drawn at random, are enough for an average."""
         self.a, self.b, self.gap, self.judge = a, b, b - a, judge
@@ -359,6 +360,8 @@ class Pair:
             return w.woman.to_numpy() == 1
         if self.judge == "cps" and k == "athome":
             return w.age.to_numpy() + (0 if late else self.gap) >= 22
+        if k == "poorhealth":
+            return np.zeros(len(w), bool) if self.judge == "cps" else (w.event_proxy.to_numpy() == 0) if late else np.ones(len(w), bool)
         return np.ones(len(w), bool)
 
     def bands(self, w, late, cut=(16, 21, 26, 31, 36)):
@@ -450,6 +453,8 @@ def averages(say, pairs, ks=STATES):
         M, w, rows = say(p.base, p.gap), p.base.weight.to_numpy(float), {}
         for k in ks:
             c, (h, se) = p.counts(p.base, k, False), p.share(k)
+            if np.isnan(h) or not c.any():
+                continue
             row = dict(given=round(100 * float(np.average(M[k][c], weights=w[c])), 1), happened=round(100 * h, 1), se=round(100 * se, 1))
             if k != "newchild":
                 v = p.base[k].to_numpy(float)

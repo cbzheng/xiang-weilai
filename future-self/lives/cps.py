@@ -22,6 +22,9 @@ school      from the highest level; the grade someone is in is not asked. Some c
 student     high school, college or university in the week before; asked up to 54. Students in dormitories count at their parents' home, with athome = 1
 kids        own biological children of any age in the household, `youngest` the youngest of them. Children who live elsewhere are not known: see newchild
 owner       the home is owned, and this person or their spouse or partner is the one in whose name it is. sipp.py knows all names on the deed
+health      one person answers for the whole household (event_proxy = 1: somebody else than this one). Whoever answers, health is better than in sipp.py: of
+            those of 20 to 35 who answered for themselves 5.3% call it fair or poor, in SIPP 7.8% of the same mix of people (standard errors .2 and .4), and
+            4.6 against 6.1% where somebody else answered. The CPS cannot say how high a forecast of health should be
 income      of the family as it is in March. income_household: of everybody in the household
 
 What counts as an answer: as in sipp.py only what somebody in the household has said; answers that the Bureau filled in are blank. made_up = 1: the whole
@@ -52,7 +55,7 @@ SEALED = 2025                                                           # from t
 FIXED = {2014: ("asec2014R_pubuse.dd.txt", "asec2014_pubuse_tax_fix_5x8_2017.dat.gz", "asec2014_pubuse_3x8_rerun_v2.dat.gz"), 2015: ("asec2015early_pubuse.dd.txt", "asec2015_pubuse.dat.gz"),
          2016: ("Asec2016_Data_Dict_Full.txt", "asec2016_pubuse_v3.dat.gz"), 2017: ("08ASEC2017_Data_Dict_Full.txt", "asec2017_pubuse.dat.gz"),
          2018: ("08ASEC2018_Data_Dict_Full.txt", "asec2018_pubuse.dat.gz")}
-HOUSE, FAMILY = ["H_SEQ", "H_TENURE", "GEREG", "H_NUMPER", "HTOTVAL"], ["FH_SEQ", "FFPOS", "FTOTVAL"]
+HOUSE, FAMILY = ["H_SEQ", "H_TENURE", "GEREG", "H_NUMPER", "HTOTVAL", "H_RESPNM"], ["FH_SEQ", "FFPOS", "FTOTVAL"]
 PERSON = ["PERIDNUM", "PH_SEQ", "PF_SEQ", "A_LINENO", "A_AGE", "A_SEX", "A_MARITL", "A_SPOUSE", "PECOHAB", "A_EXPRRP", "P_STAT", "A_HGA", "A_ENRLW", "PEMLR", "A_USLHRS", "WSAL_VAL",
           "PEARNVAL", "PTOTVAL", "ERN_VAL", "WS_VAL", "SE_VAL", "FRM_VAL", "WKSWORK", "HRSWK", "HEA", "PENATVTY", "PEINUSYR", "MARSUPWT", "FL_665", "PEPAR1", "PEPAR2", "PEPAR1TYP", "PEPAR2TYP",
           # what was filled in
@@ -151,6 +154,7 @@ def people(year: int, p: pd.DataFrame, families: pd.DataFrame, houses: pd.DataFr
     line = lambda c: find(seat, np.where(p[c] > 0, p.PH_SEQ * 100 + p[c], -1))
     t = pd.DataFrame({"pid": (year % 100) * 10 ** 10 + seat, "fam": (year % 100) * 10 ** 8 + p.PH_SEQ, "year": year, "when": year + .2, "age": p.A_AGE + .5, "born": year + .2 - p.A_AGE - .5,
                       "woman": (p.A_SEX == 2).astype(float), "weight": p.MARSUPWT / 100, "weight_pay": p.PAY_WEIGHT, "made_up": (p.FL_665 != 1).astype(float)})
+    t["event_proxy"] = when_known(p.A_LINENO != p.H_RESPNM, p.H_RESPNM > 0)
     t["abroad"] = (p.PENATVTY != 57).astype(float)
     t["arrived"] = np.where(p.PEINUSYR > 0, np.minimum(p.PEINUSYR.map({1: 1949, 2: 1959, 3: 1964, 4: 1969, 5: 1974, 6: 1979}).fillna(1981 + 2 * (p.PEINUSYR - 7)), year), np.nan)
 
@@ -204,10 +208,12 @@ def people(year: int, p: pd.DataFrame, families: pd.DataFrame, houses: pd.DataFr
 def newchild(t: pd.DataFrame, years: float) -> pd.Series:
     """1 if a biological child born within so many years lives with them. That is not the same as having had one.
 
-    Of the children born in the last five years 95% live with their mothers (90% if she is 20 to 24), but with men of 20 to 24 only 65% of those they tell of,
-    of 25 to 29 79%, from 30 on 89% (first interviews of SIPP). And the CPS misses small children, babies most of all: women of 20 to 35 have 90% of the
-    children that the official birth rates of the last five years add up to in 2014, and 82 to 85% since 2019. So the share of women has to be divided by
-    about .83 before it is set beside a forecast of births. For men it tells who lives with a small child, and cannot judge a forecast of births."""
+    Women: some children live elsewhere, and the CPS misses others, babies most of all. The share of women of 20 to 40 with a child of the last four to six
+    years is .91 of the share that tells SIPP of one (standard error .013; the first interviews of 2014 to 2021, whose births are those of the official
+    rates): .83 at 20 to 24 (.03), .92 from 25 on (.013), and no different from year to year. So divide by .91 before setting it beside a forecast.
+    (Counted by children instead of mothers the CPS has only 82 to 85% of the births since 2019: a mother of two is found if one of them is.)
+    Men: of the recent children they tell of, 65% live with men of 20 to 24, 79% with men of 25 to 29 and 89% from 30 on. This says who lives with a small
+    child, and cannot judge a forecast of births."""
     return (t.youngest < years).astype(float).where(t.kids.notna())
 
 
