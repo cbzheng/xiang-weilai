@@ -1,0 +1,273 @@
+{
+ "about": "The split of SIPP by the keeper (PROTOCOL.md, item 80). Counts only. Written by lives/official_sipp.py.",
+ "units": {
+  "2014": {
+   "open": 29686,
+   "sealed": 0
+  },
+  "2018": {
+   "open": 17482,
+   "sealed": 8734
+  },
+  "2020": {
+   "open": 5307,
+   "sealed": 2697
+  },
+  "2021": {
+   "open": 4133,
+   "sealed": 2024
+  },
+  "2022": {
+   "open": 0,
+   "sealed": 10195
+  }
+ },
+ "people": {
+  "2014": {
+   "open": 82464,
+   "sealed": 0
+  },
+  "2018": {
+   "open": 46692,
+   "sealed": 23300
+  },
+  "2020": {
+   "open": 13336,
+   "sealed": 6860
+  },
+  "2021": {
+   "open": 10469,
+   "sealed": 5086
+  },
+  "2022": {
+   "open": 0,
+   "sealed": 25872
+  }
+ },
+ "interviews": {
+  "2014": {
+   "1": {
+    "open": 72919,
+    "sealed": 0
+   },
+   "2": {
+    "open": 57570,
+    "sealed": 0
+   },
+   "3": {
+    "open": 47883,
+    "sealed": 0
+   },
+   "4": {
+    "open": 42323,
+    "sealed": 0
+   }
+  },
+  "2018": {
+   "1": {
+    "open": 42667,
+    "sealed": 21248
+   },
+   "2": {
+    "open": 23904,
+    "sealed": 12023
+   },
+   "3": {
+    "open": 22372,
+    "sealed": 11252
+   },
+   "4": {
+    "open": 20111,
+    "sealed": 10330
+   }
+  },
+  "2020": {
+   "1": {
+    "open": 12515,
+    "sealed": 6433
+   },
+   "2": {
+    "open": 7897,
+    "sealed": 3930
+   },
+   "3": {
+    "open": 5951,
+    "sealed": 3012
+   },
+   "4": {
+    "open": 4657,
+    "sealed": 2320
+   }
+  },
+  "2021": {
+   "1": {
+    "open": 9828,
+    "sealed": 4776
+   },
+   "2": {
+    "open": 5404,
+    "sealed": 2572
+   },
+   "3": {
+    "open": 4312,
+    "sealed": 1998
+   },
+   "4": {
+    "open": 3913,
+    "sealed": 1815
+   }
+  },
+  "2022": {
+   "1": {
+    "open": 0,
+    "sealed": 24131
+   },
+   "2": {
+    "open": 0,
+    "sealed": 14119
+   },
+   "3": {
+    "open": 0,
+    "sealed": 11858
+   },
+   "4": {
+    "open": 0,
+    "sealed": 10277
+   }
+  }
+ },
+ "months": {
+  "open": 4531637,
+  "sealed": 1682211
+ },
+ "young": {
+  "what": {
+   "people": "16 to 35 at their interview of wave 1",
+   "fourth": "of these, also have an interview in wave 4",
+   "spoken": "of these, somebody was asked both times: neither interview was made up as a whole by the survey (EINTTYPE 3)",
+   "themselves": "of these, they answered both times themselves, nobody else for them",
+   "usable": "as spoken, and the number holds together (linked)",
+   "joined_later": "not among people: without an interview in wave 1, and 16 to 35 at their first in a later wave"
+  },
+  "2014": {
+   "open": {
+    "people": 18777,
+    "fourth": 8168,
+    "spoken": 7104,
+    "themselves": 3431,
+    "usable": 6880,
+    "joined_later": 3449
+   }
+  },
+  "2018": {
+   "open": {
+    "people": 10596,
+    "fourth": 3678,
+    "spoken": 2928,
+    "themselves": 1523,
+    "usable": 2836,
+    "joined_later": 1516
+   },
+   "sealed": {
+    "people": 5247,
+    "fourth": 1898,
+    "spoken": 1511,
+    "themselves": 752,
+    "usable": 1446,
+    "joined_later": 730
+   }
+  },
+  "2020": {
+   "open": {
+    "people": 2834,
+    "fourth": 733,
+    "spoken": 616,
+    "themselves": 294,
+    "usable": 592,
+    "joined_later": 318
+   },
+   "sealed": {
+    "people": 1489,
+    "fourth": 410,
+    "spoken": 326,
+    "themselves": 168,
+    "usable": 317,
+    "joined_later": 170
+   }
+  },
+  "2021": {
+   "open": {
+    "people": 2352,
+    "fourth": 710,
+    "spoken": 565,
+    "themselves": 304,
+    "usable": 543,
+    "joined_later": 248
+   },
+   "sealed": {
+    "people": 1142,
+    "fourth": 334,
+    "spoken": 268,
+    "themselves": 148,
+    "usable": 259,
+    "joined_later": 121
+   }
+  },
+  "2022": {
+   "sealed": {
+    "people": 5783,
+    "fourth": 1844,
+    "spoken": 1407,
+    "themselves": 699,
+    "usable": 1346,
+    "joined_later": 616
+   }
+  }
+ },
+ "number_may_stand_for_two": {
+  "what": "Of those with two interviews or more, the percentage by panel whose number may stand for two people, and why. young: either of the two, among those who were 16 to 35 at their first interview.",
+  "2014": {
+   "people": 64013,
+   "another_sex": 1.97,
+   "age_off": 1.81,
+   "either": 3.64,
+   "young": 3.86
+  },
+  "2018": {
+   "people": 48452,
+   "another_sex": 1.99,
+   "age_off": 1.63,
+   "either": 3.45,
+   "young": 4.16
+  },
+  "2020": {
+   "people": 13170,
+   "another_sex": 2.01,
+   "age_off": 1.45,
+   "either": 3.29,
+   "young": 4.02
+  },
+  "2021": {
+   "people": 9285,
+   "another_sex": 2.08,
+   "age_off": 1.9,
+   "either": 3.8,
+   "young": 4.5
+  },
+  "2022": {
+   "people": 17185,
+   "another_sex": 2.07,
+   "age_off": 1.78,
+   "either": 3.68,
+   "young": 4.71
+  }
+ },
+ "columns": {
+  "listed": 1098,
+  "in every file": 982
+ },
+ "sha256": {
+  "sipp_open.parquet": "d7569b2f58316d17e3f8dea09c502ecbc45ca01fa359fe26ac84f4854d415dd9",
+  "sipp_sealed.enc": "cb8b2d718569507a387b49c4fc79d32b448451cfbcd8d958567de94f1c4b4089"
+ }
+}

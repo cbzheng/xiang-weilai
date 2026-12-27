@@ -5,8 +5,10 @@ Only the keeper opens these files, because they hold every person and every year
 
     python -m lives.official_sipp look             is every listed column where the list says; do the numbers of people agree with the users' guide; does a
                                                    person's number mean the same person in every wave. Writes nothing
-    python -m lives.official_sipp seal [--again]   takes the columns of lives/columns/wantsipp.csv, splits them, locks the sealed part and adds the
-                                                   data set to the manifest
+    python -m lives.official_sipp seal [--again] [counts.json]     takes the columns of lives/columns/wantsipp.csv, splits them, locks the sealed part and
+                                                   adds the data set to the manifest. Compares every column with the survey's own check files, for which
+                                                   it needs openpyxl and xlrd
+    python -m lives.official_sipp counts counts.json               the counts alone, once it is sealed
 
 2014 has one file per wave. Since 2018 a file holds one calendar year of interviews with all panels then running, so the second interview of the panel of
 2018 is in the file of 2019. Rows are people by month. Other panels in these files are left alone. A file is 3 to 6 GB and is read as a stream.
@@ -15,7 +17,8 @@ Sealed: the panel of 2022, and with it every interview of 2025 that is taken her
 drawn with the keeper's key. All of 2014 is open. Whoever moves in with a member of a sample unit gets its number, so people who ever shared a household
 stay on one side.
 
-data/open/sipp_open.parquet has one row per person and month, in the survey's own names and raw codes, blank where a file does not have the column. Added:
+data/open/sipp_open.parquet has one row per person and month, in the survey's own names and raw codes, blank where a file does not have the column. The rows
+come in the order of the files and are to be sorted by pid, SWAVE and MONTHCODE. Added:
 
     pid      3,000,001 and up: people in the order of panel, sample unit and person number, open and sealed people numbered together
     fam      3,000,001 and up: sample units in the same order
@@ -57,6 +60,9 @@ WEIGHTS = {2014: ("lgtwgt2014pnl4", "FINPNL4"), 2018: ("lgtwgt2021yr4", "FINYR4"
            2022: ("lgtwgt2025yr4", "FINYR4")}
 # people per wave in the 2025 users' guide, figure 1-2 (page 15); it has no such table for 2014
 GUIDE = {2018: [63915, 35927, 33624, 30441], 2020: [18948, 11827, 8963, 6977], 2021: [14604, 7976, 6310, 5728], 2022: [24131, 14119, 11858, 10277]}
+# The files of 2014 to 2021 were corrected on 24 July 2025 (Social Security had been counted with Medicare on top, and totals with it; see the release notes).
+# The check files of 2014 are still those of August 2020, so they differ in these columns and in no other. Seen in all four waves.
+CORRECTED = {"TSSSAMT", "TPSCININC", "TPTOTINC", "THTOTINC", "AHTOTINC", "THTOTINCT2", "AHTOTINCT2", "TFTOTINC", "AFTOTINC", "TFTOTINCT2", "AFTOTINCT2", "THCYINCPOV", "TFCYINCPOV"}
 DRAWN, WHOLE = (2018, 2020, 2021), (2022,)
 FIRST = 3_000_001
 ALWAYS = ["SPANEL", "SWAVE", "PNUM", "MONTHCODE"]
@@ -106,11 +112,12 @@ def batches(name: str, cols: list):
 class Count:
     """What the survey's check files print about each column of a whole file: answers, blanks, lowest, mean and highest."""
     def __init__(self):
-        self.of = {}
+        self.of, self.whole = {}, set()
 
     def add(self, b: pa.RecordBatch):
         for c, v in zip(b.schema.names, b.columns):
             if not pa.types.is_string(v.type):
+                self.whole |= {c} if pa.types.is_integer(v.type) else set()
                 n, miss, lo, hi, total = self.of.get(c, (0, 0, np.inf, -np.inf, 0.))
                 r = pc.min_max(v).as_py()
                 got = len(v) - v.null_count
@@ -122,8 +129,8 @@ class Count:
         for c, (n, miss, lo, hi, total) in self.of.items():
             if c in want:
                 w = want[c]
-                near = lambda a, b, by=1e-9: abs(a - b) <= by * max(1., abs(b))
-                if (n, miss) != (w[0], w[1]) or n and not (near(lo, w[2]) and near(total / n, w[3], 1e-4) and near(hi, w[4])):      # the mean of large amounts is printed to a few digits
+                near = lambda a, b, by=1e-9 if c in self.whole else 1e-4: abs(a - b) <= by * max(1., abs(b))          # decimals and means are printed to a few digits
+                if (n, miss) != (w[0], w[1]) or n and not (near(lo, w[2]) and near(total / n, w[3], 1e-4) and near(hi, w[4])):
                     bad.append(c)
         return len(set(want) & set(self.of)), bad
 
@@ -194,19 +201,38 @@ def tables(met: pd.DataFrame, who: pd.DataFrame) -> dict:
             "interviews": {str(p): {str(w): {s: int(((m.panel == p) & (m.wave == w) & (m.sealed == (s == "sealed"))).sum()) for s in side} for w in (1, 2, 3, 4)} for p in WAVES}}
 
 
+YOUNG = {"people": "16 to 35 at their interview of wave 1",
+         "fourth": "of these, also have an interview in wave 4",
+         "spoken": "of these, somebody was asked both times: neither interview was made up as a whole by the survey (EINTTYPE 3)",
+         "themselves": "of these, they answered both times themselves, nobody else for them",
+         "usable": "as spoken, and the number holds together (linked)",
+         "joined_later": "not among people: without an interview in wave 1, and 16 to 35 at their first in a later wave"}
+
+
 def young(met: pd.DataFrame, who: pd.DataFrame) -> pd.DataFrame:
-    """People of 16 to 35 at their interview of wave 1, and how many of them have one in wave 4. made up: the survey filled in the whole interview."""
+    """How many young people there are to learn from and to be examined, by panel and side. The columns are explained in YOUNG."""
     k = ["panel", "ssuid", "pnum"]
     w = met.merge(who, on=k, validate="m:1")
     one = w[(w.wave == 1) & w.age.between(16, 35)].set_index("pid")
     four = w[w.wave == 4].set_index("pid").reindex(one.index)
-    joined = w[w.wave > 1].sort_values("wave").drop_duplicates("pid")
-    joined = joined[joined.age.between(16, 35) & ~joined.pid.isin(w.pid[w.wave == 1])]
-    t = pd.DataFrame(dict(panel=one.panel, side=np.where(one.sealed, "sealed", "open"), people=1, fourth=four.wave.notna().astype(int), spoken=((one.kind < 3) & (four.kind < 3)).astype(int),
-                          usable=((one.kind < 3) & (four.kind < 3) & (one.linked == 1)).astype(int)))
+    side = lambda t: np.where(t.sealed, "sealed", "open")
+    t = pd.DataFrame(dict(panel=one.panel, side=side(one), people=True, fourth=four.wave.notna(), spoken=(one.kind < 3) & (four.kind < 3), themselves=(one.kind == 1) & (four.kind == 1)))
+    t["usable"] = t.spoken & (one.linked == 1)
+    first = w[~w.pid.isin(w.pid[w.wave == 1])].sort_values("wave").drop_duplicates("pid")
+    first = first[first.age.between(16, 35)]
     out = t.groupby(["panel", "side"]).sum()
-    out["joined_later"] = joined.assign(side=np.where(joined.sealed, "sealed", "open")).groupby(["panel", "side"]).size()
+    out["joined_later"] = first.assign(side=side(first)).groupby(["panel", "side"]).size()
     return out.fillna(0).astype(int)
+
+
+def torn(met: pd.DataFrame) -> dict:
+    """Of those with two interviews or more, the percentage by panel whose number may stand for two people, and why. young: either of the two, among
+    those who were 16 to 35 at their first interview."""
+    g = met.assign(off=met.age - met.wave).sort_values("wave").groupby(["panel", "ssuid", "pnum"])
+    p = pd.DataFrame(dict(n=g.size(), another_sex=g.sex.nunique() > 1, age_off=g.off.max() - g.off.min() > 2, first=g.age.first())).reset_index()
+    p = p[p.n > 1].assign(either=lambda d: d.another_sex | d.age_off)
+    pct = lambda v: round(100 * float(v.mean()), 2) if len(v) else None
+    return {str(q): dict(people=len(d), another_sex=pct(d.another_sex), age_off=pct(d.age_off), either=pct(d.either), young=pct(d.either[d["first"].between(16, 35)])) for q, d in p.groupby("panel")}
 
 
 # ---- the listed columns ----
@@ -239,7 +265,7 @@ def look() -> tuple[pd.DataFrame, dict]:
     return t, {c: [f for f in FILES if not t.loc[c, f]] for c in cols if not t.loc[c].all()}
 
 
-def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None, most: int = 100_000):
+def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None, most: int = 50_000):
     """One file in portions: the panels kept, all listed columns in their final types, and who each row is. The files come sorted by sample unit, person
     and month, and must; within a portion the rows are put in the order of pid and month."""
     have, last = names(name), {}
@@ -344,7 +370,8 @@ def unlock(path, key: bytes, columns: list | None = None, table: bool = False):
 
 # ---- doing it ----
 
-def seal(key: bytes, again: bool = False) -> dict:
+def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
+    """report: a file for the counts, with those of the young, for the log."""
     book = json.loads(S.MANIFEST.read_text())
     S.must(book["key_sha256"] == S.sha256(key), "the manifest was made with another key")
     before = book["datasets"].get("sipp")
@@ -383,8 +410,10 @@ def seal(key: bytes, again: bool = False) -> dict:
                 if q.any():
                     put(side, t.filter(pa.array(q)))
         compared, bad = count.against(f)
+        old = {c for c in bad if f.startswith("pu2014") and c in CORRECTED}
+        bad = [c for c in bad if c not in old]
         S.must(not bad, f"{f}: other counts than the survey's check file in {len(bad)} columns: {bad[:20]}")
-        print(f, "done;", compared, "columns agree with the survey's check file", flush=True)
+        print(f, "done;", compared - len(old), "columns agree with the survey's check file" + (f"; {len(old)} were corrected after it was made" if old else ""), flush=True)
     for side in marks:
         put(side, least=0)
     writer.close()
@@ -428,8 +457,18 @@ def seal(key: bytes, again: bool = False) -> dict:
     book = json.loads(S.MANIFEST.read_text())                                # read again: only this entry is touched
     book["datasets"]["sipp"] = entry
     S.MANIFEST.write_text(json.dumps(book, indent=2) + "\n")
-    print(young(met, who).to_string())
+    if report:
+        Path(report).write_text(json.dumps(counts(met, who, entry), indent=1) + "\n")
     return entry
+
+
+def counts(met: pd.DataFrame, who: pd.DataFrame, entry: dict) -> dict:
+    """What the log needs: the manifest's numbers, those of the young, and how often a person's number does not hold together."""
+    y, side = young(met, who), {False: "open", True: "sealed"}
+    months = met.merge(who[["panel", "ssuid", "pnum", "sealed"]], on=["panel", "ssuid", "pnum"]).groupby("sealed").months.sum()
+    return dict(about="The split of SIPP by the keeper (PROTOCOL.md, item 80). Counts only. Written by lives/official_sipp.py.", **{k: entry[k] for k in ("units", "people", "interviews")},
+                months={side[k]: int(v) for k, v in months.items()}, young=dict(what=YOUNG, **{str(p): {q: {c: int(v) for c, v in y.loc[(p, q)].items()} for q in side.values() if (p, q) in y.index} for p in WAVES}),
+                number_may_stand_for_two=dict(what=" ".join(torn.__doc__.split()), **torn(met)), columns=entry["columns"], sha256=entry["sha256"])
 
 
 def sha256_of(path: Path) -> str:
@@ -448,9 +487,9 @@ if __name__ == "__main__":
         print(len(t), "columns; not in every file:", json.dumps(lacking))
         met = everyone()
         print("people per panel and wave as in the users' guide:", {p: [int(((met.panel == p) & (met.wave == w)).sum()) for w in (1, 2, 3, 4)] == n for p, n in GUIDE.items()})
-        g = met.assign(off=met.age - met.wave).groupby(["panel", "ssuid", "pnum"])
-        p = pd.DataFrame(dict(n=g.size(), sex=g.sex.nunique() > 1, age=g.off.max() - g.off.min() > 2)).reset_index()
-        p = p[p.n > 1].assign(either=lambda d: d.sex | d.age)
-        print("of those with two interviews or more, % by panel whose number may stand for two people:\n", (100 * p.groupby("panel")[["sex", "age", "either"]].mean()).round(2).to_string())
+        print("whose number may stand for two people:", json.dumps(torn(met), indent=1))
+    if step == "counts":
+        met = everyone()
+        Path(more[0]).write_text(json.dumps(counts(met, numbered(met, S.read_key()), json.loads(S.MANIFEST.read_text())["datasets"]["sipp"]), indent=1) + "\n")
     if step == "seal":
-        print(json.dumps({k: v for k, v in seal(S.read_key(), "--again" in more).items() if k != "source"}, indent=1))
+        print(json.dumps({k: v for k, v in seal(S.read_key(), "--again" in more, next((m for m in more if not m.startswith("--")), None)).items() if k != "source"}, indent=1))

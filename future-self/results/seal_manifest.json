@@ -619,6 +619,231 @@
         "nlsya_people.parquet": "cc57fbd0708f7edc63a27971c1a64fe24fed74e5243988219a85dcc12d6cdbf8",
         "nlsya_interviews.parquet": "6ecf4036d44926c1d58221c0935e8a1a5958eba55d509bc7722f1e15358737d2"
       }
+    },
+    "sipp": {
+      "sealed_on": "2026-12-27",
+      "survey": "sipp",
+      "source": {
+        "from": [
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2014/w4/lgtwgt2014pnl4.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2021/lgtwgt2021yr4_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2023/lgtwgt2023yr4_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2024/lgtwgt2024yr4_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2025/lgtwgt2025yr4_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2014/w1/pu2014w1_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2014/w2/pu2014w2_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2014/w3/pu2014w3_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2014/w4/pu2014w4_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2018/pu2018_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2019/pu2019_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2020/pu2020_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2021/pu2021_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2022/pu2022_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2023/pu2023_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2024/pu2024_csv.zip",
+          "https://www2.census.gov/programs-surveys/sipp/data/datasets/2025/pu2025_csv.zip"
+        ],
+        "sha256": {
+          "lgtwgt2014pnl4.zip": "980d194123aaaeba9c7569792f7797720bf9f2dce85f5afe087912091a7c92a2",
+          "lgtwgt2014pnl4_schema.json": "0c84e6be6ef068c1afba702286a98550b14d7aa383da3fd5cfa02abc1c4d0c2c",
+          "lgtwgt2021yr4_csv.zip": "66c055220e351f816dcc442a6886973d2f3f0db984cbd6e59ec035851ba379b2",
+          "lgtwgt2021yr4_schema.json": "29ec535da16c67d6240e584898cf9c4194d7636a04c04355c5cf0283bcdb8378",
+          "lgtwgt2021yr4_validate.xlsx": "1c730a33c087c62b9754c0d9329f2f363d8163c18448d909923b167b69666ff4",
+          "lgtwgt2023yr4_csv.zip": "5d9ae84760612fdacc87ad8201b35e513f7ae360413a34de0d400b7411b4bbaf",
+          "lgtwgt2023yr4_schema.json": "29ec535da16c67d6240e584898cf9c4194d7636a04c04355c5cf0283bcdb8378",
+          "lgtwgt2023yr4_validate.xlsx": "e9d09f20b076b94be9a97c3f94baba27bc9bf6f9d76bbfb27cb8841b05ae206f",
+          "lgtwgt2024yr4_csv.zip": "5bc73e98ecdba89c16c47df8e7c5726876ff112f7edab01a8a8056e9619b7137",
+          "lgtwgt2024yr4_schema.json": "29ec535da16c67d6240e584898cf9c4194d7636a04c04355c5cf0283bcdb8378",
+          "lgtwgt2024yr4_validate.xlsx": "fcf69fb632a975c15db1325fe7eb43498cebb14ce0d547bc8a8cc8bbedbee846",
+          "lgtwgt2025yr4_csv.zip": "b0ccfccff85b7600ef3d1ce51f071053c61806206cbcf2543b6b99fa8b06f0f7",
+          "lgtwgt2025yr4_schema.json": "29ec535da16c67d6240e584898cf9c4194d7636a04c04355c5cf0283bcdb8378",
+          "lgtwgt2025yr4_validate.xlsx": "e934728210cd31813561ecf9fb5a4fcc00d6178601302ca385627da62e958f2d",
+          "pu2014w1_csv.zip": "ef1890030bc61ca15805896a9ffb7fd44bee60c0a4e0c0363c7c2c0c27996699",
+          "pu2014w1_schema.json": "30dfa46038d7e4b6179099154e3f73cbb1d085246d3492008b8b633c2c283bb3",
+          "pu2014w2_csv.zip": "1510dd371b3458829440f8221d3df6f99250e724106b4b4022d0a199f1d414f2",
+          "pu2014w2_schema.json": "e8d3965ebcb431be6afd4efe15a731e1b2cb1f06d0c44fd50bf6bbdd1ae39214",
+          "pu2014w3_csv.zip": "e65d13259291f7d20d84a9048e63790cb18631959b34992959d387346e2de866",
+          "pu2014w3_schema.json": "fb179c983271ca624a8959bf2f4a7f9286164d1d8eb2c4b9ea3e0d00fd57b51a",
+          "pu2014w4_csv.zip": "ce56c271d1ab7060457e57d158a9621e3aad9cf7022064e1e3ed610a10527dcb",
+          "pu2014w4_schema.json": "91b6b8a1ac6abe7464c00e00fe4ebad284f6f0ab4fa1b5a4e579a5ed11c09d45",
+          "pu2018_csv.zip": "ab26c1eca7dbe021cff81b9a2522caffad02e9fd23a40dba6c7741039ce176ba",
+          "pu2018_schema.json": "cccb2e895815833d52825dbe04b26435b08da0b5a1c31f9738fd8a97c8ead8e1",
+          "pu2018_validate.xlsx": "65a2c5ef6721737482722771d14be566d50643c6b41ccf13af53c049b082f9d8",
+          "pu2019_csv.zip": "c648b45506b5c5ca76386c379b561ab34fc6cb81a9817abb00721f43bfa18ea2",
+          "pu2019_schema.json": "54f8c185c846267d1586519fb2657010838a4def5f250f3d916388f88933424b",
+          "pu2019_validate.xlsx": "51580223c51bc0451e34c858720a5fdae329f5fee3c90b7c110ea84f658ee13b",
+          "pu2020_csv.zip": "7e6f2b6c7913f9c1e9ed6cf0b644b479981633902411efa488094f3ccdc3a693",
+          "pu2020_schema.json": "0ed84df426dcc88c29a64ce5fe6a90f395ebd843bf887d2b9afedfe285303104",
+          "pu2020_validate.xlsx": "106286a70acb469277add843bb4326fc61cc43675388a69c0408f90ab6aa8ec7",
+          "pu2021_csv.zip": "3fde59d11af2ada49ed3fd92db61427d5f7c85bf66bb7fa38c5992d5ac9782ca",
+          "pu2021_schema.json": "bdd9fce939129c0dd3c0be58428dc0e4470423d050d8d796d600888ea32e4d33",
+          "pu2021_validate.xlsx": "a252d9e7e10d26d3812fa6abe5a4c170597e6a9d12eb16c8ad57578e69b758b0",
+          "pu2022_csv.zip": "0b165cdbc5fd0d6df307488c82b6b7435fd6ef08b46eb4e5cc22e7cb5a981213",
+          "pu2022_schema.json": "2427aa1bf79296038814737e967b7c84764dc53d476c6d1a1af58aa061e3d7ed",
+          "pu2022_validate.xlsx": "204eb6975c9a5101b616e4275ea6a566039555458586285b31b8cfabe42e7ce1",
+          "pu2023_csv.zip": "9c5363d56aca2041db20d46d17b81e9be931eb5b18bd5f5238b367d2dd7fb74b",
+          "pu2023_schema.json": "a1985e1a6dcc8006521bdf22c7ffd36f37f752921b59972f2dbdeb6cd6328113",
+          "pu2023_validate.xlsx": "2eea507d8546b595aa7914216bed5335d6112883677c9cafe7f46810c78b6223",
+          "pu2024_csv.zip": "3a78b26988c76c02b9e206f72507390fb6ec9dac7974ec31aa90abc9d9809764",
+          "pu2024_schema.json": "601042d6f32e4c8ccd98952e91d0e25dc02d22d2dcb8babd4a2c269046d87b3d",
+          "pu2024_validate.xlsx": "73a4c714231aac275139f0d233601e17fcad8d5b265b012480bc19976f42e10d",
+          "pu2025_csv.zip": "570798a6f512c8f82af311ee01a1668d178063c9076c18a05bc3a5a0039b67ed",
+          "pu2025_schema.json": "6cdc23c537ba1431540e62994f0c05e05e62920e785384872bf5b7c23fe8c241",
+          "pu2025_validate.xlsx": "290e8c51b91390c961c0a7fbf74fa398c2b9cb8bc7c4f646beec1da7e882a5ac",
+          "validate_lgtwgt2014pnl4.xls": "27230c013cfdc9408f01db0abd6d6475155080431724a2c2be5a384e6fb5dec4",
+          "validate_pu2014w1.xls": "dc65ee1f216a31f452211da2f438836bf9ec4d3ebfcff51ac7aad776268e84aa",
+          "validate_pu2014w2.xls": "f0db0814f1a17fcd285c357a4ab1fc5c8d0f576f258b1d23ecad916690072181",
+          "validate_pu2014w3.xls": "502b8356786e4d6855f415cc003e9168dd2da84eb13373aca254ccb11729bec6",
+          "validate_pu2014w4.xls": "32aa01cd90642a305f7a042652510bb1974a0006bfda81fcd69dcd5d4506d569",
+          "wantsipp.csv": "8b44957238734df018e41fc6e2f28d87331594db5006e4de17251e19835285e4"
+        }
+      },
+      "draw": "All of the panel of 2014 is open and all of the panel of 2022 is sealed, its last interview of 2025 included. In the panels of 2018, 2020 and 2021 a sample unit is sealed when HMAC-SHA256(key, 'sipp|<panel>|<ssuid>') / 2^256 < 1/3, with the number of the sample unit as the file writes it. Other panels in these files were not taken",
+      "numbers": "people and sample units are numbered from 3000001 on, open and sealed together, in the order of panel, sample unit and person number",
+      "units": {
+        "2014": {
+          "open": 29686,
+          "sealed": 0
+        },
+        "2018": {
+          "open": 17482,
+          "sealed": 8734
+        },
+        "2020": {
+          "open": 5307,
+          "sealed": 2697
+        },
+        "2021": {
+          "open": 4133,
+          "sealed": 2024
+        },
+        "2022": {
+          "open": 0,
+          "sealed": 10195
+        }
+      },
+      "people": {
+        "2014": {
+          "open": 82464,
+          "sealed": 0
+        },
+        "2018": {
+          "open": 46692,
+          "sealed": 23300
+        },
+        "2020": {
+          "open": 13336,
+          "sealed": 6860
+        },
+        "2021": {
+          "open": 10469,
+          "sealed": 5086
+        },
+        "2022": {
+          "open": 0,
+          "sealed": 25872
+        }
+      },
+      "interviews": {
+        "2014": {
+          "1": {
+            "open": 72919,
+            "sealed": 0
+          },
+          "2": {
+            "open": 57570,
+            "sealed": 0
+          },
+          "3": {
+            "open": 47883,
+            "sealed": 0
+          },
+          "4": {
+            "open": 42323,
+            "sealed": 0
+          }
+        },
+        "2018": {
+          "1": {
+            "open": 42667,
+            "sealed": 21248
+          },
+          "2": {
+            "open": 23904,
+            "sealed": 12023
+          },
+          "3": {
+            "open": 22372,
+            "sealed": 11252
+          },
+          "4": {
+            "open": 20111,
+            "sealed": 10330
+          }
+        },
+        "2020": {
+          "1": {
+            "open": 12515,
+            "sealed": 6433
+          },
+          "2": {
+            "open": 7897,
+            "sealed": 3930
+          },
+          "3": {
+            "open": 5951,
+            "sealed": 3012
+          },
+          "4": {
+            "open": 4657,
+            "sealed": 2320
+          }
+        },
+        "2021": {
+          "1": {
+            "open": 9828,
+            "sealed": 4776
+          },
+          "2": {
+            "open": 5404,
+            "sealed": 2572
+          },
+          "3": {
+            "open": 4312,
+            "sealed": 1998
+          },
+          "4": {
+            "open": 3913,
+            "sealed": 1815
+          }
+        },
+        "2022": {
+          "1": {
+            "open": 0,
+            "sealed": 24131
+          },
+          "2": {
+            "open": 0,
+            "sealed": 14119
+          },
+          "3": {
+            "open": 0,
+            "sealed": 11858
+          },
+          "4": {
+            "open": 0,
+            "sealed": 10277
+          }
+        }
+      },
+      "columns": {
+        "listed": 1098,
+        "in every file": 982
+      },
+      "sha256": {
+        "sipp_open.parquet": "d7569b2f58316d17e3f8dea09c502ecbc45ca01fa359fe26ac84f4854d415dd9",
+        "sipp_sealed.enc": "cb8b2d718569507a387b49c4fc79d32b448451cfbcd8d958567de94f1c4b4089"
+      }
     }
   }
 }

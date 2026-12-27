@@ -104,7 +104,7 @@ def ready(world, monkeypatch):
 @pytest.fixture
 def done(ready):
     if not (M.OPEN / "sipp_open.parquet").exists():
-        M.seal(KEY)
+        M.seal(KEY, report=str(ready["home"] / "counts.json"))
     return ready
 
 
@@ -147,7 +147,7 @@ def test_a_few_columns_can_be_read_without_the_rest(done, monkeypatch):
     some = M.unlock(path, KEY, ["TAGE", "pid"])
     k = done["kept"]
     k = k[[drawn(p, s) for p, s in zip(k.SPANEL, k.SSUID)]]
-    assert list(some) == ["TAGE", "pid"] and some.equals(whole[["TAGE", "pid"]]) and len(read) == 2 * k.groupby(["SPANEL", "SWAVE"]).ngroups
+    assert list(some) == ["TAGE", "pid"] and some.equals(whole[["TAGE", "pid"]]) and len(some) == len(k) and len(read) == 2                       # one piece for each column asked for
     with pytest.raises(Exception):
         M.unlock(path, bytes(32), ["pid"])
     with pytest.raises(SystemExit):
@@ -174,17 +174,31 @@ def test_the_manifest_counts_people_and_touches_nothing_else(done):
 
 
 def test_the_young_are_counted_by_side(done):
-    met = M.everyone()
-    got = M.young(met, M.numbered(met, KEY))
-    k = done["kept"].drop_duplicates(["SPANEL", "SSUID", "PNUM", "SWAVE"]).set_index(["SPANEL", "SSUID", "PNUM"])
-    one, four = k[(k.SWAVE == 1) & k.TAGE.between(16, 35)], k[k.SWAVE == 4]
-    for (panel, side), r in got.iterrows():
-        d = one[[p == panel and drawn(p, s) == (side == "sealed") for p, s, _ in one.index]]
-        assert (r.people, r.fourth) == (len(d), d.index.isin(four.index).sum())
+    said = json.loads((done["home"] / "counts.json").read_text())
+    k = done["kept"].drop_duplicates(["SPANEL", "SSUID", "PNUM", "SWAVE"]).sort_values("SWAVE")
+    seen = 0
+    for (panel, shut), d in k.groupby([k.SPANEL, np.array([drawn(p, s) for p, s in zip(k.SPANEL, k.SSUID)])]):
+        want = dict.fromkeys(("people", "fourth", "spoken", "themselves", "usable", "joined_later"), 0)
+        for _, one in d.groupby(["SSUID", "PNUM"]):
+            w = {r.SWAVE: r for r in one.itertuples()}
+            if not 16 <= one.TAGE.iloc[0] <= 35:
+                continue
+            if 1 not in w:
+                want["joined_later"] += 1
+                continue
+            off = one.TAGE - one.SWAVE
+            real = 4 in w and max(w[1].EINTTYPE, w[4].EINTTYPE) < 3
+            for name, yes in dict(people=True, fourth=4 in w, spoken=real, themselves=4 in w and w[1].EINTTYPE == w[4].EINTTYPE == 1, usable=real and one.ESEX.nunique() == 1 and off.max() - off.min() <= 2).items():
+                want[name] += yes
+        if want["people"] or want["joined_later"]:
+            assert said["young"][str(panel)]["sealed" if shut else "open"] == want
+            seen += want["people"]
+    assert seen > 40 and said["people"] == json.loads(done["manifest"].read_text())["datasets"]["sipp"]["people"]
+    assert all(v["another_sex"] > 0 and v["age_off"] > 0 for p, v in said["number_may_stand_for_two"].items() if p != "what") and set(said["young"]["what"]) == set(M.YOUNG)
 
 
 def test_it_stops_when_something_is_off(ready, monkeypatch):
-    other = {f: {c: (v[0], v[1], v[2], v[3] + 1, v[4]) if c == "TPAY" else v for c, v in d.items()} for f, d in ready["truth"].items()}
+    other = {f: {c: (v[0], v[1], v[2], v[3] * 1.001, v[4]) if c == "TPAY" else v for c, v in d.items()} for f, d in ready["truth"].items()}
     before = ready["manifest"].read_text()
     monkeypatch.setattr(M, "printed", lambda f: other[f])
     with pytest.raises(SystemExit, match="TPAY"):
