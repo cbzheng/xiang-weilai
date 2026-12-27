@@ -284,6 +284,7 @@ def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
 
 
 # ---- fresh samples: people a panel met for the first time, among whom nobody can have dropped out (PROTOCOL.md, item 83)
+SEVEN = ["work", "student", "partner", "married", "newchild", "owner", "athome"]                    # what the CPS can judge
 STATES = ["work", "student", "partner", "married", "newchild", "owner", "athome", "poorhealth"]      # what a first interview tells; more schooling it does not
 FRESH = f"{DATA}/open/sipp_fresh_open.parquet"
 
@@ -426,11 +427,11 @@ def middles(p, k, q, chance, us=(.1, .5, .9)):
     return out
 
 
-def line_up_amounts(m, out, pairs, hold=.2, outs=None):
+def line_up_amounts(m, out, pairs, ks=("pay", "income", "hours"), hold=.2, outs=None):
     """Moves pay, hours and income so that the middle of all forecasts is the middle of the fresh sample, with one more shift by age. The width stays."""
     of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
     outs = outs or [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in pairs]
-    for k, unit in (("pay", 1.), ("income", 1.), ("hours", 40.)):         # shifts in logs; hours in shares of a full week
+    for k, unit in ((k, 40. if k == "hours" else 1.) for k in ks):          # shifts in logs; hours in shares of a full week
         A, b = [[1 / hold, 0.], [0., 1 / hold]], [0., 0.]
         for p, o in zip(pairs, outs):
             age = p.base.age.to_numpy(float)
@@ -441,6 +442,19 @@ def line_up_amounts(m, out, pairs, hold=.2, outs=None):
                 b.append((y[0] - f[0]) / unit / se)
         d = unit * np.linalg.lstsq(np.array(A), np.array(b), rcond=None)[0]
         of[k]["move"], of[k]["by_age"] = of[k].get("move", 0.) + d[0], of[k].get("by_age", 0.) + d[1]
+    return m
+
+
+def settle(m, T, table, fresh=None, years=3, hold=.35, most=12000, first=2014):
+    """Sets the levels of a fitted model by the latest years known by T: the chances the CPS can judge, pay and family income by its Marches of the last `years`
+    years, health by what people first met by SIPP said of themselves. From four to six years before, as on the page. Everything else stays as fitted."""
+    P = [Pair(table, b - g, b, "cps", most) for b in range(T - years + 1, T + 1) for g in (4, 5, 6) if b - g >= first]
+    outs = [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in P]
+    line_up(m, R.OUT, P, SEVEN, hold, outs)
+    line_up_amounts(m, R.OUT, P, ("pay", "income"), outs=outs)
+    if fresh is not None:
+        met = sorted(fresh.year.unique())
+        line_up(m, R.OUT, [Pair(fresh, a, b, "sipp", most) for b in met for a in met if 3 <= b - a <= 6 and T - 6 < b <= T], ["poorhealth"], hold)
     return m
 
 
@@ -472,14 +486,19 @@ def averages(say, pairs, ks=STATES):
 
 
 # ---- practice: open people only
+def keep(m, file):
+    """A fitted model without what only the fit needed."""
+    import pickle
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    pickle.dump({k: m[k] for k in ("spec", "ys", "nets", "inputs", "trees", "larger", "share") if k in m}, open(file, "wb"))
+
+
 def without_sipp(T, **how):
     """The recipe on the older surveys alone, as of T. Kept, because nothing about SIPP can change it."""
     import pickle
     f = f"{OLD}/fits/{T}_{'_'.join(f'{k}{v}' for k, v in sorted(how.items())) or 'as_is'}.pkl"
     if not os.path.exists(f):
-        os.makedirs(os.path.dirname(f), exist_ok=True)
-        m = fit(Rows(T, 1, 0), **how)
-        pickle.dump({k: m[k] for k in ("spec", "ys", "nets", "inputs", "trees")}, open(f, "wb"))
+        keep(fit(Rows(T, 1, 0), **how), f)
     return pickle.load(open(f, "rb"))
 
 
@@ -492,8 +511,13 @@ def practice(T, way, part=0, tag="", **how):
     D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
     te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
     X = tables(C, te, D.form, D.out)[0]
-    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
     os.makedirs(RUNS, exist_ok=True)
+    if way.startswith("xgb"):
+        M, Q = boosted(D, X, **how), {}
+    else:
+        m = fit(D, **how) if D.sipp.any() else without_sipp(T, **how)
+        keep(m, f"{RUNS}/{T}_{way}{tag}_{todo[0]}.pkl")
+        M, Q = said(m, X, D.out)
     for p in todo:
         w = C.part[te] == p
         np.savez_compressed(f"{RUNS}/{T}_{way}{tag}_{p}.npz", te=te[w], **{f"m|{k}": v[w] for k, v in M.items()}, **{f"q|{k}": v[w] for k, v in Q.items()})
@@ -554,7 +578,6 @@ def board(file, ways, Ts=(2018, 2021), ages=AGES, moved=True):
 
 # ---- the exam, for the keeper (PROTOCOL.md, item 86)
 EXAM = os.environ.get("TODAY_DIR", f"{HOME}/exam3")
-SEVEN = ["work", "student", "partner", "married", "newchild", "owner", "athome"]                    # what the CPS can judge
 AHEAD = ((2019, 2025), (2020, 2025), (2021, 2026), (2022, 2026))
 
 

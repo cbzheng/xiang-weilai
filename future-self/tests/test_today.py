@@ -19,6 +19,10 @@ def made(tmp_path_factory):
         bench.build(people, waves, [], keep=f"{d}/{name}")
         people[["pid", "weight4", "abroad"]].to_parquet(f"{d}/{name}/people.parquet")
     today.OLD, today.NOW, today.RUNS = f"{d}/old", f"{d}/now", f"{d}/now/runs"
+    (d / "now" / "xgbtoday").mkdir()
+    for k in today.TEN:
+        s = dict(max_depth=3, eta=.2, min_child_weight=20., subsample=.8, colsample_bytree=.8, reg_lambda=1., gamma=0., rows="five", rounds=20)
+        json.dump(dict(best=s), open(d / "now" / "xgbtoday" / f"{k}.json", "w"))
     keep = today.now.__defaults__
     today.now.__defaults__ = (today.NOW,)
     yield d
@@ -42,10 +46,6 @@ def test_nobody_teaches_about_their_own_unit_and_no_later_year(made):
 
 
 def test_every_way_runs(made):
-    (made / "now" / "xgbtoday").mkdir(exist_ok=True)
-    for k in today.TEN:
-        s = dict(max_depth=3, eta=.2, min_child_weight=20., subsample=.8, colsample_bytree=.8, reg_lambda=1., gamma=0., rows="five", rounds=20)
-        json.dump(dict(best=s), open(made / "now" / "xgbtoday" / f"{k}.json", "w"))
     for way in ("stands", "learns", "alone"):
         today.practice(2021, way, 0, k=2, epochs=1, width=(16, 8))
     today.practice(2021, "learns", 0, "told", k=2, epochs=1, width=(16, 8), form=today.TOLD, count=2.)
@@ -132,6 +132,7 @@ def test_lining_up_repairs_a_wrong_level(made):
         return np.array([f[0] for f, _, _ in today.middles(p, "pay", Q["pay"], M["work"], (.5,))])
     before = middle()
     today.line_up_amounts(m, R.OUT, pairs, hold=5.)
+    assert {y["id"] for y in m["ys"] if "move" in y} == {"pay", "income", "hours"}
     assert np.abs(middle() - np.log(20)).max() < .06 < np.abs(before - np.log(20)).max()
 
 
