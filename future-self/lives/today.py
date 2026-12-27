@@ -113,9 +113,9 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None):
     return m
 
 
-def said(m, X, out):
-    """Expected values and ranges in the bench's outcomes and scales, as run_small.forecast."""
-    outs = S.raw(m, X)
+def said(m, X, out, outs=None):
+    """Expected values and ranges in the bench's outcomes and scales, as run_small.forecast. outs: what S.raw(m, X) gave before."""
+    outs = S.raw(m, X) if outs is None else outs
     got, M, Q = {y["id"]: S.read(m, outs, y, X[:, 0]) for y in m["ys"]}, {}, {}
     for y in out:
         v = got[y["id"]]
@@ -279,18 +279,19 @@ class Pair:
         return float(m), float(np.sqrt((r ** 2).sum()) / w[ok].sum())
 
 
-def line_up(m, out, pairs, ks=STATES, hold=.35):
+def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
     """Moves the chances of a fitted model so that on average they fit the fresh samples: for each outcome one shift on the logit scale and one more for each ten
-    years of age, both held back by `hold`. Whether someone is married is moved among those with a partner. Writes `b` and `by_age` into m["ys"]."""
+    years of age, both held back by `hold`. Whether someone is married is moved among those with a partner. Writes `b` and `by_age` into m["ys"].
+    outs: what S.raw() says about each pair's earlier people, if it is known already."""
     of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
     flip = {y["y"]: y.get("flip", False) for y in out}
+    outs = outs or [S.raw(m, form_of(p.base, R.FORM, float(p.gap))) for p in pairs]
     for k in [q for q in ("partner", "work", "student", "newchild", "owner", "athome", "poorhealth", "married") if q in ks]:
         y, seen, want = of[k], [], []
-        for p in pairs:
-            X = form_of(p.base, R.FORM, float(p.gap))
-            outs = S.raw(m, X)
-            z = np.log((c := np.clip(S.read(m, outs, y, X[:, 0]), 1e-6, 1 - 1e-6)) / (1 - c))
-            with_ = S.read(m, outs, of["partner"], X[:, 0]) if k == "married" else 1.
+        for p, o in zip(pairs, outs):
+            age = p.base.age.to_numpy(float)
+            z = np.log((c := np.clip(S.read(m, o, y, age), 1e-6, 1 - 1e-6)) / (1 - c))
+            with_ = S.read(m, o, of["partner"], age) if k == "married" else 1.
             for b in range(4):
                 r = p.bands(p.base, False) == b
                 m_, se = p.share(k, b)
