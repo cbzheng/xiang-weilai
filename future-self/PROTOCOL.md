@@ -375,3 +375,14 @@ Who the model was fitted on (country, birth years, years of interviews, number o
     (d) That odds and what happened agree level by level is partly built in, because the weights bring six averages to those of the CPS. As sampled, 54 in 100 were given a partner and 49 had one.
     (e) At 16 to 20 the country's averages are off most: 29 in 100 were given a partner and 23 had one.
     (f) "Single people" read as unmarried; the older version's 0.4% against XGBoost looked like a pass; 22,137 people were said to have been first met at 16 to 35, which is 21,075; halves had been rounded down.
+93. **By race and ethnicity: the odds fit White young adults, and for Black young adults some are far too high** (27 December 2026; what item 91 asked for, by the keeper; `results/today_groups.json`, `keeper/today_groups.py`; for everybody the join gives the exam's 140 figures to 0.05 points). The country, four to six years ahead, off by, in points on average over seven outcomes and four pairs of Marches:
+    | | White | Black | Hispanic | Asian | All others |
+    |---|---|---|---|---|---|
+    | *new* | 0.8 | 5.3 | 2.7 | 3.5 | 4.6 |
+    | *now* | 3.2 | 3.4 | 2.5 | 2.4 | 2.4 |
+    | *new* minus *now* | −2.4 (−2.6 to −1.8) | 1.8 (1.3 to 2.2) | 0.2 (−0.4 to 0.9) | 1.1 (0.1 to 1.8) | 2.1 (1.1 to 2.4) |
+    | March 2024 read by age within the group | 0.8 | 1.0 | 1.3 | 1.6 | 2.8 |
+
+    Of 100 Black young adults *new* gave 45 a partner, 30 a marriage and 27 a home of their own; 33, 23 and 19 had one (*now*: 41, 26 and 24). For Hispanic young adults homes are too high (32 and 26) and living with a parent too low (26 and 32), for Asian young adults the same (42 and 37; 20 and 25). For White young adults nothing is off by more than 3 points. Every one of these points the same way in all four pairs. So the lead of *new* over *now* on the country (item 89) comes from White young adults alone, and its levels, raised for everybody at once, made it worse for Black, Asian and other young adults.
+    Person by person, three years ahead: for Hispanic people (639) *new* makes 2.2% less error than *now* (0.9 to 3.6) and 1.4% more than its XGBoost (0.4 to 2.3); for White people (1,937) 2.0% less than *now* (1.3 to 2.8) and as much as its XGBoost. Black (253), Asian (249) and other people (117) are fewer than the 300 set beforehand, so nothing is shown.
+    **What follows.** By item 91 nothing about the file on the page. Had the rule of item 87 asked for it, *new* would not have taken the page: a next rule should. The page says it in its first lines, in a table, and in the note the voice may quote. No wording repairs odds that are off by 12 in 100 for a group. An optional question about race and ethnicity, used only for the levels, would; it would also tell people that their odds are lower because of a group they belong to. That is for the project's team and its ethics board to decide, and the page asks them to, before any participant sees these odds.

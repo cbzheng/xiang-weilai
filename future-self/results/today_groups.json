@@ -1,0 +1,3731 @@
+{
+ "about": "Whom the odds of the third exam fit, by race and ethnicity (PROTOCOL.md, item 91): both files of the exam on its own people and pairs of Marches. Hispanic: of any race; the other four are not Hispanic. off: what was said minus what happened, in points; for the country averaged over four pairs of Marches. march_2024_by_age: what anybody could look up, the share at that age in the group in March 2024. from_to: 95% intervals from drawing households or sample units again. A group from 300 people on, an outcome from 60. Race and ethnicity are no input of any model here. Group figures only. Written by keeper/today_groups.py.",
+ "everybody_as_in_the_exam": {
+  "figures": 140,
+  "largest_difference": 0.049
+ },
+ "people_in_single": {
+  "everybody": 3195,
+  "Hispanic": 639,
+  "Black": 253,
+  "White": 1937,
+  "Asian": 249,
+  "all others": 117
+ },
+ "same_group_at_the_fourth_interview_pct": 97.8,
+ "country": {
+  "everybody": {
+   "people": {
+    "2019 to 2025": [
+     43521,
+     33272
+    ],
+    "2020 to 2025": [
+     37136,
+     32829
+    ],
+    "2021 to 2026": [
+     39082,
+     30619
+    ],
+    "2022 to 2026": [
+     36187,
+     30134
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 79.9,
+     "now": {
+      "off": -2.3,
+      "from_to": [
+       -2.7,
+       -1.9
+      ]
+     },
+     "new": {
+      "off": 0.1,
+      "from_to": [
+       -0.3,
+       0.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 81.2,
+       "now": 78.5,
+       "new": 81.3,
+       "march_2024_by_age": 80.8
+      },
+      "2020 to 2025": {
+       "happened": 80.1,
+       "now": 77.9,
+       "new": 80.3,
+       "march_2024_by_age": 79.7
+      },
+      "2021 to 2026": {
+       "happened": 79.9,
+       "now": 77.5,
+       "new": 79.8,
+       "march_2024_by_age": 79.7
+      },
+      "2022 to 2026": {
+       "happened": 78.5,
+       "now": 76.8,
+       "new": 78.8,
+       "march_2024_by_age": 78.3
+      }
+     }
+    },
+    "student": {
+     "happened": 11.3,
+     "now": {
+      "off": 3.0,
+      "from_to": [
+       2.6,
+       3.3
+      ]
+     },
+     "new": {
+      "off": -0.4,
+      "from_to": [
+       -0.7,
+       -0.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 8.7,
+       "now": 12.3,
+       "new": 9.1,
+       "march_2024_by_age": 9.3
+      },
+      "2020 to 2025": {
+       "happened": 11.0,
+       "now": 14.4,
+       "new": 11.0,
+       "march_2024_by_age": 11.4
+      },
+      "2021 to 2026": {
+       "happened": 11.5,
+       "now": 14.2,
+       "new": 10.9,
+       "march_2024_by_age": 11.3
+      },
+      "2022 to 2026": {
+       "happened": 14.1,
+       "now": 16.4,
+       "new": 12.8,
+       "march_2024_by_age": 14.0
+      }
+     }
+    },
+    "partner": {
+     "happened": 52.2,
+     "now": {
+      "off": -0.8,
+      "from_to": [
+       -1.3,
+       -0.2
+      ]
+     },
+     "new": {
+      "off": 2.4,
+      "from_to": [
+       1.8,
+       3.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.8
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 55.2,
+       "now": 53.9,
+       "new": 57.3,
+       "march_2024_by_age": 56.6
+      },
+      "2020 to 2025": {
+       "happened": 52.4,
+       "now": 51.4,
+       "new": 54.6,
+       "march_2024_by_age": 54.1
+      },
+      "2021 to 2026": {
+       "happened": 52.2,
+       "now": 51.4,
+       "new": 54.7,
+       "march_2024_by_age": 54.1
+      },
+      "2022 to 2026": {
+       "happened": 48.9,
+       "now": 49.0,
+       "new": 51.5,
+       "march_2024_by_age": 50.8
+      }
+     }
+    },
+    "married": {
+     "happened": 39.2,
+     "now": {
+      "off": -2.1,
+      "from_to": [
+       -2.7,
+       -1.5
+      ]
+     },
+     "new": {
+      "off": 1.4,
+      "from_to": [
+       0.8,
+       1.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 42.0,
+       "now": 39.5,
+       "new": 43.5,
+       "march_2024_by_age": 43.0
+      },
+      "2020 to 2025": {
+       "happened": 39.1,
+       "now": 37.5,
+       "new": 41.2,
+       "march_2024_by_age": 40.5
+      },
+      "2021 to 2026": {
+       "happened": 39.4,
+       "now": 37.0,
+       "new": 40.8,
+       "march_2024_by_age": 40.6
+      },
+      "2022 to 2026": {
+       "happened": 36.3,
+       "now": 34.6,
+       "new": 36.8,
+       "march_2024_by_age": 37.4
+      }
+     }
+    },
+    "newchild": {
+     "happened": 26.3,
+     "now": {
+      "off": -2.3,
+      "from_to": [
+       -2.9,
+       -1.7
+      ]
+     },
+     "new": {
+      "off": 1.7,
+      "from_to": [
+       1.1,
+       2.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.6
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 30.7,
+       "now": 28.0,
+       "new": 32.0,
+       "march_2024_by_age": 31.2
+      },
+      "2020 to 2025": {
+       "happened": 26.5,
+       "now": 24.1,
+       "new": 28.2,
+       "march_2024_by_age": 27.1
+      },
+      "2021 to 2026": {
+       "happened": 26.3,
+       "now": 24.1,
+       "new": 28.2,
+       "march_2024_by_age": 27.1
+      },
+      "2022 to 2026": {
+       "happened": 21.9,
+       "now": 19.8,
+       "new": 23.5,
+       "march_2024_by_age": 22.5
+      }
+     }
+    },
+    "owner": {
+     "happened": 35.0,
+     "now": {
+      "off": -1.0,
+      "from_to": [
+       -1.6,
+       -0.4
+      ]
+     },
+     "new": {
+      "off": 3.1,
+      "from_to": [
+       2.6,
+       3.7
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 37.9,
+       "now": 35.8,
+       "new": 41.0,
+       "march_2024_by_age": 39.2
+      },
+      "2020 to 2025": {
+       "happened": 35.3,
+       "now": 34.3,
+       "new": 38.5,
+       "march_2024_by_age": 36.2
+      },
+      "2021 to 2026": {
+       "happened": 34.9,
+       "now": 34.1,
+       "new": 38.2,
+       "march_2024_by_age": 36.3
+      },
+      "2022 to 2026": {
+       "happened": 32.1,
+       "now": 31.9,
+       "new": 35.0,
+       "march_2024_by_age": 33.4
+      }
+     }
+    },
+    "athome": {
+     "happened": 24.3,
+     "now": {
+      "off": -0.8,
+      "from_to": [
+       -1.3,
+       -0.2
+      ]
+     },
+     "new": {
+      "off": -1.8,
+      "from_to": [
+       -2.3,
+       -1.3
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -1.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 23.3,
+       "now": 22.7,
+       "new": 21.8,
+       "march_2024_by_age": 22.7
+      },
+      "2020 to 2025": {
+       "happened": 23.9,
+       "now": 23.9,
+       "new": 22.7,
+       "march_2024_by_age": 22.9
+      },
+      "2021 to 2026": {
+       "happened": 24.6,
+       "now": 23.8,
+       "new": 22.6,
+       "march_2024_by_age": 22.8
+      },
+      "2022 to 2026": {
+       "happened": 25.3,
+       "now": 23.6,
+       "new": 22.7,
+       "march_2024_by_age": 23.4
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 1.75,
+    "new": 1.58,
+    "march_2024_by_age": 0.96,
+    "new_minus_now": {
+     "points": -0.16,
+     "from_to": [
+      -0.7,
+      0.33
+     ]
+    }
+   }
+  },
+  "Hispanic": {
+   "people": {
+    "2019 to 2025": [
+     10403,
+     7743
+    ],
+    "2020 to 2025": [
+     8541,
+     7792
+    ],
+    "2021 to 2026": [
+     9419,
+     7454
+    ],
+    "2022 to 2026": [
+     9101,
+     7492
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 78.1,
+     "now": {
+      "off": -3.5,
+      "from_to": [
+       -4.3,
+       -2.6
+      ]
+     },
+     "new": {
+      "off": -0.5,
+      "from_to": [
+       -1.4,
+       0.3
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.6
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 78.3,
+       "now": 75.5,
+       "new": 79.0,
+       "march_2024_by_age": 78.7
+      },
+      "2020 to 2025": {
+       "happened": 77.4,
+       "now": 75.0,
+       "new": 77.8,
+       "march_2024_by_age": 77.6
+      },
+      "2021 to 2026": {
+       "happened": 79.0,
+       "now": 74.3,
+       "new": 77.1,
+       "march_2024_by_age": 77.6
+      },
+      "2022 to 2026": {
+       "happened": 77.8,
+       "now": 74.0,
+       "new": 76.5,
+       "march_2024_by_age": 76.3
+      }
+     }
+    },
+    "student": {
+     "happened": 11.1,
+     "now": {
+      "off": 2.6,
+      "from_to": [
+       2.0,
+       3.2
+      ]
+     },
+     "new": {
+      "off": -0.5,
+      "from_to": [
+       -1.1,
+       0.1
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.0
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 8.8,
+       "now": 11.8,
+       "new": 8.8,
+       "march_2024_by_age": 9.1
+      },
+      "2020 to 2025": {
+       "happened": 11.1,
+       "now": 13.7,
+       "new": 10.7,
+       "march_2024_by_age": 10.9
+      },
+      "2021 to 2026": {
+       "happened": 11.0,
+       "now": 13.6,
+       "new": 10.6,
+       "march_2024_by_age": 11.0
+      },
+      "2022 to 2026": {
+       "happened": 13.7,
+       "now": 15.9,
+       "new": 12.5,
+       "march_2024_by_age": 13.7
+      }
+     }
+    },
+    "partner": {
+     "happened": 48.0,
+     "now": {
+      "off": 0.4,
+      "from_to": [
+       -0.7,
+       1.5
+      ]
+     },
+     "new": {
+      "off": 3.8,
+      "from_to": [
+       2.7,
+       4.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 2.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 52.3,
+       "now": 51.2,
+       "new": 55.0,
+       "march_2024_by_age": 53.1
+      },
+      "2020 to 2025": {
+       "happened": 49.2,
+       "now": 48.3,
+       "new": 51.8,
+       "march_2024_by_age": 50.6
+      },
+      "2021 to 2026": {
+       "happened": 46.9,
+       "now": 48.3,
+       "new": 51.9,
+       "march_2024_by_age": 50.4
+      },
+      "2022 to 2026": {
+       "happened": 43.7,
+       "now": 46.1,
+       "new": 48.8,
+       "march_2024_by_age": 46.9
+      }
+     }
+    },
+    "married": {
+     "happened": 35.6,
+     "now": {
+      "off": -2.4,
+      "from_to": [
+       -3.5,
+       -1.3
+      ]
+     },
+     "new": {
+      "off": 1.4,
+      "from_to": [
+       0.3,
+       2.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.8
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 38.7,
+       "now": 35.7,
+       "new": 40.3,
+       "march_2024_by_age": 40.3
+      },
+      "2020 to 2025": {
+       "happened": 35.5,
+       "now": 33.2,
+       "new": 37.4,
+       "march_2024_by_age": 37.6
+      },
+      "2021 to 2026": {
+       "happened": 35.6,
+       "now": 32.8,
+       "new": 37.0,
+       "march_2024_by_age": 37.5
+      },
+      "2022 to 2026": {
+       "happened": 32.7,
+       "now": 31.0,
+       "new": 33.6,
+       "march_2024_by_age": 34.3
+      }
+     }
+    },
+    "newchild": {
+     "happened": 25.5,
+     "now": {
+      "off": -2.1,
+      "from_to": [
+       -3.3,
+       -0.9
+      ]
+     },
+     "new": {
+      "off": 1.3,
+      "from_to": [
+       0.1,
+       2.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.8
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 30.6,
+       "now": 27.6,
+       "new": 31.1,
+       "march_2024_by_age": 31.9
+      },
+      "2020 to 2025": {
+       "happened": 25.8,
+       "now": 23.2,
+       "new": 26.8,
+       "march_2024_by_age": 27.6
+      },
+      "2021 to 2026": {
+       "happened": 25.5,
+       "now": 23.7,
+       "new": 27.1,
+       "march_2024_by_age": 27.5
+      },
+      "2022 to 2026": {
+       "happened": 20.2,
+       "now": 19.3,
+       "new": 22.2,
+       "march_2024_by_age": 22.2
+      }
+     }
+    },
+    "owner": {
+     "happened": 26.1,
+     "now": {
+      "off": 1.1,
+      "from_to": [
+       0.1,
+       2.1
+      ]
+     },
+     "new": {
+      "off": 5.4,
+      "from_to": [
+       4.4,
+       6.4
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 28.2,
+       "now": 28.9,
+       "new": 34.4,
+       "march_2024_by_age": 28.8
+      },
+      "2020 to 2025": {
+       "happened": 26.3,
+       "now": 27.7,
+       "new": 32.0,
+       "march_2024_by_age": 26.3
+      },
+      "2021 to 2026": {
+       "happened": 25.8,
+       "now": 27.0,
+       "new": 31.2,
+       "march_2024_by_age": 26.1
+      },
+      "2022 to 2026": {
+       "happened": 24.0,
+       "now": 25.2,
+       "new": 28.3,
+       "march_2024_by_age": 24.1
+      }
+     }
+    },
+    "athome": {
+     "happened": 31.9,
+     "now": {
+      "off": -4.4,
+      "from_to": [
+       -5.5,
+       -3.3
+      ]
+     },
+     "new": {
+      "off": -5.7,
+      "from_to": [
+       -6.8,
+       -4.6
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -2.1
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 30.3,
+       "now": 25.8,
+       "new": 24.7,
+       "march_2024_by_age": 29.4
+      },
+      "2020 to 2025": {
+       "happened": 31.0,
+       "now": 28.2,
+       "new": 26.8,
+       "march_2024_by_age": 29.5
+      },
+      "2021 to 2026": {
+       "happened": 32.6,
+       "now": 28.2,
+       "new": 26.8,
+       "march_2024_by_age": 29.6
+      },
+      "2022 to 2026": {
+       "happened": 33.6,
+       "now": 27.5,
+       "new": 26.5,
+       "march_2024_by_age": 30.5
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 2.52,
+    "new": 2.74,
+    "march_2024_by_age": 1.31,
+    "new_minus_now": {
+     "points": 0.22,
+     "from_to": [
+      -0.41,
+      0.9
+     ]
+    }
+   }
+  },
+  "Black": {
+   "people": {
+    "2019 to 2025": [
+     4698,
+     3380
+    ],
+    "2020 to 2025": [
+     3949,
+     3359
+    ],
+    "2021 to 2026": [
+     4311,
+     3131
+    ],
+    "2022 to 2026": [
+     3894,
+     3107
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 75.0,
+     "now": {
+      "off": -1.0,
+      "from_to": [
+       -2.2,
+       0.3
+      ]
+     },
+     "new": {
+      "off": 1.8,
+      "from_to": [
+       0.6,
+       3.1
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.1
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 76.5,
+       "now": 75.3,
+       "new": 78.6,
+       "march_2024_by_age": 76.7
+      },
+      "2020 to 2025": {
+       "happened": 75.0,
+       "now": 73.9,
+       "new": 76.6,
+       "march_2024_by_age": 75.3
+      },
+      "2021 to 2026": {
+       "happened": 75.1,
+       "now": 73.6,
+       "new": 76.4,
+       "march_2024_by_age": 75.3
+      },
+      "2022 to 2026": {
+       "happened": 73.5,
+       "now": 73.4,
+       "new": 75.8,
+       "march_2024_by_age": 73.3
+      }
+     }
+    },
+    "student": {
+     "happened": 13.3,
+     "now": {
+      "off": 0.4,
+      "from_to": [
+       -0.6,
+       1.4
+      ]
+     },
+     "new": {
+      "off": -2.9,
+      "from_to": [
+       -4.0,
+       -1.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.1
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 10.4,
+       "now": 11.9,
+       "new": 8.7,
+       "march_2024_by_age": 11.4
+      },
+      "2020 to 2025": {
+       "happened": 12.7,
+       "now": 13.5,
+       "new": 10.2,
+       "march_2024_by_age": 12.9
+      },
+      "2021 to 2026": {
+       "happened": 13.7,
+       "now": 13.5,
+       "new": 10.2,
+       "march_2024_by_age": 12.8
+      },
+      "2022 to 2026": {
+       "happened": 16.2,
+       "now": 15.7,
+       "new": 12.2,
+       "march_2024_by_age": 15.3
+      }
+     }
+    },
+    "partner": {
+     "happened": 32.5,
+     "now": {
+      "off": 8.7,
+      "from_to": [
+       7.1,
+       10.2
+      ]
+     },
+     "new": {
+      "off": 12.6,
+      "from_to": [
+       11.0,
+       14.1
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 33.3,
+       "now": 44.3,
+       "new": 48.5,
+       "march_2024_by_age": 35.3
+      },
+      "2020 to 2025": {
+       "happened": 31.6,
+       "now": 41.1,
+       "new": 45.1,
+       "march_2024_by_age": 33.8
+      },
+      "2021 to 2026": {
+       "happened": 33.6,
+       "now": 40.9,
+       "new": 45.0,
+       "march_2024_by_age": 34.0
+      },
+      "2022 to 2026": {
+       "happened": 31.6,
+       "now": 38.4,
+       "new": 41.6,
+       "march_2024_by_age": 31.7
+      }
+     }
+    },
+    "married": {
+     "happened": 22.5,
+     "now": {
+      "off": 3.3,
+      "from_to": [
+       1.7,
+       4.7
+      ]
+     },
+     "new": {
+      "off": 7.5,
+      "from_to": [
+       5.9,
+       8.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.5
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 23.5,
+       "now": 28.5,
+       "new": 33.2,
+       "march_2024_by_age": 25.6
+      },
+      "2020 to 2025": {
+       "happened": 22.0,
+       "now": 26.5,
+       "new": 31.0,
+       "march_2024_by_age": 24.1
+      },
+      "2021 to 2026": {
+       "happened": 23.3,
+       "now": 25.3,
+       "new": 29.9,
+       "march_2024_by_age": 24.3
+      },
+      "2022 to 2026": {
+       "happened": 21.3,
+       "now": 22.9,
+       "new": 25.9,
+       "march_2024_by_age": 22.2
+      }
+     }
+    },
+    "newchild": {
+     "happened": 25.6,
+     "now": {
+      "off": -4.2,
+      "from_to": [
+       -5.8,
+       -2.4
+      ]
+     },
+     "new": {
+      "off": -1.0,
+      "from_to": [
+       -2.7,
+       0.8
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.6
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 29.9,
+       "now": 25.7,
+       "new": 29.2,
+       "march_2024_by_age": 28.9
+      },
+      "2020 to 2025": {
+       "happened": 25.5,
+       "now": 21.7,
+       "new": 25.1,
+       "march_2024_by_age": 25.1
+      },
+      "2021 to 2026": {
+       "happened": 25.8,
+       "now": 21.2,
+       "new": 24.5,
+       "march_2024_by_age": 25.2
+      },
+      "2022 to 2026": {
+       "happened": 21.0,
+       "now": 17.1,
+       "new": 19.6,
+       "march_2024_by_age": 20.8
+      }
+     }
+    },
+    "owner": {
+     "happened": 18.6,
+     "now": {
+      "off": 5.0,
+      "from_to": [
+       3.7,
+       6.3
+      ]
+     },
+     "new": {
+      "off": 8.7,
+      "from_to": [
+       7.4,
+       10.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.0
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 19.3,
+       "now": 25.7,
+       "new": 30.5,
+       "march_2024_by_age": 20.2
+      },
+      "2020 to 2025": {
+       "happened": 17.8,
+       "now": 23.9,
+       "new": 27.6,
+       "march_2024_by_age": 18.6
+      },
+      "2021 to 2026": {
+       "happened": 19.5,
+       "now": 23.4,
+       "new": 27.2,
+       "march_2024_by_age": 18.7
+      },
+      "2022 to 2026": {
+       "happened": 17.9,
+       "now": 21.4,
+       "new": 23.9,
+       "march_2024_by_age": 17.0
+      }
+     }
+    },
+    "athome": {
+     "happened": 29.4,
+     "now": {
+      "off": -1.2,
+      "from_to": [
+       -2.8,
+       0.3
+      ]
+     },
+     "new": {
+      "off": -2.5,
+      "from_to": [
+       -4.1,
+       -1.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.8
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 29.1,
+       "now": 26.3,
+       "new": 25.0,
+       "march_2024_by_age": 30.9
+      },
+      "2020 to 2025": {
+       "happened": 29.4,
+       "now": 28.6,
+       "new": 27.1,
+       "march_2024_by_age": 31.3
+      },
+      "2021 to 2026": {
+       "happened": 29.2,
+       "now": 28.7,
+       "new": 27.2,
+       "march_2024_by_age": 30.8
+      },
+      "2022 to 2026": {
+       "happened": 29.8,
+       "now": 29.0,
+       "new": 28.1,
+       "march_2024_by_age": 31.7
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 3.44,
+    "new": 5.27,
+    "march_2024_by_age": 0.99,
+    "new_minus_now": {
+     "points": 1.83,
+     "from_to": [
+      1.32,
+      2.21
+     ]
+    }
+   }
+  },
+  "White": {
+   "people": {
+    "2019 to 2025": [
+     23595,
+     18361
+    ],
+    "2020 to 2025": [
+     20473,
+     17909
+    ],
+    "2021 to 2026": [
+     21051,
+     16348
+    ],
+    "2022 to 2026": [
+     18976,
+     15872
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 82.2,
+     "now": {
+      "off": -2.6,
+      "from_to": [
+       -3.1,
+       -2.1
+      ]
+     },
+     "new": {
+      "off": -0.4,
+      "from_to": [
+       -0.9,
+       0.1
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 83.6,
+       "now": 80.3,
+       "new": 83.0,
+       "march_2024_by_age": 82.9
+      },
+      "2020 to 2025": {
+       "happened": 82.7,
+       "now": 80.0,
+       "new": 82.1,
+       "march_2024_by_age": 82.0
+      },
+      "2021 to 2026": {
+       "happened": 81.8,
+       "now": 79.5,
+       "new": 81.6,
+       "march_2024_by_age": 82.0
+      },
+      "2022 to 2026": {
+       "happened": 80.6,
+       "now": 78.7,
+       "new": 80.5,
+       "march_2024_by_age": 80.7
+      }
+     }
+    },
+    "student": {
+     "happened": 10.4,
+     "now": {
+      "off": 4.2,
+      "from_to": [
+       3.7,
+       4.7
+      ]
+     },
+     "new": {
+      "off": 0.7,
+      "from_to": [
+       0.2,
+       1.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.5
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 8.1,
+       "now": 12.6,
+       "new": 9.3,
+       "march_2024_by_age": 8.7
+      },
+      "2020 to 2025": {
+       "happened": 10.2,
+       "now": 14.7,
+       "new": 11.2,
+       "march_2024_by_age": 10.9
+      },
+      "2021 to 2026": {
+       "happened": 10.5,
+       "now": 14.5,
+       "new": 11.0,
+       "march_2024_by_age": 10.8
+      },
+      "2022 to 2026": {
+       "happened": 12.7,
+       "now": 16.5,
+       "new": 12.9,
+       "march_2024_by_age": 13.3
+      }
+     }
+    },
+    "partner": {
+     "happened": 59.0,
+     "now": {
+      "off": -3.9,
+      "from_to": [
+       -4.7,
+       -3.1
+      ]
+     },
+     "new": {
+      "off": -1.0,
+      "from_to": [
+       -1.8,
+       -0.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.2
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 61.7,
+       "now": 57.3,
+       "new": 60.4,
+       "march_2024_by_age": 63.0
+      },
+      "2020 to 2025": {
+       "happened": 58.8,
+       "now": 55.2,
+       "new": 58.2,
+       "march_2024_by_age": 60.3
+      },
+      "2021 to 2026": {
+       "happened": 59.4,
+       "now": 55.1,
+       "new": 58.2,
+       "march_2024_by_age": 60.3
+      },
+      "2022 to 2026": {
+       "happened": 56.1,
+       "now": 53.0,
+       "new": 55.3,
+       "march_2024_by_age": 57.1
+      }
+     }
+    },
+    "married": {
+     "happened": 44.5,
+     "now": {
+      "off": -3.2,
+      "from_to": [
+       -4.1,
+       -2.4
+      ]
+     },
+     "new": {
+      "off": -0.1,
+      "from_to": [
+       -0.9,
+       0.7
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 47.2,
+       "now": 43.4,
+       "new": 47.1,
+       "march_2024_by_age": 47.8
+      },
+      "2020 to 2025": {
+       "happened": 44.2,
+       "now": 41.6,
+       "new": 45.1,
+       "march_2024_by_age": 45.0
+      },
+      "2021 to 2026": {
+       "happened": 45.0,
+       "now": 41.1,
+       "new": 44.6,
+       "march_2024_by_age": 45.1
+      },
+      "2022 to 2026": {
+       "happened": 41.6,
+       "now": 38.8,
+       "new": 40.8,
+       "march_2024_by_age": 41.9
+      }
+     }
+    },
+    "newchild": {
+     "happened": 27.4,
+     "now": {
+      "off": -2.5,
+      "from_to": [
+       -3.3,
+       -1.7
+      ]
+     },
+     "new": {
+      "off": 1.9,
+      "from_to": [
+       1.1,
+       2.7
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 31.1,
+       "now": 28.8,
+       "new": 33.1,
+       "march_2024_by_age": 32.0
+      },
+      "2020 to 2025": {
+       "happened": 27.3,
+       "now": 25.0,
+       "new": 29.5,
+       "march_2024_by_age": 27.8
+      },
+      "2021 to 2026": {
+       "happened": 27.5,
+       "now": 25.0,
+       "new": 29.6,
+       "march_2024_by_age": 27.8
+      },
+      "2022 to 2026": {
+       "happened": 23.7,
+       "now": 20.7,
+       "new": 25.0,
+       "march_2024_by_age": 23.7
+      }
+     }
+    },
+    "owner": {
+     "happened": 43.5,
+     "now": {
+      "off": -4.2,
+      "from_to": [
+       -5.1,
+       -3.4
+      ]
+     },
+     "new": {
+      "off": 0.1,
+      "from_to": [
+       -0.7,
+       0.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 1.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 46.7,
+       "now": 40.9,
+       "new": 46.3,
+       "march_2024_by_age": 47.9
+      },
+      "2020 to 2025": {
+       "happened": 43.7,
+       "now": 39.5,
+       "new": 43.8,
+       "march_2024_by_age": 44.8
+      },
+      "2021 to 2026": {
+       "happened": 43.4,
+       "now": 39.3,
+       "new": 43.7,
+       "march_2024_by_age": 44.9
+      },
+      "2022 to 2026": {
+       "happened": 40.1,
+       "now": 37.3,
+       "new": 40.6,
+       "march_2024_by_age": 41.6
+      }
+     }
+    },
+    "athome": {
+     "happened": 19.3,
+     "now": {
+      "off": 1.5,
+      "from_to": [
+       0.8,
+       2.2
+      ]
+     },
+     "new": {
+      "off": 0.5,
+      "from_to": [
+       -0.2,
+       1.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -1.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 18.6,
+       "now": 20.6,
+       "new": 19.8,
+       "march_2024_by_age": 17.7
+      },
+      "2020 to 2025": {
+       "happened": 19.1,
+       "now": 21.0,
+       "new": 19.9,
+       "march_2024_by_age": 17.9
+      },
+      "2021 to 2026": {
+       "happened": 19.5,
+       "now": 20.9,
+       "new": 19.7,
+       "march_2024_by_age": 17.9
+      },
+      "2022 to 2026": {
+       "happened": 20.1,
+       "now": 20.7,
+       "new": 19.9,
+       "march_2024_by_age": 18.3
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 3.16,
+    "new": 0.79,
+    "march_2024_by_age": 0.81,
+    "new_minus_now": {
+     "points": -2.37,
+     "from_to": [
+      -2.64,
+      -1.79
+     ]
+    }
+   }
+  },
+  "Asian": {
+   "people": {
+    "2019 to 2025": [
+     2893,
+     2395
+    ],
+    "2020 to 2025": [
+     2621,
+     2357
+    ],
+    "2021 to 2026": [
+     2558,
+     2204
+    ],
+    "2022 to 2026": [
+     2557,
+     2161
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 80.3,
+     "now": {
+      "off": 0.3,
+      "from_to": [
+       -1.0,
+       1.6
+      ]
+     },
+     "new": {
+      "off": 1.7,
+      "from_to": [
+       0.4,
+       3.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 0.0
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 82.3,
+       "now": 80.7,
+       "new": 82.7,
+       "march_2024_by_age": 82.4
+      },
+      "2020 to 2025": {
+       "happened": 80.9,
+       "now": 80.6,
+       "new": 82.0,
+       "march_2024_by_age": 80.2
+      },
+      "2021 to 2026": {
+       "happened": 80.1,
+       "now": 80.8,
+       "new": 82.1,
+       "march_2024_by_age": 80.2
+      },
+      "2022 to 2026": {
+       "happened": 77.8,
+       "now": 80.1,
+       "new": 81.2,
+       "march_2024_by_age": 78.5
+      }
+     }
+    },
+    "student": {
+     "happened": 14.6,
+     "now": {
+      "off": -0.3,
+      "from_to": [
+       -1.7,
+       1.0
+      ]
+     },
+     "new": {
+      "off": -3.6,
+      "from_to": [
+       -5.0,
+       -2.4
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.9
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 10.3,
+       "now": 12.1,
+       "new": 8.9,
+       "march_2024_by_age": 10.9
+      },
+      "2020 to 2025": {
+       "happened": 14.1,
+       "now": 14.4,
+       "new": 11.0,
+       "march_2024_by_age": 13.8
+      },
+      "2021 to 2026": {
+       "happened": 15.0,
+       "now": 14.7,
+       "new": 11.3,
+       "march_2024_by_age": 13.7
+      },
+      "2022 to 2026": {
+       "happened": 19.0,
+       "now": 16.1,
+       "new": 12.7,
+       "march_2024_by_age": 16.4
+      }
+     }
+    },
+    "partner": {
+     "happened": 55.2,
+     "now": {
+      "off": 0.1,
+      "from_to": [
+       -1.9,
+       2.1
+      ]
+     },
+     "new": {
+      "off": 2.7,
+      "from_to": [
+       0.7,
+       4.7
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 3.1
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 59.9,
+       "now": 57.2,
+       "new": 60.1,
+       "march_2024_by_age": 60.6
+      },
+      "2020 to 2025": {
+       "happened": 56.0,
+       "now": 55.4,
+       "new": 58.1,
+       "march_2024_by_age": 58.3
+      },
+      "2021 to 2026": {
+       "happened": 54.4,
+       "now": 55.7,
+       "new": 58.3,
+       "march_2024_by_age": 58.8
+      },
+      "2022 to 2026": {
+       "happened": 50.4,
+       "now": 52.6,
+       "new": 54.9,
+       "march_2024_by_age": 55.3
+      }
+     }
+    },
+    "married": {
+     "happened": 47.9,
+     "now": {
+      "off": -3.8,
+      "from_to": [
+       -5.9,
+       -1.5
+      ]
+     },
+     "new": {
+      "off": -1.0,
+      "from_to": [
+       -3.1,
+       1.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 2.0
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 53.1,
+       "now": 45.8,
+       "new": 49.2,
+       "march_2024_by_age": 52.1
+      },
+      "2020 to 2025": {
+       "happened": 49.5,
+       "now": 44.5,
+       "new": 47.5,
+       "march_2024_by_age": 50.0
+      },
+      "2021 to 2026": {
+       "happened": 46.3,
+       "now": 44.7,
+       "new": 47.6,
+       "march_2024_by_age": 50.5
+      },
+      "2022 to 2026": {
+       "happened": 42.6,
+       "now": 41.5,
+       "new": 43.1,
+       "march_2024_by_age": 46.9
+      }
+     }
+    },
+    "newchild": {
+     "happened": 25.7,
+     "now": {
+      "off": -0.9,
+      "from_to": [
+       -2.9,
+       1.2
+      ]
+     },
+     "new": {
+      "off": 3.9,
+      "from_to": [
+       1.8,
+       6.1
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -1.0
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 31.1,
+       "now": 29.0,
+       "new": 33.8,
+       "march_2024_by_age": 28.5
+      },
+      "2020 to 2025": {
+       "happened": 26.3,
+       "now": 25.0,
+       "new": 30.0,
+       "march_2024_by_age": 25.4
+      },
+      "2021 to 2026": {
+       "happened": 25.3,
+       "now": 24.5,
+       "new": 29.2,
+       "march_2024_by_age": 25.3
+      },
+      "2022 to 2026": {
+       "happened": 20.3,
+       "now": 21.0,
+       "new": 25.8,
+       "march_2024_by_age": 19.6
+      }
+     }
+    },
+    "owner": {
+     "happened": 36.9,
+     "now": {
+      "off": 2.6,
+      "from_to": [
+       0.6,
+       4.7
+      ]
+     },
+     "new": {
+      "off": 5.4,
+      "from_to": [
+       3.4,
+       7.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 2.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 41.2,
+       "now": 40.7,
+       "new": 44.7,
+       "march_2024_by_age": 43.0
+      },
+      "2020 to 2025": {
+       "happened": 37.7,
+       "now": 39.4,
+       "new": 42.4,
+       "march_2024_by_age": 38.7
+      },
+      "2021 to 2026": {
+       "happened": 35.9,
+       "now": 40.4,
+       "new": 43.3,
+       "march_2024_by_age": 39.1
+      },
+      "2022 to 2026": {
+       "happened": 32.7,
+       "now": 37.3,
+       "new": 38.8,
+       "march_2024_by_age": 36.2
+      }
+     }
+    },
+    "athome": {
+     "happened": 25.4,
+     "now": {
+      "off": -4.7,
+      "from_to": [
+       -6.6,
+       -2.9
+      ]
+     },
+     "new": {
+      "off": -5.3,
+      "from_to": [
+       -7.3,
+       -3.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.6
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 24.8,
+       "now": 19.6,
+       "new": 19.0,
+       "march_2024_by_age": 25.1
+      },
+      "2020 to 2025": {
+       "happened": 25.6,
+       "now": 21.3,
+       "new": 20.5,
+       "march_2024_by_age": 24.6
+      },
+      "2021 to 2026": {
+       "happened": 25.3,
+       "now": 21.3,
+       "new": 20.6,
+       "march_2024_by_age": 24.4
+      },
+      "2022 to 2026": {
+       "happened": 26.0,
+       "now": 20.6,
+       "new": 20.2,
+       "march_2024_by_age": 25.1
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 2.39,
+    "new": 3.51,
+    "march_2024_by_age": 1.62,
+    "new_minus_now": {
+     "points": 1.12,
+     "from_to": [
+      0.12,
+      1.77
+     ]
+    }
+   }
+  },
+  "all others": {
+   "people": {
+    "2019 to 2025": [
+     1932,
+     1393
+    ],
+    "2020 to 2025": [
+     1552,
+     1412
+    ],
+    "2021 to 2026": [
+     1743,
+     1482
+    ],
+    "2022 to 2026": [
+     1659,
+     1502
+    ]
+   },
+   "outcomes": {
+    "work": {
+     "happened": 75.0,
+     "now": {
+      "off": 0.2,
+      "from_to": [
+       -1.9,
+       2.3
+      ]
+     },
+     "new": {
+      "off": 2.5,
+      "from_to": [
+       0.4,
+       4.6
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -1.7
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 76.0,
+       "now": 75.9,
+       "new": 78.8,
+       "march_2024_by_age": 74.4
+      },
+      "2020 to 2025": {
+       "happened": 74.8,
+       "now": 76.0,
+       "new": 78.5,
+       "march_2024_by_age": 73.6
+      },
+      "2021 to 2026": {
+       "happened": 75.5,
+       "now": 75.8,
+       "new": 78.2,
+       "march_2024_by_age": 73.7
+      },
+      "2022 to 2026": {
+       "happened": 73.7,
+       "now": 73.0,
+       "new": 74.7,
+       "march_2024_by_age": 71.5
+      }
+     }
+    },
+    "student": {
+     "happened": 12.8,
+     "now": {
+      "off": 3.7,
+      "from_to": [
+       1.9,
+       5.4
+      ]
+     },
+     "new": {
+      "off": 0.3,
+      "from_to": [
+       -1.5,
+       2.0
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -0.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 7.9,
+       "now": 13.7,
+       "new": 10.5,
+       "march_2024_by_age": 10.3
+      },
+      "2020 to 2025": {
+       "happened": 11.2,
+       "now": 16.5,
+       "new": 13.1,
+       "march_2024_by_age": 12.0
+      },
+      "2021 to 2026": {
+       "happened": 14.8,
+       "now": 16.0,
+       "new": 12.6,
+       "march_2024_by_age": 11.8
+      },
+      "2022 to 2026": {
+       "happened": 17.4,
+       "now": 19.7,
+       "new": 16.1,
+       "march_2024_by_age": 15.7
+      }
+     }
+    },
+    "partner": {
+     "happened": 42.7,
+     "now": {
+      "off": 2.5,
+      "from_to": [
+       -0.1,
+       5.0
+      ]
+     },
+     "new": {
+      "off": 5.8,
+      "from_to": [
+       3.1,
+       8.3
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 4.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 46.1,
+       "now": 47.8,
+       "new": 51.4,
+       "march_2024_by_age": 49.6
+      },
+      "2020 to 2025": {
+       "happened": 43.6,
+       "now": 45.4,
+       "new": 48.8,
+       "march_2024_by_age": 47.6
+      },
+      "2021 to 2026": {
+       "happened": 42.4,
+       "now": 46.4,
+       "new": 49.9,
+       "march_2024_by_age": 47.9
+      },
+      "2022 to 2026": {
+       "happened": 38.9,
+       "now": 41.5,
+       "new": 44.0,
+       "march_2024_by_age": 43.1
+      }
+     }
+    },
+    "married": {
+     "happened": 27.7,
+     "now": {
+      "off": 2.1,
+      "from_to": [
+       -0.2,
+       4.4
+      ]
+     },
+     "new": {
+      "off": 5.5,
+      "from_to": [
+       3.2,
+       7.9
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 4.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 31.0,
+       "now": 31.5,
+       "new": 35.5,
+       "march_2024_by_age": 34.1
+      },
+      "2020 to 2025": {
+       "happened": 28.3,
+       "now": 29.9,
+       "new": 33.7,
+       "march_2024_by_age": 32.5
+      },
+      "2021 to 2026": {
+       "happened": 27.2,
+       "now": 30.9,
+       "new": 34.8,
+       "march_2024_by_age": 33.0
+      },
+      "2022 to 2026": {
+       "happened": 24.3,
+       "now": 26.9,
+       "new": 29.1,
+       "march_2024_by_age": 29.0
+      }
+     }
+    },
+    "newchild": {
+     "happened": 21.4,
+     "now": {
+      "off": 1.2,
+      "from_to": [
+       -1.6,
+       3.9
+      ]
+     },
+     "new": {
+      "off": 3.9,
+      "from_to": [
+       1.2,
+       6.6
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 2.3
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 26.3,
+       "now": 26.7,
+       "new": 29.2,
+       "march_2024_by_age": 28.1
+      },
+      "2020 to 2025": {
+       "happened": 22.1,
+       "now": 22.3,
+       "new": 25.4,
+       "march_2024_by_age": 24.3
+      },
+      "2021 to 2026": {
+       "happened": 20.8,
+       "now": 22.8,
+       "new": 25.8,
+       "march_2024_by_age": 24.0
+      },
+      "2022 to 2026": {
+       "happened": 16.4,
+       "now": 18.4,
+       "new": 20.9,
+       "march_2024_by_age": 18.3
+      }
+     }
+    },
+    "owner": {
+     "happened": 22.6,
+     "now": {
+      "off": 4.4,
+      "from_to": [
+       2.2,
+       6.4
+      ]
+     },
+     "new": {
+      "off": 8.4,
+      "from_to": [
+       6.2,
+       10.5
+      ]
+     },
+     "march_2024_by_age": {
+      "off": 2.4
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 24.2,
+       "now": 27.9,
+       "new": 32.9,
+       "march_2024_by_age": 27.2
+      },
+      "2020 to 2025": {
+       "happened": 22.0,
+       "now": 27.8,
+       "new": 32.0,
+       "march_2024_by_age": 25.2
+      },
+      "2021 to 2026": {
+       "happened": 23.3,
+       "now": 27.8,
+       "new": 31.9,
+       "march_2024_by_age": 25.5
+      },
+      "2022 to 2026": {
+       "happened": 21.1,
+       "now": 24.3,
+       "new": 27.2,
+       "march_2024_by_age": 22.2
+      }
+     }
+    },
+    "athome": {
+     "happened": 29.7,
+     "now": {
+      "off": -2.5,
+      "from_to": [
+       -5.0,
+       -0.0
+      ]
+     },
+     "new": {
+      "off": -3.7,
+      "from_to": [
+       -6.2,
+       -1.2
+      ]
+     },
+     "march_2024_by_age": {
+      "off": -2.6
+     },
+     "by_pair": {
+      "2019 to 2025": {
+       "happened": 29.0,
+       "now": 26.8,
+       "new": 25.7,
+       "march_2024_by_age": 27.5
+      },
+      "2020 to 2025": {
+       "happened": 29.8,
+       "now": 27.2,
+       "new": 25.9,
+       "march_2024_by_age": 26.8
+      },
+      "2021 to 2026": {
+       "happened": 29.7,
+       "now": 26.8,
+       "new": 25.3,
+       "march_2024_by_age": 26.8
+      },
+      "2022 to 2026": {
+       "happened": 30.1,
+       "now": 27.8,
+       "new": 26.8,
+       "march_2024_by_age": 26.9
+      }
+     }
+    }
+   },
+   "average_gap": {
+    "now": 2.42,
+    "new": 4.56,
+    "march_2024_by_age": 2.81,
+    "new_minus_now": {
+     "points": 2.14,
+     "from_to": [
+      1.07,
+      2.37
+     ]
+    }
+   }
+  }
+ },
+ "single": {
+  "everybody": {
+   "people": 3195,
+   "chances": {
+    "work": {
+     "people": 3180,
+     "happened": 73.5,
+     "now": {
+      "said": 73.8,
+      "off": 0.3,
+      "from_to": [
+       -1.3,
+       2.1
+      ]
+     },
+     "new": {
+      "said": 75.6,
+      "off": 2.2,
+      "from_to": [
+       0.6,
+       3.9
+      ]
+     }
+    },
+    "moreschool": {
+     "people": 2645,
+     "happened": 38.3,
+     "now": {
+      "said": 33.9,
+      "off": -4.4,
+      "from_to": [
+       -6.2,
+       -2.8
+      ]
+     },
+     "new": {
+      "said": 37.9,
+      "off": -0.4,
+      "from_to": [
+       -2.1,
+       1.2
+      ]
+     }
+    },
+    "student": {
+     "people": 3069,
+     "happened": 17.7,
+     "now": {
+      "said": 19.2,
+      "off": 1.5,
+      "from_to": [
+       0.0,
+       2.9
+      ]
+     },
+     "new": {
+      "said": 15.5,
+      "off": -2.2,
+      "from_to": [
+       -3.7,
+       -0.8
+      ]
+     }
+    },
+    "married": {
+     "people": 3193,
+     "happened": 34.6,
+     "now": {
+      "said": 31.1,
+      "off": -3.5,
+      "from_to": [
+       -5.3,
+       -1.8
+      ]
+     },
+     "new": {
+      "said": 33.7,
+      "off": -0.9,
+      "from_to": [
+       -2.7,
+       0.8
+      ]
+     }
+    },
+    "partner": {
+     "people": 3193,
+     "happened": 47.7,
+     "now": {
+      "said": 45.4,
+      "off": -2.3,
+      "from_to": [
+       -4.4,
+       -0.4
+      ]
+     },
+     "new": {
+      "said": 48.3,
+      "off": 0.6,
+      "from_to": [
+       -1.4,
+       2.5
+      ]
+     }
+    },
+    "newchild": {
+     "people": 3167,
+     "happened": 14.4,
+     "now": {
+      "said": 14.2,
+      "off": -0.2,
+      "from_to": [
+       -1.8,
+       1.3
+      ]
+     },
+     "new": {
+      "said": 16.3,
+      "off": 1.9,
+      "from_to": [
+       0.4,
+       3.5
+      ]
+     }
+    },
+    "owner": {
+     "people": 3195,
+     "happened": 27.8,
+     "now": {
+      "said": 27.2,
+      "off": -0.7,
+      "from_to": [
+       -2.1,
+       0.7
+      ]
+     },
+     "new": {
+      "said": 30.2,
+      "off": 2.3,
+      "from_to": [
+       0.9,
+       3.7
+      ]
+     }
+    },
+    "poorhealth": {
+     "people": 3189,
+     "happened": 7.6,
+     "now": {
+      "said": 10.7,
+      "off": 3.1,
+      "from_to": [
+       2.2,
+       4.1
+      ]
+     },
+     "new": {
+      "said": 7.8,
+      "off": 0.3,
+      "from_to": [
+       -0.7,
+       1.2
+      ]
+     }
+    },
+    "athome": {
+     "people": 3195,
+     "happened": 29.6,
+     "now": {
+      "said": 31.2,
+      "off": 1.6,
+      "from_to": [
+       -0.1,
+       3.3
+      ]
+     },
+     "new": {
+      "said": 28.9,
+      "off": -0.7,
+      "from_to": [
+       -2.3,
+       1.0
+      ]
+     }
+    }
+   },
+   "amounts": {
+    "pay": {
+     "people": 2100,
+     "now": {
+      "too_high_pct": -4.6,
+      "from_to": [
+       -6.9,
+       -2.3
+      ]
+     },
+     "new": {
+      "too_high_pct": 0.6,
+      "from_to": [
+       -1.7,
+       3.0
+      ]
+     }
+    },
+    "income": {
+     "people": 2507,
+     "now": {
+      "too_high_pct": -2.1,
+      "from_to": [
+       -7.0,
+       3.4
+      ]
+     },
+     "new": {
+      "too_high_pct": 2.5,
+      "from_to": [
+       -2.7,
+       8.2
+      ]
+     }
+    }
+   },
+   "new_against_now": {
+    "less_error_pct": 2.02,
+    "from_to": [
+     1.39,
+     2.65
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": 1.34,
+      "from_to": [
+       0.16,
+       2.55
+      ],
+      "people": 3180
+     },
+     "moreschool": {
+      "less_error_pct": 4.87,
+      "from_to": [
+       2.19,
+       7.57
+      ],
+      "people": 2645
+     },
+     "student": {
+      "less_error_pct": 0.46,
+      "from_to": [
+       -0.89,
+       1.97
+      ],
+      "people": 3069
+     },
+     "married": {
+      "less_error_pct": 1.59,
+      "from_to": [
+       0.42,
+       2.72
+      ],
+      "people": 3193
+     },
+     "partner": {
+      "less_error_pct": 1.61,
+      "from_to": [
+       0.26,
+       2.96
+      ],
+      "people": 3193
+     },
+     "newchild": {
+      "less_error_pct": 1.03,
+      "from_to": [
+       -1.29,
+       3.28
+      ],
+      "people": 3167
+     },
+     "owner": {
+      "less_error_pct": 2.95,
+      "from_to": [
+       0.93,
+       5.15
+      ],
+      "people": 3195
+     },
+     "poorhealth": {
+      "less_error_pct": 2.54,
+      "from_to": [
+       0.81,
+       4.52
+      ],
+      "people": 3189
+     },
+     "pay": {
+      "less_error_pct": 2.77,
+      "from_to": [
+       1.16,
+       4.41
+      ],
+      "people": 2100
+     },
+     "income": {
+      "less_error_pct": 0.92,
+      "from_to": [
+       -0.66,
+       2.53
+      ],
+      "people": 2507
+     }
+    }
+   },
+   "new_against_its_XGBoost": {
+    "less_error_pct": -0.38,
+    "from_to": [
+     -0.78,
+     0.03
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.95,
+      "from_to": [
+       -2.01,
+       0.12
+      ],
+      "people": 3180
+     },
+     "moreschool": {
+      "less_error_pct": -0.98,
+      "from_to": [
+       -2.32,
+       0.43
+      ],
+      "people": 2645
+     },
+     "student": {
+      "less_error_pct": 0.25,
+      "from_to": [
+       -1.56,
+       1.99
+      ],
+      "people": 3069
+     },
+     "married": {
+      "less_error_pct": -0.28,
+      "from_to": [
+       -1.55,
+       0.91
+      ],
+      "people": 3193
+     },
+     "partner": {
+      "less_error_pct": -0.32,
+      "from_to": [
+       -1.07,
+       0.48
+      ],
+      "people": 3193
+     },
+     "newchild": {
+      "less_error_pct": -0.32,
+      "from_to": [
+       -1.49,
+       0.91
+      ],
+      "people": 3167
+     },
+     "owner": {
+      "less_error_pct": -0.5,
+      "from_to": [
+       -1.5,
+       0.45
+      ],
+      "people": 3195
+     },
+     "poorhealth": {
+      "less_error_pct": -0.05,
+      "from_to": [
+       -0.83,
+       0.74
+      ],
+      "people": 3189
+     },
+     "pay": {
+      "less_error_pct": -0.51,
+      "from_to": [
+       -2.12,
+       0.93
+      ],
+      "people": 2100
+     },
+     "income": {
+      "less_error_pct": -0.15,
+      "from_to": [
+       -1.01,
+       0.68
+      ],
+      "people": 2507
+     }
+    }
+   },
+   "80% ranges hold": {
+    "now": {
+     "pct": 79.2,
+     "from_to": [
+      77.9,
+      80.4
+     ]
+    },
+    "new": {
+     "pct": 81.8,
+     "from_to": [
+      80.6,
+      83.1
+     ]
+    }
+   }
+  },
+  "Hispanic": {
+   "people": 639,
+   "chances": {
+    "work": {
+     "people": 634,
+     "happened": 72.6,
+     "now": {
+      "said": 71.1,
+      "off": -1.5,
+      "from_to": [
+       -5.2,
+       2.2
+      ]
+     },
+     "new": {
+      "said": 73.9,
+      "off": 1.2,
+      "from_to": [
+       -2.5,
+       5.0
+      ]
+     }
+    },
+    "moreschool": {
+     "people": 543,
+     "happened": 36.4,
+     "now": {
+      "said": 29.7,
+      "off": -6.7,
+      "from_to": [
+       -10.7,
+       -2.7
+      ]
+     },
+     "new": {
+      "said": 34.2,
+      "off": -2.2,
+      "from_to": [
+       -6.2,
+       1.6
+      ]
+     }
+    },
+    "student": {
+     "people": 617,
+     "happened": 16.2,
+     "now": {
+      "said": 17.3,
+      "off": 1.2,
+      "from_to": [
+       -1.7,
+       4.0
+      ]
+     },
+     "new": {
+      "said": 13.9,
+      "off": -2.2,
+      "from_to": [
+       -5.0,
+       0.6
+      ]
+     }
+    },
+    "married": {
+     "people": 638,
+     "happened": 34.0,
+     "now": {
+      "said": 29.8,
+      "off": -4.2,
+      "from_to": [
+       -9.3,
+       0.5
+      ]
+     },
+     "new": {
+      "said": 32.8,
+      "off": -1.2,
+      "from_to": [
+       -6.5,
+       3.6
+      ]
+     }
+    },
+    "partner": {
+     "people": 638,
+     "happened": 45.3,
+     "now": {
+      "said": 44.1,
+      "off": -1.2,
+      "from_to": [
+       -5.9,
+       3.2
+      ]
+     },
+     "new": {
+      "said": 47.3,
+      "off": 2.0,
+      "from_to": [
+       -2.7,
+       6.4
+      ]
+     }
+    },
+    "newchild": {
+     "people": 633,
+     "happened": 13.6,
+     "now": {
+      "said": 14.1,
+      "off": 0.6,
+      "from_to": [
+       -3.3,
+       3.9
+      ]
+     },
+     "new": {
+      "said": 15.9,
+      "off": 2.3,
+      "from_to": [
+       -1.5,
+       5.6
+      ]
+     }
+    },
+    "owner": {
+     "people": 639,
+     "happened": 21.8,
+     "now": {
+      "said": 21.5,
+      "off": -0.3,
+      "from_to": [
+       -3.5,
+       2.8
+      ]
+     },
+     "new": {
+      "said": 24.6,
+      "off": 2.7,
+      "from_to": [
+       -0.5,
+       5.8
+      ]
+     }
+    },
+    "poorhealth": {
+     "people": 638,
+     "happened": 7.2,
+     "now": {
+      "said": 12.2,
+      "off": 5.0,
+      "from_to": [
+       2.9,
+       7.1
+      ]
+     },
+     "new": {
+      "said": 8.7,
+      "off": 1.5,
+      "from_to": [
+       -0.5,
+       3.4
+      ]
+     }
+    },
+    "athome": {
+     "people": 639,
+     "happened": 36.7,
+     "now": {
+      "said": 33.3,
+      "off": -3.4,
+      "from_to": [
+       -6.6,
+       0.1
+      ]
+     },
+     "new": {
+      "said": 30.9,
+      "off": -5.8,
+      "from_to": [
+       -9.0,
+       -2.4
+      ]
+     }
+    }
+   },
+   "amounts": {
+    "pay": {
+     "people": 387,
+     "now": {
+      "too_high_pct": 0.4,
+      "from_to": [
+       -4.4,
+       5.3
+      ]
+     },
+     "new": {
+      "too_high_pct": 5.8,
+      "from_to": [
+       0.8,
+       11.0
+      ]
+     }
+    },
+    "income": {
+     "people": 464,
+     "now": {
+      "too_high_pct": -6.5,
+      "from_to": [
+       -17.5,
+       6.8
+      ]
+     },
+     "new": {
+      "too_high_pct": -1.3,
+      "from_to": [
+       -12.5,
+       13.0
+      ]
+     }
+    }
+   },
+   "new_against_now": {
+    "less_error_pct": 2.17,
+    "from_to": [
+     0.9,
+     3.55
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": 1.64,
+      "from_to": [
+       -1.03,
+       4.43
+      ],
+      "people": 634
+     },
+     "moreschool": {
+      "less_error_pct": 6.66,
+      "from_to": [
+       0.29,
+       12.15
+      ],
+      "people": 543
+     },
+     "student": {
+      "less_error_pct": 0.98,
+      "from_to": [
+       -1.67,
+       4.25
+      ],
+      "people": 617
+     },
+     "married": {
+      "less_error_pct": 1.07,
+      "from_to": [
+       -1.71,
+       3.39
+      ],
+      "people": 638
+     },
+     "partner": {
+      "less_error_pct": 2.34,
+      "from_to": [
+       -0.9,
+       5.57
+      ],
+      "people": 638
+     },
+     "newchild": {
+      "less_error_pct": -1.77,
+      "from_to": [
+       -6.71,
+       2.92
+      ],
+      "people": 633
+     },
+     "owner": {
+      "less_error_pct": 1.66,
+      "from_to": [
+       -2.59,
+       5.86
+      ],
+      "people": 639
+     },
+     "poorhealth": {
+      "less_error_pct": 5.84,
+      "from_to": [
+       1.87,
+       11.15
+      ],
+      "people": 638
+     },
+     "pay": {
+      "less_error_pct": 0.22,
+      "from_to": [
+       -3.29,
+       4.52
+      ],
+      "people": 387
+     },
+     "income": {
+      "less_error_pct": 2.78,
+      "from_to": [
+       0.61,
+       5.62
+      ],
+      "people": 464
+     }
+    }
+   },
+   "new_against_its_XGBoost": {
+    "less_error_pct": -1.36,
+    "from_to": [
+     -2.3,
+     -0.42
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.73,
+      "from_to": [
+       -2.75,
+       1.25
+      ],
+      "people": 634
+     },
+     "moreschool": {
+      "less_error_pct": -2.01,
+      "from_to": [
+       -5.5,
+       2.16
+      ],
+      "people": 543
+     },
+     "student": {
+      "less_error_pct": -2.52,
+      "from_to": [
+       -6.02,
+       1.1
+      ],
+      "people": 617
+     },
+     "married": {
+      "less_error_pct": -1.17,
+      "from_to": [
+       -4.74,
+       1.79
+      ],
+      "people": 638
+     },
+     "partner": {
+      "less_error_pct": -1.06,
+      "from_to": [
+       -2.78,
+       0.73
+      ],
+      "people": 638
+     },
+     "newchild": {
+      "less_error_pct": -0.41,
+      "from_to": [
+       -3.19,
+       2.46
+      ],
+      "people": 633
+     },
+     "owner": {
+      "less_error_pct": -2.44,
+      "from_to": [
+       -5.25,
+       -0.47
+      ],
+      "people": 639
+     },
+     "poorhealth": {
+      "less_error_pct": -0.37,
+      "from_to": [
+       -2.14,
+       1.23
+      ],
+      "people": 638
+     },
+     "pay": {
+      "less_error_pct": -3.05,
+      "from_to": [
+       -6.09,
+       0.37
+      ],
+      "people": 387
+     },
+     "income": {
+      "less_error_pct": 0.1,
+      "from_to": [
+       -1.37,
+       1.83
+      ],
+      "people": 464
+     }
+    }
+   },
+   "80% ranges hold": {
+    "now": {
+     "pct": 79.1,
+     "from_to": [
+      75.7,
+      82.2
+     ]
+    },
+    "new": {
+     "pct": 80.6,
+     "from_to": [
+      77.4,
+      83.6
+     ]
+    }
+   }
+  },
+  "White": {
+   "people": 1937,
+   "chances": {
+    "work": {
+     "people": 1929,
+     "happened": 75.6,
+     "now": {
+      "said": 75.7,
+      "off": 0.2,
+      "from_to": [
+       -1.9,
+       2.3
+      ]
+     },
+     "new": {
+      "said": 77.4,
+      "off": 1.8,
+      "from_to": [
+       -0.2,
+       4.0
+      ]
+     }
+    },
+    "moreschool": {
+     "people": 1598,
+     "happened": 36.7,
+     "now": {
+      "said": 34.0,
+      "off": -2.7,
+      "from_to": [
+       -4.5,
+       -0.9
+      ]
+     },
+     "new": {
+      "said": 37.7,
+      "off": 1.0,
+      "from_to": [
+       -0.9,
+       2.7
+      ]
+     }
+    },
+    "student": {
+     "people": 1858,
+     "happened": 16.7,
+     "now": {
+      "said": 19.3,
+      "off": 2.7,
+      "from_to": [
+       0.7,
+       4.3
+      ]
+     },
+     "new": {
+      "said": 15.4,
+      "off": -1.3,
+      "from_to": [
+       -3.2,
+       0.5
+      ]
+     }
+    },
+    "married": {
+     "people": 1936,
+     "happened": 37.2,
+     "now": {
+      "said": 33.5,
+      "off": -3.7,
+      "from_to": [
+       -5.7,
+       -1.7
+      ]
+     },
+     "new": {
+      "said": 36.0,
+      "off": -1.3,
+      "from_to": [
+       -3.4,
+       0.8
+      ]
+     }
+    },
+    "partner": {
+     "people": 1936,
+     "happened": 52.5,
+     "now": {
+      "said": 48.3,
+      "off": -4.2,
+      "from_to": [
+       -6.6,
+       -1.8
+      ]
+     },
+     "new": {
+      "said": 51.0,
+      "off": -1.4,
+      "from_to": [
+       -3.9,
+       0.9
+      ]
+     }
+    },
+    "newchild": {
+     "people": 1921,
+     "happened": 15.0,
+     "now": {
+      "said": 14.6,
+      "off": -0.3,
+      "from_to": [
+       -2.2,
+       1.6
+      ]
+     },
+     "new": {
+      "said": 17.1,
+      "off": 2.2,
+      "from_to": [
+       0.3,
+       4.1
+      ]
+     }
+    },
+    "owner": {
+     "people": 1937,
+     "happened": 33.4,
+     "now": {
+      "said": 31.1,
+      "off": -2.3,
+      "from_to": [
+       -4.1,
+       -0.4
+      ]
+     },
+     "new": {
+      "said": 34.4,
+      "off": 1.0,
+      "from_to": [
+       -0.8,
+       2.8
+      ]
+     }
+    },
+    "poorhealth": {
+     "people": 1934,
+     "happened": 7.6,
+     "now": {
+      "said": 10.1,
+      "off": 2.4,
+      "from_to": [
+       1.2,
+       3.6
+      ]
+     },
+     "new": {
+      "said": 7.4,
+      "off": -0.2,
+      "from_to": [
+       -1.4,
+       1.0
+      ]
+     }
+    },
+    "athome": {
+     "people": 1937,
+     "happened": 25.4,
+     "now": {
+      "said": 29.5,
+      "off": 4.0,
+      "from_to": [
+       2.0,
+       6.2
+      ]
+     },
+     "new": {
+      "said": 27.3,
+      "off": 1.8,
+      "from_to": [
+       -0.2,
+       4.1
+      ]
+     }
+    }
+   },
+   "amounts": {
+    "pay": {
+     "people": 1356,
+     "now": {
+      "too_high_pct": -4.9,
+      "from_to": [
+       -7.7,
+       -2.1
+      ]
+     },
+     "new": {
+      "too_high_pct": 0.2,
+      "from_to": [
+       -2.6,
+       3.1
+      ]
+     }
+    },
+    "income": {
+     "people": 1592,
+     "now": {
+      "too_high_pct": -4.2,
+      "from_to": [
+       -10.0,
+       2.3
+      ]
+     },
+     "new": {
+      "too_high_pct": -0.6,
+      "from_to": [
+       -6.6,
+       6.3
+      ]
+     }
+    }
+   },
+   "new_against_now": {
+    "less_error_pct": 2.03,
+    "from_to": [
+     1.29,
+     2.82
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": 1.73,
+      "from_to": [
+       0.31,
+       3.1
+      ],
+      "people": 1929
+     },
+     "moreschool": {
+      "less_error_pct": 1.75,
+      "from_to": [
+       -1.78,
+       5.3
+      ],
+      "people": 1598
+     },
+     "student": {
+      "less_error_pct": 0.98,
+      "from_to": [
+       -0.99,
+       3.1
+      ],
+      "people": 1858
+     },
+     "married": {
+      "less_error_pct": 1.4,
+      "from_to": [
+       0.04,
+       2.65
+      ],
+      "people": 1936
+     },
+     "partner": {
+      "less_error_pct": 1.91,
+      "from_to": [
+       0.25,
+       3.64
+      ],
+      "people": 1936
+     },
+     "newchild": {
+      "less_error_pct": 2.67,
+      "from_to": [
+       -0.67,
+       5.57
+      ],
+      "people": 1921
+     },
+     "owner": {
+      "less_error_pct": 4.41,
+      "from_to": [
+       1.7,
+       7.45
+      ],
+      "people": 1937
+     },
+     "poorhealth": {
+      "less_error_pct": 1.86,
+      "from_to": [
+       -0.36,
+       4.48
+      ],
+      "people": 1934
+     },
+     "pay": {
+      "less_error_pct": 2.53,
+      "from_to": [
+       0.71,
+       4.35
+      ],
+      "people": 1356
+     },
+     "income": {
+      "less_error_pct": 1.03,
+      "from_to": [
+       -1.36,
+       3.37
+      ],
+      "people": 1592
+     }
+    }
+   },
+   "new_against_its_XGBoost": {
+    "less_error_pct": 0.19,
+    "from_to": [
+     -0.35,
+     0.7
+    ],
+    "outcomes": {
+     "work": {
+      "less_error_pct": -0.5,
+      "from_to": [
+       -1.81,
+       0.76
+      ],
+      "people": 1929
+     },
+     "moreschool": {
+      "less_error_pct": 0.13,
+      "from_to": [
+       -1.51,
+       1.96
+      ],
+      "people": 1598
+     },
+     "student": {
+      "less_error_pct": 1.41,
+      "from_to": [
+       -0.87,
+       3.65
+      ],
+      "people": 1858
+     },
+     "married": {
+      "less_error_pct": -0.63,
+      "from_to": [
+       -1.94,
+       0.62
+      ],
+      "people": 1936
+     },
+     "partner": {
+      "less_error_pct": 0.25,
+      "from_to": [
+       -0.72,
+       1.2
+      ],
+      "people": 1936
+     },
+     "newchild": {
+      "less_error_pct": -0.07,
+      "from_to": [
+       -1.51,
+       1.48
+      ],
+      "people": 1921
+     },
+     "owner": {
+      "less_error_pct": 1.02,
+      "from_to": [
+       -0.22,
+       2.26
+      ],
+      "people": 1937
+     },
+     "poorhealth": {
+      "less_error_pct": 0.63,
+      "from_to": [
+       -0.51,
+       1.8
+      ],
+      "people": 1934
+     },
+     "pay": {
+      "less_error_pct": -0.32,
+      "from_to": [
+       -2.49,
+       1.52
+      ],
+      "people": 1356
+     },
+     "income": {
+      "less_error_pct": -0.08,
+      "from_to": [
+       -1.27,
+       1.08
+      ],
+      "people": 1592
+     }
+    }
+   },
+   "80% ranges hold": {
+    "now": {
+     "pct": 79.7,
+     "from_to": [
+      78.0,
+      81.3
+     ]
+    },
+    "new": {
+     "pct": 82.4,
+     "from_to": [
+      80.9,
+      84.0
+     ]
+    }
+   }
+  }
+ },
+ "more_than_3_points_off_for_the_country": [
+  {
+   "group": "everybody",
+   "file": "new",
+   "outcome": "owner",
+   "off": 3.1,
+   "from_to": [
+    2.6,
+    3.7
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "now",
+   "outcome": "work",
+   "off": -3.5,
+   "from_to": [
+    -4.3,
+    -2.6
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "new",
+   "outcome": "partner",
+   "off": 3.8,
+   "from_to": [
+    2.7,
+    4.9
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "new",
+   "outcome": "owner",
+   "off": 5.4,
+   "from_to": [
+    4.4,
+    6.4
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "now",
+   "outcome": "athome",
+   "off": -4.4,
+   "from_to": [
+    -5.5,
+    -3.3
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "new",
+   "outcome": "athome",
+   "off": -5.7,
+   "from_to": [
+    -6.8,
+    -4.6
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "now",
+   "outcome": "partner",
+   "off": 8.7,
+   "from_to": [
+    7.1,
+    10.2
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "new",
+   "outcome": "partner",
+   "off": 12.6,
+   "from_to": [
+    11.0,
+    14.1
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "now",
+   "outcome": "married",
+   "off": 3.3,
+   "from_to": [
+    1.7,
+    4.7
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "new",
+   "outcome": "married",
+   "off": 7.5,
+   "from_to": [
+    5.9,
+    8.9
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "now",
+   "outcome": "newchild",
+   "off": -4.2,
+   "from_to": [
+    -5.8,
+    -2.4
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "now",
+   "outcome": "owner",
+   "off": 5.0,
+   "from_to": [
+    3.7,
+    6.3
+   ]
+  },
+  {
+   "group": "Black",
+   "file": "new",
+   "outcome": "owner",
+   "off": 8.7,
+   "from_to": [
+    7.4,
+    10.0
+   ]
+  },
+  {
+   "group": "White",
+   "file": "now",
+   "outcome": "student",
+   "off": 4.2,
+   "from_to": [
+    3.7,
+    4.7
+   ]
+  },
+  {
+   "group": "White",
+   "file": "now",
+   "outcome": "partner",
+   "off": -3.9,
+   "from_to": [
+    -4.7,
+    -3.1
+   ]
+  },
+  {
+   "group": "White",
+   "file": "now",
+   "outcome": "married",
+   "off": -3.2,
+   "from_to": [
+    -4.1,
+    -2.4
+   ]
+  },
+  {
+   "group": "White",
+   "file": "now",
+   "outcome": "owner",
+   "off": -4.2,
+   "from_to": [
+    -5.1,
+    -3.4
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "new",
+   "outcome": "student",
+   "off": -3.6,
+   "from_to": [
+    -5.0,
+    -2.4
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "now",
+   "outcome": "married",
+   "off": -3.8,
+   "from_to": [
+    -5.9,
+    -1.5
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "new",
+   "outcome": "newchild",
+   "off": 3.9,
+   "from_to": [
+    1.8,
+    6.1
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "new",
+   "outcome": "owner",
+   "off": 5.4,
+   "from_to": [
+    3.4,
+    7.5
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "now",
+   "outcome": "athome",
+   "off": -4.7,
+   "from_to": [
+    -6.6,
+    -2.9
+   ]
+  },
+  {
+   "group": "Asian",
+   "file": "new",
+   "outcome": "athome",
+   "off": -5.3,
+   "from_to": [
+    -7.3,
+    -3.5
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "now",
+   "outcome": "student",
+   "off": 3.7,
+   "from_to": [
+    1.9,
+    5.4
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "new",
+   "outcome": "partner",
+   "off": 5.8,
+   "from_to": [
+    3.1,
+    8.3
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "new",
+   "outcome": "married",
+   "off": 5.5,
+   "from_to": [
+    3.2,
+    7.9
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "new",
+   "outcome": "newchild",
+   "off": 3.9,
+   "from_to": [
+    1.2,
+    6.6
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "now",
+   "outcome": "owner",
+   "off": 4.4,
+   "from_to": [
+    2.2,
+    6.4
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "new",
+   "outcome": "owner",
+   "off": 8.4,
+   "from_to": [
+    6.2,
+    10.5
+   ]
+  },
+  {
+   "group": "all others",
+   "file": "new",
+   "outcome": "athome",
+   "off": -3.7,
+   "from_to": [
+    -6.2,
+    -1.2
+   ]
+  }
+ ],
+ "more_than_5_points_off_for_single_people": [
+  {
+   "group": "Hispanic",
+   "file": "now",
+   "outcome": "moreschool",
+   "people": 543,
+   "happened": 36.4,
+   "said": 29.7,
+   "off": -6.7,
+   "from_to": [
+    -10.7,
+    -2.7
+   ]
+  },
+  {
+   "group": "Hispanic",
+   "file": "new",
+   "outcome": "athome",
+   "people": 639,
+   "happened": 36.7,
+   "said": 30.9,
+   "off": -5.8,
+   "from_to": [
+    -9.0,
+    -2.4
+   ]
+  }
+ ]
+}

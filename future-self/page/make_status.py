@@ -153,6 +153,15 @@ c3 = table(["In 100 people, four to six years on", "This page gave", "It happene
            [[name, whole(mean(crowd, k, "given")), f"<b>{whole(mean(crowd, k, 'happened'))}</b>", whole(mean(look_up["crowd"], k, "given"))] for k, name in SEEN.items()])
 steps = one[here]["odds_level_by_level"]
 l3 = table(["When it said, on average", *(whole(v["said"]) for v in steps)], [["it happened, in 100", *(f"<b>{whole(v['happened'])}</b>" for v in steps)]])
+# ---- whom the odds of the version you talk to fit, by race and ethnicity
+GROUPS = json.load(open(RES / "today_groups.json"))
+kinds, fits = ("White", "Black", "Hispanic", "Asian", "all others"), GROUPS["country"]
+page_gave = lambda g, k: fits[g]["outcomes"][k]["happened"] + fits[g]["outcomes"][k][here]["off"]
+g3 = table(["In 100 young adults", *(g if g != "all others" else "All others" for g in kinds)],
+           [[name, *(f"{whole(page_gave(g, k))} / <b>{whole(fits[g]['outcomes'][k]['happened'])}</b>" for g in kinds)] for k, name in SEEN.items()]
+           + [["Off by, on average", *(f"{fits[g]['average_gap'][here]:.1f}" for g in kinds)], ["The version before, off by", *(f"{fits[g]['average_gap'][there]:.1f}" for g in kinds)]])
+assert fits["White"]["average_gap"][here] < 1 < 5 < fits["Black"]["average_gap"][here] and all(fits[g]["average_gap"][here] > fits[g]["average_gap"][there] for g in kinds[1:]) \
+    and all(GROUPS["single"][g]["new_against_now"]["from_to"][0] > 0 for g in ("White", "Hispanic"))      # as the text says
 # ---- the figures in the text about it
 LOOKED = json.load(open(RES / "today_look.json"))[-1]                       # both files five years ahead, on young adults of the older surveys kept out of both fits
 each = LOOKED["representative"]["new_against_now"]["pooled"], one["new"]["against_the now model"]["pooled"], one["new"]["latest_panel"]["against_the now model"]["pooled"]
@@ -167,7 +176,7 @@ more_or_less = lambda v: f"{abs(v):.1f}% {'less' if v > 0 else 'more'}"
 span_ = lambda v: f"{v['from']:.1f} to {v['to']:.1f}"
 abroad = one[here]["chances"]["born outside the US"]["outcomes"]["owner"]
 today_fill = dict(
-    t3=t3, c3=c3, l3=l3, p3=f"{TODAY['single']['people']:,}", p22=f"{TODAY['single']['groups'][LATE]:,}", x3=f"{one[here]['against_today']['pooled']['less_error_pct']:.0f}", h3=hold3(here, "everyone"),
+    t3=t3, c3=c3, l3=l3, g3=g3, bp1=whole(page_gave("Black", "partner")), bp2=whole(fits["Black"]["outcomes"]["partner"]["happened"]), p3=f"{TODAY['single']['people']:,}", p22=f"{TODAY['single']['groups'][LATE]:,}", x3=f"{one[here]['against_today']['pooled']['less_error_pct']:.0f}", h3=hold3(here, "everyone"),
     l5=f"{each[0]['less_error_pct']:.1f}", l5c=span_(each[0]), l2=f"{each[1]['less_error_pct']:.1f}", l2c=span_(each[1]), l22=f"{each[2]['less_error_pct']:.1f}", l22c=span_(each[2]),
     xd=f"{more_or_less(apart['less_error_pct'])} error ({more_or_less(apart['from'])} to {more_or_less(apart['to'])})", hy=hold3(here, "16-24"),
     yy=f"{look_up['crowd_off']:.1f}", d3=f"{TODAY['models'][here]['crowd_off']:.1f}", b16=f"{TODAY['models'][here]['crowd_off_by_age']['16-20']:.0f}",
