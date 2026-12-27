@@ -41,20 +41,20 @@ def both(n=2500, seed=0):
     return pd.concat(P, ignore_index=True), pd.concat(W, ignore_index=True)
 
 
-def sipp(n=1500, seed=5):
+def sipp(n=1500, seed=5, first=3_000_001):
     """Four made-up panels of four yearly interviews each, in the shape lives/sipp.py gives."""
-    r, P, W, at = np.random.default_rng(seed), [], [], 3_000_001
+    r, P, W, at = np.random.default_rng(seed), [], [], first
     for panel in (2014, 2018, 2020, 2021):
         pid = np.arange(at, at + n)
         at += n
-        p = pd.DataFrame(dict(pid=pid, fam=pid // 2 * 2, survey="sipp", woman=r.integers(0, 2, n).astype(float), born=r.uniform(panel - 60, panel - 14, n), abroad=(r.random(n) < .2) * 1.))
+        p = pd.DataFrame(dict(pid=pid, fam=pid // 2 * 2, survey="sipp", woman=r.integers(0, 2, n).astype(float), born=r.uniform(panel - 60, panel - 14, n), abroad=(r.random(n) < .2) * 1., weight4=r.uniform(500, 5000, n)))
         age, luck, wed, kids, school = panel + .3 - p.born, r.normal(size=n), (r.random(n) < .4) * 1., r.integers(0, 3, n).astype(float), r.integers(10, 18, n).astype(float)
         for y in range(panel, panel + 4):
             work = (r.random(n) < 1 / (1 + np.exp(-(luck + .8)))) * 1.
             pay = np.where(work == 1, np.exp(2.9 + .05 * (school - 12) + .3 * luck + .25 * r.normal(size=n)), np.nan)
             wed, kids, school = np.where(r.random(n) < .06, 1 - wed, wed), kids + (r.random(n) < .05), school + (r.random(n) < .1)
             w = pd.DataFrame(dict(pid=pid, year=y, when=y + r.uniform(.1, .5, n), work=work, hours=work * r.normal(38, 8, n).clip(5, 90), pay=pay, income=np.nan_to_num(pay) * 1800 + r.uniform(0, 5e4, n), school=school, student=(r.random(n) < .1) * 1.,
-                                  married=wed, partner=np.maximum(wed, r.random(n) < .1) * 1., kids=kids, youngest=np.where(kids > 0, 3., np.nan), owner=(r.random(n) < .5) * 1., athome=(age < 22) * 1., health=r.integers(1, 6, n).astype(float)))
+                                  married=wed, partner=np.maximum(wed, r.random(n) < .1) * 1., kids=kids, youngest=np.where(kids > 0, 3., np.nan), owner=(r.random(n) < .5) * 1., athome=(age < 22) * 1., health=r.integers(1, 6, n).astype(float), event_proxy=(r.random(n) < .4) * 1.))
             w["age"] = w["when"] - p.born
             W.append(w[r.random(n) < (1. if y == panel else .85)])
         P.append(p)
