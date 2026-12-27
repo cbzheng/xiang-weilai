@@ -1,0 +1,3830 @@
+{
+ "about": "The third exam worked out a second time with code that shares nothing with lives/today.py but the rows, the open Marches, the page's forecast() and the kept fits of XGBoost. Group figures only. Written by keeper/today_recount.py.",
+ "people": 3195,
+ "panel_of_the_last": {
+  "first interview": 2022,
+  "people": 1272
+ },
+ "answers_unlike_those_the_exam_took": {
+  "work": 0,
+  "student": 0,
+  "married": 0,
+  "partner": 0,
+  "owner": 0,
+  "athome": 0,
+  "pay": 0,
+  "income": 0,
+  "hours": 0,
+  "poorhealth": 0
+ },
+ "models": {
+  "now": {
+   "against today": {
+    "everyone": {
+     "less_error_pct": 38.499,
+     "from": 36.858,
+     "to": 40.04,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 38.438,
+      "moreschool": 73.689,
+      "student": 51.375,
+      "married": 21.466,
+      "partner": 24.464,
+      "newchild": 28.569,
+      "owner": 15.999,
+      "poorhealth": 27.779,
+      "pay": 36.124,
+      "income": 40.144
+     },
+     "people": {
+      "work": 3172,
+      "moreschool": 2645,
+      "student": 3058,
+      "married": 3192,
+      "partner": 3192,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3180,
+      "pay": 1537,
+      "income": 2097
+     }
+    },
+    "last panel": {
+     "less_error_pct": 37.099,
+     "from": 34.405,
+     "to": 39.681,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 34.743,
+      "moreschool": 72.939,
+      "student": 51.126,
+      "married": 19.218,
+      "partner": 19.82,
+      "newchild": 28.397,
+      "owner": 14.035,
+      "poorhealth": 32.987,
+      "pay": 32.594,
+      "income": 37.625
+     },
+     "people": {
+      "work": 1266,
+      "moreschool": 1077,
+      "student": 1216,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 641,
+      "income": 825
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": 38.403,
+     "from": 36.877,
+     "to": 39.815,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 37.018,
+      "moreschool": 74.988,
+      "student": 52.843,
+      "married": 24.149,
+      "partner": 8.108,
+      "newchild": 31.336,
+      "owner": 19.134,
+      "poorhealth": 30.01,
+      "pay": 35.608,
+      "income": 39.319
+     },
+     "people": {
+      "work": 3172,
+      "moreschool": 2645,
+      "student": 3058,
+      "married": 3192,
+      "partner": 3192,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3180,
+      "pay": 1537,
+      "income": 2097
+     }
+    }
+   },
+   "against xgbold": {
+    "everyone": {
+     "less_error_pct": 0.401,
+     "from": -0.124,
+     "to": 0.912,
+     "clear": false,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 0.799,
+      "moreschool": -1.043,
+      "student": 0.6,
+      "married": -0.278,
+      "partner": 0.966,
+      "newchild": 0.739,
+      "owner": 2.679,
+      "poorhealth": -2.658,
+      "pay": 0.537,
+      "income": 1.576
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": 0.535,
+     "from": -0.305,
+     "to": 1.403,
+     "clear": false,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 0.77,
+      "moreschool": -1.21,
+      "student": -0.124,
+      "married": 1.367,
+      "partner": 1.539,
+      "newchild": 0.45,
+      "owner": 2.816,
+      "poorhealth": -3.243,
+      "pay": 1.046,
+      "income": 1.809
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": 1.1,
+     "from": 0.605,
+     "to": 1.568,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 1.413,
+      "moreschool": -0.851,
+      "student": 0.494,
+      "married": 1.324,
+      "partner": 2.095,
+      "newchild": 0.574,
+      "owner": 3.614,
+      "poorhealth": -2.317,
+      "pay": 1.892,
+      "income": 2.63
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "against xgb": {
+    "everyone": {
+     "less_error_pct": -2.446,
+     "from": -3.143,
+     "to": -1.748,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -2.318,
+      "moreschool": -6.153,
+      "student": -0.218,
+      "married": -1.895,
+      "partner": -1.966,
+      "newchild": -1.363,
+      "owner": -3.55,
+      "poorhealth": -2.655,
+      "pay": -3.383,
+      "income": -1.08
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": -2.709,
+     "from": -3.856,
+     "to": -1.605,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -3.56,
+      "moreschool": -5.365,
+      "student": -0.313,
+      "married": 0.267,
+      "partner": -0.934,
+      "newchild": -2.477,
+      "owner": -5.512,
+      "poorhealth": -3.148,
+      "pay": -4.361,
+      "income": -1.87
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": -2.196,
+     "from": -2.822,
+     "to": -1.575,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -2.713,
+      "moreschool": -5.234,
+      "student": -0.744,
+      "married": -1.206,
+      "partner": 1.878,
+      "newchild": -2.236,
+      "owner": -3.81,
+      "poorhealth": -1.873,
+      "pay": -3.753,
+      "income": -2.441
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "against the new model": {
+    "everyone": {
+     "less_error_pct": -2.057,
+     "from": -2.704,
+     "to": -1.412,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -1.355,
+      "moreschool": -5.12,
+      "student": -0.465,
+      "married": -1.613,
+      "partner": -1.637,
+      "newchild": -1.039,
+      "owner": -3.039,
+      "poorhealth": -2.602,
+      "pay": -2.854,
+      "income": -0.927
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": -2.557,
+     "from": -3.65,
+     "to": -1.505,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -2.428,
+      "moreschool": -4.672,
+      "student": -0.298,
+      "married": -0.525,
+      "partner": -0.833,
+      "newchild": -2.629,
+      "owner": -5.29,
+      "poorhealth": -2.935,
+      "pay": -3.588,
+      "income": -2.495
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": -1.868,
+     "from": -2.489,
+     "to": -1.264,
+     "clear": false,
+     "clearly_worse": true,
+     "outcomes": {
+      "work": -1.878,
+      "moreschool": -5.14,
+      "student": -0.871,
+      "married": -0.858,
+      "partner": 2.913,
+      "newchild": -1.697,
+      "owner": -4.263,
+      "poorhealth": -1.655,
+      "pay": -2.565,
+      "income": -2.877
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "80% ranges hold": {
+    "everyone": {
+     "pct": 79.176,
+     "answers": 6950
+    },
+    "16-24": {
+     "pct": 80.69,
+     "answers": 2261
+    },
+    "25-35": {
+     "pct": 78.172,
+     "answers": 4689
+    },
+    "first interview in 2022": {
+     "pct": 79.853,
+     "answers": 2784
+    }
+   },
+   "the country": {
+    "2019 to 2025": {
+     "people": [
+      43521,
+      33272
+     ],
+     "outcomes": {
+      "work": {
+       "given": 78.46,
+       "happened": 81.18
+      },
+      "student": {
+       "given": 12.326,
+       "happened": 8.709
+      },
+      "partner": {
+       "given": 53.869,
+       "happened": 55.205
+      },
+      "married": {
+       "given": 39.469,
+       "happened": 42.023
+      },
+      "newchild": {
+       "given": 28.036,
+       "happened": 30.651
+      },
+      "owner": {
+       "given": 35.776,
+       "happened": 37.936
+      },
+      "athome": {
+       "given": 22.681,
+       "happened": 23.285
+      }
+     },
+     "off": 2.229
+    },
+    "2020 to 2025": {
+     "people": [
+      37136,
+      32829
+     ],
+     "outcomes": {
+      "work": {
+       "given": 77.941,
+       "happened": 80.128
+      },
+      "student": {
+       "given": 14.353,
+       "happened": 11.011
+      },
+      "partner": {
+       "given": 51.397,
+       "happened": 52.377
+      },
+      "married": {
+       "given": 37.491,
+       "happened": 39.145
+      },
+      "newchild": {
+       "given": 24.068,
+       "happened": 26.47
+      },
+      "owner": {
+       "given": 34.322,
+       "happened": 35.29
+      },
+      "athome": {
+       "given": 23.874,
+       "happened": 23.859
+      }
+     },
+     "off": 1.65
+    },
+    "2021 to 2026": {
+     "people": [
+      39082,
+      30619
+     ],
+     "outcomes": {
+      "work": {
+       "given": 77.488,
+       "happened": 79.922
+      },
+      "student": {
+       "given": 14.231,
+       "happened": 11.543
+      },
+      "partner": {
+       "given": 51.378,
+       "happened": 52.176
+      },
+      "married": {
+       "given": 37.005,
+       "happened": 39.401
+      },
+      "newchild": {
+       "given": 24.084,
+       "happened": 26.281
+      },
+      "owner": {
+       "given": 34.084,
+       "happened": 34.872
+      },
+      "athome": {
+       "given": 23.808,
+       "happened": 24.556
+      }
+     },
+     "off": 1.721
+    },
+    "2022 to 2026": {
+     "people": [
+      36187,
+      30134
+     ],
+     "outcomes": {
+      "work": {
+       "given": 76.783,
+       "happened": 78.527
+      },
+      "student": {
+       "given": 16.368,
+       "happened": 14.093
+      },
+      "partner": {
+       "given": 48.992,
+       "happened": 48.891
+      },
+      "married": {
+       "given": 34.606,
+       "happened": 36.254
+      },
+      "newchild": {
+       "given": 19.81,
+       "happened": 21.887
+      },
+      "owner": {
+       "given": 31.938,
+       "happened": 32.067
+      },
+      "athome": {
+       "given": 23.606,
+       "happened": 25.341
+      }
+     },
+     "off": 1.387
+    }
+   },
+   "the country, off by": 1.747,
+   "parts": {
+    "a": true,
+    "b": false,
+    "c": true,
+    "d": true
+   },
+   "the exam's parts": {
+    "a": true,
+    "b": false,
+    "c": true,
+    "d": true
+   }
+  },
+  "new": {
+   "against today": {
+    "everyone": {
+     "less_error_pct": 39.606,
+     "from": 37.881,
+     "to": 41.249,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 39.25,
+      "moreschool": 74.97,
+      "student": 51.616,
+      "married": 22.712,
+      "partner": 25.681,
+      "newchild": 29.304,
+      "owner": 18.476,
+      "poorhealth": 29.575,
+      "pay": 36.649,
+      "income": 40.594
+     },
+     "people": {
+      "work": 3172,
+      "moreschool": 2645,
+      "student": 3058,
+      "married": 3192,
+      "partner": 3192,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3180,
+      "pay": 1537,
+      "income": 2097
+     }
+    },
+    "last panel": {
+     "less_error_pct": 38.473,
+     "from": 35.641,
+     "to": 41.197,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 36.279,
+      "moreschool": 74.147,
+      "student": 51.252,
+      "married": 19.64,
+      "partner": 20.482,
+      "newchild": 30.231,
+      "owner": 18.355,
+      "poorhealth": 34.898,
+      "pay": 33.241,
+      "income": 38.808
+     },
+     "people": {
+      "work": 1266,
+      "moreschool": 1077,
+      "student": 1216,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 641,
+      "income": 825
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": 39.404,
+     "from": 37.761,
+     "to": 40.922,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 38.17,
+      "moreschool": 76.211,
+      "student": 53.293,
+      "married": 24.795,
+      "partner": 5.35,
+      "newchild": 32.483,
+      "owner": 22.441,
+      "poorhealth": 31.13,
+      "pay": 36.106,
+      "income": 40.763
+     },
+     "people": {
+      "work": 3172,
+      "moreschool": 2645,
+      "student": 3058,
+      "married": 3192,
+      "partner": 3192,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3180,
+      "pay": 1537,
+      "income": 2097
+     }
+    }
+   },
+   "against xgbold": {
+    "everyone": {
+     "less_error_pct": 2.408,
+     "from": 1.643,
+     "to": 3.176,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 2.125,
+      "moreschool": 3.879,
+      "student": 1.059,
+      "married": 1.313,
+      "partner": 2.561,
+      "newchild": 1.76,
+      "owner": 5.549,
+      "poorhealth": -0.055,
+      "pay": 3.297,
+      "income": 2.48
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": 3.015,
+     "from": 1.848,
+     "to": 4.288,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 3.123,
+      "moreschool": 3.307,
+      "student": 0.174,
+      "married": 1.882,
+      "partner": 2.353,
+      "newchild": 3.001,
+      "owner": 7.699,
+      "poorhealth": -0.299,
+      "pay": 4.474,
+      "income": 4.199
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": 2.914,
+     "from": 2.208,
+     "to": 3.643,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 3.23,
+      "moreschool": 4.079,
+      "student": 1.353,
+      "married": 2.164,
+      "partner": -0.843,
+      "newchild": 2.233,
+      "owner": 7.555,
+      "poorhealth": -0.651,
+      "pay": 4.346,
+      "income": 5.353
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "against xgb": {
+    "everyone": {
+     "less_error_pct": -0.382,
+     "from": -0.777,
+     "to": 0.028,
+     "clear": false,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": -0.95,
+      "moreschool": -0.983,
+      "student": 0.245,
+      "married": -0.277,
+      "partner": -0.324,
+      "newchild": -0.321,
+      "owner": -0.497,
+      "poorhealth": -0.052,
+      "pay": -0.514,
+      "income": -0.152
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": -0.148,
+     "from": -0.753,
+     "to": 0.482,
+     "clear": false,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": -1.105,
+      "moreschool": -0.662,
+      "student": -0.015,
+      "married": 0.788,
+      "partner": -0.1,
+      "newchild": 0.148,
+      "owner": -0.21,
+      "poorhealth": -0.207,
+      "pay": -0.746,
+      "income": 0.61
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": -0.322,
+     "from": -0.657,
+     "to": 0.034,
+     "clear": false,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": -0.82,
+      "moreschool": -0.089,
+      "student": 0.126,
+      "married": -0.345,
+      "partner": -1.067,
+      "newchild": -0.53,
+      "owner": 0.434,
+      "poorhealth": -0.214,
+      "pay": -1.158,
+      "income": 0.424
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "against the now model": {
+    "everyone": {
+     "less_error_pct": 2.015,
+     "from": 1.392,
+     "to": 2.633,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 1.336,
+      "moreschool": 4.871,
+      "student": 0.463,
+      "married": 1.587,
+      "partner": 1.611,
+      "newchild": 1.028,
+      "owner": 2.949,
+      "poorhealth": 2.536,
+      "pay": 2.775,
+      "income": 0.918
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    },
+    "last panel": {
+     "less_error_pct": 2.493,
+     "from": 1.483,
+     "to": 3.522,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 2.371,
+      "moreschool": 4.463,
+      "student": 0.297,
+      "married": 0.522,
+      "partner": 0.826,
+      "newchild": 2.562,
+      "owner": 5.025,
+      "poorhealth": 2.852,
+      "pay": 3.464,
+      "income": 2.435
+     },
+     "people": {
+      "work": 1268,
+      "moreschool": 1077,
+      "student": 1222,
+      "married": 1271,
+      "partner": 1271,
+      "newchild": 1263,
+      "owner": 1272,
+      "poorhealth": 1270,
+      "pay": 851,
+      "income": 980
+     }
+    },
+    "everyone, without weights": {
+     "less_error_pct": 1.834,
+     "from": 1.248,
+     "to": 2.429,
+     "clear": true,
+     "clearly_worse": false,
+     "outcomes": {
+      "work": 1.843,
+      "moreschool": 4.889,
+      "student": 0.864,
+      "married": 0.851,
+      "partner": -3.001,
+      "newchild": 1.669,
+      "owner": 4.089,
+      "poorhealth": 1.628,
+      "pay": 2.501,
+      "income": 2.797
+     },
+     "people": {
+      "work": 3180,
+      "moreschool": 2645,
+      "student": 3069,
+      "married": 3193,
+      "partner": 3193,
+      "newchild": 3167,
+      "owner": 3195,
+      "poorhealth": 3189,
+      "pay": 2100,
+      "income": 2507
+     }
+    }
+   },
+   "80% ranges hold": {
+    "everyone": {
+     "pct": 81.817,
+     "answers": 6950
+    },
+    "16-24": {
+     "pct": 84.045,
+     "answers": 2261
+    },
+    "25-35": {
+     "pct": 80.34,
+     "answers": 4689
+    },
+    "first interview in 2022": {
+     "pct": 82.815,
+     "answers": 2784
+    }
+   },
+   "the country": {
+    "2019 to 2025": {
+     "people": [
+      43521,
+      33272
+     ],
+     "outcomes": {
+      "work": {
+       "given": 81.335,
+       "happened": 81.18
+      },
+      "student": {
+       "given": 9.114,
+       "happened": 8.709
+      },
+      "partner": {
+       "given": 57.276,
+       "happened": 55.205
+      },
+      "married": {
+       "given": 43.478,
+       "happened": 42.023
+      },
+      "newchild": {
+       "given": 32.013,
+       "happened": 30.651
+      },
+      "owner": {
+       "given": 40.97,
+       "happened": 37.936
+      },
+      "athome": {
+       "given": 21.755,
+       "happened": 23.285
+      }
+     },
+     "off": 1.431
+    },
+    "2020 to 2025": {
+     "people": [
+      37136,
+      32829
+     ],
+     "outcomes": {
+      "work": {
+       "given": 80.261,
+       "happened": 80.128
+      },
+      "student": {
+       "given": 10.994,
+       "happened": 11.011
+      },
+      "partner": {
+       "given": 54.64,
+       "happened": 52.377
+      },
+      "married": {
+       "given": 41.189,
+       "happened": 39.145
+      },
+      "newchild": {
+       "given": 28.203,
+       "happened": 26.47
+      },
+      "owner": {
+       "given": 38.476,
+       "happened": 35.29
+      },
+      "athome": {
+       "given": 22.669,
+       "happened": 23.859
+      }
+     },
+     "off": 1.509
+    },
+    "2021 to 2026": {
+     "people": [
+      39082,
+      30619
+     ],
+     "outcomes": {
+      "work": {
+       "given": 79.807,
+       "happened": 79.922
+      },
+      "student": {
+       "given": 10.904,
+       "happened": 11.543
+      },
+      "partner": {
+       "given": 54.694,
+       "happened": 52.176
+      },
+      "married": {
+       "given": 40.755,
+       "happened": 39.401
+      },
+      "newchild": {
+       "given": 28.206,
+       "happened": 26.281
+      },
+      "owner": {
+       "given": 38.206,
+       "happened": 34.872
+      },
+      "athome": {
+       "given": 22.565,
+       "happened": 24.556
+      }
+     },
+     "off": 1.697
+    },
+    "2022 to 2026": {
+     "people": [
+      36187,
+      30134
+     ],
+     "outcomes": {
+      "work": {
+       "given": 78.792,
+       "happened": 78.527
+      },
+      "student": {
+       "given": 12.824,
+       "happened": 14.093
+      },
+      "partner": {
+       "given": 51.519,
+       "happened": 48.891
+      },
+      "married": {
+       "given": 36.835,
+       "happened": 36.254
+      },
+      "newchild": {
+       "given": 23.496,
+       "happened": 21.887
+      },
+      "owner": {
+       "given": 34.966,
+       "happened": 32.067
+      },
+      "athome": {
+       "given": 22.739,
+       "happened": 25.341
+      }
+     },
+     "off": 1.693
+    }
+   },
+   "the country, off by": 1.582,
+   "parts": {
+    "a": true,
+    "b": false,
+    "c": true,
+    "d": true
+   },
+   "the exam's parts": {
+    "a": true,
+    "b": false,
+    "c": true,
+    "d": true
+   }
+  }
+ },
+ "the new file takes the page, but for the look five years ahead": true,
+ "the exam says it takes the page": true,
+ "differences": {
+  "ends of intervals": {
+   "figures": 48,
+   "largest": 0.112,
+   "typical": 0.022,
+   "where": "now against today, everyone, from"
+  },
+  "less error": {
+   "figures": 264,
+   "largest": 0.005,
+   "typical": 0.003,
+   "where": "now against today, everyone, student"
+  },
+  "ranges": {
+   "figures": 8,
+   "largest": 0.047,
+   "typical": 0.026,
+   "where": "now, ranges, first interview in 2022"
+  },
+  "the country": {
+   "figures": 122,
+   "largest": 0.049,
+   "typical": 0.022,
+   "where": "now, the country, 2019 to 2025, newchild happened"
+  }
+ },
+ "side_by_side": [
+  {
+   "what": "now against today, everyone, less_error_pct",
+   "mine": 38.499,
+   "exam": 38.5,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, from",
+   "mine": 36.858,
+   "exam": 36.97,
+   "difference": -0.112
+  },
+  {
+   "what": "now against today, everyone, to",
+   "mine": 40.04,
+   "exam": 40.08,
+   "difference": -0.04
+  },
+  {
+   "what": "now against today, everyone, work",
+   "mine": 38.438,
+   "exam": 38.44,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, everyone, moreschool",
+   "mine": 73.689,
+   "exam": 73.69,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, student",
+   "mine": 51.375,
+   "exam": 51.38,
+   "difference": -0.005
+  },
+  {
+   "what": "now against today, everyone, married",
+   "mine": 21.466,
+   "exam": 21.47,
+   "difference": -0.004
+  },
+  {
+   "what": "now against today, everyone, partner",
+   "mine": 24.464,
+   "exam": 24.46,
+   "difference": 0.004
+  },
+  {
+   "what": "now against today, everyone, newchild",
+   "mine": 28.569,
+   "exam": 28.57,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, owner",
+   "mine": 15.999,
+   "exam": 16.0,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, poorhealth",
+   "mine": 27.779,
+   "exam": 27.78,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, pay",
+   "mine": 36.124,
+   "exam": 36.12,
+   "difference": 0.004
+  },
+  {
+   "what": "now against today, everyone, income",
+   "mine": 40.144,
+   "exam": 40.14,
+   "difference": 0.004
+  },
+  {
+   "what": "now against today, last panel, less_error_pct",
+   "mine": 37.099,
+   "exam": 37.1,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, last panel, from",
+   "mine": 34.405,
+   "exam": 34.36,
+   "difference": 0.045
+  },
+  {
+   "what": "now against today, last panel, to",
+   "mine": 39.681,
+   "exam": 39.64,
+   "difference": 0.041
+  },
+  {
+   "what": "now against today, last panel, work",
+   "mine": 34.743,
+   "exam": 34.74,
+   "difference": 0.003
+  },
+  {
+   "what": "now against today, last panel, moreschool",
+   "mine": 72.939,
+   "exam": 72.94,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, last panel, student",
+   "mine": 51.126,
+   "exam": 51.13,
+   "difference": -0.004
+  },
+  {
+   "what": "now against today, last panel, married",
+   "mine": 19.218,
+   "exam": 19.22,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, last panel, partner",
+   "mine": 19.82,
+   "exam": 19.82,
+   "difference": -0.0
+  },
+  {
+   "what": "now against today, last panel, newchild",
+   "mine": 28.397,
+   "exam": 28.4,
+   "difference": -0.003
+  },
+  {
+   "what": "now against today, last panel, owner",
+   "mine": 14.035,
+   "exam": 14.04,
+   "difference": -0.005
+  },
+  {
+   "what": "now against today, last panel, poorhealth",
+   "mine": 32.987,
+   "exam": 32.99,
+   "difference": -0.003
+  },
+  {
+   "what": "now against today, last panel, pay",
+   "mine": 32.594,
+   "exam": 32.59,
+   "difference": 0.004
+  },
+  {
+   "what": "now against today, last panel, income",
+   "mine": 37.625,
+   "exam": 37.62,
+   "difference": 0.005
+  },
+  {
+   "what": "now against today, everyone, without weights, less_error_pct",
+   "mine": 38.403,
+   "exam": 38.4,
+   "difference": 0.003
+  },
+  {
+   "what": "now against today, everyone, without weights, from",
+   "mine": 36.877,
+   "exam": 36.9,
+   "difference": -0.023
+  },
+  {
+   "what": "now against today, everyone, without weights, to",
+   "mine": 39.815,
+   "exam": 39.87,
+   "difference": -0.055
+  },
+  {
+   "what": "now against today, everyone, without weights, work",
+   "mine": 37.018,
+   "exam": 37.02,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, everyone, without weights, moreschool",
+   "mine": 74.988,
+   "exam": 74.99,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, everyone, without weights, student",
+   "mine": 52.843,
+   "exam": 52.84,
+   "difference": 0.003
+  },
+  {
+   "what": "now against today, everyone, without weights, married",
+   "mine": 24.149,
+   "exam": 24.15,
+   "difference": -0.001
+  },
+  {
+   "what": "now against today, everyone, without weights, partner",
+   "mine": 8.108,
+   "exam": 8.11,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, everyone, without weights, newchild",
+   "mine": 31.336,
+   "exam": 31.34,
+   "difference": -0.004
+  },
+  {
+   "what": "now against today, everyone, without weights, owner",
+   "mine": 19.134,
+   "exam": 19.13,
+   "difference": 0.004
+  },
+  {
+   "what": "now against today, everyone, without weights, poorhealth",
+   "mine": 30.01,
+   "exam": 30.01,
+   "difference": -0.0
+  },
+  {
+   "what": "now against today, everyone, without weights, pay",
+   "mine": 35.608,
+   "exam": 35.61,
+   "difference": -0.002
+  },
+  {
+   "what": "now against today, everyone, without weights, income",
+   "mine": 39.319,
+   "exam": 39.32,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, less_error_pct",
+   "mine": 0.401,
+   "exam": 0.4,
+   "difference": 0.001
+  },
+  {
+   "what": "now against xgbold, everyone, from",
+   "mine": -0.124,
+   "exam": -0.1,
+   "difference": -0.024
+  },
+  {
+   "what": "now against xgbold, everyone, to",
+   "mine": 0.912,
+   "exam": 0.93,
+   "difference": -0.018
+  },
+  {
+   "what": "now against xgbold, everyone, work",
+   "mine": 0.799,
+   "exam": 0.8,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, moreschool",
+   "mine": -1.043,
+   "exam": -1.04,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgbold, everyone, student",
+   "mine": 0.6,
+   "exam": 0.6,
+   "difference": -0.0
+  },
+  {
+   "what": "now against xgbold, everyone, married",
+   "mine": -0.278,
+   "exam": -0.28,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgbold, everyone, partner",
+   "mine": 0.966,
+   "exam": 0.97,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgbold, everyone, newchild",
+   "mine": 0.739,
+   "exam": 0.74,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, owner",
+   "mine": 2.679,
+   "exam": 2.68,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, poorhealth",
+   "mine": -2.658,
+   "exam": -2.66,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgbold, everyone, pay",
+   "mine": 0.537,
+   "exam": 0.54,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgbold, everyone, income",
+   "mine": 1.576,
+   "exam": 1.58,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgbold, last panel, less_error_pct",
+   "mine": 0.535,
+   "exam": 0.54,
+   "difference": -0.005
+  },
+  {
+   "what": "now against xgbold, last panel, from",
+   "mine": -0.305,
+   "exam": -0.25,
+   "difference": -0.055
+  },
+  {
+   "what": "now against xgbold, last panel, to",
+   "mine": 1.403,
+   "exam": 1.41,
+   "difference": -0.007
+  },
+  {
+   "what": "now against xgbold, last panel, work",
+   "mine": 0.77,
+   "exam": 0.77,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgbold, last panel, moreschool",
+   "mine": -1.21,
+   "exam": -1.21,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgbold, last panel, student",
+   "mine": -0.124,
+   "exam": -0.12,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgbold, last panel, married",
+   "mine": 1.367,
+   "exam": 1.37,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgbold, last panel, partner",
+   "mine": 1.539,
+   "exam": 1.54,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, last panel, newchild",
+   "mine": 0.45,
+   "exam": 0.45,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgbold, last panel, owner",
+   "mine": 2.816,
+   "exam": 2.82,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgbold, last panel, poorhealth",
+   "mine": -3.243,
+   "exam": -3.24,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgbold, last panel, pay",
+   "mine": 1.046,
+   "exam": 1.05,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgbold, last panel, income",
+   "mine": 1.809,
+   "exam": 1.81,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, less_error_pct",
+   "mine": 1.1,
+   "exam": 1.1,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, from",
+   "mine": 0.605,
+   "exam": 0.61,
+   "difference": -0.005
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, to",
+   "mine": 1.568,
+   "exam": 1.58,
+   "difference": -0.012
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, work",
+   "mine": 1.413,
+   "exam": 1.41,
+   "difference": 0.003
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, moreschool",
+   "mine": -0.851,
+   "exam": -0.85,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, student",
+   "mine": 0.494,
+   "exam": 0.49,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, married",
+   "mine": 1.324,
+   "exam": 1.32,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, partner",
+   "mine": 2.095,
+   "exam": 2.09,
+   "difference": 0.005
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, newchild",
+   "mine": 0.574,
+   "exam": 0.57,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, owner",
+   "mine": 3.614,
+   "exam": 3.61,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, poorhealth",
+   "mine": -2.317,
+   "exam": -2.32,
+   "difference": 0.003
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, pay",
+   "mine": 1.892,
+   "exam": 1.89,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgbold, everyone, without weights, income",
+   "mine": 2.63,
+   "exam": 2.63,
+   "difference": -0.0
+  },
+  {
+   "what": "now against xgb, everyone, less_error_pct",
+   "mine": -2.446,
+   "exam": -2.45,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, everyone, from",
+   "mine": -3.143,
+   "exam": -3.17,
+   "difference": 0.027
+  },
+  {
+   "what": "now against xgb, everyone, to",
+   "mine": -1.748,
+   "exam": -1.76,
+   "difference": 0.012
+  },
+  {
+   "what": "now against xgb, everyone, work",
+   "mine": -2.318,
+   "exam": -2.32,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgb, everyone, moreschool",
+   "mine": -6.153,
+   "exam": -6.15,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, student",
+   "mine": -0.218,
+   "exam": -0.22,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgb, everyone, married",
+   "mine": -1.895,
+   "exam": -1.89,
+   "difference": -0.005
+  },
+  {
+   "what": "now against xgb, everyone, partner",
+   "mine": -1.966,
+   "exam": -1.97,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, everyone, newchild",
+   "mine": -1.363,
+   "exam": -1.36,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, owner",
+   "mine": -3.55,
+   "exam": -3.55,
+   "difference": -0.0
+  },
+  {
+   "what": "now against xgb, everyone, poorhealth",
+   "mine": -2.655,
+   "exam": -2.65,
+   "difference": -0.005
+  },
+  {
+   "what": "now against xgb, everyone, pay",
+   "mine": -3.383,
+   "exam": -3.38,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, income",
+   "mine": -1.08,
+   "exam": -1.08,
+   "difference": -0.0
+  },
+  {
+   "what": "now against xgb, last panel, less_error_pct",
+   "mine": -2.709,
+   "exam": -2.71,
+   "difference": 0.001
+  },
+  {
+   "what": "now against xgb, last panel, from",
+   "mine": -3.856,
+   "exam": -3.86,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, last panel, to",
+   "mine": -1.605,
+   "exam": -1.61,
+   "difference": 0.005
+  },
+  {
+   "what": "now against xgb, last panel, work",
+   "mine": -3.56,
+   "exam": -3.56,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgb, last panel, moreschool",
+   "mine": -5.365,
+   "exam": -5.36,
+   "difference": -0.005
+  },
+  {
+   "what": "now against xgb, last panel, student",
+   "mine": -0.313,
+   "exam": -0.31,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, last panel, married",
+   "mine": 0.267,
+   "exam": 0.27,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, last panel, partner",
+   "mine": -0.934,
+   "exam": -0.93,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgb, last panel, newchild",
+   "mine": -2.477,
+   "exam": -2.48,
+   "difference": 0.003
+  },
+  {
+   "what": "now against xgb, last panel, owner",
+   "mine": -5.512,
+   "exam": -5.51,
+   "difference": -0.002
+  },
+  {
+   "what": "now against xgb, last panel, poorhealth",
+   "mine": -3.148,
+   "exam": -3.15,
+   "difference": 0.002
+  },
+  {
+   "what": "now against xgb, last panel, pay",
+   "mine": -4.361,
+   "exam": -4.36,
+   "difference": -0.001
+  },
+  {
+   "what": "now against xgb, last panel, income",
+   "mine": -1.87,
+   "exam": -1.87,
+   "difference": 0.0
+  },
+  {
+   "what": "now against xgb, everyone, without weights, less_error_pct",
+   "mine": -2.196,
+   "exam": -2.2,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, everyone, without weights, from",
+   "mine": -2.822,
+   "exam": -2.84,
+   "difference": 0.018
+  },
+  {
+   "what": "now against xgb, everyone, without weights, to",
+   "mine": -1.575,
+   "exam": -1.56,
+   "difference": -0.015
+  },
+  {
+   "what": "now against xgb, everyone, without weights, work",
+   "mine": -2.713,
+   "exam": -2.71,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, without weights, moreschool",
+   "mine": -5.234,
+   "exam": -5.23,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgb, everyone, without weights, student",
+   "mine": -0.744,
+   "exam": -0.74,
+   "difference": -0.004
+  },
+  {
+   "what": "now against xgb, everyone, without weights, married",
+   "mine": -1.206,
+   "exam": -1.21,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, everyone, without weights, partner",
+   "mine": 1.878,
+   "exam": 1.88,
+   "difference": -0.002
+  },
+  {
+   "what": "now against xgb, everyone, without weights, newchild",
+   "mine": -2.236,
+   "exam": -2.24,
+   "difference": 0.004
+  },
+  {
+   "what": "now against xgb, everyone, without weights, owner",
+   "mine": -3.81,
+   "exam": -3.81,
+   "difference": -0.0
+  },
+  {
+   "what": "now against xgb, everyone, without weights, poorhealth",
+   "mine": -1.873,
+   "exam": -1.87,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, without weights, pay",
+   "mine": -3.753,
+   "exam": -3.75,
+   "difference": -0.003
+  },
+  {
+   "what": "now against xgb, everyone, without weights, income",
+   "mine": -2.441,
+   "exam": -2.44,
+   "difference": -0.001
+  },
+  {
+   "what": "now against the new model, everyone, less_error_pct",
+   "mine": -2.057,
+   "exam": -2.06,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, everyone, from",
+   "mine": -2.704,
+   "exam": -2.68,
+   "difference": -0.024
+  },
+  {
+   "what": "now against the new model, everyone, to",
+   "mine": -1.412,
+   "exam": -1.44,
+   "difference": 0.028
+  },
+  {
+   "what": "now against the new model, everyone, work",
+   "mine": -1.355,
+   "exam": -1.35,
+   "difference": -0.005
+  },
+  {
+   "what": "now against the new model, everyone, moreschool",
+   "mine": -5.12,
+   "exam": -5.12,
+   "difference": 0.0
+  },
+  {
+   "what": "now against the new model, everyone, student",
+   "mine": -0.465,
+   "exam": -0.46,
+   "difference": -0.005
+  },
+  {
+   "what": "now against the new model, everyone, married",
+   "mine": -1.613,
+   "exam": -1.61,
+   "difference": -0.003
+  },
+  {
+   "what": "now against the new model, everyone, partner",
+   "mine": -1.637,
+   "exam": -1.64,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, everyone, newchild",
+   "mine": -1.039,
+   "exam": -1.04,
+   "difference": 0.001
+  },
+  {
+   "what": "now against the new model, everyone, owner",
+   "mine": -3.039,
+   "exam": -3.04,
+   "difference": 0.001
+  },
+  {
+   "what": "now against the new model, everyone, poorhealth",
+   "mine": -2.602,
+   "exam": -2.6,
+   "difference": -0.002
+  },
+  {
+   "what": "now against the new model, everyone, pay",
+   "mine": -2.854,
+   "exam": -2.85,
+   "difference": -0.004
+  },
+  {
+   "what": "now against the new model, everyone, income",
+   "mine": -0.927,
+   "exam": -0.93,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, last panel, less_error_pct",
+   "mine": -2.557,
+   "exam": -2.56,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, last panel, from",
+   "mine": -3.65,
+   "exam": -3.63,
+   "difference": -0.02
+  },
+  {
+   "what": "now against the new model, last panel, to",
+   "mine": -1.505,
+   "exam": -1.52,
+   "difference": 0.015
+  },
+  {
+   "what": "now against the new model, last panel, work",
+   "mine": -2.428,
+   "exam": -2.43,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, last panel, moreschool",
+   "mine": -4.672,
+   "exam": -4.67,
+   "difference": -0.002
+  },
+  {
+   "what": "now against the new model, last panel, student",
+   "mine": -0.298,
+   "exam": -0.3,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, last panel, married",
+   "mine": -0.525,
+   "exam": -0.53,
+   "difference": 0.005
+  },
+  {
+   "what": "now against the new model, last panel, partner",
+   "mine": -0.833,
+   "exam": -0.83,
+   "difference": -0.003
+  },
+  {
+   "what": "now against the new model, last panel, newchild",
+   "mine": -2.629,
+   "exam": -2.63,
+   "difference": 0.001
+  },
+  {
+   "what": "now against the new model, last panel, owner",
+   "mine": -5.29,
+   "exam": -5.29,
+   "difference": -0.0
+  },
+  {
+   "what": "now against the new model, last panel, poorhealth",
+   "mine": -2.935,
+   "exam": -2.94,
+   "difference": 0.005
+  },
+  {
+   "what": "now against the new model, last panel, pay",
+   "mine": -3.588,
+   "exam": -3.59,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, last panel, income",
+   "mine": -2.495,
+   "exam": -2.5,
+   "difference": 0.005
+  },
+  {
+   "what": "now against the new model, everyone, without weights, less_error_pct",
+   "mine": -1.868,
+   "exam": -1.87,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, everyone, without weights, from",
+   "mine": -2.489,
+   "exam": -2.46,
+   "difference": -0.029
+  },
+  {
+   "what": "now against the new model, everyone, without weights, to",
+   "mine": -1.264,
+   "exam": -1.28,
+   "difference": 0.016
+  },
+  {
+   "what": "now against the new model, everyone, without weights, work",
+   "mine": -1.878,
+   "exam": -1.88,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, everyone, without weights, moreschool",
+   "mine": -5.14,
+   "exam": -5.14,
+   "difference": -0.0
+  },
+  {
+   "what": "now against the new model, everyone, without weights, student",
+   "mine": -0.871,
+   "exam": -0.87,
+   "difference": -0.001
+  },
+  {
+   "what": "now against the new model, everyone, without weights, married",
+   "mine": -0.858,
+   "exam": -0.86,
+   "difference": 0.002
+  },
+  {
+   "what": "now against the new model, everyone, without weights, partner",
+   "mine": 2.913,
+   "exam": 2.91,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, everyone, without weights, newchild",
+   "mine": -1.697,
+   "exam": -1.7,
+   "difference": 0.003
+  },
+  {
+   "what": "now against the new model, everyone, without weights, owner",
+   "mine": -4.263,
+   "exam": -4.26,
+   "difference": -0.003
+  },
+  {
+   "what": "now against the new model, everyone, without weights, poorhealth",
+   "mine": -1.655,
+   "exam": -1.66,
+   "difference": 0.005
+  },
+  {
+   "what": "now against the new model, everyone, without weights, pay",
+   "mine": -2.565,
+   "exam": -2.57,
+   "difference": 0.005
+  },
+  {
+   "what": "now against the new model, everyone, without weights, income",
+   "mine": -2.877,
+   "exam": -2.88,
+   "difference": 0.003
+  },
+  {
+   "what": "now, ranges, everyone",
+   "mine": 79.176,
+   "exam": 79.2,
+   "difference": -0.024
+  },
+  {
+   "what": "now, ranges, 16-24",
+   "mine": 80.69,
+   "exam": 80.7,
+   "difference": -0.01
+  },
+  {
+   "what": "now, ranges, 25-35",
+   "mine": 78.172,
+   "exam": 78.2,
+   "difference": -0.028
+  },
+  {
+   "what": "now, ranges, first interview in 2022",
+   "mine": 79.853,
+   "exam": 79.9,
+   "difference": -0.047
+  },
+  {
+   "what": "now, the country, 2019 to 2025, off by",
+   "mine": 2.229,
+   "exam": 2.21,
+   "difference": 0.019
+  },
+  {
+   "what": "now, the country, 2019 to 2025, work given",
+   "mine": 78.46,
+   "exam": 78.5,
+   "difference": -0.04
+  },
+  {
+   "what": "now, the country, 2019 to 2025, work happened",
+   "mine": 81.18,
+   "exam": 81.2,
+   "difference": -0.02
+  },
+  {
+   "what": "now, the country, 2019 to 2025, student given",
+   "mine": 12.326,
+   "exam": 12.3,
+   "difference": 0.026
+  },
+  {
+   "what": "now, the country, 2019 to 2025, student happened",
+   "mine": 8.709,
+   "exam": 8.7,
+   "difference": 0.009
+  },
+  {
+   "what": "now, the country, 2019 to 2025, partner given",
+   "mine": 53.869,
+   "exam": 53.9,
+   "difference": -0.031
+  },
+  {
+   "what": "now, the country, 2019 to 2025, partner happened",
+   "mine": 55.205,
+   "exam": 55.2,
+   "difference": 0.005
+  },
+  {
+   "what": "now, the country, 2019 to 2025, married given",
+   "mine": 39.469,
+   "exam": 39.5,
+   "difference": -0.031
+  },
+  {
+   "what": "now, the country, 2019 to 2025, married happened",
+   "mine": 42.023,
+   "exam": 42.0,
+   "difference": 0.023
+  },
+  {
+   "what": "now, the country, 2019 to 2025, newchild given",
+   "mine": 28.036,
+   "exam": 28.0,
+   "difference": 0.036
+  },
+  {
+   "what": "now, the country, 2019 to 2025, newchild happened",
+   "mine": 30.651,
+   "exam": 30.7,
+   "difference": -0.049
+  },
+  {
+   "what": "now, the country, 2019 to 2025, owner given",
+   "mine": 35.776,
+   "exam": 35.8,
+   "difference": -0.024
+  },
+  {
+   "what": "now, the country, 2019 to 2025, owner happened",
+   "mine": 37.936,
+   "exam": 37.9,
+   "difference": 0.036
+  },
+  {
+   "what": "now, the country, 2019 to 2025, athome given",
+   "mine": 22.681,
+   "exam": 22.7,
+   "difference": -0.019
+  },
+  {
+   "what": "now, the country, 2019 to 2025, athome happened",
+   "mine": 23.285,
+   "exam": 23.3,
+   "difference": -0.015
+  },
+  {
+   "what": "now, the country, 2020 to 2025, off by",
+   "mine": 1.65,
+   "exam": 1.66,
+   "difference": -0.01
+  },
+  {
+   "what": "now, the country, 2020 to 2025, work given",
+   "mine": 77.941,
+   "exam": 77.9,
+   "difference": 0.041
+  },
+  {
+   "what": "now, the country, 2020 to 2025, work happened",
+   "mine": 80.128,
+   "exam": 80.1,
+   "difference": 0.028
+  },
+  {
+   "what": "now, the country, 2020 to 2025, student given",
+   "mine": 14.353,
+   "exam": 14.4,
+   "difference": -0.047
+  },
+  {
+   "what": "now, the country, 2020 to 2025, student happened",
+   "mine": 11.011,
+   "exam": 11.0,
+   "difference": 0.011
+  },
+  {
+   "what": "now, the country, 2020 to 2025, partner given",
+   "mine": 51.397,
+   "exam": 51.4,
+   "difference": -0.003
+  },
+  {
+   "what": "now, the country, 2020 to 2025, partner happened",
+   "mine": 52.377,
+   "exam": 52.4,
+   "difference": -0.023
+  },
+  {
+   "what": "now, the country, 2020 to 2025, married given",
+   "mine": 37.491,
+   "exam": 37.5,
+   "difference": -0.009
+  },
+  {
+   "what": "now, the country, 2020 to 2025, married happened",
+   "mine": 39.145,
+   "exam": 39.1,
+   "difference": 0.045
+  },
+  {
+   "what": "now, the country, 2020 to 2025, newchild given",
+   "mine": 24.068,
+   "exam": 24.1,
+   "difference": -0.032
+  },
+  {
+   "what": "now, the country, 2020 to 2025, newchild happened",
+   "mine": 26.47,
+   "exam": 26.5,
+   "difference": -0.03
+  },
+  {
+   "what": "now, the country, 2020 to 2025, owner given",
+   "mine": 34.322,
+   "exam": 34.3,
+   "difference": 0.022
+  },
+  {
+   "what": "now, the country, 2020 to 2025, owner happened",
+   "mine": 35.29,
+   "exam": 35.3,
+   "difference": -0.01
+  },
+  {
+   "what": "now, the country, 2020 to 2025, athome given",
+   "mine": 23.874,
+   "exam": 23.9,
+   "difference": -0.026
+  },
+  {
+   "what": "now, the country, 2020 to 2025, athome happened",
+   "mine": 23.859,
+   "exam": 23.9,
+   "difference": -0.041
+  },
+  {
+   "what": "now, the country, 2021 to 2026, off by",
+   "mine": 1.721,
+   "exam": 1.73,
+   "difference": -0.009
+  },
+  {
+   "what": "now, the country, 2021 to 2026, work given",
+   "mine": 77.488,
+   "exam": 77.5,
+   "difference": -0.012
+  },
+  {
+   "what": "now, the country, 2021 to 2026, work happened",
+   "mine": 79.922,
+   "exam": 79.9,
+   "difference": 0.022
+  },
+  {
+   "what": "now, the country, 2021 to 2026, student given",
+   "mine": 14.231,
+   "exam": 14.2,
+   "difference": 0.031
+  },
+  {
+   "what": "now, the country, 2021 to 2026, student happened",
+   "mine": 11.543,
+   "exam": 11.5,
+   "difference": 0.043
+  },
+  {
+   "what": "now, the country, 2021 to 2026, partner given",
+   "mine": 51.378,
+   "exam": 51.4,
+   "difference": -0.022
+  },
+  {
+   "what": "now, the country, 2021 to 2026, partner happened",
+   "mine": 52.176,
+   "exam": 52.2,
+   "difference": -0.024
+  },
+  {
+   "what": "now, the country, 2021 to 2026, married given",
+   "mine": 37.005,
+   "exam": 37.0,
+   "difference": 0.005
+  },
+  {
+   "what": "now, the country, 2021 to 2026, married happened",
+   "mine": 39.401,
+   "exam": 39.4,
+   "difference": 0.001
+  },
+  {
+   "what": "now, the country, 2021 to 2026, newchild given",
+   "mine": 24.084,
+   "exam": 24.1,
+   "difference": -0.016
+  },
+  {
+   "what": "now, the country, 2021 to 2026, newchild happened",
+   "mine": 26.281,
+   "exam": 26.3,
+   "difference": -0.019
+  },
+  {
+   "what": "now, the country, 2021 to 2026, owner given",
+   "mine": 34.084,
+   "exam": 34.1,
+   "difference": -0.016
+  },
+  {
+   "what": "now, the country, 2021 to 2026, owner happened",
+   "mine": 34.872,
+   "exam": 34.9,
+   "difference": -0.028
+  },
+  {
+   "what": "now, the country, 2021 to 2026, athome given",
+   "mine": 23.808,
+   "exam": 23.8,
+   "difference": 0.008
+  },
+  {
+   "what": "now, the country, 2021 to 2026, athome happened",
+   "mine": 24.556,
+   "exam": 24.6,
+   "difference": -0.044
+  },
+  {
+   "what": "now, the country, 2022 to 2026, off by",
+   "mine": 1.387,
+   "exam": 1.4,
+   "difference": -0.013
+  },
+  {
+   "what": "now, the country, 2022 to 2026, work given",
+   "mine": 76.783,
+   "exam": 76.8,
+   "difference": -0.017
+  },
+  {
+   "what": "now, the country, 2022 to 2026, work happened",
+   "mine": 78.527,
+   "exam": 78.5,
+   "difference": 0.027
+  },
+  {
+   "what": "now, the country, 2022 to 2026, student given",
+   "mine": 16.368,
+   "exam": 16.4,
+   "difference": -0.032
+  },
+  {
+   "what": "now, the country, 2022 to 2026, student happened",
+   "mine": 14.093,
+   "exam": 14.1,
+   "difference": -0.007
+  },
+  {
+   "what": "now, the country, 2022 to 2026, partner given",
+   "mine": 48.992,
+   "exam": 49.0,
+   "difference": -0.008
+  },
+  {
+   "what": "now, the country, 2022 to 2026, partner happened",
+   "mine": 48.891,
+   "exam": 48.9,
+   "difference": -0.009
+  },
+  {
+   "what": "now, the country, 2022 to 2026, married given",
+   "mine": 34.606,
+   "exam": 34.6,
+   "difference": 0.006
+  },
+  {
+   "what": "now, the country, 2022 to 2026, married happened",
+   "mine": 36.254,
+   "exam": 36.3,
+   "difference": -0.046
+  },
+  {
+   "what": "now, the country, 2022 to 2026, newchild given",
+   "mine": 19.81,
+   "exam": 19.8,
+   "difference": 0.01
+  },
+  {
+   "what": "now, the country, 2022 to 2026, newchild happened",
+   "mine": 21.887,
+   "exam": 21.9,
+   "difference": -0.013
+  },
+  {
+   "what": "now, the country, 2022 to 2026, owner given",
+   "mine": 31.938,
+   "exam": 31.9,
+   "difference": 0.038
+  },
+  {
+   "what": "now, the country, 2022 to 2026, owner happened",
+   "mine": 32.067,
+   "exam": 32.1,
+   "difference": -0.033
+  },
+  {
+   "what": "now, the country, 2022 to 2026, athome given",
+   "mine": 23.606,
+   "exam": 23.6,
+   "difference": 0.006
+  },
+  {
+   "what": "now, the country, 2022 to 2026, athome happened",
+   "mine": 25.341,
+   "exam": 25.3,
+   "difference": 0.041
+  },
+  {
+   "what": "now, the country, all four pairs, off by",
+   "mine": 1.747,
+   "exam": 1.75,
+   "difference": -0.003
+  },
+  {
+   "what": "new against today, everyone, less_error_pct",
+   "mine": 39.606,
+   "exam": 39.61,
+   "difference": -0.004
+  },
+  {
+   "what": "new against today, everyone, from",
+   "mine": 37.881,
+   "exam": 37.95,
+   "difference": -0.069
+  },
+  {
+   "what": "new against today, everyone, to",
+   "mine": 41.249,
+   "exam": 41.28,
+   "difference": -0.031
+  },
+  {
+   "what": "new against today, everyone, work",
+   "mine": 39.25,
+   "exam": 39.25,
+   "difference": -0.0
+  },
+  {
+   "what": "new against today, everyone, moreschool",
+   "mine": 74.97,
+   "exam": 74.97,
+   "difference": 0.0
+  },
+  {
+   "what": "new against today, everyone, student",
+   "mine": 51.616,
+   "exam": 51.62,
+   "difference": -0.004
+  },
+  {
+   "what": "new against today, everyone, married",
+   "mine": 22.712,
+   "exam": 22.71,
+   "difference": 0.002
+  },
+  {
+   "what": "new against today, everyone, partner",
+   "mine": 25.681,
+   "exam": 25.68,
+   "difference": 0.001
+  },
+  {
+   "what": "new against today, everyone, newchild",
+   "mine": 29.304,
+   "exam": 29.3,
+   "difference": 0.004
+  },
+  {
+   "what": "new against today, everyone, owner",
+   "mine": 18.476,
+   "exam": 18.48,
+   "difference": -0.004
+  },
+  {
+   "what": "new against today, everyone, poorhealth",
+   "mine": 29.575,
+   "exam": 29.58,
+   "difference": -0.005
+  },
+  {
+   "what": "new against today, everyone, pay",
+   "mine": 36.649,
+   "exam": 36.65,
+   "difference": -0.001
+  },
+  {
+   "what": "new against today, everyone, income",
+   "mine": 40.594,
+   "exam": 40.59,
+   "difference": 0.004
+  },
+  {
+   "what": "new against today, last panel, less_error_pct",
+   "mine": 38.473,
+   "exam": 38.47,
+   "difference": 0.003
+  },
+  {
+   "what": "new against today, last panel, from",
+   "mine": 35.641,
+   "exam": 35.72,
+   "difference": -0.079
+  },
+  {
+   "what": "new against today, last panel, to",
+   "mine": 41.197,
+   "exam": 41.28,
+   "difference": -0.083
+  },
+  {
+   "what": "new against today, last panel, work",
+   "mine": 36.279,
+   "exam": 36.28,
+   "difference": -0.001
+  },
+  {
+   "what": "new against today, last panel, moreschool",
+   "mine": 74.147,
+   "exam": 74.15,
+   "difference": -0.003
+  },
+  {
+   "what": "new against today, last panel, student",
+   "mine": 51.252,
+   "exam": 51.25,
+   "difference": 0.002
+  },
+  {
+   "what": "new against today, last panel, married",
+   "mine": 19.64,
+   "exam": 19.64,
+   "difference": -0.0
+  },
+  {
+   "what": "new against today, last panel, partner",
+   "mine": 20.482,
+   "exam": 20.48,
+   "difference": 0.002
+  },
+  {
+   "what": "new against today, last panel, newchild",
+   "mine": 30.231,
+   "exam": 30.23,
+   "difference": 0.001
+  },
+  {
+   "what": "new against today, last panel, owner",
+   "mine": 18.355,
+   "exam": 18.35,
+   "difference": 0.005
+  },
+  {
+   "what": "new against today, last panel, poorhealth",
+   "mine": 34.898,
+   "exam": 34.9,
+   "difference": -0.002
+  },
+  {
+   "what": "new against today, last panel, pay",
+   "mine": 33.241,
+   "exam": 33.24,
+   "difference": 0.001
+  },
+  {
+   "what": "new against today, last panel, income",
+   "mine": 38.808,
+   "exam": 38.81,
+   "difference": -0.002
+  },
+  {
+   "what": "new against today, everyone, without weights, less_error_pct",
+   "mine": 39.404,
+   "exam": 39.4,
+   "difference": 0.004
+  },
+  {
+   "what": "new against today, everyone, without weights, from",
+   "mine": 37.761,
+   "exam": 37.86,
+   "difference": -0.099
+  },
+  {
+   "what": "new against today, everyone, without weights, to",
+   "mine": 40.922,
+   "exam": 40.98,
+   "difference": -0.058
+  },
+  {
+   "what": "new against today, everyone, without weights, work",
+   "mine": 38.17,
+   "exam": 38.17,
+   "difference": -0.0
+  },
+  {
+   "what": "new against today, everyone, without weights, moreschool",
+   "mine": 76.211,
+   "exam": 76.21,
+   "difference": 0.001
+  },
+  {
+   "what": "new against today, everyone, without weights, student",
+   "mine": 53.293,
+   "exam": 53.29,
+   "difference": 0.003
+  },
+  {
+   "what": "new against today, everyone, without weights, married",
+   "mine": 24.795,
+   "exam": 24.79,
+   "difference": 0.005
+  },
+  {
+   "what": "new against today, everyone, without weights, partner",
+   "mine": 5.35,
+   "exam": 5.35,
+   "difference": 0.0
+  },
+  {
+   "what": "new against today, everyone, without weights, newchild",
+   "mine": 32.483,
+   "exam": 32.48,
+   "difference": 0.003
+  },
+  {
+   "what": "new against today, everyone, without weights, owner",
+   "mine": 22.441,
+   "exam": 22.44,
+   "difference": 0.001
+  },
+  {
+   "what": "new against today, everyone, without weights, poorhealth",
+   "mine": 31.13,
+   "exam": 31.13,
+   "difference": -0.0
+  },
+  {
+   "what": "new against today, everyone, without weights, pay",
+   "mine": 36.106,
+   "exam": 36.11,
+   "difference": -0.004
+  },
+  {
+   "what": "new against today, everyone, without weights, income",
+   "mine": 40.763,
+   "exam": 40.76,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, everyone, less_error_pct",
+   "mine": 2.408,
+   "exam": 2.41,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgbold, everyone, from",
+   "mine": 1.643,
+   "exam": 1.65,
+   "difference": -0.007
+  },
+  {
+   "what": "new against xgbold, everyone, to",
+   "mine": 3.176,
+   "exam": 3.18,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgbold, everyone, work",
+   "mine": 2.125,
+   "exam": 2.12,
+   "difference": 0.005
+  },
+  {
+   "what": "new against xgbold, everyone, moreschool",
+   "mine": 3.879,
+   "exam": 3.88,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, student",
+   "mine": 1.059,
+   "exam": 1.06,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, married",
+   "mine": 1.313,
+   "exam": 1.31,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, everyone, partner",
+   "mine": 2.561,
+   "exam": 2.56,
+   "difference": 0.001
+  },
+  {
+   "what": "new against xgbold, everyone, newchild",
+   "mine": 1.76,
+   "exam": 1.76,
+   "difference": -0.0
+  },
+  {
+   "what": "new against xgbold, everyone, owner",
+   "mine": 5.549,
+   "exam": 5.55,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, poorhealth",
+   "mine": -0.055,
+   "exam": -0.06,
+   "difference": 0.005
+  },
+  {
+   "what": "new against xgbold, everyone, pay",
+   "mine": 3.297,
+   "exam": 3.3,
+   "difference": -0.003
+  },
+  {
+   "what": "new against xgbold, everyone, income",
+   "mine": 2.48,
+   "exam": 2.48,
+   "difference": 0.0
+  },
+  {
+   "what": "new against xgbold, last panel, less_error_pct",
+   "mine": 3.015,
+   "exam": 3.02,
+   "difference": -0.005
+  },
+  {
+   "what": "new against xgbold, last panel, from",
+   "mine": 1.848,
+   "exam": 1.84,
+   "difference": 0.008
+  },
+  {
+   "what": "new against xgbold, last panel, to",
+   "mine": 4.288,
+   "exam": 4.35,
+   "difference": -0.062
+  },
+  {
+   "what": "new against xgbold, last panel, work",
+   "mine": 3.123,
+   "exam": 3.12,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, last panel, moreschool",
+   "mine": 3.307,
+   "exam": 3.31,
+   "difference": -0.003
+  },
+  {
+   "what": "new against xgbold, last panel, student",
+   "mine": 0.174,
+   "exam": 0.17,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgbold, last panel, married",
+   "mine": 1.882,
+   "exam": 1.88,
+   "difference": 0.002
+  },
+  {
+   "what": "new against xgbold, last panel, partner",
+   "mine": 2.353,
+   "exam": 2.35,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, last panel, newchild",
+   "mine": 3.001,
+   "exam": 3.0,
+   "difference": 0.001
+  },
+  {
+   "what": "new against xgbold, last panel, owner",
+   "mine": 7.699,
+   "exam": 7.7,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, last panel, poorhealth",
+   "mine": -0.299,
+   "exam": -0.3,
+   "difference": 0.001
+  },
+  {
+   "what": "new against xgbold, last panel, pay",
+   "mine": 4.474,
+   "exam": 4.47,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgbold, last panel, income",
+   "mine": 4.199,
+   "exam": 4.2,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, less_error_pct",
+   "mine": 2.914,
+   "exam": 2.91,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, from",
+   "mine": 2.208,
+   "exam": 2.2,
+   "difference": 0.008
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, to",
+   "mine": 3.643,
+   "exam": 3.6,
+   "difference": 0.043
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, work",
+   "mine": 3.23,
+   "exam": 3.23,
+   "difference": -0.0
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, moreschool",
+   "mine": 4.079,
+   "exam": 4.08,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, student",
+   "mine": 1.353,
+   "exam": 1.35,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, married",
+   "mine": 2.164,
+   "exam": 2.16,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, partner",
+   "mine": -0.843,
+   "exam": -0.84,
+   "difference": -0.003
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, newchild",
+   "mine": 2.233,
+   "exam": 2.23,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, owner",
+   "mine": 7.555,
+   "exam": 7.56,
+   "difference": -0.005
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, poorhealth",
+   "mine": -0.651,
+   "exam": -0.65,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, pay",
+   "mine": 4.346,
+   "exam": 4.35,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgbold, everyone, without weights, income",
+   "mine": 5.353,
+   "exam": 5.35,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, everyone, less_error_pct",
+   "mine": -0.382,
+   "exam": -0.38,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, everyone, from",
+   "mine": -0.777,
+   "exam": -0.77,
+   "difference": -0.007
+  },
+  {
+   "what": "new against xgb, everyone, to",
+   "mine": 0.028,
+   "exam": 0.02,
+   "difference": 0.008
+  },
+  {
+   "what": "new against xgb, everyone, work",
+   "mine": -0.95,
+   "exam": -0.95,
+   "difference": -0.0
+  },
+  {
+   "what": "new against xgb, everyone, moreschool",
+   "mine": -0.983,
+   "exam": -0.98,
+   "difference": -0.003
+  },
+  {
+   "what": "new against xgb, everyone, student",
+   "mine": 0.245,
+   "exam": 0.25,
+   "difference": -0.005
+  },
+  {
+   "what": "new against xgb, everyone, married",
+   "mine": -0.277,
+   "exam": -0.28,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, everyone, partner",
+   "mine": -0.324,
+   "exam": -0.32,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgb, everyone, newchild",
+   "mine": -0.321,
+   "exam": -0.32,
+   "difference": -0.001
+  },
+  {
+   "what": "new against xgb, everyone, owner",
+   "mine": -0.497,
+   "exam": -0.5,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, everyone, poorhealth",
+   "mine": -0.052,
+   "exam": -0.05,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, everyone, pay",
+   "mine": -0.514,
+   "exam": -0.51,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgb, everyone, income",
+   "mine": -0.152,
+   "exam": -0.15,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, last panel, less_error_pct",
+   "mine": -0.148,
+   "exam": -0.15,
+   "difference": 0.002
+  },
+  {
+   "what": "new against xgb, last panel, from",
+   "mine": -0.753,
+   "exam": -0.73,
+   "difference": -0.023
+  },
+  {
+   "what": "new against xgb, last panel, to",
+   "mine": 0.482,
+   "exam": 0.46,
+   "difference": 0.022
+  },
+  {
+   "what": "new against xgb, last panel, work",
+   "mine": -1.105,
+   "exam": -1.1,
+   "difference": -0.005
+  },
+  {
+   "what": "new against xgb, last panel, moreschool",
+   "mine": -0.662,
+   "exam": -0.66,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, last panel, student",
+   "mine": -0.015,
+   "exam": -0.02,
+   "difference": 0.005
+  },
+  {
+   "what": "new against xgb, last panel, married",
+   "mine": 0.788,
+   "exam": 0.79,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, last panel, partner",
+   "mine": -0.1,
+   "exam": -0.1,
+   "difference": -0.0
+  },
+  {
+   "what": "new against xgb, last panel, newchild",
+   "mine": 0.148,
+   "exam": 0.15,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, last panel, owner",
+   "mine": -0.21,
+   "exam": -0.21,
+   "difference": -0.0
+  },
+  {
+   "what": "new against xgb, last panel, poorhealth",
+   "mine": -0.207,
+   "exam": -0.21,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, last panel, pay",
+   "mine": -0.746,
+   "exam": -0.75,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgb, last panel, income",
+   "mine": 0.61,
+   "exam": 0.61,
+   "difference": 0.0
+  },
+  {
+   "what": "new against xgb, everyone, without weights, less_error_pct",
+   "mine": -0.322,
+   "exam": -0.32,
+   "difference": -0.002
+  },
+  {
+   "what": "new against xgb, everyone, without weights, from",
+   "mine": -0.657,
+   "exam": -0.66,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, everyone, without weights, to",
+   "mine": 0.034,
+   "exam": 0.02,
+   "difference": 0.014
+  },
+  {
+   "what": "new against xgb, everyone, without weights, work",
+   "mine": -0.82,
+   "exam": -0.82,
+   "difference": 0.0
+  },
+  {
+   "what": "new against xgb, everyone, without weights, moreschool",
+   "mine": -0.089,
+   "exam": -0.09,
+   "difference": 0.001
+  },
+  {
+   "what": "new against xgb, everyone, without weights, student",
+   "mine": 0.126,
+   "exam": 0.13,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgb, everyone, without weights, married",
+   "mine": -0.345,
+   "exam": -0.34,
+   "difference": -0.005
+  },
+  {
+   "what": "new against xgb, everyone, without weights, partner",
+   "mine": -1.067,
+   "exam": -1.07,
+   "difference": 0.003
+  },
+  {
+   "what": "new against xgb, everyone, without weights, newchild",
+   "mine": -0.53,
+   "exam": -0.53,
+   "difference": 0.0
+  },
+  {
+   "what": "new against xgb, everyone, without weights, owner",
+   "mine": 0.434,
+   "exam": 0.43,
+   "difference": 0.004
+  },
+  {
+   "what": "new against xgb, everyone, without weights, poorhealth",
+   "mine": -0.214,
+   "exam": -0.21,
+   "difference": -0.004
+  },
+  {
+   "what": "new against xgb, everyone, without weights, pay",
+   "mine": -1.158,
+   "exam": -1.16,
+   "difference": 0.002
+  },
+  {
+   "what": "new against xgb, everyone, without weights, income",
+   "mine": 0.424,
+   "exam": 0.42,
+   "difference": 0.004
+  },
+  {
+   "what": "new against the now model, everyone, less_error_pct",
+   "mine": 2.015,
+   "exam": 2.02,
+   "difference": -0.005
+  },
+  {
+   "what": "new against the now model, everyone, from",
+   "mine": 1.392,
+   "exam": 1.42,
+   "difference": -0.028
+  },
+  {
+   "what": "new against the now model, everyone, to",
+   "mine": 2.633,
+   "exam": 2.61,
+   "difference": 0.023
+  },
+  {
+   "what": "new against the now model, everyone, work",
+   "mine": 1.336,
+   "exam": 1.34,
+   "difference": -0.004
+  },
+  {
+   "what": "new against the now model, everyone, moreschool",
+   "mine": 4.871,
+   "exam": 4.87,
+   "difference": 0.001
+  },
+  {
+   "what": "new against the now model, everyone, student",
+   "mine": 0.463,
+   "exam": 0.46,
+   "difference": 0.003
+  },
+  {
+   "what": "new against the now model, everyone, married",
+   "mine": 1.587,
+   "exam": 1.59,
+   "difference": -0.003
+  },
+  {
+   "what": "new against the now model, everyone, partner",
+   "mine": 1.611,
+   "exam": 1.61,
+   "difference": 0.001
+  },
+  {
+   "what": "new against the now model, everyone, newchild",
+   "mine": 1.028,
+   "exam": 1.03,
+   "difference": -0.002
+  },
+  {
+   "what": "new against the now model, everyone, owner",
+   "mine": 2.949,
+   "exam": 2.95,
+   "difference": -0.001
+  },
+  {
+   "what": "new against the now model, everyone, poorhealth",
+   "mine": 2.536,
+   "exam": 2.54,
+   "difference": -0.004
+  },
+  {
+   "what": "new against the now model, everyone, pay",
+   "mine": 2.775,
+   "exam": 2.77,
+   "difference": 0.005
+  },
+  {
+   "what": "new against the now model, everyone, income",
+   "mine": 0.918,
+   "exam": 0.92,
+   "difference": -0.002
+  },
+  {
+   "what": "new against the now model, last panel, less_error_pct",
+   "mine": 2.493,
+   "exam": 2.49,
+   "difference": 0.003
+  },
+  {
+   "what": "new against the now model, last panel, from",
+   "mine": 1.483,
+   "exam": 1.5,
+   "difference": -0.017
+  },
+  {
+   "what": "new against the now model, last panel, to",
+   "mine": 3.522,
+   "exam": 3.5,
+   "difference": 0.022
+  },
+  {
+   "what": "new against the now model, last panel, work",
+   "mine": 2.371,
+   "exam": 2.37,
+   "difference": 0.001
+  },
+  {
+   "what": "new against the now model, last panel, moreschool",
+   "mine": 4.463,
+   "exam": 4.46,
+   "difference": 0.003
+  },
+  {
+   "what": "new against the now model, last panel, student",
+   "mine": 0.297,
+   "exam": 0.3,
+   "difference": -0.003
+  },
+  {
+   "what": "new against the now model, last panel, married",
+   "mine": 0.522,
+   "exam": 0.52,
+   "difference": 0.002
+  },
+  {
+   "what": "new against the now model, last panel, partner",
+   "mine": 0.826,
+   "exam": 0.83,
+   "difference": -0.004
+  },
+  {
+   "what": "new against the now model, last panel, newchild",
+   "mine": 2.562,
+   "exam": 2.56,
+   "difference": 0.002
+  },
+  {
+   "what": "new against the now model, last panel, owner",
+   "mine": 5.025,
+   "exam": 5.02,
+   "difference": 0.005
+  },
+  {
+   "what": "new against the now model, last panel, poorhealth",
+   "mine": 2.852,
+   "exam": 2.85,
+   "difference": 0.002
+  },
+  {
+   "what": "new against the now model, last panel, pay",
+   "mine": 3.464,
+   "exam": 3.46,
+   "difference": 0.004
+  },
+  {
+   "what": "new against the now model, last panel, income",
+   "mine": 2.435,
+   "exam": 2.43,
+   "difference": 0.005
+  },
+  {
+   "what": "new against the now model, everyone, without weights, less_error_pct",
+   "mine": 1.834,
+   "exam": 1.83,
+   "difference": 0.004
+  },
+  {
+   "what": "new against the now model, everyone, without weights, from",
+   "mine": 1.248,
+   "exam": 1.26,
+   "difference": -0.012
+  },
+  {
+   "what": "new against the now model, everyone, without weights, to",
+   "mine": 2.429,
+   "exam": 2.4,
+   "difference": 0.029
+  },
+  {
+   "what": "new against the now model, everyone, without weights, work",
+   "mine": 1.843,
+   "exam": 1.84,
+   "difference": 0.003
+  },
+  {
+   "what": "new against the now model, everyone, without weights, moreschool",
+   "mine": 4.889,
+   "exam": 4.89,
+   "difference": -0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, student",
+   "mine": 0.864,
+   "exam": 0.86,
+   "difference": 0.004
+  },
+  {
+   "what": "new against the now model, everyone, without weights, married",
+   "mine": 0.851,
+   "exam": 0.85,
+   "difference": 0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, partner",
+   "mine": -3.001,
+   "exam": -3.0,
+   "difference": -0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, newchild",
+   "mine": 1.669,
+   "exam": 1.67,
+   "difference": -0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, owner",
+   "mine": 4.089,
+   "exam": 4.09,
+   "difference": -0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, poorhealth",
+   "mine": 1.628,
+   "exam": 1.63,
+   "difference": -0.002
+  },
+  {
+   "what": "new against the now model, everyone, without weights, pay",
+   "mine": 2.501,
+   "exam": 2.5,
+   "difference": 0.001
+  },
+  {
+   "what": "new against the now model, everyone, without weights, income",
+   "mine": 2.797,
+   "exam": 2.8,
+   "difference": -0.003
+  },
+  {
+   "what": "new, ranges, everyone",
+   "mine": 81.817,
+   "exam": 81.8,
+   "difference": 0.017
+  },
+  {
+   "what": "new, ranges, 16-24",
+   "mine": 84.045,
+   "exam": 84.0,
+   "difference": 0.045
+  },
+  {
+   "what": "new, ranges, 25-35",
+   "mine": 80.34,
+   "exam": 80.3,
+   "difference": 0.04
+  },
+  {
+   "what": "new, ranges, first interview in 2022",
+   "mine": 82.815,
+   "exam": 82.8,
+   "difference": 0.015
+  },
+  {
+   "what": "new, the country, 2019 to 2025, off by",
+   "mine": 1.431,
+   "exam": 1.43,
+   "difference": 0.001
+  },
+  {
+   "what": "new, the country, 2019 to 2025, work given",
+   "mine": 81.335,
+   "exam": 81.3,
+   "difference": 0.035
+  },
+  {
+   "what": "new, the country, 2019 to 2025, work happened",
+   "mine": 81.18,
+   "exam": 81.2,
+   "difference": -0.02
+  },
+  {
+   "what": "new, the country, 2019 to 2025, student given",
+   "mine": 9.114,
+   "exam": 9.1,
+   "difference": 0.014
+  },
+  {
+   "what": "new, the country, 2019 to 2025, student happened",
+   "mine": 8.709,
+   "exam": 8.7,
+   "difference": 0.009
+  },
+  {
+   "what": "new, the country, 2019 to 2025, partner given",
+   "mine": 57.276,
+   "exam": 57.3,
+   "difference": -0.024
+  },
+  {
+   "what": "new, the country, 2019 to 2025, partner happened",
+   "mine": 55.205,
+   "exam": 55.2,
+   "difference": 0.005
+  },
+  {
+   "what": "new, the country, 2019 to 2025, married given",
+   "mine": 43.478,
+   "exam": 43.5,
+   "difference": -0.022
+  },
+  {
+   "what": "new, the country, 2019 to 2025, married happened",
+   "mine": 42.023,
+   "exam": 42.0,
+   "difference": 0.023
+  },
+  {
+   "what": "new, the country, 2019 to 2025, newchild given",
+   "mine": 32.013,
+   "exam": 32.0,
+   "difference": 0.013
+  },
+  {
+   "what": "new, the country, 2019 to 2025, newchild happened",
+   "mine": 30.651,
+   "exam": 30.7,
+   "difference": -0.049
+  },
+  {
+   "what": "new, the country, 2019 to 2025, owner given",
+   "mine": 40.97,
+   "exam": 41.0,
+   "difference": -0.03
+  },
+  {
+   "what": "new, the country, 2019 to 2025, owner happened",
+   "mine": 37.936,
+   "exam": 37.9,
+   "difference": 0.036
+  },
+  {
+   "what": "new, the country, 2019 to 2025, athome given",
+   "mine": 21.755,
+   "exam": 21.8,
+   "difference": -0.045
+  },
+  {
+   "what": "new, the country, 2019 to 2025, athome happened",
+   "mine": 23.285,
+   "exam": 23.3,
+   "difference": -0.015
+  },
+  {
+   "what": "new, the country, 2020 to 2025, off by",
+   "mine": 1.509,
+   "exam": 1.51,
+   "difference": -0.001
+  },
+  {
+   "what": "new, the country, 2020 to 2025, work given",
+   "mine": 80.261,
+   "exam": 80.3,
+   "difference": -0.039
+  },
+  {
+   "what": "new, the country, 2020 to 2025, work happened",
+   "mine": 80.128,
+   "exam": 80.1,
+   "difference": 0.028
+  },
+  {
+   "what": "new, the country, 2020 to 2025, student given",
+   "mine": 10.994,
+   "exam": 11.0,
+   "difference": -0.006
+  },
+  {
+   "what": "new, the country, 2020 to 2025, student happened",
+   "mine": 11.011,
+   "exam": 11.0,
+   "difference": 0.011
+  },
+  {
+   "what": "new, the country, 2020 to 2025, partner given",
+   "mine": 54.64,
+   "exam": 54.6,
+   "difference": 0.04
+  },
+  {
+   "what": "new, the country, 2020 to 2025, partner happened",
+   "mine": 52.377,
+   "exam": 52.4,
+   "difference": -0.023
+  },
+  {
+   "what": "new, the country, 2020 to 2025, married given",
+   "mine": 41.189,
+   "exam": 41.2,
+   "difference": -0.011
+  },
+  {
+   "what": "new, the country, 2020 to 2025, married happened",
+   "mine": 39.145,
+   "exam": 39.1,
+   "difference": 0.045
+  },
+  {
+   "what": "new, the country, 2020 to 2025, newchild given",
+   "mine": 28.203,
+   "exam": 28.2,
+   "difference": 0.003
+  },
+  {
+   "what": "new, the country, 2020 to 2025, newchild happened",
+   "mine": 26.47,
+   "exam": 26.5,
+   "difference": -0.03
+  },
+  {
+   "what": "new, the country, 2020 to 2025, owner given",
+   "mine": 38.476,
+   "exam": 38.5,
+   "difference": -0.024
+  },
+  {
+   "what": "new, the country, 2020 to 2025, owner happened",
+   "mine": 35.29,
+   "exam": 35.3,
+   "difference": -0.01
+  },
+  {
+   "what": "new, the country, 2020 to 2025, athome given",
+   "mine": 22.669,
+   "exam": 22.7,
+   "difference": -0.031
+  },
+  {
+   "what": "new, the country, 2020 to 2025, athome happened",
+   "mine": 23.859,
+   "exam": 23.9,
+   "difference": -0.041
+  },
+  {
+   "what": "new, the country, 2021 to 2026, off by",
+   "mine": 1.697,
+   "exam": 1.69,
+   "difference": 0.007
+  },
+  {
+   "what": "new, the country, 2021 to 2026, work given",
+   "mine": 79.807,
+   "exam": 79.8,
+   "difference": 0.007
+  },
+  {
+   "what": "new, the country, 2021 to 2026, work happened",
+   "mine": 79.922,
+   "exam": 79.9,
+   "difference": 0.022
+  },
+  {
+   "what": "new, the country, 2021 to 2026, student given",
+   "mine": 10.904,
+   "exam": 10.9,
+   "difference": 0.004
+  },
+  {
+   "what": "new, the country, 2021 to 2026, student happened",
+   "mine": 11.543,
+   "exam": 11.5,
+   "difference": 0.043
+  },
+  {
+   "what": "new, the country, 2021 to 2026, partner given",
+   "mine": 54.694,
+   "exam": 54.7,
+   "difference": -0.006
+  },
+  {
+   "what": "new, the country, 2021 to 2026, partner happened",
+   "mine": 52.176,
+   "exam": 52.2,
+   "difference": -0.024
+  },
+  {
+   "what": "new, the country, 2021 to 2026, married given",
+   "mine": 40.755,
+   "exam": 40.8,
+   "difference": -0.045
+  },
+  {
+   "what": "new, the country, 2021 to 2026, married happened",
+   "mine": 39.401,
+   "exam": 39.4,
+   "difference": 0.001
+  },
+  {
+   "what": "new, the country, 2021 to 2026, newchild given",
+   "mine": 28.206,
+   "exam": 28.2,
+   "difference": 0.006
+  },
+  {
+   "what": "new, the country, 2021 to 2026, newchild happened",
+   "mine": 26.281,
+   "exam": 26.3,
+   "difference": -0.019
+  },
+  {
+   "what": "new, the country, 2021 to 2026, owner given",
+   "mine": 38.206,
+   "exam": 38.2,
+   "difference": 0.006
+  },
+  {
+   "what": "new, the country, 2021 to 2026, owner happened",
+   "mine": 34.872,
+   "exam": 34.9,
+   "difference": -0.028
+  },
+  {
+   "what": "new, the country, 2021 to 2026, athome given",
+   "mine": 22.565,
+   "exam": 22.6,
+   "difference": -0.035
+  },
+  {
+   "what": "new, the country, 2021 to 2026, athome happened",
+   "mine": 24.556,
+   "exam": 24.6,
+   "difference": -0.044
+  },
+  {
+   "what": "new, the country, 2022 to 2026, off by",
+   "mine": 1.693,
+   "exam": 1.69,
+   "difference": 0.003
+  },
+  {
+   "what": "new, the country, 2022 to 2026, work given",
+   "mine": 78.792,
+   "exam": 78.8,
+   "difference": -0.008
+  },
+  {
+   "what": "new, the country, 2022 to 2026, work happened",
+   "mine": 78.527,
+   "exam": 78.5,
+   "difference": 0.027
+  },
+  {
+   "what": "new, the country, 2022 to 2026, student given",
+   "mine": 12.824,
+   "exam": 12.8,
+   "difference": 0.024
+  },
+  {
+   "what": "new, the country, 2022 to 2026, student happened",
+   "mine": 14.093,
+   "exam": 14.1,
+   "difference": -0.007
+  },
+  {
+   "what": "new, the country, 2022 to 2026, partner given",
+   "mine": 51.519,
+   "exam": 51.5,
+   "difference": 0.019
+  },
+  {
+   "what": "new, the country, 2022 to 2026, partner happened",
+   "mine": 48.891,
+   "exam": 48.9,
+   "difference": -0.009
+  },
+  {
+   "what": "new, the country, 2022 to 2026, married given",
+   "mine": 36.835,
+   "exam": 36.8,
+   "difference": 0.035
+  },
+  {
+   "what": "new, the country, 2022 to 2026, married happened",
+   "mine": 36.254,
+   "exam": 36.3,
+   "difference": -0.046
+  },
+  {
+   "what": "new, the country, 2022 to 2026, newchild given",
+   "mine": 23.496,
+   "exam": 23.5,
+   "difference": -0.004
+  },
+  {
+   "what": "new, the country, 2022 to 2026, newchild happened",
+   "mine": 21.887,
+   "exam": 21.9,
+   "difference": -0.013
+  },
+  {
+   "what": "new, the country, 2022 to 2026, owner given",
+   "mine": 34.966,
+   "exam": 35.0,
+   "difference": -0.034
+  },
+  {
+   "what": "new, the country, 2022 to 2026, owner happened",
+   "mine": 32.067,
+   "exam": 32.1,
+   "difference": -0.033
+  },
+  {
+   "what": "new, the country, 2022 to 2026, athome given",
+   "mine": 22.739,
+   "exam": 22.7,
+   "difference": 0.039
+  },
+  {
+   "what": "new, the country, 2022 to 2026, athome happened",
+   "mine": 25.341,
+   "exam": 25.3,
+   "difference": 0.041
+  },
+  {
+   "what": "new, the country, all four pairs, off by",
+   "mine": 1.582,
+   "exam": 1.58,
+   "difference": 0.002
+  }
+ ]
+}

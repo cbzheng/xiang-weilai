@@ -1,0 +1,15 @@
+{
+ "about": "When the third exam was opened, and the fingerprints of the CPS files downloaded for it. Written by lives/open_today.py.",
+ "openings": [
+  {
+   "when": "2026-12-27 12:15:55 UTC",
+   "frozen_at": "f56f945287dc12efb3443606bae9f6e3eaf7b6d7",
+   "sha256": {
+    "cps/2025/asecpub25csv.zip": "318845a2b5e0034eb2973898de1738f4df0025727de38499e7669cb9c0deef0b",
+    "cps/2025/mar25pub.dat.gz": "688e9de69edfab647125a4e38de8112ab74869982c7bdbb20055b816f4422570",
+    "cps/2026/asecpub26csv.zip": "fe819d0d2fc4470c282e76c247b8aa8b6054811619730307e9f2fe6186707d93",
+    "cps/2026/mar26pub.dat.gz": "17291f9f8e055966ccc92e29546b3c54035d302e0ee411e35eb2ecb24d45fb0a"
+   }
+  }
+ ]
+}

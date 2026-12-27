@@ -1,4 +1,4 @@
-"""The keeper's scripts: group figures worked out after the two exams, by the agent who alone could read the sealed people. Run from the folder future-self,
+"""The keeper's scripts: group figures worked out after the exams, by the agent who alone could read the sealed people. Run from the folder future-self,
 as python keeper/<name>.py, with LIFE_HOME set as in docs/run-again.md. They read the exam folders and write into KEEPER_OUT ($LIFE_HOME/exam_log unless set).
 
     python -m lives.nation, then young_sample.py, then nation_check.py     who belongs to the nationally representative part, the sealed people included:
@@ -10,6 +10,8 @@ as python keeper/<name>.py, with LIFE_HOME set as in docs/run-again.md. They rea
     young_extra_file.py, young_parts.py, young_large_extra_file.py         results/young_extra.json, young_parts.json, young_large_extra.json: need the
                                  forecasts of the second exam (exam2/young, from lives/young.py)
     after_exam.py                results/after_exam.json: needs the first exam's folder with its forecasts (exam/out)
+
+    today_recount.py, then today_after.py         results/today_recount.json and today_after.json: need the third exam's folder (exam3), and Node
 
 young_recount.py, data.py, score.py and earnings.py are imported by the others: the keeper's own reading and scoring, written without the project's code.
 Two scripts take an earlier page/model.json from the history of this repository (commits 1ca9955 and 5cc62e8)."""
