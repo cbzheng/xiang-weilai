@@ -55,6 +55,20 @@ def now(keep=NOW):
     return C
 
 
+MOVED = dict(left_home=2.5, split_up=1.6, found_a_partner=2.)             # how many times more often SIPP loses such people (PROTOCOL.md, item 83)
+
+
+def movers(C, at):
+    """What a pair of SIPP interviews counts, so that people who moved out or together weigh as much as if the survey had not lost so many of them.
+    The first rule that applies: left their parents, split up, found a partner."""
+    then, later = (lambda k: C.o[k + "_last"].to_numpy(float)[C.a[at]]), (lambda k: C.o[k].to_numpy(float)[C.b[at]])
+    w = np.ones(len(at))
+    w[(then("partner") == 0) & (later("partner") == 1)] = MOVED["found_a_partner"]
+    w[(then("partner") == 1) & (later("partner") == 0)] = MOVED["split_up"]
+    w[(then("athome") == 1) & (later("athome") == 0)] = MOVED["left_home"]
+    return w
+
+
 def tables(B, rows, form, out):
     """As run_small.tables, blank where a survey never asked."""
     a, X, Y = B.a[rows], np.full((len(rows), len(form)), np.nan), np.full((len(rows), len(out)), np.nan)
@@ -74,23 +88,24 @@ def tables(B, rows, form, out):
 
 
 class Rows:
-    """Everything a fit needs as of year T: rows of the older surveys and of SIPP under one another. shut: SIPP rows whose people may not teach."""
-    def __init__(self, T, older, sipp, shut=None, form=None, out=None, count=1.):
+    """Everything a fit needs as of year T: rows of the older surveys and of SIPP under one another. shut: SIPP rows whose people may not teach. count: what a
+    row of SIPP counts beside one of the older surveys; moved: whether people the survey tends to lose count more."""
+    def __init__(self, T, older, sipp, shut=None, form=None, out=None, count=1., moved=True):
         self.T, self.form, self.out = T, form or R.FORM, out or R.OUT
         got = []
         if older:
             N = bench.load(OLD)
             N.sure_of_school()
             r = N.rows(T, extra=120000, panel=False)[0]
-            got.append((*tables(N, r, self.form, self.out), N.fam[r], N.yb[r], N.yb[r], N.five[r], R.weigh(N, r, T), np.zeros(len(r), bool), N.age[r]))
+            got.append((*tables(N, r, self.form, self.out), N.fam[r], N.yb[r], N.yb[r], N.five[r], R.weigh(N, r, T), np.zeros(len(r), bool), N.age[r], np.ones(len(r))))
         if sipp:
             C = now()
             r = np.where((C.yb <= T) & ~C.ask & (C.age >= 15.5) & (C.age < 56) & (True if shut is None else ~shut(C)))[0]
-            w = count * np.where(C.rounds[r] == 3, 1., .5) * .5 ** ((T - C.yb[r]) / 12.)
-            got.append((*tables(C, r, self.form, self.out), C.fam[r], C.yb[r] + AWAY, C.yb[r], C.judged[r], w, np.ones(len(r), bool), C.age[r]))
-        X, Y, self.fam, self.code, self.year, self.main, w, self.sipp, self.age = zip(*got)
+            w = count * np.where(C.rounds[r] == 3, 1., .5) * .5 ** ((T - C.yb[r]) / 12.) * (movers(C, r) if moved else 1.)
+            got.append((*tables(C, r, self.form, self.out), C.fam[r], C.yb[r] + AWAY, C.yb[r], C.judged[r], w, np.ones(len(r), bool), C.age[r], movers(C, r) if moved else np.ones(len(r))))
+        X, Y, self.fam, self.code, self.year, self.main, w, self.sipp, self.age, self.moved = zip(*got)
         self.X, self.Y, self.w = np.concatenate(X), np.concatenate(Y), np.concatenate(w).astype(np.float32)
-        for k in ("fam", "code", "year", "main", "sipp", "age"):
+        for k in ("fam", "code", "year", "main", "sipp", "age", "moved"):
             setattr(self, k, np.concatenate(getattr(self, k)))
 
 
@@ -109,7 +124,7 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None):
     for rows in (late & ~D.sipp, late & D.sipp):                          # SIPP last, so that its word stands where it has one
         use = [j for j in range(len(ys)) if (~np.isnan(D.Y[rows, j])).sum() >= 1000]
         if use:
-            S.calibrate(dict(ys=[m["ys"][j] for j in use]), oof[rows], D.Y[rows][:, use])
+            S.calibrate(dict(ys=[m["ys"][j] for j in use]), oof[rows], D.Y[rows][:, use], D.moved[rows] if D.sipp[rows].all() else None)
     return m
 
 
@@ -336,7 +351,7 @@ def practice(T, way, part=0, tag="", **how):
     after T. A way that learns nothing from SIPP needs one fit for all three thirds."""
     t0, C = time.time(), now()
     todo = [part] if WAYS[way][1] else list(range(K))
-    rest = {q: how.pop(q) for q in ("count", "form") if q in how}
+    rest = {q: how.pop(q) for q in ("count", "form", "moved") if q in how}
     D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
     te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
     X = tables(C, te, D.form, D.out)[0]
@@ -364,8 +379,8 @@ def gather(way, Ts, parts=range(K)):
     return {q: v[s] for q, v in got.items()}
 
 
-def board(file, ways, Ts=(2018, 2021), ages=AGES):
-    """Every way against "same as today" and against the first one named; odds and ranges beside it."""
+def board(file, ways, Ts=(2018, 2021), ages=AGES, moved=True):
+    """Every way against "same as today" and against the first one named; odds and ranges beside it. moved: people SIPP tends to lose count more."""
     C, first, out = now(), None, {}
     for way in ways:
         G = gather(way, Ts)
@@ -373,24 +388,25 @@ def board(file, ways, Ts=(2018, 2021), ages=AGES):
             continue
         at = G["te"]
         young = (C.age[at] >= ages[0]) & (C.age[at] < ages[1])
-        y = {k: C.Y[k][at].astype(float) for k in TEN + ALSO if k in C.Y}
-        E = {k: (G[f"m|{k}"] - y[k]) ** 2 for k in y if f"m|{k}" in G}
+        y, w = {k: C.Y[k][at].astype(float) for k in TEN + ALSO if k in C.Y}, movers(C, at) if moved else np.ones(len(at))
+        mean = lambda v, ok: float(np.average(v[ok], weights=w[ok]))
+        E = {k: w * (G[f"m|{k}"] - y[k]) ** 2 for k in y if f"m|{k}" in G}
         row = dict(people=int(len(np.unique(C.pid[at[young]]))))
         both = lambda base, other=None: compare([dict(name=k, fam=C.fam[at][ok], model=E[k][ok], base=base[k][ok]) for k in TEN if k in E and k in base for ok in [young & ~np.isnan(E[k] + base[k])] if ok.sum() >= 300], draws=500)
-        row["against_today"] = both({k: (C.today[k][at] - y[k]) ** 2 for k in y})
+        row["against_today"] = both({k: w * (C.today[k][at] - y[k]) ** 2 for k in y})
         if first is None:
             first = (way, at, E)
         else:
             i = np.minimum(np.searchsorted(first[1], at), len(first[1]) - 1)
             assert (first[1][i] == at).all(), "the ways forecast different rows"
             row[f"against_{first[0]}"] = both({k: v[i] for k, v in first[2].items()})
-        row["chances"] = {k: [round(100 * float(G[f"m|{k}"][ok].mean()), 1), round(100 * float(y[k][ok].mean()), 1)] for k in y if f"m|{k}" in G and f"q|{k}" not in G and k not in KIND for ok in [young & ~np.isnan(y[k])] if ok.sum() >= 300}
+        row["chances"] = {k: [round(100 * mean(G[f"m|{k}"], ok), 1), round(100 * mean(y[k], ok), 1)] for k in y if f"m|{k}" in G and f"q|{k}" not in G and k not in KIND for ok in [young & ~np.isnan(y[k])] if ok.sum() >= 300}
         gaps = [abs(a - b) for k, (a, b) in row["chances"].items() if k in TEN]
         row["average_gap"] = round(float(np.mean(gaps)), 2) if gaps else None
-        q = {k: held(y[k][ok], G[f"q|{k}"][ok, 1], G[f"q|{k}"][ok, 9]) for k in ("pay", "hours", "income") if f"q|{k}" in G for ok in [young & ~np.isnan(y[k])]}
+        q = {k: (held(y[k][ok], G[f"q|{k}"][ok, 1], G[f"q|{k}"][ok, 9]), w[ok]) for k in ("pay", "hours", "income") if f"q|{k}" in G for ok in [young & ~np.isnan(y[k])]}
         if q:
-            row["ranges"] = {**{k: round(100 * float(v.mean()), 1) for k, v in q.items()}, "all": round(100 * float(np.concatenate(list(q.values())).mean()), 1)}
-        row["amounts_off_pct"] = {k: round(100 * float(np.expm1(np.mean(G[f"m|{k}"][ok] - y[k][ok]))), 1) for k in ("pay", "income") if f"m|{k}" in G for ok in [young & ~np.isnan(y[k])]}
+            row["ranges"] = {**{k: round(100 * float(np.average(v, weights=u)), 1) for k, (v, u) in q.items()}, "all": round(100 * float(np.average(np.concatenate([v for v, _ in q.values()]), weights=np.concatenate([u for _, u in q.values()]))), 1)}
+        row["amounts_off_pct"] = {k: round(100 * float(np.expm1(mean(G[f"m|{k}"] - y[k], ok))), 1) for k in ("pay", "income") if f"m|{k}" in G for ok in [young & ~np.isnan(y[k])]}
         out[way] = row
         line = lambda c: f"{c['pooled']['less_error_pct']:+.2f}% ({c['pooled']['from']:+.2f} to {c['pooled']['to']:+.2f})"
         print(f"{way:22s} people {row['people']} | against today {line(row['against_today'])}", "".join(f"| {k.replace('_', ' ')} {line(v)}" for k, v in row.items() if k.startswith("against_") and k != "against_today"),
