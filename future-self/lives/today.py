@@ -46,7 +46,7 @@ def build(folder=OPEN, keep=NOW):
 def now(keep=NOW):
     """SIPP's bench. judged: the first interview with the fourth. part: a third of the sample units each, for practice."""
     C = bench.load(keep)
-    C.rounds = C.yb - C.ya
+    C.is_sipp, C.rounds = True, C.yb - C.ya
     C.judged = (C.o["seen"].to_numpy()[C.a] == 0) & (C.rounds == 3)
     C.part = folds(C.o["fam"].to_numpy(), K, seed=80)[C.a]
     # Where the level at the later interview leaves the years open, but an interview in between had already shown one more: that year is certain.
@@ -55,6 +55,9 @@ def now(keep=NOW):
     return C
 
 
+# The form with one more line that nobody fills in: whether an answer was given to SIPP. The page sets it to 1 (`fixed`), so that it speaks of people as SIPP
+# meets them, the whole country today.
+TOLD = [*R.FORM[:-1], dict(id="sipp", col="sipp", flag=False), R.FORM[-1]]
 MOVED = dict(left_home=2.5, split_up=1.6, found_a_partner=2.)             # how many times more often SIPP loses such people (PROTOCOL.md, item 83)
 
 
@@ -73,7 +76,9 @@ def tables(B, rows, form, out):
     """As run_small.tables, blank where a survey never asked."""
     a, X, Y = B.a[rows], np.full((len(rows), len(form)), np.nan), np.full((len(rows), len(out)), np.nan)
     for j, f in enumerate(form):
-        if f["col"] is None or f["col"] in B.o:
+        if f["id"] == "sipp":
+            X[:, j] = float(getattr(B, "is_sipp", False))
+        elif f["col"] is None or f["col"] in B.o:
             v = B.gap[rows] if f["col"] is None else B.o[f["col"]].to_numpy(float)[a]
             X[:, j] = np.exp(v) if f.get("f") == "log" else np.exp(v) - 2000 if f.get("f") == "shift" else v
     for j, y in enumerate(out):
@@ -148,7 +153,7 @@ KIND = {"pay": "amount", "income": "amount", "hours": "amount"}
 def answers(D, X=None):
     """The answers as typed, amounts in logs, and which survey they come from."""
     X, late = (D.X, D.sipp) if X is None else (X, np.ones(len(X), bool))
-    Z = [S.scaled(X[:, j], f) for j, f in enumerate(D.form)]
+    Z = [S.scaled(X[:, j], f) for j, f in enumerate(D.form) if f["id"] != "sipp"]
     return np.stack([*Z, late.astype(float)], 1).astype(np.float32)
 
 
@@ -262,8 +267,14 @@ def form_of(w, form, gap):
     X = np.full((len(w), len(form)), np.nan)
     for j, f in enumerate(form):
         c = None if f["col"] is None else f["col"].removesuffix("_last")
-        X[:, j] = gap if c is None else w[c].to_numpy(float) if c in w else np.nan
+        X[:, j] = gap if c is None else 1. if c == "sipp" else w[c].to_numpy(float) if c in w else np.nan
     return X
+
+
+def form_in(m):
+    """The form a model was fitted with."""
+    ids = [s["id"] for s in m["spec"]]
+    return [next(f for f in TOLD if f["id"] == i) for i in ids]
 
 
 class Pair:
@@ -300,7 +311,7 @@ def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
     outs: what S.raw() says about each pair's earlier people, if it is known already."""
     of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
     flip = {y["y"]: y.get("flip", False) for y in out}
-    outs = outs or [S.raw(m, form_of(p.base, R.FORM, float(p.gap))) for p in pairs]
+    outs = outs or [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in pairs]
     for k in [q for q in ("partner", "work", "student", "newchild", "owner", "athome", "poorhealth", "married") if q in ks]:
         y, seen, want = of[k], [], []
         for p, o in zip(pairs, outs):
@@ -340,7 +351,7 @@ def middles(p, k, q, chance, us=(.1, .5, .9)):
 def line_up_amounts(m, out, pairs, hold=.2, outs=None):
     """Moves pay, hours and income so that the middle of all forecasts is the middle of the fresh sample, with one more shift by age. The width stays."""
     of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
-    outs = outs or [S.raw(m, form_of(p.base, R.FORM, float(p.gap))) for p in pairs]
+    outs = outs or [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in pairs]
     for k, unit in (("pay", 1.), ("income", 1.), ("hours", 40.)):         # shifts in logs; hours in shares of a full week
         A, b = [[1 / hold, 0.], [0., 1 / hold]], [0., 0.]
         for p, o in zip(pairs, outs):
@@ -468,7 +479,7 @@ def by_page(model, B, te, gap=None):
     """What the page's own code says about these rows, from a finished model file, in the bench's outcomes and scales. gap: the years ahead of each row."""
     from .look import page
     ids = {x["id"] for x in json.load(open(model))["x"]}
-    form, out = [f for f in R.YOUNG if f["id"] in ids], R.OUT
+    form, out = [f for f in [*R.YOUNG[:-1], *TOLD[-2:]] if f["id"] in ids], R.OUT
     X = tables(B, te, form, out)[0]
     if gap is not None:
         X[:, [f["id"] for f in form].index("gap")] = gap
@@ -610,6 +621,6 @@ if __name__ == "__main__":
     elif what == "rivals":
         rivals()
     elif what == "practice":
-        practice(int(more[0]), more[1], *(int(p) for p in more[2:3]))
+        practice(int(more[0]), more[1], *(int(p) for p in more[2:3]))      # variations: call practice() with count, form (TOLD) or moved
     elif what == "board":
         board(more[0], more[1:] or list(WAYS))
