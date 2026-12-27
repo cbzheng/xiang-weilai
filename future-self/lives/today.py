@@ -4,6 +4,8 @@
     python -m lives.today tune <outcome> ...             40 settings of XGBoost for each outcome, on the rows of the way `learns` as of 2021
     python -m lives.today practice <T> <way> [part]      fit as of year T without a third of the open sample units, forecast those people's fourth interview
     python -m lives.today board <file> [way ...]         every way tried in practice, side by side
+    python -m lives.today rivals                         the XGBoosts of the exam, on every open row
+    python -m lives.today new <file.json>                the version that also learned from SIPP, as the page's file; the exam is in open_today.py
 
 way   stands   the recipe of the model on the page, fitted on the older surveys alone, as of T
       learns   the same recipe, fitted on the older surveys and on SIPP together
@@ -449,16 +451,14 @@ def line_up_amounts(m, out, pairs, ks=("pay", "income", "hours"), hold=.2, outs=
     return m
 
 
-def settle(m, T, table, fresh=None, years=3, hold=.35, most=12000, first=2014):
-    """Sets the levels of a fitted model by the latest years known by T: the chances the CPS can judge, pay and family income by its Marches of the last `years`
-    years, health by what people first met by SIPP said of themselves. From four to six years before, as on the page. Everything else stays as fitted."""
+def settle(m, T, table, years=3, hold=.35, most=12000, first=2014):
+    """Sets the levels of a fitted model by the latest years known by T: the chances the CPS can judge, and hourly pay, by its Marches of the last `years` years,
+    from four to six years before, as on the page. Income stays as SIPP and the older surveys tell it, because the CPS adds up many questions and comes out
+    higher than what people say when they are asked for one sum; health too, see Pair. Everything else stays as fitted."""
     P = [Pair(table, b - g, b, "cps", most) for b in range(T - years + 1, T + 1) for g in (4, 5, 6) if b - g >= first]
     outs = [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in P]
     line_up(m, R.OUT, P, SEVEN, hold, outs)
-    line_up_amounts(m, R.OUT, P, ("pay", "income"), outs=outs)
-    if fresh is not None:
-        met = sorted(fresh.year.unique())
-        line_up(m, R.OUT, [Pair(fresh, a, b, "sipp", most) for b in met for a in met if 3 <= b - a <= 6 and T - 6 < b <= T], ["poorhealth"], hold)
+    line_up_amounts(m, R.OUT, P, ("pay",), outs=outs)
     return m
 
 
@@ -495,6 +495,19 @@ def release(m, file, table, years, page=None):
     m = dict(m, ys=[{**y, **{k: o[k] for k in ("given", "lo", "hi") if k in o}, **words["outcomes"][y["id"]]} for y, o in zip(m["ys"], R.OUT)])
     fixed = {"gap": 5, "sipp": 1} if any(s["id"] == "sipp" for s in m["spec"]) else {"gap": 5}
     S.export(m, file, {**words["meta"], "guesses": old["guesses"], "guess_until": old["guess_until"], "link": old["link"], "overall": mine, "derived": words["derived"], "fixed": fixed}, digits=3)
+
+
+def new_model(file, T=2024, **how):
+    """The version that also learned from SIPP, from every open row to the page's file. how: for a quick try."""
+    t0, table = time.time(), marches(*range(2014, T + 1))
+    D = Rows(T, 1, 1, form=TOLD)
+    print("taught by", len(D.X), "rows,", int(D.sipp.sum()), "of SIPP", f"{time.time() - t0:.0f}s", flush=True)
+    m = fit(D, **dict(dict(k=10, share=.5, seeds=3), **how))
+    keep(m, f"{NOW}/final/as_fitted.pkl")
+    print("fitted", f"{time.time() - t0:.0f}s", flush=True)
+    release(settle(m, T, table), file, table, range(T - 2, T + 1))
+    keep(m, f"{NOW}/final/settled.pkl")
+    print("written", file, f"{time.time() - t0:.0f}s", flush=True)
 
 
 BANDS = ("16-20", "21-25", "26-30", "31-35")
@@ -702,7 +715,7 @@ def judge(E, te, M, Q, bases, weight, groups):
         v, u = (np.concatenate([x[i] for x in got.values()]) for i in (0, 1))
         return dict(all=round(100 * float(np.average(v, weights=u)), 1), n=len(v), **{k: round(100 * float(np.average(a, weights=b)), 1) for k, (a, b) in got.items()})
 
-    even = np.ones(len(te))
+    even, latest = np.ones(len(te)), max((n for n in groups if n.startswith("first interview in ")), default=None)
     out = {f"against_{n}": against(b) for n, b in bases.items()}
     out["as_sampled"] = {n: against(b, w=even) for n, b in bases.items()} | dict(ranges=ranges(w=even), chances=told(w=even))
     out["absolute_error"] = {k: dict(ours=round(float(np.average(np.abs(M[k][ok] - y[k][ok]), weights=weight[ok])), 4), today=round(float(np.average(np.abs(E.today[k][te][ok] - y[k][ok]), weights=weight[ok])), 4))
@@ -711,16 +724,18 @@ def judge(E, te, M, Q, bases, weight, groups):
     out["chances"] = dict(everyone=told(), **{n: told(g) for n, g in groups.items()})
     out["amounts_off_pct"] = {k: round(100 * float(np.expm1(np.average(M[k][ok] - y[k][ok], weights=weight[ok]))), 1) for k in ("pay", "income") for ok in [~np.isnan(y[k])]}
     out["against_today_by_group"] = {n: against(bases["today"], g) for n, g in groups.items()}
+    out["latest_panel"] = {"who": latest, **{f"against_{n}": against(b, groups[latest]) for n, b in bases.items()}}
     return out
 
 
 def verdict(single, crowd, foe):
-    """The four parts of the rule for one model: single people forecast with less error than (a) "same as today" and (b) XGBoost taught by the same rows, each
-    interval clear of zero; (c) 80% ranges that hold 78 to 82% of the time, and 76 to 84% in both age groups; (d) odds that are off by 3 points or less on
-    average, over seven outcomes and four pairs of Marches, four to six years ahead."""
+    """The four parts of the rule for one model: single people forecast with less error than (a) "same as today", also in the latest panel alone, whose fourth
+    interviews are of a year that no model has met, and (b) XGBoost taught by the same rows, each interval clear of zero; (c) 80% ranges that hold 78 to 82% of
+    the time, and 76 to 84% in both age groups and in the latest panel; (d) odds that are off by 3 points or less on average, over seven outcomes and four
+    pairs of Marches, four to six years ahead."""
     clear = lambda c: bool(c and c["pooled"]["passes"])
-    g = [single["ranges"].get(n) for _, _, n in GROUPS]
-    out = {"a": clear(single["against_today"]), "b": clear(single[f"against_{foe}"]),
+    g = [single["ranges"].get(n) for n in (*(n for _, _, n in GROUPS), single["latest_panel"]["who"])]
+    out = {"a": clear(single["against_today"]) and clear(single["latest_panel"]["against_today"]), "b": clear(single[f"against_{foe}"]),
            "c": bool(single["ranges"]["everyone"]) and 78 <= single["ranges"]["everyone"]["all"] <= 82 and all(v is not None and 76 <= v["all"] <= 84 for v in g),
            "d": bool(crowd) and float(np.mean([v["average_gap"] for v in crowd.values()])) <= 3}
     return {**out, "all": all(out.values())}
@@ -795,6 +810,7 @@ def show(out):
         for k, c in r.items():
             if k.startswith("against_") and k != "against_today_by_group":
                 print(f"  {k:36s}", line(c), "|", each(c), "| as sampled", line(r["as_sampled"].get(k[8:])))
+        print("  the latest panel alone,", r["latest_panel"]["who"], {k[8:]: line(c) for k, c in r["latest_panel"].items() if k.startswith("against_")})
         print("  80% ranges hold", {k: v and v["all"] for k, v in r["ranges"].items()}, "| by amount", {k: v for k, v in (r["ranges"]["everyone"] or {}).items() if k in ("pay", "hours", "income")}, "| as sampled", r["as_sampled"]["ranges"])
         for k, c in r["chances"].items():
             print(f"  given/happened, {k}: off by {c['average_gap']} |", " ".join(f"{o} {v['given']:.0f}/{v['happened']:.0f}" for o, v in c["outcomes"].items()))
@@ -816,6 +832,8 @@ if __name__ == "__main__":
         tune(more)
     elif what == "rivals":
         rivals()
+    elif what == "new":
+        new_model(more[0])
     elif what == "practice":
         practice(int(more[0]), more[1], *(int(p) for p in more[2:3]))      # variations: call practice() with count, form (TOLD) or moved
     elif what == "board":

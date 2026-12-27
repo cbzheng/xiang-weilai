@@ -117,7 +117,7 @@ def test_the_page_file_of_a_settled_model(made, tmp_path):
     from lives import small as S
     table = pd.concat([people_met(y) for y in range(2014, 2025)], ignore_index=True)
     m = today.fit(today.Rows(2024, 1, 1, form=today.TOLD), k=2, epochs=1, width=(16, 8), share=.4, seeds=2)
-    today.settle(m, 2024, table, table[table.year > 2017], most=1500)
+    today.settle(m, 2024, table, most=1500)
     today.release(m, str(tmp_path / "m.json"), table, (2022, 2023, 2024))
     f, p = json.load(open(tmp_path / "m.json")), today.Pair(table, 2019, 2024, "cps", 400)
     assert f["fixed"] == {"gap": 5, "sipp": 1} and set(f["overall"]) == {y["id"] for y in f["y"]} and {"16", "35"} <= set(f["overall"]["work"]) and f["larger"] and f["share"] == .4
@@ -131,10 +131,11 @@ def test_the_page_file_of_a_settled_model(made, tmp_path):
 
 def test_the_verdict_needs_all_four_parts():
     ok = lambda v: {"pooled": {"passes": v}}
-    r = lambda a=True, b=True, all=80., young=79., old=81.: dict(against_today=ok(a), against_xgb=ok(b), ranges={"everyone": dict(all=all), "16-24": dict(all=young), "25-35": dict(all=old)})
+    r = lambda a=True, b=True, all=80., young=79., old=81., late=True, new=78.: dict(against_today=ok(a), against_xgb=ok(b), latest_panel=dict(who="first interview in 2022", against_today=ok(late)),
+                                                                                     ranges={"everyone": dict(all=all), "16-24": dict(all=young), "25-35": dict(all=old), "first interview in 2022": dict(all=new)})
     crowd = lambda *gaps: {str(i): dict(average_gap=g) for i, g in enumerate(gaps)}
     assert today.verdict(r(), crowd(2., 4., 3., 3.), "xgb")["all"]
-    for part, single, gaps in (("a", r(a=False), (1.,)), ("b", r(b=False), (1.,)), ("c", r(all=82.1), (1.,)), ("c", r(young=75.9), (1.,)), ("c", r(old=84.1), (1.,)), ("d", r(), (3.1, 3.))):
+    for part, single, gaps in (("a", r(a=False), (1.,)), ("a", r(late=False), (1.,)), ("c", r(new=75.), (1.,)), ("b", r(b=False), (1.,)), ("c", r(all=82.1), (1.,)), ("c", r(young=75.9), (1.,)), ("c", r(old=84.1), (1.,)), ("d", r(), (3.1, 3.))):
         v = today.verdict(single, crowd(*gaps), "xgb")
         assert not v[part] and not v["all"] and sum(v[k] for k in "abcd") == 3
 
