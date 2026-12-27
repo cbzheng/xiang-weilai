@@ -19,11 +19,11 @@ from .score import compare, held
 LEAST = 300                                                             # an outcome counts from this many people on
 RUN = """import {readFileSync, writeFileSync} from 'node:fs'; import {forecast} from '%s/talk/futures.js';
 const [m, d] = [process.argv[2], process.argv[3]].map(f => JSON.parse(readFileSync(f)));
-writeFileSync(process.argv[4], JSON.stringify(d.rows.map(r => { const f = forecast(m, Object.fromEntries(d.ids.map((id, j) => [id, r[j]]).filter(([, v]) => v != null))); return {odds: f.odds, spans: f.spans}; })));"""
+writeFileSync(process.argv[4], JSON.stringify(d.rows.map(r => { const f = forecast(m, {...m.fixed, ...Object.fromEntries(d.ids.map((id, j) => [id, r[j]]).filter(([, v]) => v != null))}); return {odds: f.odds, spans: f.spans}; })));"""
 
 
 def page(model, form, X, where):
-    """What the page's own code says for these rows of answers."""
+    """What the page's own code says for these rows of answers. What a model takes as fixed on the page is fixed here too, unless `form` has it."""
     with tempfile.TemporaryDirectory(dir=where) as d:
         rows = [[None if np.isnan(v) else float(v) for v in r] for r in X]
         json.dump(dict(ids=[f["id"] for f in form], rows=rows), open(f"{d}/in.json", "w"))
