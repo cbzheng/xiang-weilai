@@ -13,10 +13,10 @@ from lives.panel import CPI
 
 LIST = pd.read_csv(ROOT / "lives" / "columns" / "wantsipp.csv", dtype=str, keep_default_na=False)
 FLAG = {r.role[8:r.role.index(";")]: r.name for r in LIST.itertuples() if r.role.startswith("flag of ")}
-MIA, ANN, BOB, DAN, TOM, LEE, GIA, TWO, ZOE = range(3_000_001, 3_000_010)
-FAM = {MIA: 1, ANN: 1, BOB: 1, DAN: 1, TOM: 2, LEE: 2, GIA: 3, TWO: 3, ZOE: 3}
-PNUM = {MIA: 101, ANN: 102, BOB: 103, DAN: 301, TOM: 101, LEE: 102, GIA: 101, TWO: 102, ZOE: 103}
-PANEL = {1: 2014, 2: 2018, 3: 2021}
+MIA, ANN, BOB, DAN, TOM, LEE, GIA, TWO, ZOE, EVA, FAY, KIT, UMA = range(3_000_001, 3_000_014)
+FAM = {MIA: 1, ANN: 1, BOB: 1, DAN: 1, TOM: 2, LEE: 2, GIA: 3, TWO: 3, ZOE: 3, EVA: 4, FAY: 5, KIT: 5, UMA: 6}
+PNUM = {MIA: 101, ANN: 102, BOB: 103, DAN: 301, TOM: 101, LEE: 102, GIA: 101, TWO: 102, ZOE: 103, EVA: 101, FAY: 101, KIT: 201, UMA: 101}
+PANEL = {1: 2014, 2: 2018, 3: 2021, 4: 2018, 5: 2018, 6: 2018}
 
 
 def in_2024(amount, year):
@@ -92,8 +92,16 @@ def lives():
            3: person(EEDUC=42, EMS=4, TCEB=2, TCBYR_1=2009, TCBYR_2=2012, **school(spell((5, 14), (7, None)))), 4: person(EEDUC=42, EMS=(1, 2), TCEB=2, TCBYR_1=2009, TCBYR_2=2012, ETENURE=3)}
     two = {w: person(ERELRPE=7, EPNPAR1=101) for w in (1, 2, 3, 4)}
     zoe = {w: person(ERELRPE=10, EEDUC=39) for w in (1, 2)}
-    never = {MIA: (2, 1997, 3), ANN: (2, 1975, 6), BOB: (1, 1970, 1), DAN: (1, 1994, 11), TOM: (1, 1990, 9), LEE: (1, 1988, 2), GIA: (2, 1990, 4), TWO: (1, 2012, 5), ZOE: (2, 1995, 5)}
-    return {p: (never[p], a) for p, a in zip((MIA, ANN, BOB, DAN, TOM, LEE, GIA, TWO, ZOE), (mia, ann, bob, dan, tom, lee, gia, two, zoe))}
+    # Eva has one child. In wave 2 she tells of an older one left out before, in wave 3 one is born, in wave 4 there is a birth year too many. Whether she went to
+    # school the survey takes from the year before: the months were told in wave 2, in wave 3 nobody said anything
+    eva = {1: person(TCEB=1, TCBYR_1=2012, EEDUC=41), 2: person(TCEB=2, TCBYR_1=2010, TCBYR_2=2012, EEDUC=41, **{**school(spell((5, 14), (3, None), (4, 14))), "EED_SCRNR": (1, 4)}),
+           3: person(TCEB=3, TCBYR_1=2010, TCBYR_2=2012, TCBYR_3=2019, EEDUC=41, EED_SCRNR=(2, 4)), 4: person(TCEB=3, TCBYR_1=2010, TCBYR_2=2012, TCBYR_3=2020, EEDUC=41)}
+    # Fay's baby is on the list of the household in wave 2 and in nobody's count. In wave 3 she has moved out, and somebody else tells about the months before
+    fay = {1: person(EEDUC=39), 2: person(EEDUC=39, ERELRPE=1), 3: person(THHLDSTATUS=4, EINTTYPE=2, EEDUC=39)}
+    kit = {2: person(ERELRPE=7, EPNPAR1=101, EPAR1TYP=1)}
+    uma = {1: person(EINTTYPE=3, EEDUC=39)}                                       # as old as Eva and alone like her, but made up as a whole
+    never = {EVA: (2, 1990, 6), FAY: (2, 1985, 6), KIT: (1, 2018, 9), UMA: (2, 1991, 6), MIA: (2, 1997, 3), ANN: (2, 1975, 6), BOB: (1, 1970, 1), DAN: (1, 1994, 11), TOM: (1, 1990, 9), LEE: (1, 1988, 2), GIA: (2, 1990, 4), TWO: (1, 2012, 5), ZOE: (2, 1995, 5)}
+    return {p: (never[p], a) for p, a in zip((MIA, ANN, BOB, DAN, TOM, LEE, GIA, TWO, ZOE, EVA, FAY, KIT, UMA), (mia, ann, bob, dan, tom, lee, gia, two, zoe, eva, fay, kit, uma))}
 
 
 def write(folder):
@@ -139,7 +147,7 @@ def one(table, pid, year):
 
 def test_who(made):
     _, people, w = made
-    assert set(people.pid) == {MIA, ANN, BOB, DAN, TOM, LEE, GIA}                 # no child, and nobody whose number may stand for two
+    assert set(people.pid) == {MIA, ANN, BOB, DAN, TOM, LEE, GIA, EVA, FAY}       # no child, and nobody whose number may stand for two
     who = people.set_index("pid")
     assert who.woman[MIA] == 1 and who.woman[TOM] == 0 and who.born[MIA] == pytest.approx(1997 + 2.5 / 12) and who.abroad[MIA] == 0 and who.fam[DAN] == 3_000_001
     assert who.weight4[MIA] == 1000 and np.isnan(who.weight4[TOM])
@@ -194,6 +202,39 @@ def test_gia(made):
     assert [x.married for x in (a, b, c)] == [0, 0, 0] and np.isnan(d.married) and np.isnan(d.partner) and a.event_everwed == 1
     assert np.isnan(a.youngest) and b.youngest == pytest.approx(2022.25 - 2012.5) and a.kids == 2
     assert a.school == 13 and b.school == 13 and c.school == 14 and d.school == 14 and d.owner == 0
+
+
+def test_children_since_the_first_interview(made):
+    eva, w = [one(made[2], EVA, y) for y in (2018, 2019, 2020, 2021)], made[2]
+    assert [x.kids for x in eva[:3]] == [1, 1, 2] and np.isnan(eva[3].kids)       # a child told late is not a new one; a year without a count leaves it open
+    assert one(w, FAY, 2018).kids == 0 and one(w, FAY, 2019).kids == 1            # the baby is there
+
+
+def test_school_taken_from_the_year_before(made):
+    a, b, c, d = (one(made[2], EVA, y) for y in (2018, 2019, 2020, 2021))
+    assert (a.student, b.student, d.student) == (0, 1, 0) and np.isnan(c.student)
+
+
+def test_gone(made):
+    assert list(made[2].year[made[2].pid == FAY]) == [2018, 2019]                 # told about, but not met
+
+
+def test_weights(made):
+    folder, _, w = made
+    f = sipp.fieldwork(str(folder))
+    row = lambda pid, wave: f[(f.pid == pid) & (f.wave == wave)].iloc[0]
+    assert row(EVA, 1).weight == 912 and row(EVA, 1).fair == 2 * 912 and row(UMA, 1).fair == 0      # Eva stands for Uma too
+    assert row(FAY, 1).fair == 912 and row(FAY, 3).fair == 0 and row(TWO, 1).fair == 0 and row(ZOE, 1).fair == 0
+    assert set(zip(f.pid[f.fair > 0], f.year[f.fair > 0])) == set(zip(w.pid, w.year))
+
+
+def test_any_reader(made):
+    """The keeper gives an object that reads like a parquet file instead of a folder."""
+    import pyarrow.parquet as pq
+    folder, people, w = made
+    again = sipp.load(pq.ParquetFile(folder / "sipp_open.parquet"))
+    pd.testing.assert_frame_equal(again[0], people)
+    pd.testing.assert_frame_equal(again[1], w)
 
 
 def test_more_school(made):

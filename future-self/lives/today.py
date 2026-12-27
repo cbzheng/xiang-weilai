@@ -36,17 +36,24 @@ AWAY, K = 100, 3                                                         # SIPP'
 WAYS = {"stands": (1, 0), "learns": (1, 1), "alone": (0, 1), "larger": (1, 1), "xgbold": (1, 0), "xgb": (1, 1), "xgbalone": (0, 1)}            # which surveys teach: older, SIPP
 
 
-def build(folder=OPEN, keep=NOW):
-    from . import sipp
+def build(folder=OPEN, keep=NOW, opening=False):
+    from . import cps, movers as M, sipp
     people, waves = sipp.load(folder)
     bench.build(people, waves, [c for c in waves if c.startswith(("x_", "own_"))], keep=keep)
     people[["pid", "weight4", "abroad"]].to_parquet(f"{keep}/people.parquet", index=False)          # for reports, never an input
+    field = sipp.fieldwork(folder)
+    first = field[field.wave == 1].set_index("pid").year
+    w = M.weights(people, waves, field, {int(y) + 3: cps.march(int(y) + 3, opening=opening) for y in np.unique(first)})
+    (w / w.groupby(first.reindex(w.index).to_numpy()).transform("mean")).rename("weight").reset_index().to_parquet(f"{keep}/pair_weight.parquet", index=False)
 
 
 def now(keep=NOW):
     """SIPP's bench. judged: the first interview with the fourth. part: a third of the sample units each, for practice."""
     C = bench.load(keep)
-    C.is_sipp, C.rounds = True, C.yb - C.ya
+    C.is_sipp, C.rounds, C.pair_weight = True, C.yb - C.ya, None
+    if os.path.exists(f"{keep}/pair_weight.parquet"):
+        import pandas as pd
+        C.pair_weight = pd.read_parquet(f"{keep}/pair_weight.parquet").set_index("pid").weight
     C.judged = (C.o["seen"].to_numpy()[C.a] == 0) & (C.rounds == 3)
     C.part = folds(C.o["fam"].to_numpy(), K, seed=80)[C.a]
     # Where the level at the later interview leaves the years open, but an interview in between had already shown one more: that year is certain.
@@ -58,17 +65,17 @@ def now(keep=NOW):
 # The form with one more line that nobody fills in: whether an answer was given to SIPP. The page sets it to 1 (`fixed`), so that it speaks of people as SIPP
 # meets them, the whole country today.
 TOLD = [*R.FORM[:-1], dict(id="sipp", col="sipp", flag=False), R.FORM[-1]]
-MOVED = dict(left_home=2.5, split_up=1.6, found_a_partner=2.)             # how many times more often SIPP loses such people (PROTOCOL.md, item 83)
+MOVED = (2., 1.4, 2.)      # left home, lost the partner, found one: what such people count in pairs that movers.py gives no weight of their own
 
 
 def movers(C, at):
-    """What a pair of SIPP interviews counts, so that people who moved out or together weigh as much as if the survey had not lost so many of them.
-    The first rule that applies: left their parents, split up, found a partner."""
+    """What a pair of SIPP interviews counts, to make up for people who moved and were lost: the first with the fourth interview of people of 16 to 35 by
+    movers.weights(), so that together they stand for the country; the others by three factors. On average 1 in each panel."""
     then, later = (lambda k: C.o[k + "_last"].to_numpy(float)[C.a[at]]), (lambda k: C.o[k].to_numpy(float)[C.b[at]])
-    w = np.ones(len(at))
-    w[(then("partner") == 0) & (later("partner") == 1)] = MOVED["found_a_partner"]
-    w[(then("partner") == 1) & (later("partner") == 0)] = MOVED["split_up"]
-    w[(then("athome") == 1) & (later("athome") == 0)] = MOVED["left_home"]
+    w = np.select([(then("athome") == 1) & (later("athome") == 0), (then("partner") == 1) & (later("partner") == 0), (then("partner") == 0) & (later("partner") == 1)], MOVED, 1.)
+    if C.pair_weight is not None:
+        own = np.where(C.judged[at], C.pair_weight.reindex(C.pid[at]).to_numpy(float), np.nan)
+        w = np.where(np.isnan(own), w, own)
     return w
 
 
@@ -614,7 +621,8 @@ def with_odds(C, k, E, te, width=3.):
 
 
 def judge(E, te, M, Q, bases, weight, groups):
-    """Everything there is to say about one forecaster. bases: {name: {outcome: values}}. weight: how many people in the country each stands for."""
+    """Everything there is to say about one forecaster. bases: {name: {outcome: values}}. weight: what each pair counts, so that together they stand for the
+    country (movers.py)."""
     y = {k: E.Y[k][te].astype(float) for k in TEN + ALSO + ["happy"] if k in E.Y}
 
     def against(b, who=True, ks=TEN):

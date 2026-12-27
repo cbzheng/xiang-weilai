@@ -6,11 +6,34 @@ meets the same people four times, a year apart, and asks about every month of th
 
 Instead of a folder both take anything that reads like a pyarrow ParquetFile, so that locked people need not be written out.
 
-One wave is one interview: year is the year of the interview, `when` the spring of it, as the month is not published. Work, hours, pay and enrolment are as
-of the last week of December before the interview, the rest as of the interview. Names, units and definitions are those of nlsya.py and nlsy97.py.
+One wave is one interview: year is the year of the interview, `when` the spring of it, as the month is not published. Names and units are those of nlsya.py
+and nlsy97.py. Checked against published figures, the CPS and the older surveys: see the end of the file.
 
-What counts as an answer: only what this person, or somebody else in the household for them, has said. The survey fills every gap with other people's
-answers or a model; those are blank here, and an interview it made up as a whole is none. Left out altogether: people whose number may stand for two.
+What counts as an answer: only what this person, or somebody else in the household for them (event_proxy = 1), has said. The survey fills every gap with
+other people's answers or a model; those are blank here, and an interview it made up as a whole is none. Left out altogether: people whose number may stand
+for two (linked = 0). Amounts that were cut or replaced at the top are left as they are.
+
+work        a job in the last week of December before the interview; absent without pay counts as working
+hours       usual hours of all jobs held then
+pay         job with the most hours, December's pay by the hour, with the year's tips, commissions, overtime and bonuses spread over its hours. Not for one's
+            own business. Told after taxes by a tenth; the same people tell only 3% more when asked before taxes a year later, so it is left as it is
+earnings    of the calendar year before, own business included; like income it counts if at least LEAST of it was said
+income      of the family, month by month whoever belonged to it, over the calendar year before; without food stamps. Someone who left home in that year has
+            the parents' income for the months before only if the parents are in the survey. event_income_household: of the whole household
+student     enrolled in December, trade schools left out
+school      years completed by December: the grade someone is in, else the highest level. Some college without a degree counts 12 or 13 years, in the older
+            surveys, where grades are counted, 14 on average. Blank where nobody can say whether a year was added: see schooling
+partner     the spouse, or an unmarried partner who lives there
+kids        the count at the first interview and the children born since: see children
+owner       the home is owned and this person or their partner is on the deed
+athome      a parent lives there, step and adoptive parents included. Students away at college are often counted where they study, so that at 18 to 21 6 to 10
+            points fewer live with a parent than in the CPS; from 22 on they agree, with nlsya.py within 3 points
+health      better when somebody else answers: 6.1% fair or poor at 20 to 35 against 7.8% told by the person, for the same mix of people
+region      1 to 4 as elsewhere, blank abroad
+Not there: a person's own forecasts, mood, tests, parents' schooling, and whether a child is on the way.
+
+Whoever moves out is seldom found again: of the young who leave their parents a third are met at a later interview, of those who stay five in six. So the
+interviews after the first show too few who leave home, part or find a partner. movers.py has weights for that.
 """
 from __future__ import annotations
 import numpy as np
@@ -403,3 +426,20 @@ def fieldwork(folder=OPEN) -> pd.DataFrame:
     all_, met = np.where(here, np.nan_to_num(w.weight), 0), np.where(w.met & (w.linked == 1), np.nan_to_num(w.weight), 0)
     total, told = (pd.Series(v).groupby(like).transform("sum").to_numpy() for v in (all_, met))
     return w.assign(fair=met * np.minimum(total / np.maximum(told, 1e-9), 4))
+
+
+# CHECKED on 27 December 2026, open people, weighted. The CPS is that of the same month: December for work, school and pay, March for the rest.
+# Size: 113,035 people with 272,655 interviews; 13,289 of 16 to 35 at the first interview also have a fourth, 10,135 of them count here. Those who were met
+#   four times are fewer among the young who live with a parent (30%) than among owners (44%).
+# First interviews of 2014, 2018, 2019, 2020, 2021 and 2024 minus the CPS, 25 to 35, points: work +.5, student +.9, partner +1.3, married +.3, with a parent
+#   +.5, bachelor's or more +1.8, fair or poor health +1.3, hours +.2, pay +6%, family income -13% (-9% with everything that was filled in). At 16 to 24:
+#   work -1.8, student +2.4, partner +.2, with a parent -3.5, hours -.9, pay +1%, income -29%. The distance is the same in all panels, but not for owners (3
+#   too few, in 2020 and 2024 7 to 9) and health (as in the CPS in 2014, 1 to 3 points worse since).
+# Fourth interviews of 2017 and 2021 beside first ones of 2018 and 2021, 19 to 24: 12 points too many with a parent, 7 too few with a partner, family income
+#   .4 too high in logs. Work, school, marriage, children, health, hours and pay show no difference beyond chance.
+# Children: women of 20 to 35 tell of 1.00 of the births of the last five years by the official rates (.92 to 1.02 by panel; .80 in 2024, whose sample has too few
+#   mothers of small children), men of 85 to 94% as many as women. A new child between two interviews: 77 a year per 1000 women at 20 to 24 (official 77),
+#   109 at 25 to 29 (104), 105 at 30 to 34 (102), in 2014 to 2016. A third of the rises of the survey's own count are corrections and no births.
+# Income: 80% of the interviews at 16 to 39 count; 87% if half of it had to be said, 46% if all of it (since 2018 11%). The rule leaves the median of those of
+#   20 to 24 9% and of the others 1 to 5% below that of everybody.
+# School, first to fourth interview: unknown for 5% at 16 to 19, 14% at 20 to 24, 20% at 25 to 29 and 24% at 30 to 35.
