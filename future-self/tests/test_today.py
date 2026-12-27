@@ -80,3 +80,39 @@ def test_the_verdict_needs_all_four_parts():
     for part, bad in (("a", r(a=False)), ("b", r(b=False)), ("c", r(all=82.1)), ("c", r(young=75.9)), ("c", r(old=84.1)), ("d", r(gap=3.01))):
         v = today.verdict(bad, "xgb")
         assert not v[part] and not v["all"] and sum(v[k] for k in "abcd") == 3
+
+
+def test_lining_up_repairs_a_wrong_level(made):
+    """Fresh samples say who was right: a model whose chances are too low by one on the logit scale is moved back."""
+    import pandas as pd
+    from lives import run_small as R, small as S
+    g, n = np.random.default_rng(0), 6000
+    D = today.Rows(2021, 0, 1)
+    m = today.fit(D, k=2, epochs=1, width=(8, 8))
+    w = lambda year: pd.DataFrame(dict(pid=np.arange(n), fam=np.arange(n) // 2, year=year, age=g.uniform(16, 36, n) + year - 2018, woman=g.integers(0, 2, n) * 1., weight=g.uniform(1, 3, n), arrived=np.nan, abroad=0.,
+                                       work=(g.random(n) < .9) * 1., student=(g.random(n) < .1) * 1., partner=(g.random(n) < .6) * 1., owner=(g.random(n) < .5) * 1., athome=(g.random(n) < .2) * 1., health=4., poorhealth=(g.random(n) < .1) * 1.,
+                                       kids=(g.random(n) < .5) * 1., youngest=2., hours=40., pay=20., income=5e4, school=12.)).assign(married=lambda d: d.partner * (g.random(n) < .7))
+    both = pd.concat([w(2018), w(2023)], ignore_index=True)
+    pairs = [today.Pair(both, 2018, 2023)]
+    say = lambda f, gap: today.said(m, today.form_of(f, R.FORM, float(gap)), R.OUT)[0]
+    ks = [k for k in today.STATES if k != "athome"]                   # made-up people all leave home at 22: no smooth shift by age can repair that
+    was = today.averages(say, pairs, ks)["2018 to 2023"]["average_gap"]
+    today.line_up(m, R.OUT, pairs, ks, hold=5.)
+    new = today.averages(say, pairs, ks)["2018 to 2023"]
+    assert was > 5 and new["average_gap"] < 1 and max(new["average_gap_by_age"].values()) < 4
+
+
+def test_the_page_lines_up_by_age_as_the_fit_does(tmp_path):
+    import subprocess
+    page = Path(__file__).resolve().parents[1]
+    m = json.load(open(page / "page" / "model.json"))
+    for y in m["y"]:
+        if y["kind"] == "odds":
+            y["by_age"] = .4
+    json.dump(m, open(tmp_path / "m.json", "w"))
+    code = f"""import {{readFileSync}} from 'node:fs'; import {{forecast}} from '{page}/talk/futures.js';
+    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{page}/page/model.json')), l = p => Math.log(p / (1 - p));
+    console.log(JSON.stringify([10, 16, 26, 31, 36, 50].map(age => l(forecast(m, {{age, gap: 5}}).odds.work) - l(forecast(was, {{age, gap: 5}}).odds.work))));"""
+    got = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
+    from lives.small import tens
+    assert np.allclose(got, .4 * tens([10, 16, 26, 31, 36, 50]), atol=1e-6)

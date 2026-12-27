@@ -843,6 +843,43 @@
       "sha256": {
         "sipp_open.parquet": "d7569b2f58316d17e3f8dea09c502ecbc45ca01fa359fe26ac84f4854d415dd9",
         "sipp_sealed.enc": "cb8b2d718569507a387b49c4fc79d32b448451cfbcd8d958567de94f1c4b4089"
+      },
+      "fresh": {
+        "sealed_on": "2026-12-27",
+        "what": "first interviews (wave 1) of four more panels and nothing else of them, for judging averages (PROTOCOL.md, item 83); the same raw files and columns as above",
+        "panels": {
+          "open": [
+            2019,
+            2024
+          ],
+          "sealed": [
+            2023,
+            2025
+          ]
+        },
+        "units": {
+          "2019": 6217,
+          "2023": 5516,
+          "2024": 5033,
+          "2025": 4116
+        },
+        "people": {
+          "2019": 14285,
+          "2023": 12857,
+          "2024": 11632,
+          "2025": 9490
+        },
+        "interviews": {
+          "2019": 14285,
+          "2023": 12857,
+          "2024": 11632,
+          "2025": 9490
+        },
+        "numbers": "people from 3214080 on and sample units from 3080259 on, in the order of panel, sample unit and person number",
+        "sha256": {
+          "sipp_fresh_open.parquet": "569af16b1e97e20dffb41492f8d29eb3f19dbdd0f563d66c0eb536c695be8ea9",
+          "sipp_fresh_sealed.enc": "0aba641da24f82e00cc5673775089037938594ca8a7a37c99020e1e231b22f20"
+        }
       }
     }
   }

@@ -71,7 +71,8 @@ export function forecast(model, raw) {
       let z = 0;
       for (const o of outs) z += o[y.at] / outs.length;
       if (trees != null) z = (z + trees) / 2;
-      res.odds[y.id] = sig((y.a ?? 1) * z + (y.b ?? 0));
+      const tens = (Math.min(36, Math.max(16, raw.age ?? 26)) - 26) / 10;       // some chances were lined up by age, between 16 and 36
+      res.odds[y.id] = sig((y.a ?? 1) * z + (y.b ?? 0) + (y.by_age ?? 0) * tens);
     } else {
       const L = model.levels.length, q = new Array(L).fill(0);
       for (const o of outs) {

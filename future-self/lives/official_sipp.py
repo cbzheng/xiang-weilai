@@ -9,6 +9,8 @@ Only the keeper opens these files, because they hold every person and every year
                                                    adds the data set to the manifest. Compares every column with the survey's own check files, for which
                                                    it needs openpyxl and xlrd
     python -m lives.official_sipp counts counts.json               the counts alone, once it is sealed
+    python -m lives.official_sipp fresh [--again] [counts.json]    first interviews of four more panels (item 83), in files of their own: 2019 and 2024 open
+                                                   in sipp_fresh_open.parquet, 2023 and 2025 locked in sipp_fresh_sealed.enc. After seal
 
 2014 has one file per wave. Since 2018 a file holds one calendar year of interviews with all panels then running, so the second interview of the panel of
 2018 is in the file of 2019. Rows are people by month. Other panels in these files are left alone. A file is 3 to 6 GB and is read as a stream.
@@ -64,6 +66,8 @@ GUIDE = {2018: [63915, 35927, 33624, 30441], 2020: [18948, 11827, 8963, 6977], 2
 # The check files of 2014 are still those of August 2020, so they differ in these columns and in no other. Seen in all four waves.
 CORRECTED = {"TSSSAMT", "TPSCININC", "TPTOTINC", "THTOTINC", "AHTOTINC", "THTOTINCT2", "AHTOTINCT2", "TFTOTINC", "AFTOTINC", "TFTOTINCT2", "AFTOTINCT2", "THCYINCPOV", "TFCYINCPOV"}
 DRAWN, WHOLE = (2018, 2020, 2021), (2022,)
+# First interviews of four more panels, and nothing else of them (item 83): file, side, and people in the users' guide
+FRESH = {2019: ("pu2019", "open", 14285), 2023: ("pu2023", "sealed", 12857), 2024: ("pu2024", "open", 11632), 2025: ("pu2025", "sealed", 9490)}
 FIRST = 3_000_001
 ALWAYS = ["SPANEL", "SWAVE", "PNUM", "MONTHCODE"]
 ADDED = {"pid": pa.int32(), "fam": pa.int32(), "linked": pa.int8(), "weight4": pa.float64()}
@@ -154,16 +158,23 @@ def printed(name: str) -> dict:
 
 # ---- who is who ----
 
-def everyone() -> pd.DataFrame:
+def only(b: pa.RecordBatch, name: str, fresh: bool = False) -> pa.RecordBatch:
+    """The rows that are taken from a file: all waves of the panels in WAVES, or the first interviews of the one panel in FRESH that this file belongs to."""
+    if fresh:
+        return b.filter(pc.and_(pc.equal(b["SPANEL"], next(p for p, (f, _, _) in FRESH.items() if f == name)), pc.equal(b["SWAVE"], 1)))
+    return b.filter(pc.is_in(b["SPANEL"], value_set=pa.array(list(WAVES), pa.int32())))
+
+
+def everyone(fresh: bool = False) -> pd.DataFrame:
     """One row per person and wave: panel, ssuid, pnum, wave, months, sex, age, kind (1 told it themselves, 2 somebody else did, 3 made up by the survey)."""
     cols, out = ["SPANEL", "SSUID", "PNUM", "SWAVE", "MONTHCODE", "ESEX", "TAGE", "EINTTYPE"], []
-    for f in FILES:
-        t = pa.Table.from_batches([b.filter(pc.is_in(b["SPANEL"], value_set=pa.array(list(WAVES), pa.int32()))) for b in batches(f, cols)]).to_pandas()
+    for f in [f for f, _, _ in FRESH.values()] if fresh else FILES:
+        t = pa.Table.from_batches([only(b, f, fresh) for b in batches(f, cols)]).to_pandas()
         S.must(not t.duplicated(cols[:5]).any(), f"{f}: a person has the same month twice")
         g = t.groupby(cols[:4], sort=False)
         w = g.agg(months=("MONTHCODE", "size"), sex=("ESEX", "first"), age=("TAGE", "first"), kind=("EINTTYPE", "first"), sexes=("ESEX", "nunique"), ages=("TAGE", "nunique")).reset_index()
         S.must((w.sexes == 1).all() and (w.ages == 1).all(), f"{f}: sex or age changes within an interview")
-        S.must(all(WAVES[p][s - 1] == f for p, s in w[["SPANEL", "SWAVE"]].drop_duplicates().itertuples(index=False)), f"{f}: a wave in another file than expected")
+        S.must(fresh or all(WAVES[p][s - 1] == f for p, s in w[["SPANEL", "SWAVE"]].drop_duplicates().itertuples(index=False)), f"{f}: a wave in another file than expected")
         out.append(w.drop(columns=["sexes", "ages"]))
     return pd.concat(out, ignore_index=True).rename(columns=dict(SPANEL="panel", SSUID="ssuid", PNUM="pnum", SWAVE="wave"))
 
@@ -172,8 +183,7 @@ def numbered(met: pd.DataFrame, key: bytes) -> pd.DataFrame:
     """One row per person: panel, ssuid, pnum, pid, fam, sealed, linked, weight4. The order is fixed by the survey's own numbers, whatever the draw."""
     k = ["panel", "ssuid", "pnum"]
     who = met[k].drop_duplicates().sort_values(k, ignore_index=True)
-    who["pid"] = FIRST + np.arange(len(who))
-    who["fam"] = FIRST + who.groupby(k[:2], sort=False).ngroup().to_numpy()
+    who["pid"], who["fam"] = FIRST + np.arange(len(who)), FIRST + who.groupby(k[:2], sort=False).ngroup().to_numpy()
     unit = who[k[:2]].drop_duplicates()
     drawn = {(p, s): unit_is_sealed(p, s, key) for p, s in unit.itertuples(index=False)}
     who["sealed"] = [drawn[p, s] for p, s in zip(who.panel, who.ssuid)]
@@ -265,11 +275,11 @@ def look() -> tuple[pd.DataFrame, dict]:
     return t, {c: [f for f in FILES if not t.loc[c, f]] for c in cols if not t.loc[c].all()}
 
 
-def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None, most: int = 50_000):
+def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count: Count | None = None, fresh: bool = False, most: int = 50_000):
     """One file in portions: the panels kept, all listed columns in their final types, and who each row is. The files come sorted by sample unit, person
     and month, and must; within a portion the rows are put in the order of pid and month."""
     have, last = names(name), {}
-    need = list(dict.fromkeys(["SPANEL", "SSUID", "PNUM", "MONTHCODE", *(c for c in cols if c in have)]))
+    need = list(dict.fromkeys(["SPANEL", "SSUID", "PNUM", "SWAVE", "MONTHCODE", *(c for c in cols if c in have)]))
     add = {"pid": who.pid.to_numpy(), "fam": who.fam.to_numpy(), "linked": who.linked.to_numpy(), "weight4": who.weight4.to_numpy()}
     people = pd.MultiIndex.from_frame(who[["panel", "ssuid", "pnum"]])
 
@@ -290,7 +300,7 @@ def portions(name: str, cols: list, who: pd.DataFrame, schema: pa.Schema, count:
     for b in batches(name, need):
         if count is not None:
             count.add(b)
-        parts.append(b.filter(pc.is_in(b["SPANEL"], value_set=pa.array(list(WAVES), pa.int32()))))
+        parts.append(only(b, name, fresh))
         n += parts[-1].num_rows
         if n >= most:
             yield finish(parts)
@@ -370,24 +380,9 @@ def unlock(path, key: bytes, columns: list | None = None, table: bool = False):
 
 # ---- doing it ----
 
-def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
-    """report: a file for the counts, with those of the young, for the log."""
-    book = json.loads(S.MANIFEST.read_text())
-    S.must(book["key_sha256"] == S.sha256(key), "the manifest was made with another key")
-    before = book["datasets"].get("sipp")
-    S.must(again or not before, "sipp is already sealed")
-    _, lacking = look()
-    cols, _ = listed()
-    S.must(not [c for c, f in lacking.items() if len(f) == len(FILES)], f"in no file: {[c for c, f in lacking.items() if len(f) == len(FILES)]}")
-    met = everyone()
-    for p, n in GUIDE.items():
-        S.must([int(((met.panel == p) & (met.wave == w)).sum()) for w in (1, 2, 3, 4)] == n, f"panel {p}: other numbers of people than in the users' guide")
-    who = numbered(met, key)
-    kind = kind_of(cols)
-    schema = pa.schema([*ADDED.items(), *((c, kind[c]) for c in cols)])
-
+def write(who: pd.DataFrame, cols: list, schema: pa.Schema, key: bytes, shown: Path, hidden: Path, fresh: bool = False) -> tuple:
+    """Both files as drafts, read again and compared with what went in. Returns the drafts and who is where in each (pid, fam, panel, wave)."""
     OPEN.mkdir(parents=True, exist_ok=True)
-    shown, hidden = OPEN / "sipp_open.parquet", LOCKED / "sipp_sealed.enc"
     drafts = [p.with_name(p.name + ".part") for p in (shown, hidden)]
     writer, locker = pq.ParquetWriter(drafts[0], schema, compression="zstd"), Locker(drafts[1], schema, key)
     marks, waiting, shut = {"open": [], "sealed": []}, {"open": [], "sealed": []}, who.pid[who.sealed].to_numpy()
@@ -402,9 +397,9 @@ def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
             marks[side].append((n, {c: mark(t[c]) for c in schema.names}))
             writer.write_table(t, row_group_size=n) if side == "open" else locker.add(t)
 
-    for f in FILES:
+    for f in [f for f, _, _ in FRESH.values()] if fresh else FILES:
         count = Count()
-        for t in portions(f, cols, who, schema, count):
+        for t in portions(f, cols, who, schema, count, fresh):
             hidden_row = np.isin(t["pid"].to_numpy(), shut)
             for side, q in (("open", ~hidden_row), ("sealed", hidden_row)):
                 if q.any():
@@ -432,6 +427,27 @@ def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
     s = unlock(drafts[1], key, ["pid", "fam", "SPANEL", "SWAVE"])
     S.must(not set(o.pid) & set(shut) and set(s.pid) == set(shut) and set(o.pid) == set(who.pid) - set(shut), "a person is on the wrong side")
     S.must(not set(o.fam) & set(s.fam), "a sample unit is on both sides")
+    return drafts, o, s
+
+
+def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
+    """report: a file for the counts, with those of the young, for the log."""
+    book = json.loads(S.MANIFEST.read_text())
+    S.must(book["key_sha256"] == S.sha256(key), "the manifest was made with another key")
+    before = book["datasets"].get("sipp")
+    S.must(again or not before, "sipp is already sealed")
+    _, lacking = look()
+    cols, _ = listed()
+    S.must(not [c for c, f in lacking.items() if len(f) == len(FILES)], f"in no file: {[c for c, f in lacking.items() if len(f) == len(FILES)]}")
+    met = everyone()
+    for p, n in GUIDE.items():
+        S.must([int(((met.panel == p) & (met.wave == w)).sum()) for w in (1, 2, 3, 4)] == n, f"panel {p}: other numbers of people than in the users' guide")
+    who = numbered(met, key)
+    kind = kind_of(cols)
+    schema = pa.schema([*ADDED.items(), *((c, kind[c]) for c in cols)])
+
+    shown, hidden = OPEN / "sipp_open.parquet", LOCKED / "sipp_sealed.enc"
+    drafts, o, s = write(who, cols, schema, key, shown, hidden)
     S.must(not o.SPANEL.isin(WHOLE).any() and not any(WAVES[p][w - 1] == "pu2025" for p, w in o[["SPANEL", "SWAVE"]].drop_duplicates().itertuples(index=False)),
            "something of 2022's panel or of 2025 is open")
     n = tables(met, who)
@@ -454,12 +470,65 @@ def seal(key: bytes, again: bool = False, report: str | None = None) -> dict:
     }
     if before:
         entry["replaces"] = before.get("replaces", []) + [{"sealed_on": before["sealed_on"], "sha256": before["sha256"][hidden.name]}]
+        entry |= {"fresh": before["fresh"]} if "fresh" in before else {}     # files of their own, and the numbers do not depend on the run
     book = json.loads(S.MANIFEST.read_text())                                # read again: only this entry is touched
     book["datasets"]["sipp"] = entry
     S.MANIFEST.write_text(json.dumps(book, indent=2) + "\n")
     if report:
         Path(report).write_text(json.dumps(counts(met, who, entry), indent=1) + "\n")
     return entry
+
+
+def seal_fresh(key: bytes, again: bool = False, report: str | None = None) -> dict:
+    """The first interviews of the panels in FRESH, in files of their own: the same columns and types as the first two, pid and fam going on after their last
+    numbers, linked 1 and weight4 blank for everybody. The first two files are not touched. Adds to the manifest's entry."""
+    book = json.loads(S.MANIFEST.read_text())
+    S.must(book["key_sha256"] == S.sha256(key), "the manifest was made with another key")
+    entry = book["datasets"]["sipp"]
+    S.must(again or "fresh" not in entry, "the fresh samples are already sealed")
+    S.must(sha256_of(LIST) == entry["source"]["sha256"][LIST.name], "the list of columns is another one than for the first two files")
+    first = [OPEN / "sipp_open.parquet", LOCKED / "sipp_sealed.enc"]
+    S.must(all(sha256_of(p) == entry["sha256"][p.name] for p in first), "the first two files are not those of the manifest")
+    schema = pq.ParquetFile(first[0]).schema_arrow.remove_metadata()
+    cols = [c for c in schema.names if c not in ADDED]
+    before = pd.concat([pq.read_table(first[0], columns=["pid", "fam", "SPANEL", "SSUID"]).to_pandas(), unlock(first[1], key, ["pid", "fam", "SPANEL", "SSUID"])]).drop_duplicates()
+    last = {c: int(before[c].max()) for c in ("pid", "fam")}
+    S.must(last == {c: FIRST - 1 + sum(sum(v.values()) for v in entry[n].values()) for c, n in (("pid", "people"), ("fam", "units"))}, "the numbers given so far have gaps")
+
+    met, k = everyone(fresh=True), ["panel", "ssuid", "pnum"]
+    S.must({p: int((met.panel == p).sum()) for p in FRESH} == {p: n for p, (_, _, n) in FRESH.items()} and (met.wave == 1).all(), "other numbers of people than in the users' guide")
+    who = met[k].sort_values(k, ignore_index=True)
+    who["pid"], who["fam"] = last["pid"] + 1 + np.arange(len(who)), last["fam"] + 1 + who.groupby(k[:2], sort=False).ngroup().to_numpy()
+    who["sealed"], who["linked"], who["weight4"] = who.panel.map({p: side == "sealed" for p, (_, side, _) in FRESH.items()}), 1, np.nan
+    units = pd.concat([before[["SPANEL", "SSUID"]].drop_duplicates().set_axis(["panel", "ssuid"], axis=1), who[["panel", "ssuid"]].drop_duplicates()])
+    S.must(units.ssuid.is_unique, "a sample unit is in two panels")
+    shown, hidden = OPEN / "sipp_fresh_open.parquet", LOCKED / "sipp_fresh_sealed.enc"
+    drafts, o, s = write(who, cols, schema, key, shown, hidden, fresh=True)
+    S.must(set(o.SPANEL) == {p for p, (_, side, _) in FRESH.items() if side == "open"} and set(s.SPANEL) == {p for p, (_, side, _) in FRESH.items() if side == "sealed"}
+           and (o.SWAVE == 1).all() and (s.SWAVE == 1).all(), "a panel or a wave is where it should not be")
+    S.must(len(o) + len(s) == met.months.sum() and not set(before.pid) & (set(o.pid) | set(s.pid)), "months are missing or a number is given twice")
+    for a, b in zip(drafts, (shown, hidden)):
+        os.replace(a, b)
+
+    by = lambda t: {str(p): int(n) for p, n in t.items()}
+    book = json.loads(S.MANIFEST.read_text())                                # read again: only this part is touched
+    book["datasets"]["sipp"]["fresh"] = {
+        "sealed_on": datetime.date.today().isoformat(),
+        "what": "first interviews (wave 1) of four more panels and nothing else of them, for judging averages (PROTOCOL.md, item 83); the same raw files and columns as above",
+        "panels": {side: [p for p, v in FRESH.items() if v[1] == side] for side in ("open", "sealed")},
+        "units": by(who.groupby("panel").fam.nunique()), "people": by(who.groupby("panel").size()), "interviews": by(met.groupby("panel").size()),
+        "numbers": f"people from {last['pid'] + 1} on and sample units from {last['fam'] + 1} on, in the order of panel, sample unit and person number",
+        "sha256": {p.name: sha256_of(p) for p in (shown, hidden)},
+    }
+    S.MANIFEST.write_text(json.dumps(book, indent=2) + "\n")
+    if report:
+        y = met[met.age.between(16, 40)]
+        Path(report).write_text(json.dumps(dict(
+            about="First interviews of four more SIPP panels, split by the keeper (PROTOCOL.md, item 83). Counts only. Written by lives/official_sipp.py.", **book["datasets"]["sipp"]["fresh"],
+            months=by(met.groupby("panel").months.sum()),
+            aged_16_to_40=dict(what="first interviews of people of 16 to 40; real: not made up as a whole by the survey (EINTTYPE 3); themselves: of these, answered by the person", **{
+                str(p): dict(side=FRESH[p][1], interviews=len(d), real=int((d.kind < 3).sum()), themselves=int((d.kind == 1).sum())) for p, d in y.groupby("panel")})), indent=1) + "\n")
+    return book["datasets"]["sipp"]["fresh"]
 
 
 def counts(met: pd.DataFrame, who: pd.DataFrame, entry: dict) -> dict:
@@ -488,6 +557,8 @@ if __name__ == "__main__":
         met = everyone()
         print("people per panel and wave as in the users' guide:", {p: [int(((met.panel == p) & (met.wave == w)).sum()) for w in (1, 2, 3, 4)] == n for p, n in GUIDE.items()})
         print("whose number may stand for two people:", json.dumps(torn(met), indent=1))
+    if step == "fresh":
+        print(json.dumps(seal_fresh(S.read_key(), "--again" in more, next((m for m in more if not m.startswith("--")), None)), indent=1))
     if step == "counts":
         met = everyone()
         Path(more[0]).write_text(json.dumps(counts(met, numbered(met, S.read_key()), json.loads(S.MANIFEST.read_text())["datasets"]["sipp"]), indent=1) + "\n")

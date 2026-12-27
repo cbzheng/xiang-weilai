@@ -20,6 +20,7 @@ import os
 import sys
 import time
 import numpy as np
+from scipy.optimize import least_squares
 from . import bench, run_small as R, small as S
 from .model import folds
 from .score import compare, held
@@ -115,7 +116,7 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None):
 def said(m, X, out):
     """Expected values and ranges in the bench's outcomes and scales, as run_small.forecast."""
     outs = S.raw(m, X)
-    got, M, Q = {y["id"]: S.read(m, outs, y) for y in m["ys"]}, {}, {}
+    got, M, Q = {y["id"]: S.read(m, outs, y, X[:, 0]) for y in m["ys"]}, {}, {}
     for y in out:
         v = got[y["id"]]
         if y["kind"] == "odds":
@@ -219,6 +220,102 @@ def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
         log.sort(key=lambda t: t[0])
         json.dump(dict(best=log[0][1], error=log[0][0], tried=len(log)), open(f"{NOW}/{folder}/{k}.json", "w"))
         print(k, "rows", len(a), "judged on", int(v.sum()), "best", round(log[0][0], 5), "median", round(log[len(log) // 2][0], 5), f"{time.time() - t0:.0f}s", flush=True)
+
+
+# ---- fresh samples: people a panel met for the first time, among whom nobody can have dropped out (PROTOCOL.md, item 83)
+STATES = ["work", "student", "partner", "married", "newchild", "owner", "athome", "poorhealth"]      # what a first interview tells; more schooling it does not
+FRESH = f"{DATA}/open/sipp_fresh_open.parquet"
+
+
+def first_met(*sources):
+    """First interviews: what was said then, the weight in the country, birth year. sources: folders or files as sipp.load() takes them."""
+    import pandas as pd
+    from . import sipp
+    out = []
+    for s in sources:
+        people, waves = sipp.load(s)
+        f = sipp.fieldwork(s)
+        f = f[(f.wave == 1) & f.how.isin([1, 2])][["pid", "year", "weight", "arrived"]]
+        out.append(waves.merge(f, on=["pid", "year"]).merge(people[["pid", "fam", "woman", "born", "abroad"]], on="pid"))
+    w = pd.concat(out, ignore_index=True)
+    w["poorhealth"] = np.where(w.health.isna(), np.nan, w.health <= 2)
+    return w[w.weight > 0].reset_index(drop=True)
+
+
+def form_of(w, form, gap):
+    """The answers of first interviews as the form takes them. Two years before nothing is known, and nobody was asked for a forecast."""
+    X = np.full((len(w), len(form)), np.nan)
+    for j, f in enumerate(form):
+        c = None if f["col"] is None else f["col"].removesuffix("_last")
+        X[:, j] = gap if c is None else w[c].to_numpy(float) if c in w else np.nan
+    return X
+
+
+class Pair:
+    """People of 16 to 35 whom a panel met first in year `a`, and people of the same birth years whom another one met first in year `b`."""
+    def __init__(self, w, a, b, here=None):
+        self.a, self.b, self.gap = a, b, b - a
+        old = lambda q: (q.age >= AGES[0]) & (q.age < AGES[1])
+        self.base = w[(w.year == a) & old(w)].reset_index(drop=True)
+        late = w[w.year == b]
+        late = late[old(late.assign(age=late.age - self.gap))]
+        self.late = (late if here is None else late[here(late, a)]).reset_index(drop=True)      # here: leaves out who was not in the country yet
+
+    def happened(self, k):
+        w = self.late
+        if k == "newchild":                                               # the youngest was born within these years
+            return np.where(w.kids.isna(), np.nan, (w.kids > 0) & (w.youngest < self.gap)).astype(float)
+        return w[k].to_numpy(float)
+
+    def bands(self, w, late, cut=(16, 21, 26, 31, 36)):
+        return np.digitize(w.age - (self.gap if late else 0), cut[1:-1])
+
+    def share(self, k, band=None):
+        """What happened, on average for the country, and how sure that is (standard error over sample units)."""
+        y, w = self.happened(k), self.late.weight.to_numpy(float)
+        ok = ~np.isnan(y) & (True if band is None else self.bands(self.late, True) == band)
+        m = np.average(y[ok], weights=w[ok])
+        r = np.bincount(np.unique(self.late.fam[ok], return_inverse=True)[1], w[ok] * (y[ok] - m))
+        return float(m), float(np.sqrt((r ** 2).sum()) / w[ok].sum())
+
+
+def line_up(m, out, pairs, ks=STATES, hold=.35):
+    """Moves the chances of a fitted model so that on average they fit the fresh samples: for each outcome one shift on the logit scale and one more for each ten
+    years of age, both held back by `hold`. Whether someone is married is moved among those with a partner. Writes `b` and `by_age` into m["ys"]."""
+    of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
+    flip = {y["y"]: y.get("flip", False) for y in out}
+    for k in [q for q in ("partner", "work", "student", "newchild", "owner", "athome", "poorhealth", "married") if q in ks]:
+        y, seen, want = of[k], [], []
+        for p in pairs:
+            X = form_of(p.base, R.FORM, float(p.gap))
+            outs = S.raw(m, X)
+            z = np.log((c := np.clip(S.read(m, outs, y, X[:, 0]), 1e-6, 1 - 1e-6)) / (1 - c))
+            with_ = S.read(m, outs, of["partner"], X[:, 0]) if k == "married" else 1.
+            for b in range(4):
+                r = p.bands(p.base, False) == b
+                m_, se = p.share(k, b)
+                seen.append((z[r], (with_[r] if k == "married" else np.ones(r.sum())), p.base.weight.to_numpy(float)[r], (p.base.age.to_numpy()[r] - 26) / 10))
+                want.append((1 - m_ if flip[k] else m_, np.hypot(se, .01)))
+        miss = lambda d: np.array([(np.average(f / (1 + np.exp(-(z + d[0] + d[1] * a))), weights=w) - v) / se for (z, f, w, a), (v, se) in zip(seen, want)] + [d[0] / hold, d[1] / hold])
+        d = least_squares(miss, [0., 0.], bounds=(-5, 5)).x
+        y["b"], y["by_age"] = y.get("b", 0.) + d[0], y.get("by_age", 0.) + d[1]
+    return m
+
+
+def averages(say, pairs, ks=STATES):
+    """Average forecast against what a fresh sample says, in percent. say(first interviews, years ahead) -> {outcome: chances}."""
+    out = {}
+    for p in pairs:
+        M, w = say(p.base, p.gap), p.base.weight.to_numpy(float)
+        rows = {k: dict(before=None if k == "newchild" else round(100 * float(np.average(p.base[k].to_numpy(float)[(ok := ~np.isnan(p.base[k].to_numpy(float)))], weights=w[ok])), 1), given=round(100 * float(np.average(M[k], weights=w)), 1),
+                        happened=round(100 * p.share(k)[0], 1), se=round(100 * p.share(k)[1], 1)) for k in ks}
+        for b, n in enumerate(("16-20", "21-25", "26-30", "31-35")):
+            r = p.bands(p.base, False) == b
+            for k in ks:
+                rows[k][n] = [round(100 * float(np.average(M[k][r], weights=w[r])), 1), round(100 * p.share(k, b)[0], 1)]
+        out[f"{p.a} to {p.b}"] = dict(years=p.gap, people=[len(p.base), len(p.late)], outcomes=rows, average_gap=round(float(np.mean([abs(v["given"] - v["happened"]) for v in rows.values()])), 2),
+                                      average_gap_by_age={n: round(float(np.mean([abs(v[n][0] - v[n][1]) for v in rows.values()])), 2) for n in ("16-20", "21-25", "26-30", "31-35")})
+    return out
 
 
 # ---- practice: open people only

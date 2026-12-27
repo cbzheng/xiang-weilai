@@ -390,7 +390,16 @@ def load(folder=OPEN) -> tuple[pd.DataFrame, pd.DataFrame]:
 def fieldwork(folder=OPEN) -> pd.DataFrame:
     """One row per person and wave in the file, children and people not met included. how: 1 answered, 2 somebody else in the household did, 3 the survey made
     the interview up. weight: how many people in the country someone stands for in December, all panels of that year together; weight4: the same for those
-    followed over all four waves. arrived: year of arrival in the US, in bands that differ from year to year."""
+    followed over all four waves. fair: `weight` for the people of load(), who also stand for those around them who are not in it because their interview was
+    made up: these are often grown children at home. arrived: year of arrival in the US, the last one of a band; the bands differ from year to year."""
     f = File(folder)
     w = interviews(f)
-    return w.assign(age=f.once("TAGE"), abroad=f.said("EBORNUS") - 1, arrived=f.said("TYRENTRY"), weight=f.last("WPFINWGT"), weight4=f.once("weight4"))
+    w = w.assign(age=f.once("TAGE"), abroad=f.said("EBORNUS") - 1, arrived=f.said("TYRENTRY"), weight=f.last("WPFINWGT"), weight4=f.once("weight4"))
+    here = np.isin(f.once("THHLDSTATUS"), (1, 2)) & (w.age >= 15)
+    parent = (f.once("EPNPAR1") < 500) | (f.once("EPNPAR2") < 500)
+    couple = (f.once("EPNCOHAB") > 0) | (f.once("EPNSPOUSE") > 0)
+    place = np.select([parent, couple, np.isin(f.once("ERELRPE"), (1, 2))], [0, 1, 2], 3)      # with a parent, with a partner, head of the household, other
+    like = [w.year, w.wave, f.once("ESEX"), np.searchsorted([15, 18, 20, 22, 25, 30, 36, 45, 65], w.age, side="right"), place]
+    all_, met = np.where(here, np.nan_to_num(w.weight), 0), np.where(w.met & (w.linked == 1), np.nan_to_num(w.weight), 0)
+    total, told = (pd.Series(v).groupby(like).transform("sum").to_numpy() for v in (all_, met))
+    return w.assign(fair=met * np.minimum(total / np.maximum(told, 1e-9), 4))

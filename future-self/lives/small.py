@@ -309,17 +309,24 @@ def raw(model, X):
     return outs
 
 
-def read(model, outs, y, calibrated=True):
-    """Chance per row, or quantiles per row on the outcome's own (log) scale."""
+def read(model, outs, y, age=None, calibrated=True):
+    """Chance per row, or quantiles per row on the outcome's own (log) scale. age: needed where the chances were lined up by age (today.line_up)."""
     if y["kind"] == "odds":
         z = np.mean([o[:, y["at"]] for o in outs], 0)
         a, b = (y.get("a", 1), y.get("b", 0)) if calibrated else (1, 0)
+        if calibrated and y.get("by_age"):
+            b = b + y["by_age"] * tens(age)
         return 1 / (1 + np.exp(-(a * z + b)))
     q = np.mean([quantiles(torch.from_numpy(np.asarray(o[:, y["at"]:y["at"] + 11], np.float32))).numpy() for o in outs], 0)
     if calibrated and "stretch" in y:
         m = q[:, MID:MID + 1]
         q = np.where(np.arange(11) < MID, m + (q - m) * y["stretch"][0], m + (q - m) * y["stretch"][1])
     return q * y["s"] + y["m"]
+
+
+def tens(age):
+    """Ages in tens of years from 26 on; the shift by age stops at 16 and 36, the ages it was found for."""
+    return (np.clip(np.asarray(age, float), 16, 36) - 26) / 10
 
 
 def line_up(z, t, sweeps=25, weight=None):

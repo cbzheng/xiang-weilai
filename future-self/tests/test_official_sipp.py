@@ -197,6 +197,47 @@ def test_the_young_are_counted_by_side(done):
     assert all(v["another_sex"] > 0 and v["age_off"] > 0 for p, v in said["number_may_stand_for_two"].items() if p != "what") and set(said["young"]["what"]) == set(M.YOUNG)
 
 
+def test_first_interviews_of_four_more_panels_go_into_files_of_their_own(done, monkeypatch):
+    side = {2019: "open", 2023: "sealed", 2024: "open", 2025: "sealed"}
+    t = done["all"]
+    d = t[t.SPANEL.isin(side) & (t.SWAVE == 1)].sort_values(["SPANEL", "SSUID", "PNUM", "MONTHCODE"], ignore_index=True)
+    people = d[["SPANEL", "SSUID", "PNUM"]].drop_duplicates()
+    fresh = {p: (f"pu{p}", s, int((people.SPANEL == p).sum())) for p, s in side.items()}
+    files, old = [M.OPEN / "sipp_open.parquet", M.LOCKED / "sipp_sealed.enc"], json.loads(done["manifest"].read_text())
+    monkeypatch.setattr(M, "FRESH", {**fresh, 2024: ("pu2024", "open", 1)})
+    with pytest.raises(SystemExit, match="users' guide"):
+        M.seal_fresh(KEY)
+    monkeypatch.setattr(M, "FRESH", fresh)
+    before = [f.read_bytes() for f in files]
+    M.seal_fresh(KEY, report=str(done["home"] / "fresh.json"))
+    assert before == [f.read_bytes() for f in files]
+    o, s = pd.read_parquet(M.OPEN / "sipp_fresh_open.parquet"), M.unlock(M.LOCKED / "sipp_fresh_sealed.enc", KEY)
+    first = pd.read_parquet(files[0])
+    assert list(o) == list(s) == list(first) and (pd.read_parquet(files[0]).dtypes == first.dtypes).all()
+    last = max(first.pid.max(), M.unlock(files[1], KEY, ["pid"]).pid.max()), max(first.fam.max(), M.unlock(files[1], KEY, ["fam"]).fam.max())
+    d["pid"] = last[0] + 1 + pd.factorize(pd.MultiIndex.from_frame(d[["SPANEL", "SSUID", "PNUM"]]))[0]
+    d["fam"] = last[1] + 1 + pd.factorize(pd.MultiIndex.from_frame(d[["SPANEL", "SSUID"]]))[0]
+    for got, name in ((o, "open"), (s, "sealed")):
+        want = d[d.SPANEL.map(side) == name].sort_values(["pid", "MONTHCODE"], ignore_index=True)
+        got = got.sort_values(["pid", "MONTHCODE"], ignore_index=True)
+        assert len(got) == len(want) > 0 and (got.linked == 1).all() and got.weight4.isna().all() and (got.SWAVE == 1).all() and got.EOLD.isna().all()
+        for c in ["pid", "fam", "SPANEL", "PNUM", "MONTHCODE", "TAGE", "ESEX", "TPAY", "EJOB", "EMIX"]:
+            np.testing.assert_array_equal(got[c].to_numpy(float), want[c].to_numpy(float), err_msg=c)
+        assert (got.SSUID.to_numpy(str) == want.SSUID.to_numpy(str)).all()
+    book = json.loads(done["manifest"].read_text())
+    new = book["datasets"]["sipp"].pop("fresh")
+    assert book == old and new["people"] == {str(p): n for p, (_, _, n) in fresh.items()} and new["panels"] == {"open": [2019, 2024], "sealed": [2023, 2025]}
+    assert new["sha256"]["sipp_fresh_open.parquet"] == hashlib.sha256((M.OPEN / "sipp_fresh_open.parquet").read_bytes()).hexdigest()
+    said, one = json.loads((done["home"] / "fresh.json").read_text())["aged_16_to_40"], d.drop_duplicates("pid")
+    for p, name in side.items():
+        q = one[(one.SPANEL == p) & one.TAGE.between(16, 40)]
+        assert said[str(p)] == dict(side=name, interviews=len(q), real=int((q.EINTTYPE < 3).sum()), themselves=int((q.EINTTYPE == 1).sum()))
+    with pytest.raises(SystemExit, match="already"):
+        M.seal_fresh(KEY)
+    M.seal(KEY, again=True)                                                                                    # a new run of the first split keeps the addition
+    assert json.loads(done["manifest"].read_text())["datasets"]["sipp"]["fresh"] == new
+
+
 def test_it_stops_when_something_is_off(ready, monkeypatch):
     other = {f: {c: (v[0], v[1], v[2], v[3] * 1.001, v[4]) if c == "TPAY" else v for c, v in d.items()} for f, d in ready["truth"].items()}
     before = ready["manifest"].read_text()

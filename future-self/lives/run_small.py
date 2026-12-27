@@ -21,6 +21,7 @@ from . import bench, own, small as S
 from .link import link, rank_of
 from .model import folds
 
+# the age comes first: small.read() needs it
 FORM = [dict(id="age", col="age", flag=False), dict(id="woman", col="woman", flag=True), dict(id="school", col="school_last", flag=True),
         dict(id="student", col="student_last", flag=True), dict(id="work", col="work_last", flag=True),
         dict(id="hours", col="hours_last", flag=True, needs="work"), dict(id="pay", col="pay_last", f="log", floor=2, flag=True, needs="work"),
@@ -100,7 +101,7 @@ def forecast(B, m, form, out, te):
     """In the bench's outcomes and scales, so it can stand beside the large model."""
     X, _, _, _ = tables(B, te, form, out)
     outs = S.raw(m, X)
-    R = {y["id"]: S.read(m, outs, y) for y in m["ys"]}
+    R = {y["id"]: S.read(m, outs, y, X[:, 0]) for y in m["ys"]}
     M, Q = {}, {}
     for y in out:
         v = R[y["id"]]
@@ -157,7 +158,7 @@ def release(B, rows, T, file, words, threads=1, epochs=9, guesses=True, sample=N
     pick = np.random.default_rng(1).permutation(five)[:40000]
     items = []
     for j, y in enumerate(m["ys"]):
-        v = S.read(m, [oof[pick]], y)
+        v = S.read(m, [oof[pick]], y, X[pick, 0])
         items.append(dict(kind=y["kind"], y=Y[pick, j], p=v if y["kind"] == "odds" else np.where(np.isnan(Y[pick, j]), np.nan, rank_of(np.nan_to_num(Y[pick, j]), v, S.LEVELS))))
     R = link(items)
     age, rep = B.age[rows][five], np.isin(B.pid[rows][five], sample) if sample is not None else np.ones(len(five), bool)
@@ -199,7 +200,7 @@ def made_up(m, form, out, file, n=300):
                 kids=lambda: g.integers(0, 5), youngest=lambda: g.integers(0, 18), health=lambda: g.integers(1, 6), income=lambda: g.uniform(0, 250000), born=lambda: g.integers(1960, 2009), gap=lambda: 5.)
     X = np.array([[np.nan if f["flag"] and g.random() < .15 else float(draw.get(f["id"], lambda: g.integers(0, 2))()) for f in form] for _ in range(n)])
     outs = S.raw(m, X)
-    says = {y["id"]: np.round(S.read(m, outs, y), 6).tolist() for y in m["ys"]}
+    says = {y["id"]: np.round(S.read(m, outs, y, X[:, 0]), 6).tolist() for y in m["ys"]}
     json.dump(dict(x=[f["id"] for f in form], people=[[None if np.isnan(v) else round(v, 6) for v in r] for r in X.tolist()], says=says), open(file, "w"))
 
 
