@@ -13,9 +13,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 was = os.environ.get("LIFE_CPS")
-from lives import open_today, today                                        # noqa: E402
+from lives import bench, open_today, today                                 # noqa: E402
+import fake_lives                                                         # noqa: E402
 os.environ.pop("LIFE_CPS", None) if was is None else os.environ.update(LIFE_CPS=was)      # open_today moves the CPS folder for its own run only
 
 KEY, RULE = "7c" * 32, "86. **The second contestant.** So many weights.\n    PRACTICE\n87. **What decides.** Less error.\n"
@@ -61,9 +62,9 @@ def place(tmp_path, monkeypatch):
 
     def look(new, file, now):
         seen["looked"].append((new, now))
-        return dict(about="x", takes_the_page=False, representative=dict(people=886, new_against_now=dict(pooled={"from": -1., "to": seen["to"]})))
+        return dict(about="x", takes_the_page=False, representative=dict(people=886, new_against_now=dict(pooled={"from": -1., "to": seen["to"], "clearly_worse": seen["worse"]})))
 
-    seen, exam3 = dict(fetched=[], held=[], looked=[], stop=False, off=0, to=.4, takes=True), home / "exam3"
+    seen, exam3 = dict(fetched=[], held=[], looked=[], stop=False, off=0, to=.4, worse=False, takes=True), home / "exam3"
     for n, v in dict(ROOT=r, FROZEN=r / "results/today_frozen.json", RESULT=r / "results/today.json", OPENED=r / "results/today_opened.json", LOOKED=r / "results/today_look.json", MANIFEST=r / "results/seal_manifest.json",
                      NOW_ON_PAGE=r / "page/model.json", SEALED=home / "sealed", OPEN=str(home / "open"), OPEN_CPS=str(home / "cps"), EXAM=exam3, TRIED=exam3 / "tried.json", held=exam, ROOM=1).items():
         monkeypatch.setattr(open_today, n, v)
@@ -175,13 +176,13 @@ def test_the_look_at_five_years_ahead_comes_after_the_freeze_and_once(place):
     assert place.seen["looked"] == [(place.new, str(open_today.NOW_ON_PAGE))] and len(place.seen["held"]) == 1
 
 
-@pytest.mark.parametrize("takes, to, page", [(True, .4, True), (True, 0., True), (True, -.1, False), (False, .4, False)])
-def test_the_page_changes_only_if_the_look_allows_it_too(place, takes, to, page):
-    place.seen.update(takes=takes, to=to)
+@pytest.mark.parametrize("takes, to, worse, page", [(True, .4, False, True), (True, 0., False, True), (True, -0., True, False), (False, .4, False, False)])
+def test_the_page_changes_only_if_the_look_allows_it_too(place, takes, to, worse, page):
+    place.seen.update(takes=takes, to=to, worse=worse)
     ready(place)
     open_today.opening(place.new)
     out = json.loads(open_today.RESULT.read_text())
-    assert out["the_new_model_takes_the_page"] is page and out["five_years_ahead"]["not_worse"] is (to >= 0) and out["five_years_ahead"]["people"] == 886
+    assert out["the_new_model_takes_the_page"] is page and out["five_years_ahead"]["not_worse"] is (not worse) and out["five_years_ahead"]["people"] == 886
 
 
 def test_an_item_after_the_rule_does_not_change_it(place):
@@ -238,6 +239,16 @@ def test_files_of_another_month_stop_the_run(place):
     place.seen["off"] = 1
     stops("another month", open_today.opening, place.new)
     assert not place.seen["held"]
+
+
+def test_rows_that_another_version_made_are_named(tmp_path):
+    people, waves = fake_lives.sipp(600, 7, 3_000_001)
+    some = people.pid.isin(people.pid[::3])
+    made = lambda name, w, who: bench.build(people[who].reset_index(drop=True), w[w.pid.isin(people.pid[who])].reset_index(drop=True), [], keep=str(tmp_path / name)) and bench.load(str(tmp_path / name))
+    whole, part = made("whole", waves, some | True), made("part", waves, some)
+    assert open_today.the_same_rows(whole, part) == len(part.pid) > 100
+    stops("differ in .*'poorhealth'.*'health", open_today.the_same_rows, whole, made("other", waves.assign(health=waves.health.where(waves.year % 2 == 0)), some))
+    stops("pairs went missing", open_today.the_same_rows, part, whole)
 
 
 def made_up_march(seed, n=6000):

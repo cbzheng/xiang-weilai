@@ -137,7 +137,7 @@ def look_ahead(new):
     from . import look
     said = look.look(str(new), str(EXAM / "look.json"), str(NOW_ON_PAGE))
     del said["takes_the_page"]                                             # that was the rule of items 70 and 72
-    looks.append(dict(when=clock(), sha256=is_, not_worse=said["representative"]["new_against_now"]["pooled"]["to"] >= 0, **said))
+    looks.append(dict(when=clock(), sha256=is_, not_worse=not said["representative"]["new_against_now"]["pooled"]["clearly_worse"], **said))
     json.dump(looks, open(LOOKED, "w"), indent=1)
     print("five years ahead the new file is", "not clearly worse" if looks[-1]["not_worse"] else "CLEARLY WORSE", "than the one on the page (item 87)")
 
@@ -262,7 +262,8 @@ def opening(new, again=""):
 
 
 def the_same_rows(whole, part) -> int:
-    """The way through the lock changes nothing, and the open rows are those that this very code makes. whole, part: benches; every pair of `part` is in `whole`."""
+    """The way through the lock changes nothing, and the open rows are those that this very code makes. whole, part: benches as they were written (bench.load;
+    today.now() adds to them); every pair of `part` is in `whole`."""
     import numpy as np
     import pandas as pd
     at = lambda B: pd.MultiIndex.from_arrays([B.pid, B.ya, B.yb])
@@ -309,7 +310,7 @@ def attempt(new, folder, panel=2021):
     today.NOW, today.now.__defaults__ = open_, (open_,)
     out = held(today.Locked(folder / "tried.enc", key), today.Locked(folder / "tried_fresh.enc", key, today.FRESH), {"now": (str(NOW_ON_PAGE), "xgbold"), "new": (str(new), "xgb")}, folder / "rows", (2018, 2019, 2023, 2024), ((2018, 2023), (2019, 2024)),
                ((2018, 2024), (2019, 2024)), folder / "tried.json")
-    print("the rows that went through the lock are those the fits learned from:", the_same_rows(bench.load(f"{DATA}/bench4"), today.now(str(folder / "rows"))))
+    print("the rows that went through the lock are those the fits learned from:", the_same_rows(bench.load(f"{DATA}/bench4"), bench.load(str(folder / "rows"))))
     json.dump(dict(when=clock(), sha256=decides), open(TRIED, "w"), indent=1)      # `freeze` asks for it
     return out
 
