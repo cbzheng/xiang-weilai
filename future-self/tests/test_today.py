@@ -86,7 +86,12 @@ def test_the_exam_runs_and_judges_only_strangers(made):
     assert r["single"]["people"] > 1000 and set(r["models"]["now"]["verdict"]) == set("abcd") | {"all"}
     assert r["models"]["new"]["single"]["against_the now model"]["pooled"]["less_error_pct"] == 0 and not r["the_new_model_takes_the_page"]      # the same file twice
     assert {"16-24", "25-35", "born outside the US"} <= set(r["models"]["now"]["single"]["ranges"])
-    assert set(r["models"]["now"]["crowd"]) == {"2019 to 2025", "2020 to 2025", "2021 to 2026", "2022 to 2026"}
+    now, single = r["models"]["now"], r["models"]["now"]["single"]
+    assert set(now["crowd"]) == {"2019 to 2025", "2020 to 2025", "2021 to 2026", "2022 to 2026"}
+    assert now["crowd"]["2019 to 2025"]["people"][0] == int(((table.year == 2019) & (table.age >= 16) & (table.age < 36)).sum())                  # everybody, no sample
+    assert set(r["yardstick_for_the_country"]["crowd"]["2019 to 2025"]["outcomes"]) == set(today.SEVEN)
+    assert all(0 <= v["said"] <= 100 and v["n"] >= 300 for v in single["odds_level_by_level"]) and set(single["one_year_ahead"]) == {"met a fourth time", "not met a fourth time"}
+    assert single["one_answer_in_five_left_out"]["against_today"] and single["latest_panel"]["against_the new model"]["pooled"]["less_error_pct"] == 0
     assert set(r["models"]["now"]["crowd"]["2019 to 2025"]["outcomes"]) == set(today.SEVEN) and "poorhealth" in r["models"]["now"]["fresh_sipp_samples"]["2018 to 2023"]["outcomes"]
 
 
@@ -138,6 +143,38 @@ def test_the_verdict_needs_all_four_parts():
     for part, single, gaps in (("a", r(a=False), (1.,)), ("a", r(late=False), (1.,)), ("c", r(new=75.), (1.,)), ("b", r(b=False), (1.,)), ("c", r(all=82.1), (1.,)), ("c", r(young=75.9), (1.,)), ("c", r(old=84.1), (1.,)), ("d", r(), (3.1, 3.))):
         v = today.verdict(single, crowd(*gaps), "xgb")
         assert not v[part] and not v["all"] and sum(v[k] for k in "abcd") == 3
+
+
+def test_the_last_march_read_by_age_is_what_anybody_can_look_up():
+    """People of 25 in 2019 are 30 in 2024: the share among those who are 30 in 2024, whatever they said in 2019."""
+    import pandas as pd
+    t = pd.concat([people_met(2019), people_met(2024)], ignore_index=True)
+    t["work"] = np.where(t.year == 2024, np.where(t.age.between(29, 32), 1., 0.), t.work)
+    p = today.Pair(t, 2019, 2024, "cps")
+    M = today.read_by_age(t, 2024, p, today.SEVEN)
+    a = np.floor(p.base.age)
+    assert (M["work"][a == 25] == 1).all() and (M["work"][a == 20] == 0).all() and set(M) == set(today.SEVEN)
+    r = today.averages(lambda q, g: M, [p], today.SEVEN)["2019 to 2024"]
+    assert r["average_gap"] < 3                                            # the same March judges and is read here
+
+
+def test_income_ranges_are_widened_once_and_levels_depend_on_the_years_ahead(made):
+    import pandas as pd
+    from lives import small as S
+    table = pd.concat([people_met(y) for y in range(2014, 2025)], ignore_index=True)
+    m = today.fit(today.Rows(2024, 1, 1), k=2, epochs=1, width=(16, 8))
+    was = {y["id"]: dict(y) for y in m["ys"]}
+    today.settle(m, 2024, table, most=600)
+    for y in m["ys"]:
+        if y["kind"] == "span":
+            wider = today.WIDER.get(y["id"], 1.)
+            assert np.allclose(y["stretch"], [v * wider for v in was[y["id"]]["stretch"]])
+        assert ("by_gap" in y) == (y["id"] in today.SEVEN)
+    X = today.form_of(table[table.year == 2020][:50], today.form_in(m), 3.)
+    outs, y = S.raw(m, X), next(y for y in m["ys"] if y["id"] == "owner")
+    y["by_gap"] = .5
+    z = lambda gap: (lambda p: np.log(p / (1 - p)))(S.read(m, outs, y, X[:, 0], gap=gap))
+    assert np.allclose(z(3.) + 1., z(5.)) and np.allclose(today.said(m, X, R_OUT, outs)[0]["owner"], S.read(m, outs, y, X[:, 0], gap=3.))
 
 
 def test_the_cps_judges_births_by_women_and_home_from_22_on():
@@ -217,13 +254,13 @@ def test_the_page_adds_the_third_member_as_the_fit_does(made, tmp_path):
     D = today.Rows(2021, 1, 1, form=today.TOLD)
     m = today.fit(D, k=2, epochs=1, width=(16, 8), share=.4, seeds=2)
     for y, o in zip(m["ys"], R.OUT):
-        y.update({q: o[q] for q in ("given", "lo", "hi") if q in o}, move=.05, by_age=.1)
+        y.update({q: o[q] for q in ("given", "lo", "hi") if q in o}, move=.05, by_age=.1, by_gap=.2)
     S.export(m, str(tmp_path / "m.json"), dict(fixed={"gap": 5, "sipp": 1}), digits=5)
     X = D.X[D.sipp][:40]
     X = X[~np.isnan(X).all(1)]
     told, outs = page(str(tmp_path / "m.json"), today.TOLD, X, str(tmp_path)), S.raw(m, X)
     for y, o in zip(m["ys"], R.OUT):
-        v = S.read(m, outs, y, X[:, 0])
+        v = S.read(m, outs, y, X[:, 0], gap=X[:, -1])
         if y["kind"] == "odds":
             assert np.abs(v - [r["odds"][y["id"]] for r in told]).max() < 2e-3, y["id"]
         else:

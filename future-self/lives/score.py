@@ -26,7 +26,7 @@ def compare(rows: list[dict], draws: int = 2000, seed: int = 1) -> dict:
     q = lambda v: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
     pct = lambda v: round(100 * (1 - float(np.exp(v))), 2)
     out = {"pooled": {"less_error_pct": pct(logs.mean()), "from": pct(q(L.mean(1))[1]), "to": pct(q(L.mean(1))[0]),
-                      "passes": bool(np.percentile(L.mean(1), 97.5) < 0)}, "outcomes": {}}
+                      "passes": bool(np.percentile(L.mean(1), 97.5) < 0), "clearly_worse": bool(np.percentile(L.mean(1), 2.5) > 0)}, "outcomes": {}}
     for k, r in enumerate(rows):
         out["outcomes"][r["name"]] = {"less_error_pct": pct(logs[k]), "from": pct(q(L[:, k])[1]), "to": pct(q(L[:, k])[0]), "n": int(len(r["fam"]))}
     return out

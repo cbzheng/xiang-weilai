@@ -6,8 +6,11 @@ import json
 import os
 import subprocess
 import sys
+import types
 import zipfile
 from pathlib import Path
+import numpy as np
+import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -54,12 +57,18 @@ def place(tmp_path, monkeypatch):
         seen["held"].append(dict(key="SEAL_KEY" in os.environ, mark=(folder / "opened").exists(), book=open_today.OPENED.exists(), models=models, mode=folder.stat().st_mode & 0o777))
         if seen["stop"]:
             raise RuntimeError("something stopped the run")
-        Path(file).write_text("{}")
+        Path(file).write_text(json.dumps(dict(the_new_model_takes_the_page=seen["takes"])))
 
-    seen, exam3 = dict(fetched=[], held=[], stop=False, off=0), home / "exam3"
-    for n, v in dict(ROOT=r, FROZEN=r / "results/today_frozen.json", RESULT=r / "results/today.json", OPENED=r / "results/today_opened.json", MANIFEST=r / "results/seal_manifest.json",
+    def look(new, file, now):
+        seen["looked"].append((new, now))
+        return dict(about="x", takes_the_page=False, representative=dict(people=886, new_against_now=dict(pooled={"from": -1., "to": seen["to"]})))
+
+    seen, exam3 = dict(fetched=[], held=[], looked=[], stop=False, off=0, to=.4, takes=True), home / "exam3"
+    for n, v in dict(ROOT=r, FROZEN=r / "results/today_frozen.json", RESULT=r / "results/today.json", OPENED=r / "results/today_opened.json", LOOKED=r / "results/today_look.json", MANIFEST=r / "results/seal_manifest.json",
                      NOW_ON_PAGE=r / "page/model.json", SEALED=home / "sealed", OPEN=str(home / "open"), OPEN_CPS=str(home / "cps"), EXAM=exam3, TRIED=exam3 / "tried.json", held=exam, ROOM=1).items():
         monkeypatch.setattr(open_today, n, v)
+    monkeypatch.setattr("lives.look.look", look)
+    monkeypatch.setenv("YOUNG_DIR", str(home / "exam2"))
     monkeypatch.setattr(today, "NOW", str(home / "bench"))
     monkeypatch.setattr(open_today.cps, "fetch", fetch)
     monkeypatch.setattr(today, "Locked", lambda path, key, like=None: (Path(path).name, key.hex()))
@@ -83,11 +92,13 @@ def go_through_try(p):
     open_today.TRIED.write_text(json.dumps(dict(sha256=open_today.tried(open_today.what_decides(p.new)))))
 
 
-def ready(p):
+def ready(p, look=True):
     (p.r / "PROTOCOL.md").write_text("85. Before.\n" + RULE.replace("    PRACTICE\n", ""))
     go_through_try(p)
     commit(p)
     open_today.freeze(p.new)
+    if look:
+        open_today.look_ahead(p.new)
     commit(p)
 
 
@@ -147,6 +158,32 @@ def test_nothing_is_fetched_or_opened_unless_all_is_as_frozen(place):
     assert not place.seen["fetched"] and not place.seen["held"] and not (open_today.EXAM / "opened").exists() and not open_today.OPENED.exists()
 
 
+def test_the_look_at_five_years_ahead_comes_after_the_freeze_and_once(place):
+    commit(place)
+    stops("freeze these two files first", open_today.look_ahead, place.new)
+    ready(place, look=False)
+    stops("look at the two files five years ahead first", open_today.opening, place.new)
+    open_today.look_ahead(place.new)
+    (look,) = json.loads(open_today.LOOKED.read_text())
+    assert look["not_worse"] and "takes_the_page" not in look and look["sha256"] == open_today.models(json.loads(open_today.FROZEN.read_text())["sha256"])
+    stops("looked at already", open_today.look_ahead, place.new)
+    place.key()
+    stops("not committed", open_today.opening, place.new)
+    commit(place)
+    place.key()
+    open_today.opening(place.new)
+    assert place.seen["looked"] == [(place.new, str(open_today.NOW_ON_PAGE))] and len(place.seen["held"]) == 1
+
+
+@pytest.mark.parametrize("takes, to, page", [(True, .4, True), (True, 0., True), (True, -.1, False), (False, .4, False)])
+def test_the_page_changes_only_if_the_look_allows_it_too(place, takes, to, page):
+    place.seen.update(takes=takes, to=to)
+    ready(place)
+    open_today.opening(place.new)
+    out = json.loads(open_today.RESULT.read_text())
+    assert out["the_new_model_takes_the_page"] is page and out["five_years_ahead"]["not_worse"] is (to >= 0) and out["five_years_ahead"]["people"] == 886
+
+
 def test_an_item_after_the_rule_does_not_change_it(place):
     ready(place)
     with open(place.r / "PROTOCOL.md", "a") as f:
@@ -201,6 +238,39 @@ def test_files_of_another_month_stop_the_run(place):
     place.seen["off"] = 1
     stops("another month", open_today.opening, place.new)
     assert not place.seen["held"]
+
+
+def made_up_march(seed, n=6000):
+    r = np.random.default_rng(seed)
+    yes = lambda p: (r.random(n) < p).astype(float)
+    return pd.DataFrame(dict(year=2024, age=r.uniform(15, 45, n), work=np.where(r.random(n) < .01, np.nan, yes(.7)), student=yes(.24), partner=yes(.45), married=yes(.33), owner=yes(.29), athome=yes(.36), kids=yes(.3),
+                             youngest=r.uniform(0, 15, n), abroad=yes(.17), woman=yes(.5), weight=np.full(n, 1800.)))
+
+
+def made_up_panel(seed, year, n=600):
+    r = np.random.default_rng(seed)
+    v = {k: np.where(r.random(n) < .05, np.nan, r.normal(3, .3, n) if k in ("pay", "income") else r.normal(38, 5, n) if k == "hours" else r.random(n) < .4) for k in today.TEN + today.ALSO}
+    return types.SimpleNamespace(judged=np.ones(n, bool), age=r.uniform(16, 36, n), ya=np.full(n, year), kinds={k: "amount" if k in ("pay", "income", "hours") else "chance" for k in v}, today=v, Y=dict(v))
+
+
+def test_a_question_read_wrongly_stops_the_run_before_any_figure(monkeypatch, capsys):
+    known, bench_ = {2024: made_up_march(1), 2022: made_up_march(5)}, made_up_panel(2, 2021)
+    monkeypatch.setattr(today, "marches", lambda *y, opening=False: pd.concat([known[k] for k in y]))
+    exam = dict(rows=made_up_panel(3, 2022))
+    monkeypatch.setattr(today, "now", lambda folder=None: exam["rows"] if folder else bench_)
+    new = pd.concat([made_up_march(4).assign(year=2025), made_up_march(6).assign(year=2026)])
+    check = lambda table: open_today.read_rightly(table, (2025, 2026), Path("exam"))
+    check(new)
+    late = new.year == 2026
+    for wrong, says in ((new.assign(owner=np.where(late, 1 - new.owner, new.owner)), r"\['owner in the March of 2026'\]"), (new.assign(student=np.nan), "student in the March of 2025', 'student in the March of 2026"),
+                        (new.assign(work=np.where(new.age < 18, np.nan, new.work)), "work in the March of 2025"), (new.assign(weight=new.weight / 100), "number of people in the March of 2025")):
+        stops(says, check, wrong)
+    exam["rows"].Y["pay"] = np.full(600, np.nan)
+    stops(r"\['pay, fourth interview, of the panel of 2022'\]", check, new)
+    exam["rows"] = made_up_panel(3, 2022)
+    exam["rows"].today["poorhealth"] = np.ones(600)
+    stops("poorhealth, first interview, of the panel of 2022", check, new)
+    assert not any(c.isdigit() for c in capsys.readouterr().out)          # no figure is printed
 
 
 def test_what_is_downloaded_is_what_is_read(tmp_path):

@@ -177,6 +177,15 @@ def fit(X, Y, spec, ys, fold, k=5, width=(96, 64), epochs=14, batch=2048, lr=3e-
 GROW = dict(learning_rate=.08, num_leaves=14, min_data_in_leaf=150, feature_fraction=.6, bagging_fraction=.7, bagging_freq=1, lambda_l2=20., max_bin=63, verbosity=-1, num_threads=1, force_col_wise=True)
 
 
+def hidden(X, spec, g, drop=.08):
+    """The answers with some hidden at random, because people leave out questions: most rows lose none, some a few, a few nearly all."""
+    Z, rate = X.copy(), g.choice([0, .2, .6, 1.], len(X), p=[1 - 4 * drop, 2 * drop, drop, drop])
+    for c, s in enumerate(spec):
+        if s["flag"]:
+            Z[g.random(len(X)) < rate, c] = np.nan
+    return Z
+
+
 def grow(X, S, ys, spec, fold, k, weight, year, shifts, rounds=110, most=140000, drop=.08):
     """Per outcome k small boosted-tree fits, each without a fold. They take the answers as typed; hidden and missing ones are blank.
     What the networks found about good and bad years is taken out first. Returns the trees and what left-out rows get from them."""
@@ -195,11 +204,7 @@ def grow(X, S, ys, spec, fold, k, weight, year, shifts, rounds=110, most=140000,
                 w = None
             else:
                 w = None if weight is None else weight[r]
-            Z = X[r].copy()
-            rate = g.choice([0, .2, .6, 1.], len(r), p=[1 - 4 * drop, 2 * drop, drop, drop])
-            for c, s in enumerate(spec):
-                if s["flag"]:
-                    Z[g.random(len(r)) < rate, c] = np.nan
+            Z = hidden(X[r], spec, g, drop)
             c = y["at"] + (0 if y["kind"] == "odds" else MID)
             off = np.zeros(len(r)) if year is None else shifts[f][year[r], c].astype(float)
             t = S[r, j]
@@ -311,13 +316,16 @@ def raw(model, X):
     return outs
 
 
-def read(model, outs, y, age=None, calibrated=True):
-    """Chance per row, or quantiles per row on the outcome's own (log) scale. age: needed where the chances were lined up by age (today.line_up)."""
+def read(model, outs, y, age=None, calibrated=True, gap=5.):
+    """Chance per row, or quantiles per row on the outcome's own (log) scale. age and gap, the years ahead: needed where the chances were lined up by them
+    (today.line_up)."""
     if y["kind"] == "odds":
         z = np.mean([o[:, y["at"]] for o in outs], 0)
         a, b = (y.get("a", 1), y.get("b", 0)) if calibrated else (1, 0)
         if calibrated and y.get("by_age"):
             b = b + y["by_age"] * tens(age)
+        if calibrated and y.get("by_gap"):
+            b = b + y["by_gap"] * (np.asarray(gap, float) - 5)
         return 1 / (1 + np.exp(-(a * z + b)))
     q = np.mean([quantiles(torch.from_numpy(np.asarray(o[:, y["at"]:y["at"] + 11], np.float32))).numpy() for o in outs], 0)
     if calibrated and "stretch" in y:

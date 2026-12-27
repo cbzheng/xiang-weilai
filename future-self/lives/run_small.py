@@ -126,16 +126,18 @@ def enough(age, people, children):
     return people >= 60 and (age <= 30 or children < people / 2)
 
 
-def reword(file, words, counts):
-    """New wording in a finished model, and its averages by age by today's rule. The fit is not touched. counts: results/age_averages.json, how many
-    people stand behind each average."""
-    m, words, counts = json.load(open(file)), json.load(open(words)), json.load(open(counts))["by_outcome_and_age"]
+def reword(file, words, counts=None):
+    """New wording in a finished model. The fit is not touched. counts: results/age_averages.json, how many people stand behind each average by age, for a
+    model whose averages come from the surveys themselves: those that rest on too few are taken out."""
+    m, words, counts = json.load(open(file)), json.load(open(words)), json.load(open(counts))["by_outcome_and_age"] if counts else None
 
     def children(c):                                             # where one survey has fewer than 60 people the file gives no numbers, only who has the rest
         n = c["by_survey"]["children of the NLSY79 women"]
         return n if isinstance(n, int) else {"none": 0, "fewer than 60": 0, "all the others": c["people"]}[n]
     for y in m["y"]:
         y.update(words["outcomes"][y["id"]])
+        if not counts:
+            continue
         old, c = m["overall"][y["id"]], counts[y["id"]]
         m["overall"][y["id"]] = {a: shown(y, (v["lo"], v["mid"], v["hi"])) if y["kind"] == "span" else v for a, v in old.items() if enough(int(a), c[a]["people"], children(c[a]))}
     m.update(words["meta"], derived=words["derived"])
@@ -206,7 +208,7 @@ def made_up(m, form, out, file, n=300):
 
 if __name__ == "__main__":
     if sys.argv[1] == "reword":
-        reword(*sys.argv[2:5])
+        reword(*sys.argv[2:5])                                   # <file> page/words.json [results/age_averages.json]
         sys.exit()
     t0, B = time.time(), bench.load()
     if sys.argv[1] == "export":

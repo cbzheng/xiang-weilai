@@ -17,10 +17,12 @@ what happens in four to six years. Each survey keeps its own yearly levels (SIPP
 differently, or a sample that is drawn differently, is not taken for how life goes. The forecasts then take the average of SIPP's last ten years as normal.
 """
 from __future__ import annotations
+import copy
 import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from scipy.optimize import least_squares
 from . import bench, run_small as R, small as S
@@ -123,7 +125,7 @@ class Rows:
             setattr(self, k, np.concatenate(getattr(self, k)))
 
 
-def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None, share=0., seeds=2):
+def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None, share=0., seeds=2, drop=.08):
     """The recipe of the model on the page. With SIPP in it, chances and ranges are lined up with SIPP's own answers of the last ten years, on families left
     out of the fit, for every outcome that SIPP asks. share: how much the larger trees count, if they are to be a third member."""
     ys = [{q: v for q, v in y.items() if q in ("id", "kind", "f")} for y in D.out]
@@ -136,7 +138,7 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None, share=0., seed
             oof[:, c] += m["moved"][:, c]
     late = D.main & (D.year > D.T - 10)
     if share:
-        m["larger"], left = larger(D, m["ys"], seeds)
+        m["larger"], left = larger(D, m["ys"], seeds, drop=drop)
         m["share"] = share
         late &= ~np.isnan(left).any(1)                                    # lined up on the families that taught neither
         oof[late] = S.join([oof[late]], m["ys"], left[late], share)[0]
@@ -150,7 +152,7 @@ def fit(D, k=5, epochs=9, threads=1, width=(128, 96), level=None, share=0., seed
 def said(m, X, out, outs=None):
     """Expected values and ranges in the bench's outcomes and scales, as run_small.forecast. outs: what S.raw(m, X) gave before."""
     outs = S.raw(m, X) if outs is None else outs
-    got, M, Q = {y["id"]: S.read(m, outs, y, X[:, 0]) for y in m["ys"]}, {}, {}
+    got, M, Q = {y["id"]: S.read(m, outs, y, X[:, 0], gap=X[:, [s["id"] for s in m["spec"]].index("gap")]) for y in m["ys"]}, {}, {}
     for y in out:
         v = got[y["id"]]
         if y["kind"] == "odds":
@@ -198,7 +200,7 @@ def boosted(D, new=None, ks=TEN, folder="xgbtoday", seeds=1, keep=None):
         for rows in ("main", "all"):
             q = ok & ~hold & (D.main | (rows == "all"))
             d = xgb.QuantileDMatrix(Z[q], y[q], weight=D.w[q], max_bin=p["max_bin"], nthread=1)
-            e = xgb.QuantileDMatrix(Z[v], y[v], max_bin=p["max_bin"], nthread=1, ref=d)
+            e = xgb.QuantileDMatrix(Z[v], y[v], weight=D.moved[v], max_bin=p["max_bin"], nthread=1, ref=d)      # people SIPP tends to lose count more here too
             b = xgb.train(p, d, 1200, evals=[(e, "v")], early_stopping_rounds=30, verbose_eval=False)
             if best is None or b.best_score < best[0]:
                 best = (b.best_score, rows, max(20, b.best_iteration + 1))
@@ -246,15 +248,16 @@ def rival(way, X, seeds=1, form=TOLD):
     return out
 
 
-# ---- a third member for the page: larger trees on complete answers, taught by all surveys together
+# ---- a third member for the page: larger trees, taught by all surveys together
 LARGE = dict(learning_rate=.05, min_data_in_leaf=120, feature_fraction=.6, bagging_fraction=.75, bagging_freq=1, lambda_l2=10., max_bin=127, verbosity=-1, num_threads=1, force_col_wise=True)
 LEAVES = (31, 15, 63, 31)                                                 # one kind after another: trees that differ add more to each other
 
 
-def larger(D, ys, seeds=2, most=900, **more):
-    """For each outcome of the page boosted trees in the page's own shape. Unlike the small trees (small.grow) they see every answer, so they are a little
-    sharper for people who fill in the whole form. Their number is chosen on a quarter of the families, on SIPP's first and fourth interviews. On the scale of the
-    networks: logits, and amounts as standardised in `ys`. Returns the trees, and for that quarter what trees say that were not taught by it (else NaN)."""
+def larger(D, ys, seeds=2, most=900, drop=.08, **more):
+    """For each outcome of the page boosted trees in the page's own shape, several times as large as the small ones (small.grow) and like them taught with answers
+    hidden at random, or a question that somebody leaves out would send them anywhere. Their number is chosen on a quarter of the families, on SIPP's first and
+    fourth interviews. On the scale of the networks: logits, and amounts as standardised in `ys`. Returns the trees, and for that quarter what trees say that were
+    not taught by it (else NaN)."""
     import lightgbm as lgb
     out, hold, how, left = [], folds(D.fam, 4, 3) == 0, dict(LARGE, **more), np.full((len(D.X), len(ys)), np.nan)
     form = dict(max_bin=how["max_bin"], verbosity=-1)
@@ -267,10 +270,11 @@ def larger(D, ys, seeds=2, most=900, **more):
         made = []
         for i in range(seeds):
             obj = dict(how, num_leaves=LEAVES[i % len(LEAVES)], objective="binary" if odds else "regression", metric="binary_logloss" if odds else "l2", seed=i, bagging_seed=i, feature_fraction_seed=i)
-            d = lgb.Dataset(D.X[a], t[a], weight=D.w[a], params=form)
+            Z = S.hidden(D.X, D.form, np.random.default_rng(1000 * j + i), drop) if drop else D.X
+            d = lgb.Dataset(Z[a], t[a], weight=D.w[a], params=form)
             b = lgb.train(obj, d, most, valid_sets=[lgb.Dataset(D.X[judged], t[judged], weight=D.moved[judged], reference=d)], callbacks=[lgb.early_stopping(40, verbose=False)])
             left[hold, j] = np.nan_to_num(left[hold, j]) + b.predict(D.X[hold], raw_score=True) / seeds
-            b = lgb.train(obj, lgb.Dataset(D.X[ok], t[ok], weight=D.w[ok], params=form), max(30, int(b.best_iteration * 1.1)))
+            b = lgb.train(obj, lgb.Dataset(Z[ok], t[ok], weight=D.w[ok], params=form), max(30, int(b.best_iteration * 1.1)))
             made.append(dict(base=0., trees=S.flat(b)))                   # lightgbm puts the starting value into the first tree
         out.append(made)
     return out, left
@@ -402,9 +406,9 @@ class Pair:
 
 
 def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
-    """Moves the chances of a fitted model so that on average they fit the fresh samples: for each outcome one shift on the logit scale and one more for each ten
-    years of age, both held back by `hold`. Whether someone is married is moved among those with a partner. Writes `b` and `by_age` into m["ys"].
-    outs: what S.raw() says about each pair's earlier people, if it is known already."""
+    """Moves the chances of a fitted model so that on average they fit the fresh samples: for each outcome one shift on the logit scale, one more for each ten
+    years of age, and one for each year that the forecast looks further ahead than five, all held back by `hold`. Whether someone is married is moved among
+    those with a partner. Writes `b`, `by_age` and `by_gap` into m["ys"]. outs: what S.raw() says about each pair's earlier people, if it is known already."""
     of = {y["y"]: next(q for q in m["ys"] if q["id"] == y["id"]) for y in out}
     flip = {y["y"]: y.get("flip", False) for y in out}
     outs = outs or [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in pairs]
@@ -412,18 +416,19 @@ def line_up(m, out, pairs, ks=STATES, hold=.35, outs=None):
         y, seen, want = of[k], [], []
         for p, o in zip(pairs, outs):
             age = p.base.age.to_numpy(float)
-            z = np.log((c := np.clip(S.read(m, o, y, age), 1e-6, 1 - 1e-6)) / (1 - c))
-            with_ = S.read(m, o, of["partner"], age) if k == "married" else 1.
+            z = np.log((c := np.clip(S.read(m, o, y, age, gap=p.gap), 1e-6, 1 - 1e-6)) / (1 - c))
+            with_ = S.read(m, o, of["partner"], age, gap=p.gap) if k == "married" else 1.
             for b in range(4):
                 r = (p.bands(p.base, False) == b) & p.counts(p.base, k, False)
                 m_, se = p.share(k, b)
                 if np.isnan(m_) or not r.any():
                     continue
-                seen.append((z[r], (with_[r] if k == "married" else np.ones(r.sum())), p.base.weight.to_numpy(float)[r], (p.base.age.to_numpy()[r] - 26) / 10))
+                seen.append((z[r], (with_[r] if k == "married" else np.ones(r.sum())), p.base.weight.to_numpy(float)[r], (p.base.age.to_numpy()[r] - 26) / 10, p.gap - 5))
                 want.append((1 - m_ if flip[k] else m_, np.hypot(se, .01)))
-        miss = lambda d: np.array([(np.average(f / (1 + np.exp(-(z + d[0] + d[1] * a))), weights=w) - v) / se for (z, f, w, a), (v, se) in zip(seen, want)] + [d[0] / hold, d[1] / hold])
-        d = least_squares(miss, [0., 0.], bounds=(-5, 5)).x
-        y["b"], y["by_age"] = y.get("b", 0.) + d[0], y.get("by_age", 0.) + d[1]
+        miss = lambda d: np.array([(np.average(f / (1 + np.exp(-(z + d[0] + d[1] * a + d[2] * more))), weights=w) - v) / se for (z, f, w, a, more), (v, se) in zip(seen, want)]
+                                  + [d[0] / hold, d[1] / hold, d[2] / (hold / 3)])
+        d = least_squares(miss, [0., 0., 0.], bounds=(-5, 5)).x
+        y["b"], y["by_age"], y["by_gap"] = y.get("b", 0.) + d[0], y.get("by_age", 0.) + d[1], y.get("by_gap", 0.) + d[2]
     return m
 
 
@@ -455,7 +460,7 @@ def line_up_amounts(m, out, pairs, ks=("pay", "income", "hours"), hold=.2, outs=
         A, b = [[1 / hold, 0.], [0., 1 / hold]], [0., 0.]
         for p, o in zip(pairs, outs):
             age = p.base.age.to_numpy(float)
-            q, c = S.read(m, o, of[k], age), S.read(m, o, of["work"], age) if k != "income" else 1.
+            q, c = S.read(m, o, of[k], age, gap=p.gap), S.read(m, o, of["work"], age, gap=p.gap) if k != "income" else 1.
             for tens, (f, y, n) in zip((-.75, -.25, .25, .75), middles(p, k, q, c, (.5,))):      # the middles of the bands of age, as small.tens()
                 se = np.hypot(1.25 / np.sqrt(max(n, 1)), .02)             # roughly
                 A.append([1 / se, tens / se])
@@ -465,14 +470,22 @@ def line_up_amounts(m, out, pairs, ks=("pay", "income", "hours"), hold=.2, outs=
     return m
 
 
-def settle(m, T, table, years=3, hold=.35, most=12000, first=2014):
-    """Sets the levels of a fitted model by the latest years known by T: the chances the CPS can judge, and hourly pay, by its Marches of the last `years` years,
-    from four to six years before, as on the page. Income stays as SIPP and the older surveys tell it, because the CPS adds up many questions and comes out
-    higher than what people say when they are asked for one sum; health too, see Pair. Everything else stays as fitted."""
-    P = [Pair(table, b - g, b, "cps", most) for b in range(T - years + 1, T + 1) for g in (4, 5, 6) if b - g >= first]
+WIDER = {"income": 1.1}      # as fitted, 80% ranges of family income held 77% of the time in years after the fit: these years moved more than people differ
+
+
+def settle(m, T, table, years=3, hold=.35, most=12000, first=2014, wider=WIDER):
+    """Makes a fitted model ready for the years to come. The levels of the chances the CPS can judge, and of hourly pay, are set by its Marches of the last
+    `years` years known by T: the chances from three to six years before, so that they are right on average at each distance, pay from four to six. Income stays
+    as SIPP and the older surveys tell it, because the CPS adds up many questions and comes out higher than what people say when they are asked for one sum;
+    health too, see Pair. Ranges of WIDER are widened. Everything else stays as fitted. Once for each fit."""
+    P = [Pair(table, b - g, b, "cps", most) for b in range(T - years + 1, T + 1) for g in (3, 4, 5, 6) if b - g >= first]
     outs = [S.raw(m, form_of(p.base, form_in(m), float(p.gap))) for p in P]
     line_up(m, R.OUT, P, SEVEN, hold, outs)
-    line_up_amounts(m, R.OUT, P, ("pay",), outs=outs)
+    far = [k for k, p in enumerate(P) if p.gap >= 4]
+    line_up_amounts(m, R.OUT, [P[k] for k in far], ("pay",), outs=[outs[k] for k in far])
+    for y in m["ys"]:
+        if y["id"] in wider:
+            y["stretch"] = [v * wider[y["id"]] for v in y["stretch"]]
     return m
 
 
@@ -663,7 +676,9 @@ def by_page(model, X, form, out, where):
     from .look import page
     ids = {x["id"] for x in json.load(open(model))["x"]}
     use = [j for j, f in enumerate(form) if f["id"] in ids]
-    told, M, Q = page(model, [form[j] for j in use], X[:, use], where), {}, {}
+    parts = np.array_split(X[:, use], max(1, min(4, len(X) // 1000)))      # side by side: one forecast takes up to 20 milliseconds
+    with ThreadPoolExecutor(4) as pool:
+        told, M, Q = [r for some in pool.map(lambda q: page(model, [form[j] for j in use], q, where), parts) for r in some], {}, {}
     for y in out:
         if y["kind"] == "odds":
             p = np.array([r["odds"][y["id"]] for r in told])
@@ -722,6 +737,21 @@ def judge(E, te, M, Q, bases, weight, groups):
         gaps = [abs(v["given"] - v["happened"]) for k, v in out.items() if k in TEN]
         return dict(outcomes=out, average_gap=round(float(np.mean(gaps)), 2) if gaps else None)
 
+    def level_by_level(who=True, w=weight):
+        """When it says 70 in 100, does it happen 70 times? All chances of the page that can be checked, together."""
+        g, h, v = (np.concatenate(x) for x in zip(*[(M[k][ok], y[k][ok], w[ok]) for k in TEN + ALSO if E.kinds.get(k) == "chance" and k in M for ok in [~np.isnan(y[k]) & who]]))
+        b = np.minimum((g * 10).astype(int), 9)
+        return [dict(said=round(100 * float(np.average(g[r], weights=v[r])), 1), happened=round(100 * float(np.average(h[r], weights=v[r])), 1), n=int(r.sum())) for i in range(10) for r in [b == i] if r.sum() >= 300]
+
+    def earning_more(w=weight):
+        """More an hour than today, among those paid at both interviews: a count the page draws from its range for pay."""
+        now_ = E.today["pay"][te].astype(float)
+        ok = ~np.isnan(now_ + y["pay"]) & (E.today["work"][te] == 1)
+        if "pay" not in Q or ok.sum() < 300:
+            return None
+        said = np.array([1 - np.interp(v, q, S.LEVELS, left=.01, right=.99) for v, q in zip(now_[ok], Q["pay"][ok])])
+        return dict(given=round(100 * float(np.average(said, weights=w[ok])), 1), happened=round(100 * float(np.average(y["pay"][ok] > now_[ok], weights=w[ok])), 1), n=int(ok.sum()))
+
     def ranges(who=True, w=weight):
         got = {k: (held(y[k][ok], Q[k][ok, 1], Q[k][ok, 9]), w[ok]) for k in ("pay", "hours", "income") if k in Q for ok in [~np.isnan(y[k]) & who] if ok.sum() >= 100}
         if not got:
@@ -734,6 +764,7 @@ def judge(E, te, M, Q, bases, weight, groups):
     out["as_sampled"] = {n: against(b, w=even) for n, b in bases.items()} | dict(ranges=ranges(w=even), chances=told(w=even))
     out["absolute_error"] = {k: dict(ours=round(float(np.average(np.abs(M[k][ok] - y[k][ok]), weights=weight[ok])), 4), today=round(float(np.average(np.abs(E.today[k][te][ok] - y[k][ok]), weights=weight[ok])), 4))
                              for k in TEN for ok in [~np.isnan(y[k] + M[k] + E.today[k][te])]}
+    out["odds_level_by_level"], out["earning_more"] = level_by_level(), earning_more()
     out["ranges"] = dict(everyone=ranges(), **{n: ranges(g) for n, g in groups.items()})
     out["chances"] = dict(everyone=told(), **{n: told(g) for n, g in groups.items()})
     out["amounts_off_pct"] = {k: round(100 * float(np.expm1(np.average(M[k][ok] - y[k][ok], weights=weight[ok]))), 1) for k in ("pay", "income") for ok in [~np.isnan(y[k])]}
@@ -762,53 +793,94 @@ def singles(folder, models):
     te = np.where(E.judged & (E.age >= AGES[0]) & (E.age < AGES[1]))[0]
     assert not np.isin(E.pid[te], C.pid).any() and not np.isin(E.fam[te], C.fam).any(), "someone to be judged is among the open people"
     who = pd.read_parquet(f"{folder}/people.parquet").set_index("pid").reindex(E.pid[te])
-    X, proxy, weight = tables(E, te, TOLD, R.OUT)[0], E.o["event_proxy"].to_numpy(), movers(E, te)
+    X, proxy, weight, at = tables(E, te, TOLD, R.OUT)[0], E.o["event_proxy"].to_numpy(), movers(E, te), lambda i: [f["id"] for f in TOLD].index(i)
     groups = {**{n: (E.age[te] >= a) & (E.age[te] < b) for a, b, n in GROUPS}, **{f"first interview in {y}": E.ya[te] == y for y in np.unique(E.ya[te])},
               "answered for themselves both times": (proxy[E.a[te]] == 0) & (proxy[E.b[te]] == 0), "women": E.o["woman"].to_numpy()[E.a[te]] == 1, "men": E.o["woman"].to_numpy()[E.a[te]] == 0,
-              "born outside the US": who.abroad.to_numpy() == 1}
+              "born outside the US": who.abroad.to_numpy() == 1, "in school": X[:, at("student")] == 1, "with a bachelor's degree or more": X[:, at("school")] >= 16}
     bases = dict(today={k: E.today[k][te].astype(float) for k in TEN}, today_with_odds={k: with_odds(C, k, E, te) for k in TEN}, average_for_age_and_sex={k: average(C, k, E, te) for k in TEN})
     for way in ("xgbold", "xgb"):
         bases[way], bases[f"{way}_six"] = rival(way, X), rival(way, X, 6)
     bases["xgbplain"] = rival("xgbplain", X)
     out = dict(people=int(len(np.unique(E.pid[te]))), units=int(len(np.unique(E.fam[te]))), worth_of_the_pairs_pct=round(100 * float(weight.sum() ** 2 / (weight ** 2).sum() / len(te))), groups={n: int(g.sum()) for n, g in groups.items()})
-    says = {n: by_page(m, X, TOLD, R.OUT, folder) for n, (m, _) in models.items()}
+    g, Z = np.random.default_rng(20), X.copy()                            # people on the page may leave questions out; those in a survey hardly do
+    for j, f in enumerate(TOLD):
+        if f["flag"]:
+            Z[g.random(len(Z)) < .2, j] = np.nan
+    says, less = ({n: by_page(m, q, TOLD, R.OUT, folder) for n, (m, _) in models.items()} for q in (X, Z))
+    # Whoever was met a second time, forecast one year ahead: are those who left the survey later any harder to forecast than those who stayed?
+    t1 = np.where((E.o["seen"].to_numpy()[E.a] == 0) & (E.rounds == 1) & (E.age >= AGES[0]) & (E.age < AGES[1]))[0]
+    soon, w1, stayed = {n: by_page(m, tables(E, t1, TOLD, R.OUT)[0], TOLD, R.OUT, folder)[0] for n, (m, _) in models.items()}, movers(E, t1), np.isin(E.pid[t1], E.pid[te])
+
+    def one_year(M, who):
+        rows = [dict(name=k, fam=E.fam[t1][ok], model=w1[ok] * (M[k][ok] - E.Y[k][t1][ok]) ** 2, base=w1[ok] * (E.today[k][t1][ok] - E.Y[k][t1][ok]) ** 2)
+                for k in TEN for ok in [~np.isnan(E.Y[k][t1].astype(float) + E.today[k][t1]) & who] if ok.sum() >= 300]
+        return dict(people=int(len(np.unique(E.pid[t1][who]))), against_today=compare(rows) if rows else None)
+    others = lambda s, n: {f"the {o} model": s[o][0] for o in models if o != n}
     for n in models:
-        out[n] = judge(E, te, *says[n], {**bases, **{f"the {o} model": says[o][0] for o in models if o != n}}, weight, groups)
+        out[n] = judge(E, te, *says[n], {**bases, **others(says, n)}, weight, groups)
+        b = judge(E, te, *less[n], {"today": bases["today"], **others(less, n)}, weight, groups)
+        out[n]["one_year_ahead"] = {"met a fourth time": one_year(soon[n], stayed), "not met a fourth time": one_year(soon[n], ~stayed)}
+        out[n]["one_answer_in_five_left_out"] = {**{k: v for k, v in b.items() if k.startswith("against_") and k != "against_today_by_group"}, "ranges": b["ranges"]["everyone"], "chances": b["chances"]["everyone"]}
     return out
 
 
-def crowds(table, models, ahead=AHEAD, judge="cps", ks=SEVEN, most=12000, where=None):
+def read_by_age(table, last, p, ks):
+    """What anybody can look up: the share at the age people will have then, in the last March that is open, and nothing else. As chances for p.base."""
+    q = copy.copy(p)
+    w = table[table.year == last]
+    q.late = w[(w.age - p.gap >= AGES[0] - 1) & (w.age - p.gap < AGES[1] + 1) & ~((w.abroad == 1) & (w.arrived > last - p.gap))].reset_index(drop=True)
+    x, a, kg, out = p.base.age.to_numpy(float) + p.gap, q.late.age.to_numpy(float), q.late.weight.to_numpy(float), {}
+    for k in ks:
+        y = q.happened(k)
+        ok = ~np.isnan(y) & q.counts(q.late, k, True)
+        at = np.unique(np.floor(x))
+        share = [np.average(y[r], weights=kg[r]) if (r := ok & (np.abs(a - v - .5) <= 1)).sum() >= 60 else np.nan for v in at]
+        out[k] = np.array(share)[np.searchsorted(at, np.floor(x))] / (FOUND if p.judge == "cps" and k == "newchild" else 1.)
+    return out
+
+
+def crowds(table, models, ahead=AHEAD, judge="cps", ks=SEVEN, most=None, where=None, last=None):
     """Average odds for everybody of 16 to 35 in one March, beside people of the same birth years four to six Marches later. The same of both XGBoosts, for
-    the outcomes they forecast."""
-    out = {n: {} for n in (*models, "xgbold", "xgb")}
+    the outcomes they forecast; of `last`, the last March open to all, read by age; and of both models for those born in the US alone."""
+    names = (*models, "xgbold", "xgb", *([f"March {last} read by age"] if last else []))
+    out = {n: {} for n in (*names, *(f"{n}, born in the US" for n in models))}
     for a, b in ahead:
         p = Pair(table, a, b, judge, most)
-        X = form_of(p.base, TOLD, float(p.gap))
-        for n in out:
-            M = by_page(models[n][0], X, TOLD, R.OUT, where)[0] if n in models else rival(n, X)
+        X, here = form_of(p.base, TOLD, float(p.gap)), copy.copy(p)
+        mine = p.base.abroad.to_numpy() != 1
+        here.base, here.late = p.base[mine].reset_index(drop=True), p.late[p.late.abroad != 1].reset_index(drop=True)
+        for n in names:
+            M = by_page(models[n][0], X, TOLD, R.OUT, where)[0] if n in models else rival(n, X) if n.startswith("xgb") else read_by_age(table, last, p, ks)
             out[n].update(averages(lambda q, g: M, [p], [k for k in ks if k in M]))
+            if n in models:
+                out[f"{n}, born in the US"].update(averages(lambda q, g: {k: v[mine] for k, v in M.items()}, [here], ks))
     return out
 
 
-def exam(folder, models, table, file, ahead=AHEAD, fresh=None, beside=((2018, 2023), (2020, 2025))):
-    """Everything at once. table: the March CPS of all years needed; fresh: first interviews of SIPP, for health and to show them beside the CPS."""
-    single, crowd = singles(folder, models), crowds(table, models, ahead, where=folder)
+def exam(folder, models, table, file, ahead=AHEAD, fresh=None, beside=((2018, 2023), (2020, 2025)), last=2024):
+    """Everything at once. table: the March CPS of all years needed, `last` the last one that was open to all; fresh: first interviews of SIPP, for health and
+    to show them beside the CPS."""
+    single, crowd = singles(folder, models), crowds(table, models, ahead, where=folder, last=last)
+    gap = lambda n, by=None: round(float(np.mean([v["average_gap_by_age"][by] if by else v["average_gap"] for v in crowd[n].values()])), 2)
     out = dict(about="Young adults of 16 to 35. single: the fourth interview of sealed SIPP people forecast from the first, three years ahead, weighted to stand for the country. crowd: average odds for everybody "
                      "in one March of the CPS beside people of the same birth years four to six Marches later. Group figures only. Written by lives/today.py (PROTOCOL.md, item 86).",
                single={k: v for k, v in single.items() if k not in models}, models={})
     for n, (_, foe) in models.items():
         out["models"][n] = dict(single=single[n], crowd=crowd[n], crowd_off=round(float(np.mean([v["average_gap"] for v in crowd[n].values()])), 2),
-                                crowd_off_by_age={a: round(float(np.mean([v["average_gap_by_age"][a] for v in crowd[n].values()])), 2) for a in BANDS}, verdict=verdict(single[n], crowd[n], foe))
+                                crowd_off_by_age={a: gap(n, a) for a in BANDS}, crowd_off_born_in_the_US=gap(f"{n}, born in the US"), verdict=verdict(single[n], crowd[n], foe))
+    table_ = f"March {last} read by age"
+    out["yardstick_for_the_country"] = dict(what=table_, crowd=crowd[table_], crowd_off=gap(table_), crowd_off_by_age={a: gap(table_, a) for a in BANDS})
     six = [k for k in SEVEN if k in TEN]                                   # what XGBoost forecasts too
-    out["average_odds_of_all_on_the_same_six"] = {n: round(float(np.mean([abs(v["outcomes"][k]["given"] - v["outcomes"][k]["happened"]) for v in c.values() for k in six if k in v["outcomes"]])), 2) for n, c in crowd.items()}
+    out["average_odds_of_all_on_the_same_six"] = {n: round(float(np.mean([abs(v["outcomes"][k]["given"] - v["outcomes"][k]["happened"]) for v in c.values() for k in six if k in v["outcomes"]])), 2) for n, c in crowd.items() if "born in" not in n}
     if fresh is not None:
         also = crowds(fresh, models, beside, "sipp", STATES, where=folder)
         for n in models:
             out["models"][n]["fresh_sipp_samples"] = also[n]
     if {"now", "new"} <= set(models):                                     # which of the two the page gets
-        v, d = out["models"]["new"]["verdict"], single["new"]["against_the now model"]["pooled"]
-        ahead_, behind = single["new"]["against_xgb"]["pooled"], out["models"]
-        out["the_new_model_takes_the_page"] = bool(v["a"] and v["c"] and v["d"] and d["from"] > 0 and ahead_["to"] >= 0 and behind["new"]["crowd_off"] <= behind["now"]["crowd_off"])
+        v, off = out["models"]["new"]["verdict"], {n: float(np.mean([q["average_gap"] for q in crowd[n].values()])) for n in models}
+        out["the_new_model_takes_the_page"] = bool(v["a"] and v["c"] and v["d"] and single["new"]["against_the now model"]["pooled"]["passes"]
+                                                   and single["new"]["latest_panel"]["against_the now model"]["pooled"]["less_error_pct"] >= 0
+                                                   and not single["new"]["against_xgb"]["pooled"]["clearly_worse"] and off["new"] <= off["now"])
     json.dump(out, open(file, "w"), indent=1, default=float)
     show(out)
     return out
@@ -826,14 +898,20 @@ def show(out):
             if k.startswith("against_") and k != "against_today_by_group":
                 print(f"  {k:36s}", line(c), "|", each(c), "| as sampled", line(r["as_sampled"].get(k[8:])))
         print("  the latest panel alone,", r["latest_panel"]["who"], {k[8:]: line(c) for k, c in r["latest_panel"].items() if k.startswith("against_")})
+        b = r["one_answer_in_five_left_out"]
+        print("  one answer in five left out:", {k[8:]: line(c) for k, c in b.items() if k.startswith("against_")}, "| ranges hold", b["ranges"] and b["ranges"]["all"], "| odds off by", b["chances"]["average_gap"])
         print("  80% ranges hold", {k: v and v["all"] for k, v in r["ranges"].items()}, "| by amount", {k: v for k, v in (r["ranges"]["everyone"] or {}).items() if k in ("pay", "hours", "income")}, "| as sampled", r["as_sampled"]["ranges"])
         for k, c in r["chances"].items():
             print(f"  given/happened, {k}: off by {c['average_gap']} |", " ".join(f"{o} {v['given']:.0f}/{v['happened']:.0f}" for o, v in c["outcomes"].items()))
+        print("  said/happened, level by level:", " ".join(f"{v['said']:.0f}/{v['happened']:.0f}" for v in r["odds_level_by_level"]), "| earning more than today", r["earning_more"])
+        print("  one year ahead:", {k: (v["people"], line(v["against_today"])) for k, v in r["one_year_ahead"].items()})
         print("  amounts off, %:", r["amounts_off_pct"], "| against today by group:", {k: c and c["pooled"]["less_error_pct"] for k, c in r["against_today_by_group"].items()})
         for name in ("crowd", "fresh_sipp_samples"):
             for y, v in m.get(name, {}).items():
                 print(f"  {'the country' if name == 'crowd' else 'fresh SIPP samples'}, {y}, {v['years']} years: off by {v['average_gap']}, by age {v['average_gap_by_age']} |", " ".join(f"{k} {x['given']:.0f}/{x['happened']:.0f}" for k, x in v["outcomes"].items()))
-        print("  the country, all pairs: off by", m["crowd_off"], "| by age", m["crowd_off_by_age"])
+        print("  the country, all pairs: off by", m["crowd_off"], "| by age", m["crowd_off_by_age"], "| born in the US", m["crowd_off_born_in_the_US"])
+    y = out["yardstick_for_the_country"]
+    print(f"\n{y['what']}, nothing else known: off by", y["crowd_off"], "| by age", y["crowd_off_by_age"], "|", {k: v["average_gap"] for k, v in y["crowd"].items()})
     print("\naverage odds of everybody on the six outcomes that XGBoost forecasts too, off by", out["average_odds_of_all_on_the_same_six"])
     if "the_new_model_takes_the_page" in out:
         print("\nthe new model takes the page:", out["the_new_model_takes_the_page"])
