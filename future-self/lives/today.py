@@ -33,7 +33,7 @@ AGES, GROUPS = (16, 36), ((16, 25, "16-24"), (25, 36, "25-35"))
 TEN = ["work", "moreschool", "student", "married", "partner", "newchild", "owner", "poorhealth", "pay", "income"]        # what counts, as in item 61
 ALSO = ["athome", "hours"]                                               # on the page as well; reported beside them
 AWAY, K = 100, 3                                                         # SIPP's years stand apart; open units are split in three for practice
-WAYS = {"stands": (1, 0), "learns": (1, 1), "alone": (0, 1), "xgbold": (1, 0), "xgb": (1, 1), "xgbalone": (0, 1)}            # which surveys teach: older, SIPP
+WAYS = {"stands": (1, 0), "learns": (1, 1), "alone": (0, 1), "larger": (1, 1), "xgbold": (1, 0), "xgb": (1, 1), "xgbalone": (0, 1)}            # which surveys teach: older, SIPP
 
 
 def build(folder=OPEN, keep=NOW):
@@ -213,6 +213,46 @@ def rival(way, X, seeds=1):
     for k in TEN:
         out[k] = np.mean([xgb.Booster(model_file=f"{NOW}/rivals/{way}/{k}_{i}.json").inplace_predict(N) for i in range(seeds)], 0)
     return out
+
+
+# ---- a third member for the page: larger trees on complete answers, taught by all surveys together
+LARGE = dict(learning_rate=.05, num_leaves=31, min_data_in_leaf=120, feature_fraction=.6, bagging_fraction=.75, bagging_freq=1, lambda_l2=10., max_bin=127, verbosity=-1, num_threads=1, force_col_wise=True)
+
+
+def larger(D, seeds=2, most=900, **more):
+    """For each outcome of the page boosted trees in the page's own shape: {id: [{base, trees}]}. Unlike the small trees (small.grow) they see every answer, so
+    they are a little sharper for people who fill in the whole form. Their number is chosen on a quarter of the families, on SIPP's first and fourth interviews.
+    Chances are added up on the logit scale, amounts on the outcome's own standardised scale, as in small.grow."""
+    import lightgbm as lgb
+    out, hold, how = {}, folds(D.fam, 4, 3) == 0, dict(LARGE, **more)
+    for j, y in enumerate(D.out):
+        v, odds = D.Y[:, j], y["kind"] == "odds"
+        ok = ~np.isnan(v)
+        judged = ok & hold & D.main & (D.sipp if (ok & D.sipp).sum() > 3000 else D.year > D.T - 6)
+        m, s = (0., 1.) if odds else (float(v[ok].mean()), float(v[ok].std()))
+        t, form = (v - m) / s, dict(max_bin=how["max_bin"], verbosity=-1)
+        obj = dict(how, objective="binary" if odds else "regression", metric="binary_logloss" if odds else "l2")
+        a = ok & ~hold
+        d = lgb.Dataset(D.X[a], t[a], weight=D.w[a], params=form)
+        b = lgb.train(obj, d, most, valid_sets=[lgb.Dataset(D.X[judged], t[judged], weight=D.moved[judged], reference=d)], callbacks=[lgb.early_stopping(40, verbose=False)])
+        rounds, made = max(30, int(b.best_iteration * 1.1)), []
+        for i in range(seeds):
+            b = lgb.train(dict(obj, seed=i, bagging_seed=i, feature_fraction_seed=i), lgb.Dataset(D.X[ok], t[ok], weight=D.w[ok], params=form), rounds)
+            made.append(dict(base=0., trees=S.flat(b)))                   # lightgbm puts the starting value into the first tree
+        out[y["id"]] = dict(fits=made, m=m, s=s, rounds=rounds)
+    return out
+
+
+def wood_says(wood, X, out):
+    """Expected values from the larger trees alone, in the bench's outcomes and scales."""
+    raw, M = {k: S.climb(w["fits"], X) for k, w in wood.items()}, {}
+    p = {y["id"]: 1 / (1 + np.exp(-raw[y["id"]])) for y in out if y["kind"] == "odds"}
+    for y in out:
+        if y["kind"] == "odds":
+            M[y["y"]] = (1 - p[y["id"]] if y.get("flip") else p[y["id"]]) * (p["partner"] if y.get("given") == "partner" else 1)
+        else:
+            M[y["y"]] = raw[y["id"]] * wood[y["id"]]["s"] + wood[y["id"]]["m"]
+    return M
 
 
 def tune(ks, T=2021, n=40, most=70000, folder="xgbtoday"):
@@ -403,7 +443,7 @@ def practice(T, way, part=0, tag="", **how):
     D = Rows(T, *WAYS[way], shut=lambda B: np.isin(B.part, todo), **rest)
     te = np.where(C.judged & np.isin(C.part, todo) & (C.yb > T) & (C.ya <= T) & (C.age >= 16) & (C.age < 56))[0]
     X = tables(C, te, D.form, D.out)[0]
-    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
+    M, Q = (boosted(D, X, **how), {}) if way.startswith("xgb") else (wood_says(larger(D, **how), X, D.out), {}) if way == "larger" else said(fit(D, **how) if D.sipp.any() else without_sipp(T, **how), X, D.out)
     os.makedirs(RUNS, exist_ok=True)
     for p in todo:
         w = C.part[te] == p

@@ -49,10 +49,11 @@ def test_every_way_runs(made):
     for way in ("stands", "learns", "alone"):
         today.practice(2021, way, 0, k=2, epochs=1, width=(16, 8))
     today.practice(2021, "learns", 0, "told", k=2, epochs=1, width=(16, 8), form=today.TOLD, count=2.)
+    today.practice(2021, "larger", 0, form=today.TOLD, seeds=1, most=30)
     today.practice(2021, "xgb", 0)
-    today.board(str(made / "board.json"), ["stands", "learns", "learnstold", "alone", "xgb"], Ts=(2021,))
+    today.board(str(made / "board.json"), ["stands", "learns", "learnstold", "alone", "larger", "xgb"], Ts=(2021,))
     b = json.load(open(made / "board.json"))["ways"]
-    assert set(b) == {"stands", "learns", "learnstold", "alone", "xgb"} and all("against_today" in v for v in b.values())
+    assert set(b) == {"stands", "learns", "learnstold", "alone", "larger", "xgb"} and all("against_today" in v for v in b.values())
     assert set(b["learns"]["against_stands"]["outcomes"]) == set(today.TEN) and "all" in b["learns"]["ranges"]
 
 
