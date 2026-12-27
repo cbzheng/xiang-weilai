@@ -1,0 +1,57 @@
+FAILED 2017 recent6 code -9
+done 2013 recent6 14 outcomes 6216s
+done 2017 plain6 14 outcomes 7662s
+done 2015 recent6 14 outcomes 9001s
+FAILED 2009 wide code -15
+FAILED 2015 plain6 code -9
+done 2008 wide 15 outcomes 3644s
+done 2013 plain6 14 outcomes 6316s
+05:41:00 report on all parts starts
+
+== Part (c), the latest years. Large model: MET. Page's model: MET.
+  large against XGBoost (exam): +1.21% less error (+0.88 to +1.55) | work +1.3, moreschool +0.8, student +1.1, married +2.6, partner +1.1, newchild +2.1, owner +2.4, poorhealth -0.7, pay -0.4, earnings +2.1, income +1.3, hoursyear +1.3, health -0.2, jobsat +1.9
+  large against XGBoost (promised): +0.55% less error (+0.22 to +0.89) | work +0.1, moreschool +0.8, student +0.7, married +0.8, partner +0.8, newchild -0.4, owner +1.8, poorhealth -0.1, pay +0.5, earnings +1.4, income +0.1, hoursyear +1.3, health -0.9, jobsat +0.8
+  large against XGBoost (stronger): +0.06% less error (-0.23 to +0.38) | work +0.6, moreschool -0.1, student +0.4, married +0.7, partner +0.4, newchild -1.3, owner +0.7, poorhealth -1.2, pay -0.3, earnings +0.8, income -0.4, hoursyear +0.8, health -1.1, jobsat +0.9
+  page against XGBoost (exam): +0.31% less error (+0.05 to +0.58) | work -0.2, moreschool -0.8, student +0.2, married +0.1, partner +0.9, newchild -0.1, owner +0.6, poorhealth +0.3, pay +0.8, income +1.4
+  page against XGBoost (promised): +0.45% less error (+0.18 to +0.73) | work -0.1, moreschool -0.6, student +0.2, married +0.0, partner +1.0, newchild +1.0, owner +1.0, poorhealth +0.5, pay +0.2, income +1.3
+  large_earlier against XGBoost (promised): +2.72% less error (+2.41 to +3.04)
+  large_all_years against XGBoost (promised): +1.94% less error (+1.68 to +2.20)
+  page_all_years against XGBoost (promised): +1.02% less error (+0.83 to +1.22)
+  page_all_years against XGBoost (promised_with_full_history): -1.27% less error (-1.66 to -0.88)
+  page_latest against the promised XGBoost with the full history: -3.47% less error (-4.17 to -2.79)
+  earlier years, large against today, nlsy79: +37.78% less error (+36.86 to +38.68)
+  earlier years, large against today, nlsy97: +48.08% less error (+47.30 to +48.84)
+  earlier years, large against promised, nlsy79: +2.57% less error (+2.08 to +3.05)
+  earlier years, large against promised, nlsy97: +2.68% less error (+2.28 to +3.09)
+  earlier years, page against today, nlsy79: +36.91% less error (+35.91 to +37.91)
+  earlier years, page against today, nlsy97: +47.51% less error (+46.59 to +48.44)
+  earlier years, page against promised, nlsy79: +1.31% less error (+1.01 to +1.60)
+  earlier years, page against promised, nlsy97: +0.46% less error (+0.14 to +0.78)
+  B: mean absolute error, page's model / its XGBoost / same as today: work 0.275/0.273/0.2, moreschool 0.111/0.114/0.0717, student 0.0643/0.0647/0.0691, married 0.22/0.222/0.132, partner 0.251/0.258/0.162, newchild 0.146/0.163/0.122, owner 0.273/0.275/0.186, poorhealth 0.217/0.215/0.154, pay 0.311/0.312/0.365, income 0.577/0.587/0.644
+  C: mean absolute error, page's model / its XGBoost / same as today: work 0.293/0.292/0.26, moreschool 0.16/0.158/0.219, student 0.129/0.128/0.167, married 0.291/0.296/0.192, partner 0.325/0.332/0.237, newchild 0.275/0.278/0.239, owner 0.303/0.315/0.22, pay 0.302/0.304/0.386, income 0.585/0.593/0.718, poorhealth 0.169/0.155/0.122
+
+== Beside part (b): against "same as today" with odds
+  large_latest: +14.58% less error (+13.71 to +15.50) | work +10.0, moreschool +23.6, student +1.3, married +7.6, partner +7.2, newchild +23.4, owner +13.8, poorhealth +12.1, pay +21.4, earnings +18.7, income +26.9, hoursyear +14.6, health +11.3, jobsat +8.1
+  large_all_years: +15.37% less error (+14.76 to +15.97) | work +11.1, moreschool +36.8, student +8.4, married +9.6, partner +6.8, newchild +21.5, owner +13.9, pay +20.9, earnings +18.3, income +21.8, hoursyear +14.2, jobsat +6.7, mood +9.8, poorhealth +12.3, health +13.0
+  page_latest: +11.70% less error (+10.80 to +12.66) | work +4.9, moreschool +22.2, student +1.4, married +5.4, partner +6.2, newchild +20.7, owner +7.7, poorhealth +6.1, pay +17.2, income +21.8
+
+== Beside part (a): people's own forecasts
+  large against said: +39.87% less error (+37.43 to +42.04) | firstwed +45.8, married +47.9, newchild +29.2, student +47.3, work20 +25.4
+  large against leanless: +19.98% less error (+17.43 to +22.24) | firstwed +14.9, married +23.1, newchild +23.5, student +25.3, work20 +12.2
+  large against meant: +8.61% less error (+6.79 to +10.29) | firstwed -0.4, married +18.7, newchild +12.8, student +5.2, work20 +5.4
+  large against group: +23.43% less error (+21.49 to +25.33) | firstwed +23.8, married +40.4, newchild +25.9, student +15.4, work20 +7.5
+  large against wide: +3.39% less error (+2.10 to +4.58) | firstwed +5.3, married +4.0, newchild +2.1, student +0.1, work20 +5.4
+  page against said: +41.14% less error (+38.73 to +43.40) | married +45.8, newchild +28.8, student +47.2
+  page against leanless: +22.75% less error (+20.26 to +25.14) | married +20.0, newchild +23.0, student +25.2
+  page against meant: +10.99% less error (+8.98 to +12.89) | married +15.5, newchild +12.2, student +4.9
+  page against group: +26.81% less error (+24.77 to +28.73) | married +38.0, newchild +25.4, student +15.2
+  page against wide: +0.47% less error (-1.29 to +2.03) | married +0.2, newchild +1.4, student -0.2
+  large_known_in_time against said: +39.85% less error (+36.22 to +43.32) | married +50.0, newchild +27.7
+  large_known_in_time against known: +20.69% less error (+17.31 to +23.95) | married +30.2, newchild +9.8
+  page_known_in_time against said: +38.59% less error (+35.43 to +41.58) | married +47.5, newchild +28.2
+  page_known_in_time against known: +19.03% less error (+15.54 to +22.38) | married +26.8, newchild +10.4
+  forecasts: {'firstwed': 1448, 'married': 2237, 'newchild': 3489, 'student': 1913, 'work20': 1509} | of 2009 to 2011, read by the 2001 record: {'married': 1456, 'newchild': 1458}
+  no outcome on record, %: {'all': 4.7, 'firstwed': 3.1, 'married': 4.7, 'newchild': 6.1, 'student': 3.0, 'work20': 4.8, 'women': 4.1, 'men': 5.3, 'age 15-19': 3.4, 'age 20-24': 2.8, 'age 25-29': 5.8, 'age 30-36': 9.2}
+  closer in % of forecasts: {'large': 46.6, 'person against large': 53.4, 'page': 44.6, 'person against page': 55.4} | mean absolute error: {'said': {'firstwed': 0.3925, 'married': 0.3728, 'newchild': 0.3031, 'student': 0.3858, 'work20': 0.346}, 'meant': {'firstwed': 0.2726, 'married': 0.3469, 'newchild': 0.3657, 'student': 0.3177, 'work20': 0.4355}, 'ours': {'firstwed': 0.2846, 'married': 0.2864, 'newchild': 0.3056, 'student': 0.2791, 'work20': 0.4006}, 'small': {'married': 0.3118, 'newchild': 0.3055, 'student': 0.308}}
+
+== Beside part (d): ranges without the two widenings, changed in [1984, 1998] {'all': 79.5, '15-24': 76.5, '25-34': 79.4, '35-44': 80.8, '45-54': 81.6, '55+': 81.0}

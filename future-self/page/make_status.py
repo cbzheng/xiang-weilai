@@ -18,6 +18,7 @@ V3 = json.load(open(RES / "voice_test_3.json"))
 A, B, C, SMALL = R["A"], R["B"], R["C"], R["small"]
 AGAIN = json.load(open(RES / "part_c_again.json"))          # XGBoost with everything our models had, run after the exam
 AFTER = json.load(open(RES / "after_exam.json"))            # worked out after the exam, by the agent who kept the sealed people
+BESIDE = json.load(open(RES / "after2.json"))               # what was run beside the first test: a stronger XGBoost, people's answers read for what they meant
 YOUNG = json.load(open(RES / "young_exam.json"))            # the second exam: young adults of a later generation
 YEXTRA = json.load(open(RES / "young_extra.json"))          # further readings of it by the same agent
 FURTHER = json.load(open(RES / "young_further.json"))       # against a third XGBoost, run after it
@@ -136,6 +137,8 @@ odds = table(["In 100 young adults", "Like the country: it gave", "happened", "T
              + [["80% ranges that held", f"{mirror['new']['ranges_hold']:.0f}", "", f"{rest['new']['ranges_hold']:.0f}", ""]])
 third = FURTHER["new against third"]["all"]["pooled"]
 child = new["against_themselves"]
+TWELVE = BESIDE["large_latest"]["stronger"]["pooled"]
+assert TWELVE["from"] < 0 < TWELVE["to"]                                            # level, as the text says
 T = json.load(open(HERE / "texts.json"))
 kids, better = FIT["children of the NLSY79 women"], mirror["new_against_now"]["pooled"]
 fill = dict(
@@ -148,7 +151,7 @@ fill = dict(
     head=f"{A['small']['said']['pooled']['less_error_pct']:.0f}",
     clear=sum(v["from"] > 0 for v in AGAIN["large_latest"]["promised"]["outcomes"].values()), asked=len(AGAIN["large_latest"]["promised"]["outcomes"]),
     page_first=f"{AGAIN['page_latest']['exam']['pooled']['less_error_pct']:.1f}", large_first=f"{AGAIN['large_latest']['exam']['pooled']['less_error_pct']:.1f}",
-    full=f"{-SMALL['latest_against_xgb']['pooled']['less_error_pct']:.1f}",
+    full=f"{-(BESIDE['page_latest_full_history'].get('pooled') or next(iter(BESIDE['page_latest_full_history'].values()))['pooled'])['less_error_pct']:.1f}",
     earn=ends({k: v["inside"] for k, v in AFTER["earnings_B"]["NLSY97"].items()}), asprinted=f"{R['all_years']['ranges']['by_age']['all']['inside_pct']:.0f}",
     people=f"{AFTER['counts']['A']['people']:,}", calls_ours=f"{WRONG['ours']:.0f}", calls_xgb=f"{WRONG['xgb']:.0f}", calls_today=f"{WRONG['today']:.0f}",
     young=young, odds=odds, yp=f"{YOUNG['learns']['people']:,}", yf=f"{child['fair']['pooled']['less_error_pct']:.0f}", yg=f"{gave['new']['everyone']['average_gap']:.1f}", yq=f"{gave['old']['everyone']['average_gap']:.1f}", yn=f"{YOUNG['learns']['forecast_rows']:,}",
@@ -160,6 +163,8 @@ fill = dict(
     lw=f"{LARGE2['ranges']['without_widening']['the seven amounts of the print']['all']['inside_pct']:.1f}", lw3=f"{LARGE2['ranges']['without_widening']['the three amounts of item 61 (d)']['all']['inside_pct']:.1f}",
     g10=f"{BLAME['levels']['average_gap']:.1f}", gnb=f"{BLAME['levels_ageonly']['average_gap']:.1f}", ly=f"{LOOK['born 1985 or later, representative']['new']['average_gap']:.1f}",
     iv=f"{100 / (1 + mirror['new']['off']['income'] / 100) - 100:.0f}",
+    xs=f"{abs(TWELVE['less_error_pct']):.1f}% {'less' if TWELVE['less_error_pct'] > 0 else 'more'} error, from {-TWELVE['from']:.1f}% more to {TWELVE['to']:.1f}% less",
+    meant=f"{BESIDE['own_forecasts']['page']['meant']['pooled']['less_error_pct']:.0f}", closer=f"{BESIDE['own_forecasts']['closer_pct']['person against page']:.0f}",
     held=ends(SMALL["latest_ranges"]["by_outcome"]), off=f"{100 * SMALL['chances']['average_gap']:.0f}")
 
 

@@ -1,0 +1,45 @@
+code f6dd22a90574 as committed 
+open people: every row, input, outcome and dated truth is the same as in the practice bench
+checked with the files still locked after 39 seconds
+nlsy79: 10084 open people in 6981 families, rounds up to 2016; 2602 sealed in 1789, all rounds; 7493 columns
+nlsy97: 7193 open people in 5439 families, rounds up to 2017; 1791 sealed in 1375, all rounds; 9968 columns
+unlocked and joined after 53 seconds
+rows and truth made after 97 seconds
+nlsy79: interviews of sealed people after the cut {2018: 1440, 2020: 1360, 2022: 1318}
+nlsy97: interviews of sealed people after the cut {2019: 1401, 2021: 1337, 2023: 1309}
+
+sealed people whose outcome after the cut is known, by survey and interview forecast from
+              79:2012  79:2014  79:2016  97:2013  97:2015  97:2017      all
+work             1346     1368     1329     1284     1340     1268     7935
+moreschool       1354      694       31     1271     1325     1255     5930
+student          1356      694       31     1280     1334     1263     5958
+married          1356     1374     1334     1279     1334     1264     7941
+partner          1356     1374     1334     1279     1334     1264     7941
+newchild         1356     1374     1334     1284     1340     1268     7956
+owner               0     1263     1329     1278     1333     1265     6468
+poorhealth        276      344      406     1282     1338     1267     4913
+pay               842      745      670     1017     1017      991     5282
+earnings         1293     1318     1289     1270     1314     1250     7734
+income           1124     1152     1111     1011     1190     1161     6749
+hoursyear        1341     1366     1322     1257     1315     1251     7852
+health            276      344      406     1282     1338     1267     4913
+mood                0        0        0        0        0        0        0
+jobsat            881      787      706      947      947      930     5198
+firstwed          201      198      180      618      586      500     2283   (not in the pooled score)
+work20           1339     1358     1323     1263     1321     1254     7858   (not in the pooled score)
+hours             876      779      701     1041     1051     1011     5459   (not in the pooled score)
+athome           1356     1374     1334     1284     1340     1268     7956   (not in the pooled score)
+happy               0        0        0        0        0        0        0   (not in the pooled score)
+fewer than 300 people: mood
+changed so much more than among open people before that the question may be read wrongly: none
+
+sealed people's own five-year forecasts with a dated truth, by round
+nlsy97 newchild  {2001: 783, 2009: 1401, 2010: 41, 2011: 66, 2015: 1248}
+nlsy97 married   {2001: 781, 2009: 1403, 2010: 40, 2011: 13}
+nlsy97 firstwed  {2000: 1448}
+nlsy97 student   {2000: 1548, 2001: 365}
+nlsy97 work20    {2000: 1509}
+nlsy79 newchild  {1983: 2209, 1984: 2167, 1985: 2140, 1986: 1818, 1988: 1737, 1990: 1727, 1992: 1738, 1994: 1707}
+
+open people: every row, input, outcome and dated truth is the same as in the practice bench
+/home/user/lifework/exam is ready for exam.py after 103 seconds

@@ -41,7 +41,8 @@ ABOUT = {
     "families": f"sealed when HMAC-SHA256(key, '<survey>|<household number>') / 2^256 < {SHARE}",
     "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds. Dated records "
                "that span rounds are open as they stood at each open person's last interview up to the cut year",
-    "key": "32 random bytes that only the keeper has; key_sha256 is the SHA-256 of those bytes, not of their hex text",
+    "about_key": "32 random bytes that only the keeper has until every test is over; then they stand under `key`, as 64 hex digits. key_sha256 is the "
+                 "SHA-256 of those bytes, not of their hex text",
 }
 
 
@@ -225,7 +226,8 @@ def seal(name, survey, cut, wide, columns, people, interviews, pid, source, key,
     if before:
         old = {"sealed_on": before["sealed_on"], "sha256": before["sha256"][locked.name]}
         entry["replaces"] = before.get("replaces", []) + [old]
-    book = {**ABOUT, "key_sha256": book["key_sha256"], "datasets": {**book["datasets"], name: entry}}
+    told_key = {"key": book["key"]} if re.fullmatch(r"[0-9a-f]{64}", str(book.get("key"))) else {}       # once published, it stays
+    book = {**ABOUT, **told_key, "key_sha256": book["key_sha256"], "datasets": {**book["datasets"], name: entry}}
     manifest.write_text(json.dumps(book, indent=2) + "\n")
     return entry
 

@@ -1,0 +1,11 @@
+"""Open children in the nationally representative part of the sample, aged 25 to 34 when interviewed in 2018 and 2020. Unweighted group figures only."""
+from paths import *; import json, sys, numpy as np, pandas as pd
+from lives import nlsy79
+D, O = EXAM2 + "/", OPEN + "/"; z = np.load(D + "id.npz"); pid, year, age = z["pid"], z["year"], z["age"]; sealed = np.load(D + "sealed_people.npy"); c = {k: i for i, k in enumerate(json.load(open(D + "meta.json"))["cols"])}; M = np.load(D + "m.npy", mmap_mode="r"); col = lambda k: np.asarray(M[c[k]], float)
+t = nlsy79.table(pd.read_csv(O + "want79.csv", dtype=str)); r = t.rnum[(t.role == "cross") & (t.year == 1979)].iloc[0]; w = pd.read_parquet(O + "nlsy79_open.parquet", columns=["R0000100", r]).set_index("R0000100")[r]; kid = pid >= 2_000_000; mother = np.where(kid, (pid - 2_000_000) // 100, -1); rep = kid & np.isin(mother, w.index[w > 0]); opened = kid & ~np.isin(pid, sealed)
+assert np.isin(mother[opened], w.index).all(); woman, married, partner, work, owner = (col(k) for k in ("woman", "married", "partner", "work", "owner")); out = {"about": "Open children of the NLSY79 women whose mother belongs to the nationally representative part of the sample, aged 25 to 34 when interviewed. Unweighted, percent of those with an answer."}
+for y in (2018, 2020):
+    for name, g in (("women", woman == 1), ("men", woman == 0), ("all", np.ones(len(pid), bool))):
+        q = opened & rep & (year == y) & (age >= 25) & (age < 35) & g; share = lambda v: round(100 * float(np.nanmean(v[q])), 1); both = np.where(np.isfinite(partner + married), ((partner == 1) & (married == 0)).astype(float), np.nan); d = dict(people=int(q.sum()), average_age=round(float(age[q].mean()), 1), married=share(married), partner_not_married=share(both), in_paid_work=share(work), owns_home=share(owner)); assert min(d["people"], *(np.isfinite(v[q]).sum() for v in (married, both, work, owner))) >= 10; out[f"{y} {name}"] = d; print(y, name, d)
+json.dump(out, open(OUT + "/young_country.json", "w"), indent=1)
+q = opened & (year == 2018) & (age >= 25) & (age < 35); print("for comparison, all open children of that age in 2018 (minority families counted more often):", {k: round(100 * float(np.nanmean(v[q])), 1) for k, v in (("married", married), ("in paid work", work), ("owns home", owner))}, int(q.sum()))

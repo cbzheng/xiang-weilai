@@ -146,11 +146,12 @@ def back(y, v):
     return np.exp(v) if y.get("f") == "log" else np.exp(v) - 2000 if y.get("f") == "shift" else v
 
 
-def release(B, rows, T, file, words, threads=2, epochs=9, guesses=True, sample=None, before=None, **how):
+def release(B, rows, T, file, words, threads=1, epochs=9, guesses=True, sample=None, before=None, **how):
     """Fit on these rows and write everything the page needs: the fitted weights, how outcomes move together, averages by age,
     the wording, and how people who gave a certain chance themselves fared. words: page/words.json. sample: the people who belong to the
     nationally representative part of their survey; "people that age overall" then means them alone. before: an earlier model of the page, to take from it
-    how people who gave a certain chance fared (only the NLSY97 asked for one, so later interviews of others change nothing). how: form and level, see fit()."""
+    how people who gave a certain chance fared (only the NLSY97 asked for one, so later interviews of others change nothing). how: form and level, see fit().
+    One thread: with more, the same rows give a slightly different file every time."""
     m, oof, X, Y, form, out = fit(B, rows, T, threads=threads, epochs=epochs, **how)
     five = np.where(B.five[rows])[0]
     pick = np.random.default_rng(1).permutation(five)[:40000]

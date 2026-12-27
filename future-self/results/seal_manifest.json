@@ -2,7 +2,7 @@
   "about": "What was set aside before any modelling (see PROTOCOL.md). No person, household or answer is in this file.",
   "families": "sealed when HMAC-SHA256(key, '<survey>|<household number>') / 2^256 < 0.2",
   "columns": "sealed for everyone when asked after the cut year, or when the year is unknown or spans rounds. Dated records that span rounds are open as they stood at each open person's last interview up to the cut year",
-  "key": "32 random bytes that only the keeper has; key_sha256 is the SHA-256 of those bytes, not of their hex text",
+  "about_key": "32 random bytes that only the keeper has until every test is over; then they stand under `key`, as 64 hex digits. key_sha256 is the SHA-256 of those bytes, not of their hex text",
   "key_sha256": "78bb541817d46b7257bbc0d649c77b51b4713888d2dce1f243d5d527bf881688",
   "datasets": {
     "yowie": {

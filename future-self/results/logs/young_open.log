@@ -1,0 +1,73 @@
+code 245392390f86 as committed 
+open people: every row, input, outcome and dated truth is the same as in the practice bench
+checked with the files still locked after 75 seconds
+nlsya: 9012 open people in 3312 families, all rounds; 2539 sealed in 915, all rounds; 8378 columns
+mothers: 3868 open, their answers up to 2016; 1075 sealed; 83 columns
+unlocked and joined after 82 seconds
+household income taken as not known in 821 later interviews of open children: it would have been an old answer of their mothers
+rows and truth made after 158 seconds
+
+children interviewed, by round: sealed, open (left out: under 14)
+  1994 228 751 (0)
+  1996 392 1279 (<10)
+  1998 496 1647 (0)
+  2000 681 2344 (0)
+  2002 954 3284 (0)
+  2004 1129 3895 (0)
+  2006 1278 4565 (0)
+  2008 1396 4908 (0)
+  2010 1325 4776 (0)
+  2012 1279 4528 (0)
+  2014 1270 4464 (0)
+  2016 1202 4109 (40)
+  2018 1086 3868 (11)
+  2020 990 3359 (<10)
+
+children aged 16 to 35 when interviewed, and how many of them have a later interview four to six years on, in a round nobody had seen
+                     2010 sealed     2010 open   2012 sealed     2012 open   2014 sealed     2014 open
+16-24                  691 / 568   2613 / 2069     566 / 532   2101 / 1993     461 / 429   1623 / 1528
+25-35                  553 / 188    1863 / 574     650 / 587   2198 / 1945     698 / 614   2525 / 2267
+born from 1985         713 / 569   2722 / 2070     816 / 758   3007 / 2795     868 / 787   3197 / 2941
+
+of these, how many have each outcome, by the round of the answer. The answers of 2014 of open children were seen in practice
+             2014 sealed   2014 open 2016 sealed   2016 open 2018 sealed   2018 open 2020 sealed   2020 open  new, all
+work                 389        1404        1226        4134        1103        4174         589        2068     13294
+moreschool           372        1291        1131        3804        1030        3855         550        1929     12299
+student              389        1404        1226        4134        1103        4173         589        2068     13293
+married              389        1404        1226        4134        1103        4174         589        2068     13294
+partner              389        1404        1226        4134        1103        4174         589        2068     13294
+newchild             389        1404        1226        4134        1103        4174         589        2068     13294
+owner                388        1403        1224        4132        1103        4165         588        2068     13280
+poorhealth           388        1401        1226        4133        1103        4171         589        2067     13289
+pay                  260         948         896        3044         829        3065         416        1449      9699
+earnings             380        1374        1197        4059        1073        4090         579        2029     13027
+income               256         858         646        2066         568        1637         277         669      5863
+hoursyear            380        1374        1201        4061        1077        4074         582        2010     13005
+health               388        1401        1226        4133        1103        4171         589        2067     13289
+mood                 164         610         576        1947         403        1601         214         803      5544
+jobsat               281        1026         938        3272         880        3329         439        1575     10433
+firstwed             247         928         913        3224         830        3238         482        1754     10441   (not in the pooled score)
+work20               382        1389        1213        4082        1086        4103         581        2028     13093   (not in the pooled score)
+hours                278        1021         936        3266         873        3315         437        1569     10396   (not in the pooled score)
+athome               389        1404        1226        4134        1103        4174         589        2068     13294   (not in the pooled score)
+happy                164         614         580        1953         404        1602         215         807      5561   (not in the pooled score)
+fewer than 300: none
+
+their own forecasts, a child within five years, with a dated truth (in brackets: known in practice already)
+  2010 sealed 1002 (0) open 3670 (873)
+  2012 sealed 964 (0) open 3471 (0)
+  2014 sealed 527 (0) open 1880 (0)
+
+rounds after the cut held against the four before, at the same ages
+probably read wrongly, further off than anything among open people: none
+worth a look: 
+  pay 2016: level +0.19 (limit 0.10), change +0.11 (limit 0.10)
+  pay 2018: level +0.11 (limit 0.10)
+  pay 2020: level +0.13 (limit 0.10)
+  income 2016: known -0.09 (limit 0.05)
+  hoursyear 2018: same +0.07 (limit 0.05)
+  happy 2020: level -0.05 (limit 0.04)
+
+dated truths of open children that a later round tells differently: {'married': 7, 'firstwed': 6, 'partner': 30, 'wed2': 12}
+open people: every row, input, outcome and dated truth up to the cut is the same as in the practice bench
+/home/user/lifework/exam2 is ready for young.py after 167 seconds

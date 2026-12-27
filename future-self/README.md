@@ -78,14 +78,14 @@ The exam's own count for the large model's ranges was 79.4% (77.6 to 80.6%). It 
 
 Where it is weak:
 
-- Most of the lead over people's own forecasts is about how sure they were, not about knowing them better. On people kept for practice the large model made 42% less error than they did. When each answer was first replaced by how often such answers came true, that fell to 9% (7 to 11).
-- The lead over XGBoost is small, and of no practical use to one person. Looked at one by one, the large model led clearly on only 5 of 14 outcomes in the latest years. On self-rated health it may be a little worse. Averaging several XGBoost fits may close the rest; that is being tried. Against the XGBoost of the first run, which had less to go on, the leads were 1.2% and 0.3%. The page's model, which sees only the short form, makes 2.8% more error in the latest years than an XGBoost that reads the full history.
+- Most of the lead over people's own forecasts is about how sure they were, not about knowing them better. When each answer is replaced by how often such answers came true for others, which nobody could have known then, the lead falls to 9% for the large model (7 to 10) and 11% for the page's (9 to 13). People were even closer more often: in 53 of 100 forecasts than the large model, in 55 than the page's. They mostly gave a very low or a very high chance, and the models make less error because their misses are smaller.
+- The lead over XGBoost is small, and of no practical use to one person. Looked at one by one, the large model led clearly on only 5 of 14 outcomes in the latest years. On self-rated health it may be a little worse. Against the average of twelve XGBoost fits it is level: 0.1% less error, from 0.2% more to 0.4% less (`results/after2.json`). So the lead holds against an ordinary XGBoost only. Against the XGBoost of the first run, which had less to go on, the leads were 1.2% and 0.3%. The page's model, which sees only the short form, makes 3.5% more error in the latest years than an XGBoost that reads the full history (2.8 to 4.2).
 - As a plain yes or no the gain is small: in the latest years the large model was wrong 12.1% of the time, "same as today" 13.7% and XGBoost 12.2%. Most of the gain lies in the odds.
 - From 2019 to 2023 the younger group earned more than forecast, even after inflation. For them the large model's ranges for yearly earnings held 73 to 75%, not 80%.
 - People were asked for their own chances only about marriage, children, school and work, at ages 15 to 36, six in ten of them before 23. The one about work is put together from three stated chances; without it the large model makes 43% less error than they do (41 to 46). For pay, health and later life there is no forecast of their own to compare with.
 - By mean absolute error, which rewards betting everything on the likelier side, "same as today" does better than the model on most yes/no outcomes. It does worse on every amount.
 
-Every figure of this test is in `results/exam_report.json`, `results/part_c_again.json` (XGBoost with the same information) and `results/after_exam.json` (the recount); what the exam printed is in `results/exam_printed.txt`.
+Every figure of this test is in `results/exam_report.json`, `results/part_c_again.json` (XGBoost with the same information) and `results/after_exam.json` (the recount) and `results/after2.json` (what was run beside it); what the exam printed is in `results/exam_printed.txt`.
 
 ## What is where
 
@@ -109,6 +109,7 @@ Every figure of this test is in `results/exam_report.json`, `results/part_c_agai
 | `talk/` | The conversation, usable with any language model: `speak({facts, history, message, ask})` |
 | `page/` | The page. `make_status.py` writes everything below the conversation from `texts.json` and the files in `results/` |
 | `tests/` | `node --test tests/talk.test.mjs`, `pytest tests` |
+| `keeper/`, `results/logs/` | The scripts of the agent who kept the sealed people, behind the figures worked out after the exams; the logs and fingerprints of the openings |
 | `docs/` | Published markers, the questions in which people forecast their own lives, how to get SOEP, and how to fit it all again (`run-again.md`) |
 | `lives/columns/`, `results/xgboost_settings.json`, `requirements.txt` | What that takes: which survey questions are used, the settings of the XGBoost opponents, the package versions |
 
