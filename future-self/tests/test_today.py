@@ -220,16 +220,26 @@ def test_lining_up_repairs_a_wrong_level(made):
     assert np.abs(middle() - np.log(20)).max() < .06 < np.abs(before - np.log(20)).max()
 
 
+def page_without_levels(folder):
+    """The page's model as it would be without levels set by age and years ahead: a clean start for the tests that add them."""
+    m = json.load(open(Path(__file__).resolve().parents[1] / "page" / "model.json"))
+    for y in m["y"]:
+        for k in ("move", "by_age", "by_gap"):
+            y.pop(k, None)
+    json.dump(m, open(folder / "was.json", "w"))
+    return m
+
+
 def test_the_page_moves_amounts_as_the_fit_does(tmp_path):
     import subprocess
     page = Path(__file__).resolve().parents[1]
-    m = json.load(open(page / "page" / "model.json"))
+    m = page_without_levels(tmp_path)
     for y in m["y"]:
         if y["id"] == "pay":
             y["move"], y["by_age"], y["lo"], y["hi"] = .1, .2, 0, 1e9
     json.dump(m, open(tmp_path / "m.json", "w"))
     code = f"""import {{readFileSync}} from 'node:fs'; import {{forecast}} from '{page}/talk/futures.js';
-    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{page}/page/model.json'));
+    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{tmp_path}/was.json'));
     console.log(JSON.stringify([16, 26, 36, 50].map(age => Math.log(forecast(m, {{age, gap: 5, work: 1, pay: 20}}).spans.pay[5] / forecast(was, {{age, gap: 5, work: 1, pay: 20}}).spans.pay[5]))));"""
     got = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
     assert np.allclose(got, [-.1, .1, .3, .3], atol=1e-6)
@@ -238,13 +248,13 @@ def test_the_page_moves_amounts_as_the_fit_does(tmp_path):
 def test_the_page_lines_up_by_age_as_the_fit_does(tmp_path):
     import subprocess
     page = Path(__file__).resolve().parents[1]
-    m = json.load(open(page / "page" / "model.json"))
+    m = page_without_levels(tmp_path)
     for y in m["y"]:
         if y["kind"] == "odds":
             y["by_age"] = .4
     json.dump(m, open(tmp_path / "m.json", "w"))
     code = f"""import {{readFileSync}} from 'node:fs'; import {{forecast}} from '{page}/talk/futures.js';
-    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{page}/page/model.json')), l = p => Math.log(p / (1 - p));
+    const m = JSON.parse(readFileSync('{tmp_path}/m.json')), was = JSON.parse(readFileSync('{tmp_path}/was.json')), l = p => Math.log(p / (1 - p));
     console.log(JSON.stringify([10, 16, 26, 31, 36, 50].map(age => l(forecast(m, {{age, gap: 5}}).odds.work) - l(forecast(was, {{age, gap: 5}}).odds.work))));"""
     got = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
     from lives.small import tens

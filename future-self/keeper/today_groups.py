@@ -211,7 +211,7 @@ groups = {g: np.ones(len(single), bool) if g == ALL else single == g for g in (A
 report = dict(about="Whom the odds of the third exam fit, by race and ethnicity (PROTOCOL.md, item 91): both files of the exam on its own people and pairs of Marches. Hispanic: of any race; the other four are not Hispanic. off: what was said minus what "
                     "happened, in points; for the country averaged over four pairs of Marches. march_2024_by_age: what anybody could look up, the share at that age in the group in March 2024. from_to: 95% intervals from drawing households or sample "
                     "units again. A group from 300 people on, an outcome from 60. Race and ethnicity are no input of any model here. Group figures only. Written by keeper/today_groups.py.",
-              everybody_as_in_the_exam=dict(figures=len(unlike), largest_difference=round(abs(unlike[worst]), 3)),
+              everybody_as_in_the_exam=dict(figures=len(unlike), largest_difference=short(abs(unlike[worst]), 3)),
               people_in_single={g: int(q.sum()) for g, q in groups.items()}, same_group_at_the_fourth_interview_pct=short(100 * (single == again).mean()),
               country={g: the_country(g) for g in (ALL, *NAMES) if min(min(size[g, a, b]) for a, b in PAIRS) >= GROUP}, single={g: singles(q) for g, q in groups.items() if q.sum() >= GROUP})
 mine = report["single"][ALL]["new_against_now"]["less_error_pct"], EXAM["models"]["new"]["single"]["against_the now model"]["pooled"]["less_error_pct"]
